@@ -1,0 +1,9 @@
+/*
+ * Mellon design tokens — placeholder.
+ * Populated from the Claude Design system export. Dark-first.
+ * Components must consume these via var(--token), never hardcoded values.
+ * See docs/design.md.
+ */
+:root {
+  /* color, spacing, radius, typography, motion tokens land here */
+}

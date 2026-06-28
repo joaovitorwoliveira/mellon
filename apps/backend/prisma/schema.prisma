@@ -1,0 +1,14 @@
+// Mellon database schema.
+// Foundation (Slice 0): datasource + generator only.
+// Models (User, Folder, File, FileType enum) land in Slice 1 — see docs/data-model.md.
+//
+// Prisma 7: the connection URL lives in prisma.config.ts (Migrate) and is passed
+// to PrismaClient via the pg driver adapter in app code — not in this datasource block.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}

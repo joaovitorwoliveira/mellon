@@ -1,0 +1,14 @@
+**/node_modules
+**/dist
+**/.turbo
+**/coverage
+.git
+.gitignore
+.github
+**/.env
+**/.env.*
+.vscode
+.idea
+*.log
+docs
+README.md

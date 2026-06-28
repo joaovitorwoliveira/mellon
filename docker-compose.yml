@@ -1,0 +1,58 @@
+# Mellon — local + handoff Docker setup.
+#
+#   docker compose up -d db              # just Postgres (used by `pnpm dev` on the host)
+#   docker compose --profile app up --build   # full app in containers (db + backend + frontend)
+#
+# The `app` profile services are off by default so the fast host dev loop stays default.
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: mellon-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      POSTGRES_DB: ${POSTGRES_DB:-mellon}
+    ports:
+      - '${POSTGRES_PORT:-5432}:5432'
+    volumes:
+      - mellon-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-mellon}']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    profiles: ['app']
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    container_name: mellon-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-mellon}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      PORT: 3000
+    ports:
+      - '3000:3000'
+
+  frontend:
+    profiles: ['app']
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+    container_name: mellon-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - '8080:80'
+
+volumes:
+  mellon-db-data:
