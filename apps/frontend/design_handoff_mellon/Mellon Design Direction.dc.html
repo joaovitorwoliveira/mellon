@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root, [data-theme="dark"] {
+    --bg-base:#0a0b0d; --bg-surface:#0f1113; --bg-elevated:#16181c; --bg-overlay:#1b1e23;
+    --border-subtle:#1c1f24; --border-default:#282c33;
+    --text-primary:#e7e8ea; --text-secondary:#9b9fa6; --text-muted:#62666d;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+    --shadow-md:0 1px 2px rgba(0,0,0,.4), 0 8px 28px rgba(0,0,0,.36);
+  }
+  [data-theme="light"] {
+    --bg-base:#ffffff; --bg-surface:#fafafa; --bg-elevated:#ffffff; --bg-overlay:#ffffff;
+    --border-subtle:#ededee; --border-default:#e2e2e4;
+    --text-primary:#18191b; --text-secondary:#5c5f66; --text-muted:#8c9097;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.05);
+    --shadow-md:0 1px 2px rgba(0,0,0,.06), 0 10px 30px rgba(15,18,25,.10);
+  }
+  :root, [data-accent="indigo"] { --accent:#6571e3; --accent-fg:#ffffff; --accent-subtle:rgba(101,113,227,.14); --accent-border:rgba(101,113,227,.42); }
+  [data-accent="teal"]   { --accent:#1eb8a4; --accent-fg:#04201c; --accent-subtle:rgba(30,184,164,.15); --accent-border:rgba(30,184,164,.42); }
+  [data-accent="violet"] { --accent:#9b6cf0; --accent-fg:#ffffff; --accent-subtle:rgba(155,108,240,.15); --accent-border:rgba(155,108,240,.42); }
+
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; background:#0a0b0d; }
+  body { -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+  ::selection { background:var(--accent-subtle); }
+  .mln-trans, .mln-trans * { transition:background-color .22s ease, border-color .22s ease, color .18s ease, box-shadow .22s ease; }
+  .pick { box-shadow:0 0 0 1px var(--border-default); }
+  .pick[data-active="true"] { box-shadow:0 0 0 2px var(--bg-base), 0 0 0 4px var(--dot); }
+  .row:hover { background:var(--bg-elevated); }
+</style>
+</helmet>
+
+<div class="mln-trans" data-theme="{{ theme }}" data-accent="{{ accent }}" style="min-height:100vh; background:var(--bg-base); color:var(--text-primary); font-family:'Geist','Inter',system-ui,sans-serif; font-size:13px; line-height:1.5;">
+
+  <!-- TOP BAR -->
+  <div style="position:sticky; top:0; z-index:10; display:flex; align-items:center; justify-content:space-between; padding:16px 40px; background:color-mix(in srgb, var(--bg-base) 78%, transparent); backdrop-filter:blur(12px); border-bottom:1px solid var(--border-subtle);">
+    <div style="display:flex; align-items:center; gap:11px;">
+      <div style="width:24px; height:24px; border-radius:7px; background:var(--bg-elevated); border:1px solid var(--border-default); display:flex; align-items:center; justify-content:center;">
+        <div style="width:9px; height:9px; border-radius:3px; background:var(--accent);"></div>
+      </div>
+      <div style="font-size:14px; font-weight:600; letter-spacing:-0.01em;">Mellon</div>
+      <div style="width:1px; height:14px; background:var(--border-default); margin:0 4px;"></div>
+      <div style="font-size:12px; color:var(--text-muted);">Design Direction</div>
+    </div>
+    <div style="display:flex; align-items:center; gap:18px;">
+      <div style="display:flex; align-items:center; gap:9px;">
+        <span style="font-size:11px; color:var(--text-muted);">Accent</span>
+        <div style="display:flex; gap:8px;">
+          <button class="pick" data-active="{{ indigoActive }}" onClick="{{ pickIndigo }}" aria-label="Indigo" style="--dot:#6571e3; width:16px; height:16px; border-radius:999px; background:var(--dot); border:none; padding:0; cursor:pointer;"></button>
+          <button class="pick" data-active="{{ tealActive }}" onClick="{{ pickTeal }}" aria-label="Teal" style="--dot:#1eb8a4; width:16px; height:16px; border-radius:999px; background:var(--dot); border:none; padding:0; cursor:pointer;"></button>
+          <button class="pick" data-active="{{ violetActive }}" onClick="{{ pickViolet }}" aria-label="Violet" style="--dot:#9b6cf0; width:16px; height:16px; border-radius:999px; background:var(--dot); border:none; padding:0; cursor:pointer;"></button>
+        </div>
+      </div>
+      <button onClick="{{ toggleTheme }}" style="display:flex; align-items:center; gap:7px; height:30px; padding:0 11px; border-radius:7px; background:var(--bg-elevated); border:1px solid var(--border-default); color:var(--text-secondary); font-family:inherit; font-size:12px; font-weight:500; cursor:pointer;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        {{ themeLabel }}
+      </button>
+    </div>
+  </div>
+
+  <div style="max-width:1080px; margin:0 auto; padding:56px 40px 120px;">
+
+    <!-- HERO -->
+    <div style="max-width:640px; margin-bottom:72px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; color:var(--accent); margin-bottom:18px;">A quiet place to think</div>
+      <h1 style="margin:0 0 18px; font-size:32px; font-weight:600; letter-spacing:-0.02em; line-height:1.2;">A workspace that gets out of your way.</h1>
+      <p style="margin:0; font-size:15px; line-height:1.65; color:var(--text-secondary);">Mellon is a personal space for developers to organize knowledge in folders and iterate on text, markdown, and a visual canvas. The system below is dark-first, token-driven, and tuned for long, focused sessions.</p>
+    </div>
+
+    <!-- PRINCIPLES -->
+    <div style="margin-bottom:80px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-muted); margin-bottom:24px;">01 — Principles</div>
+      <div style="display:grid; grid-template-columns:repeat(2,1fr); gap:1px; background:var(--border-subtle); border:1px solid var(--border-subtle); border-radius:12px; overflow:hidden;">
+        <div style="background:var(--bg-surface); padding:26px 28px;">
+          <div style="font-size:14px; font-weight:600; margin-bottom:8px; letter-spacing:-0.01em;">Calm by default</div>
+          <div style="font-size:13px; color:var(--text-secondary); line-height:1.6;">Information arrives when asked for, never shouted. Generous space, muted contrast, no decoration that doesn't earn its place.</div>
+        </div>
+        <div style="background:var(--bg-surface); padding:26px 28px;">
+          <div style="font-size:14px; font-weight:600; margin-bottom:8px; letter-spacing:-0.01em;">Structure you can feel</div>
+          <div style="font-size:13px; color:var(--text-secondary); line-height:1.6;">A deliberate hierarchy of surfaces and type, so the eye always knows where it is without a single hard line.</div>
+        </div>
+        <div style="background:var(--bg-surface); padding:26px 28px;">
+          <div style="font-size:14px; font-weight:600; margin-bottom:8px; letter-spacing:-0.01em;">Quiet motion</div>
+          <div style="font-size:13px; color:var(--text-secondary); line-height:1.6;">Transitions are short and subtle. They orient and confirm — they never perform or pull focus.</div>
+        </div>
+        <div style="background:var(--bg-surface); padding:26px 28px;">
+          <div style="font-size:14px; font-weight:600; margin-bottom:8px; letter-spacing:-0.01em;">Built for focus</div>
+          <div style="font-size:13px; color:var(--text-secondary); line-height:1.6;">Low-glare dark surfaces tuned for hours of reading and writing. Light mode is a clean token swap, never an afterthought.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COLOR / TOKENS -->
+    <div style="margin-bottom:80px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">02 — Color &amp; tokens</div>
+      <p style="margin:0 0 28px; font-size:13px; color:var(--text-secondary); max-width:560px;">Everything is a semantic token. The theme is a swap of one map — surfaces layer from base to overlay, text steps down in three weights of presence.</p>
+
+      <div style="font-size:11px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:var(--text-muted); margin-bottom:14px;">Surfaces</div>
+      <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:36px;">
+        <div style="border:1px solid var(--border-subtle); border-radius:10px; overflow:hidden;">
+          <div style="height:74px; background:var(--bg-base);"></div>
+          <div style="padding:12px 13px; background:var(--bg-surface); border-top:1px solid var(--border-subtle);">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-primary);">--bg-base</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:4px; line-height:1.45;">App shell, deepest layer</div>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border-subtle); border-radius:10px; overflow:hidden;">
+          <div style="height:74px; background:var(--bg-surface);"></div>
+          <div style="padding:12px 13px; background:var(--bg-surface); border-top:1px solid var(--border-subtle);">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-primary);">--bg-surface</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:4px; line-height:1.45;">Sidebar, panels</div>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border-subtle); border-radius:10px; overflow:hidden;">
+          <div style="height:74px; background:var(--bg-elevated);"></div>
+          <div style="padding:12px 13px; background:var(--bg-surface); border-top:1px solid var(--border-subtle);">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-primary);">--bg-elevated</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:4px; line-height:1.45;">Cards, hover, rows</div>
+          </div>
+        </div>
+        <div style="border:1px solid var(--border-subtle); border-radius:10px; overflow:hidden;">
+          <div style="height:74px; background:var(--bg-overlay);"></div>
+          <div style="padding:12px 13px; background:var(--bg-surface); border-top:1px solid var(--border-subtle);">
+            <div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-primary);">--bg-overlay</div>
+            <div style="font-size:11px; color:var(--text-muted); margin-top:4px; line-height:1.45;">Menus, dialogs</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:36px;">
+        <div>
+          <div style="font-size:11px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:var(--text-muted); margin-bottom:14px;">Text</div>
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div style="font-size:22px; font-weight:600; color:var(--text-primary); width:38px; text-align:center;">Aa</div>
+              <div><div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-primary);">--text-primary</div><div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Titles, primary copy</div></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div style="font-size:22px; font-weight:600; color:var(--text-secondary); width:38px; text-align:center;">Aa</div>
+              <div><div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-primary);">--text-secondary</div><div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Body, supporting copy</div></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div style="font-size:22px; font-weight:600; color:var(--text-muted); width:38px; text-align:center;">Aa</div>
+              <div><div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-primary);">--text-muted</div><div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Labels, metadata, icons</div></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:var(--text-muted); margin-bottom:14px;">Lines &amp; accent</div>
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div style="width:38px; height:30px; border-radius:6px; background:var(--bg-elevated); border:1px solid var(--border-subtle);"></div>
+              <div><div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-primary);">--border-subtle</div><div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Dividers, default edges</div></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div style="width:38px; height:30px; border-radius:6px; background:var(--bg-elevated); border:1px solid var(--border-default);"></div>
+              <div><div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-primary);">--border-default</div><div style="font-size:11px; color:var(--text-muted); margin-top:2px;">Inputs, controls, focus rest</div></div>
+            </div>
+            <div style="display:flex; align-items:center; gap:14px;">
+              <div style="width:38px; height:30px; border-radius:6px; background:var(--accent);"></div>
+              <div><div style="font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-primary);">--accent</div><div style="font-size:11px; color:var(--text-muted); margin-top:2px;">One discreet signal color</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TYPOGRAPHY -->
+    <div style="margin-bottom:80px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">03 — Typography</div>
+      <p style="margin:0 0 28px; font-size:13px; color:var(--text-secondary); max-width:560px;"><b style="font-weight:600; color:var(--text-primary);">Geist</b> carries the interface — precise, neutral, dense. <b style="font-weight:600; color:var(--text-primary);">JetBrains Mono</b> handles code, markdown source, and metadata.</p>
+
+      <div style="display:grid; grid-template-columns:1.4fr 1fr; gap:36px; align-items:start;">
+        <div style="border:1px solid var(--border-subtle); border-radius:12px; padding:30px 32px; background:var(--bg-surface);">
+          <div style="font-size:28px; font-weight:600; letter-spacing:-0.02em; line-height:1.25; margin-bottom:14px;">Sketch, write, connect ideas.</div>
+          <div style="font-size:15px; color:var(--text-secondary); line-height:1.6; margin-bottom:22px;">The fox jumps over the lazy dog while the system stays perfectly out of the way — calm, legible, and fast at any reading distance.</div>
+          <div style="font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.7; color:var(--text-secondary); padding:14px 16px; background:var(--bg-base); border:1px solid var(--border-subtle); border-radius:8px;"><span style="color:var(--accent);">const</span> note = <span style="color:var(--text-primary);">workspace</span>.open(<span style="color:var(--text-primary);">"ideas.md"</span>);</div>
+        </div>
+        <div style="display:flex; flex-direction:column;">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--border-subtle);"><span style="font-size:20px; font-weight:600; letter-spacing:-0.02em;">Display</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-muted);">20 · 600</span></div>
+          <div style="display:flex; align-items:baseline; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--border-subtle);"><span style="font-size:16px; font-weight:600; letter-spacing:-0.01em;">Title</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-muted);">16 · 600</span></div>
+          <div style="display:flex; align-items:baseline; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--border-subtle);"><span style="font-size:13px; font-weight:400;">Body</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-muted);">13 · 400</span></div>
+          <div style="display:flex; align-items:baseline; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--border-subtle);"><span style="font-size:13px; font-weight:500;">Body strong</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-muted);">13 · 500</span></div>
+          <div style="display:flex; align-items:baseline; justify-content:space-between; padding:11px 0; border-bottom:1px solid var(--border-subtle);"><span style="font-size:12px; color:var(--text-secondary);">Small</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-muted);">12 · 400</span></div>
+          <div style="display:flex; align-items:baseline; justify-content:space-between; padding:11px 0;"><span style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Caption</span><span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-muted);">11 · mono</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPACING & RADIUS -->
+    <div style="margin-bottom:80px;">
+      <div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">04 — Spacing &amp; radius</div>
+      <p style="margin:0 0 28px; font-size:13px; color:var(--text-secondary); max-width:560px;">A 4px base grid. Radii stay small and consistent — soft, never bubbly.</p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:36px;">
+        <div>
+          <div style="font-size:11px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:var(--text-muted); margin-bottom:16px;">Spacing</div>
+          <div style="display:flex; align-items:flex-end; gap:14px;">
+            <div style="text-align:center;"><div style="width:4px; height:4px; background:var(--accent); border-radius:1px; margin:0 auto 8px;"></div><div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-muted);">4</div></div>
+            <div style="text-align:center;"><div style="width:8px; height:8px; background:var(--accent); border-radius:2px; margin:0 auto 8px;"></div><div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-muted);">8</div></div>
+            <div style="text-align:center;"><div style="width:12px; height:12px; background:var(--accent); border-radius:2px; margin:0 auto 8px;"></div><div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-muted);">12</div></div>
+            <div style="text-align:center;"><div style="width:16px; height:16px; background:var(--accent); border-radius:3px; margin:0 auto 8px;"></div><div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-muted);">16</div></div>
+            <div style="text-align:center;"><div style="width:24px; height:24px; background:var(--accent); border-radius:4px; margin:0 auto 8px;"></div><div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-muted);">24</div></div>
+            <div style="text-align:center;"><div style="width:32px; height:32px; background:var(--accent); border-radius:5px; margin:0 auto 8px;"></div><div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-muted);">32</div></div>
+          </div>
+        </div>
+        <div>
+          <div style="font-size:11px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:var(--text-muted); margin-bottom:16px;">Radius</div>
+          <div style="display:flex; align-items:flex-end; gap:18px;">
+            <div style="text-align:center;"><div style="width:44px; height:44px; background:var(--bg-elevated); border:1px solid var(--border-default); border-radius:4px; margin-bottom:8px;"></div><div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-muted);">sm · 4</div></div>
+            <div style="text-align:center;"><div style="width:44px; height:44px; background:var(--bg-elevated); border:1px solid var(--border-default); border-radius:6px; margin-bottom:8px;"></div><div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-muted);">md · 6</div></div>
+            <div style="text-align:center;"><div style="width:44px; height:44px; background:var(--bg-elevated); border:1px solid var(--border-default); border-radius:8px; margin-bottom:8px;"></div><div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-muted);">lg · 8</div></div>
+            <div style="text-align:center;"><div style="width:44px; height:44px; background:var(--bg-elevated); border:1px solid var(--border-default); border-radius:12px; margin-bottom:8px;"></div><div style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-muted);">xl · 12</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPONENTS -->
+    <div>
+      <div style="font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:500; letter-spacing:0.14em; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px;">05 — Base components</div>
+      <p style="margin:0 0 28px; font-size:13px; color:var(--text-secondary); max-width:560px;">The primitives the workspace is built from. Everything below reads live from the tokens above — toggle the theme to see the swap.</p>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:24px;">
+        <!-- Buttons -->
+        <div style="border:1px solid var(--border-subtle); border-radius:12px; padding:26px; background:var(--bg-surface);">
+          <div style="font-size:11px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:var(--text-muted); margin-bottom:18px;">Buttons</div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+            <button style="height:32px; padding:0 14px; border-radius:7px; background:var(--accent); color:var(--accent-fg); border:none; font-family:inherit; font-size:12.5px; font-weight:500; cursor:pointer; box-shadow:var(--shadow-sm);">New file</button>
+            <button style="height:32px; padding:0 14px; border-radius:7px; background:var(--bg-elevated); color:var(--text-primary); border:1px solid var(--border-default); font-family:inherit; font-size:12.5px; font-weight:500; cursor:pointer;">Secondary</button>
+            <button style="height:32px; padding:0 14px; border-radius:7px; background:transparent; color:var(--text-secondary); border:none; font-family:inherit; font-size:12.5px; font-weight:500; cursor:pointer;">Ghost</button>
+            <button aria-label="Add" style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:7px; background:var(--bg-elevated); color:var(--text-secondary); border:1px solid var(--border-default); cursor:pointer;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+            </button>
+          </div>
+        </div>
+        <!-- Search -->
+        <div style="border:1px solid var(--border-subtle); border-radius:12px; padding:26px; background:var(--bg-surface);">
+          <div style="font-size:11px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:var(--text-muted); margin-bottom:18px;">Search &amp; input</div>
+          <div style="display:flex; align-items:center; gap:8px; height:34px; padding:0 11px; border-radius:8px; background:var(--bg-base); border:1px solid var(--border-default);">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" style="color:var(--text-muted); flex:none;"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+            <span style="font-size:13px; color:var(--text-muted);">Search files and folders</span>
+            <span style="margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:10.5px; color:var(--text-muted); padding:2px 6px; border:1px solid var(--border-default); border-radius:5px;">⌘K</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:24px;">
+        <!-- Tree -->
+        <div style="border:1px solid var(--border-subtle); border-radius:12px; padding:14px; background:var(--bg-surface);">
+          <div style="font-size:11px; font-weight:600; letter-spacing:0.04em; text-transform:uppercase; color:var(--text-muted); margin:8px 8px 12px;">Tree items</div>
+          <div class="row" style="display:flex; align-items:center; gap:7px; height:30px; padding:0 8px; border-radius:6px; cursor:pointer;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted); transform:rotate(90deg);"><path d="m9 18 6-6-6-6"></path></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-secondary);"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-7.9a1 1 0 0 1-.8-.4l-1-1.3a1 1 0 0 0-.8-.4H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1Z"></path></svg>
+            <span style="font-size:13px; color:var(--text-primary); font-weight:500;">Projects</span>
+          </div>
+          <div class="row" style="display:flex; align-items:center; gap:7px; height:30px; padding:0 8px 0 27px; border-radius:6px; cursor:pointer;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);"><path d="m9 18 6-6-6-6"></path></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-secondary);"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-7.9a1 1 0 0 1-.8-.4l-1-1.3a1 1 0 0 0-.8-.4H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1Z"></path></svg>
+            <span style="font-size:13px; color:var(--text-secondary);">Research</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:7px; height:30px; padding:0 8px 0 46px; border-radius:6px; cursor:pointer; background:var(--accent-subtle); position:relative;">
+            <div style="position:absolute; left:0; top:6px; bottom:6px; width:2px; border-radius:2px; background:var(--accent);"></div>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--accent);"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v5h5"></path><path d="M8 13h6M8 17h5"></path></svg>
+            <span style="font-size:13px; color:var(--text-primary); font-weight:500;">notes.md</span>
+          </div>
+          <div class="row" style="display:flex; align-items:center; gap:7px; height:30px; padding:0 8px 0 46px; border-radius:6px; cursor:pointer;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v5h5"></path><path d="M8 13h2M8 17h2"></path></svg>
+            <span style="font-size:13px; color:var(--text-secondary);">todo.txt</span>
+          </div>
+          <div class="row" style="display:flex; align-items:center; gap:7px; height:30px; padding:0 8px 0 46px; border-radius:6px; cursor:pointer;">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 21V9"></path></svg>
+            <span style="font-size:13px; color:var(--text-secondary);">flow.canvas</span>
+          </div>
+        </div>
+        <!-- Empty state -->
+        <div style="border:1px solid var(--border-subtle); border-radius:12px; background:var(--bg-surface); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:40px 28px;">
+          <div style="width:48px; height:48px; border-radius:12px; background:var(--bg-elevated); border:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:center; margin-bottom:18px;">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-7.9a1 1 0 0 1-.8-.4l-1-1.3a1 1 0 0 0-.8-.4H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1Z"></path></svg>
+          </div>
+          <div style="font-size:14px; font-weight:600; margin-bottom:6px; letter-spacing:-0.01em;">Nothing open yet</div>
+          <div style="font-size:12.5px; color:var(--text-secondary); line-height:1.55; max-width:240px; margin-bottom:20px;">Create a folder to start collecting notes, or open a file from the sidebar.</div>
+          <button style="height:32px; padding:0 16px; border-radius:7px; background:var(--accent); color:var(--accent-fg); border:none; font-family:inherit; font-size:12.5px; font-weight:500; cursor:pointer; box-shadow:var(--shadow-sm);">New folder</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { theme: 'dark', accent: 'indigo' };
+  renderVals() {
+    const s = this.state;
+    return {
+      theme: s.theme,
+      accent: s.accent,
+      themeLabel: s.theme === 'dark' ? 'Dark' : 'Light',
+      toggleTheme: () => this.setState(st => ({ theme: st.theme === 'dark' ? 'light' : 'dark' })),
+      pickIndigo: () => this.setState({ accent: 'indigo' }),
+      pickTeal: () => this.setState({ accent: 'teal' }),
+      pickViolet: () => this.setState({ accent: 'violet' }),
+      indigoActive: s.accent === 'indigo',
+      tealActive: s.accent === 'teal',
+      violetActive: s.accent === 'violet',
+    };
+  }
+}
+</script>
+</body>
+</html>

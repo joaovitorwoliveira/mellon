@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root, [data-theme="dark"] {
+    --bg-base:#0a0b0d; --bg-surface:#0f1113; --bg-elevated:#16181c; --bg-overlay:#1b1e23;
+    --border-subtle:#1c1f24; --border-default:#282c33;
+    --text-primary:#e7e8ea; --text-secondary:#9b9fa6; --text-muted:#62666d;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.5);
+    --shadow-md:0 1px 2px rgba(0,0,0,.4), 0 8px 28px rgba(0,0,0,.36);
+    --accent:#6571e3; --accent-fg:#ffffff; --accent-subtle:color-mix(in srgb, var(--accent) 14%, transparent); --accent-border:color-mix(in srgb, var(--accent) 42%, transparent);
+  }
+  [data-theme="light"] {
+    --bg-base:#ffffff; --bg-surface:#fafafa; --bg-elevated:#f3f3f4; --bg-overlay:#ffffff;
+    --border-subtle:#ededee; --border-default:#e2e2e4;
+    --text-primary:#18191b; --text-secondary:#5c5f66; --text-muted:#8c9097;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.05);
+    --shadow-md:0 1px 2px rgba(0,0,0,.06), 0 10px 30px rgba(15,18,25,.10);
+    --accent:#6571e3; --accent-fg:#ffffff; --accent-subtle:color-mix(in srgb, var(--accent) 11%, transparent); --accent-border:color-mix(in srgb, var(--accent) 40%, transparent);
+  }
+  [data-accent="indigo"] { --accent:#6571e3; }
+  [data-accent="blue"]   { --accent:#5b82e6; }
+  [data-accent="cyan"]   { --accent:#3aa6c9; }
+  [data-accent="teal"]   { --accent:#1fb39c; }
+  [data-accent="green"]  { --accent:#43a86d; }
+  [data-accent="amber"]  { --accent:#c1973f; --accent-fg:#1a1405; }
+  [data-accent="orange"] { --accent:#cf7a52; }
+  [data-accent="rose"]   { --accent:#cf6a84; }
+  [data-accent="violet"] { --accent:#9b6cf0; }
+  [data-accent="slate"]  { --accent:#8590a8; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; padding:0; height:100%; background:#0a0b0d; }
+  body { -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
+  ::selection { background:var(--accent-subtle); }
+  .mln aside, .mln main { transition:background-color .18s ease, border-color .18s ease; }
+  .treerow:hover { background:var(--bg-elevated); }
+  .treerow[data-selected="true"] { background:var(--accent-subtle); }
+  .qa:hover { background:var(--bg-overlay); border-color:var(--border-default); }
+  .recent:hover { background:var(--bg-elevated); }
+  .iconbtn:hover { background:var(--bg-elevated); color:var(--text-secondary); }
+  .navitem:hover { background:var(--bg-elevated); }
+  .navitem[data-active="true"] { background:var(--accent-subtle); color:var(--accent); }
+  .cmditem[data-active="true"] { background:var(--bg-elevated); }
+  .seg[data-active="true"] { background:var(--bg-elevated); color:var(--text-primary); border-color:var(--border-default); }
+  .aswatch[data-active="true"] { box-shadow:0 0 0 2px var(--bg-base), 0 0 0 4px var(--dot); }
+  .swit { transition:background .15s ease; }
+  .swit[data-active="true"] { background:var(--accent); }
+  .swit .knob { transition:transform .15s ease; }
+  .swit[data-active="true"] .knob { transform:translateX(15px); }
+  .upgrade:hover, .ghostbtn:hover { background:var(--bg-elevated); }
+  .searchbox:hover { border-color:var(--border-default); }
+  .mln ::-webkit-scrollbar { width:10px; height:10px; }
+  .mln ::-webkit-scrollbar-thumb { background:var(--border-default); border-radius:6px; border:3px solid transparent; background-clip:content-box; }
+  .mln ::-webkit-scrollbar-thumb:hover { background:var(--text-muted); background-clip:content-box; }
+</style>
+</helmet>
+
+<div class="mln" data-theme="{{ theme }}" data-accent="{{ accent }}" style="display:flex; height:100vh; width:100%; overflow:hidden; background:var(--bg-base); color:var(--text-primary); font-family:'Geist','Inter',system-ui,sans-serif; font-size:13px; line-height:1.5;">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside style="width:264px; flex:none; display:flex; flex-direction:column; background:var(--bg-surface); border-right:1px solid var(--border-subtle);">
+
+    <!-- workspace switcher -->
+    <div style="display:flex; align-items:center; gap:10px; padding:13px 12px 13px 14px;">
+      <div onClick="{{ goHome }}" style="display:flex; align-items:center; gap:10px; flex:1; cursor:pointer; border-radius:8px; padding:4px; margin:-4px;">
+        <div style="width:26px; height:26px; flex:none; border-radius:7px; background:var(--bg-elevated); border:1px solid var(--border-default); display:flex; align-items:center; justify-content:center;">
+          <div style="width:10px; height:10px; border-radius:3px; background:var(--accent);"></div>
+        </div>
+        <div style="min-width:0;">
+          <div style="font-size:13px; font-weight:600; letter-spacing:-0.01em; line-height:1.2;">Personal</div>
+          <div style="font-size:11px; color:var(--text-muted); line-height:1.2;">Workspace</div>
+        </div>
+      </div>
+      <button class="iconbtn" aria-label="New" style="width:28px; height:28px; flex:none; display:flex; align-items:center; justify-content:center; border-radius:7px; background:transparent; color:var(--text-muted); border:none; cursor:pointer;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>
+      </button>
+    </div>
+
+    <!-- search -->
+    <div style="padding:2px 12px 12px;">
+      <div class="searchbox" onClick="{{ openPalette }}" style="display:flex; align-items:center; gap:8px; height:32px; padding:0 10px; border-radius:8px; background:var(--bg-base); border:1px solid var(--border-default); cursor:pointer;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" style="color:var(--text-muted); flex:none;"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+        <span style="font-size:12.5px; color:var(--text-muted); flex:1;">Search</span>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:10px; color:var(--text-muted); padding:1px 5px; border:1px solid var(--border-default); border-radius:4px;">⌘K</span>
+      </div>
+    </div>
+
+    <!-- tree -->
+    <div style="flex:1; overflow-y:auto; padding:0 8px 12px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; padding:6px 8px 6px 10px;">
+        <span style="font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">Files</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" style="color:var(--text-muted);"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></svg>
+      </div>
+
+      <sc-for list="{{ rows }}" as="row" hint-placeholder-count="9">
+        <div class="treerow" data-selected="{{ row.selected }}" onClick="{{ row.onClick }}" style="display:flex; align-items:center; gap:6px; height:30px; border-radius:6px; cursor:pointer; padding-right:8px; padding-left:{{ row.padLeft }}; position:relative;">
+          <sc-if value="{{ row.selected }}" hint-placeholder-val="{{ false }}">
+            <div style="position:absolute; left:2px; top:7px; bottom:7px; width:2px; border-radius:2px; background:var(--accent);"></div>
+          </sc-if>
+          <span style="width:16px; height:16px; flex:none; display:flex; align-items:center; justify-content:center;">
+            <sc-if value="{{ row.isFolder }}" hint-placeholder-val="{{ true }}">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted); transition:transform .15s ease; transform:{{ row.chevron }};"><path d="m9 18 6-6-6-6"></path></svg>
+            </sc-if>
+          </span>
+          <span style="width:16px; height:16px; flex:none; display:flex; align-items:center; justify-content:center; color:{{ row.iconColor }};">
+            <sc-if value="{{ row.isFolder }}" hint-placeholder-val="{{ true }}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-7.9a1 1 0 0 1-.8-.4l-1-1.3a1 1 0 0 0-.8-.4H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1Z"></path></svg>
+            </sc-if>
+            <sc-if value="{{ row.isMd }}" hint-placeholder-val="{{ false }}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v5h5"></path><path d="M8 13h6M8 17h5"></path></svg>
+            </sc-if>
+            <sc-if value="{{ row.isTxt }}" hint-placeholder-val="{{ false }}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v5h5"></path><path d="M8 13h2M8 17h2"></path></svg>
+            </sc-if>
+            <sc-if value="{{ row.isCanvas }}" hint-placeholder-val="{{ false }}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 21V9"></path></svg>
+            </sc-if>
+          </span>
+          <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; color:{{ row.nameColor }}; font-weight:{{ row.nameWeight }};">{{ row.name }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <!-- footer -->
+    <div style="display:flex; align-items:center; gap:9px; padding:10px 12px; border-top:1px solid var(--border-subtle);">
+      <div style="width:26px; height:26px; flex:none; border-radius:999px; background:var(--bg-elevated); border:1px solid var(--border-default); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:600; color:var(--text-secondary);">M</div>
+      <div style="flex:1; min-width:0;">
+        <div style="font-size:12px; font-weight:500; line-height:1.2;">Maya Reyes</div>
+        <div style="font-size:10.5px; color:var(--text-muted); line-height:1.2;">Free plan</div>
+      </div>
+      <button onClick="{{ toggleTheme }}" class="iconbtn" aria-label="Toggle theme" style="width:28px; height:28px; display:flex; align-items:center; justify-content:center; border-radius:7px; background:transparent; color:var(--text-muted); border:none; cursor:pointer;">
+        <sc-if value="{{ isDark }}" hint-placeholder-val="{{ true }}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+        </sc-if>
+        <sc-if value="{{ isLight }}" hint-placeholder-val="{{ false }}">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path></svg>
+        </sc-if>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main style="flex:1; min-width:0; display:flex; flex-direction:column; background:var(--bg-base);">
+
+    <!-- EMPTY STATE -->
+    <sc-if value="{{ isEmpty }}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:40px; text-align:center;">
+        <div style="width:56px; height:56px; border-radius:14px; background:var(--bg-surface); border:1px solid var(--border-subtle); display:flex; align-items:center; justify-content:center; margin-bottom:22px;">
+          <div style="width:18px; height:18px; border-radius:5px; background:var(--accent);"></div>
+        </div>
+        <div style="font-size:19px; font-weight:600; letter-spacing:-0.02em; margin-bottom:8px;">Welcome back, Maya</div>
+        <div style="font-size:13.5px; color:var(--text-secondary); max-width:340px; line-height:1.6; margin-bottom:30px;">A quiet place for your notes, drafts, and canvases. Pick up where you left off, or start something new.</div>
+
+        <div style="display:flex; gap:12px; margin-bottom:40px;">
+          <div class="qa" style="width:148px; padding:18px 16px; border-radius:11px; background:var(--bg-surface); border:1px solid var(--border-subtle); cursor:pointer; text-align:left;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-secondary); margin-bottom:12px;"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v5h5"></path><path d="M8 13h6M8 17h5"></path></svg>
+            <div style="font-size:13px; font-weight:600; margin-bottom:3px;">New note</div>
+            <div style="font-size:11.5px; color:var(--text-muted); line-height:1.45;">Markdown or plain text</div>
+          </div>
+          <div class="qa" style="width:148px; padding:18px 16px; border-radius:11px; background:var(--bg-surface); border:1px solid var(--border-subtle); cursor:pointer; text-align:left;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-secondary); margin-bottom:12px;"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 21V9"></path></svg>
+            <div style="font-size:13px; font-weight:600; margin-bottom:3px;">New canvas</div>
+            <div style="font-size:11.5px; color:var(--text-muted); line-height:1.45;">Sketch ideas visually</div>
+          </div>
+          <div class="qa" style="width:148px; padding:18px 16px; border-radius:11px; background:var(--bg-surface); border:1px solid var(--border-subtle); cursor:pointer; text-align:left;">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-secondary); margin-bottom:12px;"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-7.9a1 1 0 0 1-.8-.4l-1-1.3a1 1 0 0 0-.8-.4H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1Z"></path></svg>
+            <div style="font-size:13px; font-weight:600; margin-bottom:3px;">New folder</div>
+            <div style="font-size:11.5px; color:var(--text-muted); line-height:1.45;">Organize your space</div>
+          </div>
+        </div>
+
+        <div style="width:340px; text-align:left;">
+          <div style="font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted); margin-bottom:8px; padding-left:2px;">Recent</div>
+          <sc-for list="{{ recent }}" as="r" hint-placeholder-count="3">
+            <div class="recent" onClick="{{ r.onClick }}" style="display:flex; align-items:center; gap:10px; height:36px; padding:0 10px; border-radius:8px; cursor:pointer;">
+              <span style="color:var(--text-muted); flex:none; display:flex; align-items:center;">
+                <sc-if value="{{ r.isMd }}" hint-placeholder-val="{{ true }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v5h5"></path><path d="M8 13h6M8 17h5"></path></svg></sc-if>
+                <sc-if value="{{ r.isTxt }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v5h5"></path><path d="M8 13h2M8 17h2"></path></svg></sc-if>
+                <sc-if value="{{ r.isCanvas }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 21V9"></path></svg></sc-if>
+              </span>
+              <span style="flex:1; font-size:13px; color:var(--text-secondary);">{{ r.name }}</span>
+              <span style="font-size:11px; color:var(--text-muted);">{{ r.when }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- FILE OPEN -->
+    <sc-if value="{{ hasSelection }}" hint-placeholder-val="{{ true }}">
+      <div style="flex:1; min-height:0; display:flex; flex-direction:column;">
+        <!-- editor header -->
+        <div style="display:flex; align-items:center; justify-content:space-between; height:48px; flex:none; padding:0 22px; border-bottom:1px solid var(--border-subtle);">
+          <div style="display:flex; align-items:center; gap:5px; min-width:0;">
+            <sc-for list="{{ selBreadcrumb }}" as="c" hint-placeholder-count="2">
+              <span style="font-size:13px; color:{{ c.color }}; font-weight:{{ c.weight }}; white-space:nowrap;">{{ c.name }}</span>
+              <sc-if value="{{ c.notLast }}" hint-placeholder-val="{{ true }}">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted); flex:none;"><path d="m9 18 6-6-6-6"></path></svg>
+              </sc-if>
+            </sc-for>
+          </div>
+          <div style="display:flex; align-items:center; gap:14px; flex:none;">
+            <span style="font-size:11.5px; color:var(--text-muted); font-variant-numeric:tabular-nums;">{{ selMeta }}</span>
+            <button class="iconbtn" aria-label="More" style="width:28px; height:28px; display:flex; align-items:center; justify-content:center; border-radius:7px; background:transparent; color:var(--text-muted); border:none; cursor:pointer;">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="1"></circle><circle cx="12" cy="5" r="1"></circle><circle cx="12" cy="19" r="1"></circle></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- MARKDOWN -->
+        <sc-if value="{{ selIsMd }}" hint-placeholder-val="{{ true }}">
+          <div style="flex:1; min-height:0; overflow-y:auto;">
+            <div style="max-width:680px; margin:0 auto; padding:44px 32px 96px;">
+              <sc-for list="{{ selBlocks }}" as="b" hint-placeholder-count="5">
+                <sc-if value="{{ b.isH1 }}" hint-placeholder-val="{{ true }}">
+                  <h1 style="margin:0 0 18px; font-size:25px; font-weight:600; letter-spacing:-0.02em; line-height:1.25;">{{ b.text }}</h1>
+                </sc-if>
+                <sc-if value="{{ b.isH2 }}" hint-placeholder-val="{{ false }}">
+                  <h2 style="margin:34px 0 12px; font-size:15px; font-weight:600; letter-spacing:-0.01em; color:var(--text-primary);">{{ b.text }}</h2>
+                </sc-if>
+                <sc-if value="{{ b.isP }}" hint-placeholder-val="{{ false }}">
+                  <p style="margin:0 0 16px; font-size:14.5px; line-height:1.72; color:var(--text-secondary); text-wrap:pretty;">{{ b.text }}</p>
+                </sc-if>
+                <sc-if value="{{ b.isCode }}" hint-placeholder-val="{{ false }}">
+                  <pre style="margin:0 0 18px; padding:15px 17px; background:var(--bg-surface); border:1px solid var(--border-subtle); border-radius:9px; overflow-x:auto; font-family:'JetBrains Mono',monospace; font-size:12.5px; line-height:1.6; color:var(--text-secondary); white-space:pre;">{{ b.text }}</pre>
+                </sc-if>
+                <sc-if value="{{ b.isUl }}" hint-placeholder-val="{{ false }}">
+                  <ul style="margin:0 0 18px; padding:0; list-style:none; display:flex; flex-direction:column; gap:8px;">
+                    <sc-for list="{{ b.items }}" as="item" hint-placeholder-count="3">
+                      <li style="display:flex; gap:11px; font-size:14.5px; line-height:1.6; color:var(--text-secondary);">
+                        <span style="flex:none; width:5px; height:5px; border-radius:999px; background:var(--text-muted); margin-top:8px;"></span>
+                        <span style="flex:1;">{{ item }}</span>
+                      </li>
+                    </sc-for>
+                  </ul>
+                </sc-if>
+              </sc-for>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- PLAIN TEXT -->
+        <sc-if value="{{ selIsTxt }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:1; min-height:0; overflow-y:auto;">
+            <div style="max-width:680px; margin:0 auto; padding:44px 32px 96px;">
+              <pre style="margin:0; font-family:'JetBrains Mono',monospace; font-size:13px; line-height:1.85; color:var(--text-secondary); white-space:pre-wrap; word-break:break-word;">{{ selText }}</pre>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- CANVAS -->
+        <sc-if value="{{ selIsCanvas }}" hint-placeholder-val="{{ false }}">
+          <div style="flex:1; min-height:0; position:relative; overflow:hidden; background:var(--bg-base); background-image:radial-gradient(circle, var(--border-subtle) 1px, transparent 1px); background-size:24px 24px;">
+            <!-- floating toolbar -->
+            <div style="position:absolute; top:18px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:2px; padding:5px; border-radius:11px; background:var(--bg-overlay); border:1px solid var(--border-default); box-shadow:var(--shadow-md); z-index:5;">
+              <div style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:8px; background:var(--accent-subtle); color:var(--accent);"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"></path></svg></div>
+              <div class="iconbtn" style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:8px; color:var(--text-muted); cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="16" height="12" rx="2"></rect></svg></div>
+              <div class="iconbtn" style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:8px; color:var(--text-muted); cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"></circle></svg></div>
+              <div class="iconbtn" style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:8px; color:var(--text-muted); cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m13 6 6 6-6 6"></path></svg></div>
+              <div style="width:1px; height:18px; background:var(--border-default); margin:0 4px;"></div>
+              <div class="iconbtn" style="width:32px; height:32px; display:flex; align-items:center; justify-content:center; border-radius:8px; color:var(--text-muted); cursor:pointer;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"></path></svg></div>
+            </div>
+
+            <!-- connectors -->
+            <svg style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;">
+              <defs><marker id="mln-arrow" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto"><path d="M1 1 L7 4.5 L1 8" fill="none" stroke="var(--text-muted)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"></path></marker></defs>
+              <path d="M252 168 C 320 168, 330 132, 392 132" fill="none" stroke="var(--text-muted)" stroke-width="1.6" marker-end="url(#mln-arrow)"></path>
+              <path d="M252 196 C 330 196, 340 244, 404 244" fill="none" stroke="var(--text-muted)" stroke-width="1.6" marker-end="url(#mln-arrow)"></path>
+            </svg>
+
+            <!-- nodes -->
+            <div style="position:absolute; left:96px; top:150px; width:156px; padding:14px 16px; border-radius:10px; background:var(--bg-surface); border:1px solid var(--accent-border); box-shadow:var(--shadow-sm);">
+              <div style="font-size:13px; font-weight:600; color:var(--text-primary); margin-bottom:4px;">Capture</div>
+              <div style="font-size:11.5px; color:var(--text-muted); line-height:1.5;">Everything starts as a quick note.</div>
+            </div>
+            <div style="position:absolute; left:392px; top:108px; width:148px; padding:13px 15px; border-radius:10px; background:var(--bg-surface); border:1px solid var(--border-default); box-shadow:var(--shadow-sm);">
+              <div style="font-size:12.5px; font-weight:500; color:var(--text-secondary);">Organize</div>
+            </div>
+            <div style="position:absolute; left:404px; top:222px; width:148px; padding:13px 15px; border-radius:10px; background:var(--bg-surface); border:1px solid var(--border-default); box-shadow:var(--shadow-sm);">
+              <div style="font-size:12.5px; font-weight:500; color:var(--text-secondary);">Connect on canvas</div>
+            </div>
+            <div style="position:absolute; left:150px; top:300px; font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--text-muted); transform:rotate(-3deg);">↑ the loop</div>
+            <div style="position:absolute; right:40px; bottom:24px; display:flex; align-items:center; gap:8px; padding:5px 9px; border-radius:8px; background:var(--bg-overlay); border:1px solid var(--border-default); font-size:11px; color:var(--text-muted);">
+              <span style="font-family:'JetBrains Mono',monospace;">100%</span>
+            </div>
+          </div>
+        </sc-if>
+      </div>
+    </sc-if>
+  </main>
+
+  <!-- ============ COMMAND PALETTE ============ -->
+  <sc-if value="{{ paletteOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closePalette }}" style="position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.46); backdrop-filter:blur(3px); display:flex; align-items:flex-start; justify-content:center; padding-top:13vh;">
+      <div onClick="{{ stop }}" style="width:564px; max-width:92vw; background:var(--bg-overlay); border:1px solid var(--border-default); border-radius:13px; box-shadow:var(--shadow-md); overflow:hidden;">
+        <div style="display:flex; align-items:center; gap:11px; padding:14px 16px; border-bottom:1px solid var(--border-subtle);">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" style="color:var(--text-muted); flex:none;"><circle cx="11" cy="11" r="7"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input value="{{ paletteQuery }}" onChange="{{ onPaletteInput }}" autoFocus placeholder="Search files or type a command…" style="flex:1; min-width:0; background:transparent; border:none; outline:none; color:var(--text-primary); font-family:inherit; font-size:14.5px;" />
+        </div>
+        <div style="max-height:336px; overflow-y:auto; padding:6px;">
+          <sc-for list="{{ paletteGroups }}" as="g" hint-placeholder-count="3">
+            <div style="padding:9px 10px 5px; font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-muted);">{{ g.name }}</div>
+            <sc-for list="{{ g.items }}" as="it" hint-placeholder-count="3">
+              <div class="cmditem" data-active="{{ it.active }}" onClick="{{ it.onClick }}" onMouseEnter="{{ it.onEnter }}" style="display:flex; align-items:center; gap:11px; height:38px; padding:0 11px; border-radius:8px; cursor:pointer;">
+                <span style="width:16px; height:16px; flex:none; display:flex; align-items:center; justify-content:center; color:var(--text-muted);">
+                  <sc-if value="{{ it.isPlus }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg></sc-if>
+                  <sc-if value="{{ it.isSettings }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg></sc-if>
+                  <sc-if value="{{ it.isTheme }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg></sc-if>
+                  <sc-if value="{{ it.isMd }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v5h5"></path><path d="M8 13h6M8 17h5"></path></svg></sc-if>
+                  <sc-if value="{{ it.isTxt }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v5h5"></path><path d="M8 13h2M8 17h2"></path></svg></sc-if>
+                  <sc-if value="{{ it.isCanvas }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 21V9"></path></svg></sc-if>
+                  <sc-if value="{{ it.isFolder }}" hint-placeholder-val="{{ false }}"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-7.9a1 1 0 0 1-.8-.4l-1-1.3a1 1 0 0 0-.8-.4H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1Z"></path></svg></sc-if>
+                </span>
+                <span style="flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13.5px; color:var(--text-primary);">{{ it.label }}</span>
+                <sc-if value="{{ it.hint }}" hint-placeholder-val="{{ false }}"><span style="font-size:11.5px; color:var(--text-muted); flex:none;">{{ it.hint }}</span></sc-if>
+              </div>
+            </sc-for>
+          </sc-for>
+          <sc-if value="{{ paletteEmpty }}" hint-placeholder-val="{{ false }}">
+            <div style="padding:28px; text-align:center; font-size:13px; color:var(--text-muted);">No matches</div>
+          </sc-if>
+        </div>
+        <div style="display:flex; align-items:center; gap:16px; padding:9px 14px; border-top:1px solid var(--border-subtle); font-size:11px; color:var(--text-muted);">
+          <span style="display:flex; align-items:center; gap:6px;"><span style="font-family:'JetBrains Mono',monospace; padding:1px 5px; border:1px solid var(--border-default); border-radius:4px;">↑↓</span> navigate</span>
+          <span style="display:flex; align-items:center; gap:6px;"><span style="font-family:'JetBrains Mono',monospace; padding:1px 5px; border:1px solid var(--border-default); border-radius:4px;">↵</span> select</span>
+          <span style="display:flex; align-items:center; gap:6px;"><span style="font-family:'JetBrains Mono',monospace; padding:1px 5px; border:1px solid var(--border-default); border-radius:4px;">esc</span> close</span>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- ============ SETTINGS ============ -->
+  <sc-if value="{{ settingsOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:fixed; inset:0; z-index:45; background:var(--bg-base); color:var(--text-primary); display:flex; flex-direction:column; font-family:'Geist','Inter',system-ui,sans-serif;">
+      <div style="display:flex; align-items:center; justify-content:space-between; height:52px; flex:none; padding:0 20px; border-bottom:1px solid var(--border-subtle);">
+        <div style="font-size:14px; font-weight:600; letter-spacing:-0.01em;">Settings</div>
+        <button class="iconbtn" onClick="{{ closeSettings }}" aria-label="Close" style="display:flex; align-items:center; gap:7px; height:30px; padding:0 10px 0 8px; border-radius:7px; background:transparent; border:none; color:var(--text-muted); font-family:inherit; font-size:12px; cursor:pointer;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+          <span style="font-family:'JetBrains Mono',monospace; font-size:10px; padding:1px 5px; border:1px solid var(--border-default); border-radius:4px;">esc</span>
+        </button>
+      </div>
+      <div style="flex:1; min-height:0; display:flex;">
+        <div style="width:212px; flex:none; padding:18px 12px; border-right:1px solid var(--border-subtle);">
+          <sc-for list="{{ settingsNav }}" as="n" hint-placeholder-count="5">
+            <div class="navitem" data-active="{{ n.active }}" onClick="{{ n.onClick }}" style="height:34px; display:flex; align-items:center; padding:0 12px; border-radius:7px; cursor:pointer; font-size:13px; color:var(--text-secondary); margin-bottom:2px;">{{ n.label }}</div>
+          </sc-for>
+        </div>
+        <div style="flex:1; min-width:0; overflow-y:auto;">
+          <div style="max-width:620px; margin:0 auto; padding:40px 40px 80px;">
+
+            <sc-if value="{{ secAccount }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:18px; font-weight:600; letter-spacing:-0.01em; margin-bottom:4px;">Account</div>
+              <div style="font-size:13px; color:var(--text-secondary); margin-bottom:30px;">Your basic profile and plan.</div>
+              <div style="display:flex; align-items:center; gap:16px; margin-bottom:30px;">
+                <div style="width:56px; height:56px; flex:none; border-radius:999px; background:var(--accent-subtle); border:1px solid var(--accent-border); display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:600; color:var(--accent);">M</div>
+                <button class="ghostbtn" style="height:32px; padding:0 14px; border-radius:7px; background:var(--bg-surface); border:1px solid var(--border-default); color:var(--text-secondary); font-family:inherit; font-size:12.5px; font-weight:500; cursor:pointer;">Change avatar</button>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:18px; max-width:380px;">
+                <div><div style="font-size:12px; color:var(--text-muted); margin-bottom:7px;">Display name</div><div style="height:36px; display:flex; align-items:center; padding:0 12px; border-radius:8px; background:var(--bg-surface); border:1px solid var(--border-default); font-size:13.5px;">Maya Reyes</div></div>
+                <div><div style="font-size:12px; color:var(--text-muted); margin-bottom:7px;">Email</div><div style="height:36px; display:flex; align-items:center; padding:0 12px; border-radius:8px; background:var(--bg-surface); border:1px solid var(--border-default); font-size:13.5px;">maya@mellon.app</div></div>
+                <div style="display:flex; align-items:center; justify-content:space-between; padding:16px; border-radius:10px; background:var(--bg-surface); border:1px solid var(--border-subtle);">
+                  <div><div style="font-size:13px; font-weight:500;">Free plan</div><div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">Unlimited local files</div></div>
+                  <button class="upgrade" style="height:32px; padding:0 14px; border-radius:7px; background:var(--accent); color:var(--accent-fg); border:none; font-family:inherit; font-size:12.5px; font-weight:500; cursor:pointer;">Upgrade</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ secAppearance }}" hint-placeholder-val="{{ true }}">
+              <div style="font-size:18px; font-weight:600; letter-spacing:-0.01em; margin-bottom:4px;">Appearance</div>
+              <div style="font-size:13px; color:var(--text-secondary); margin-bottom:30px;">Tune how Mellon looks. Changes apply instantly.</div>
+              <div style="margin-bottom:32px;">
+                <div style="font-size:13px; font-weight:500; margin-bottom:12px;">Theme</div>
+                <div style="display:inline-flex; gap:4px; padding:4px; border-radius:9px; background:var(--bg-surface); border:1px solid var(--border-subtle);">
+                  <button class="seg" data-active="{{ themeDarkActive }}" onClick="{{ toggleTheme }}" style="height:30px; padding:0 16px; border-radius:6px; background:transparent; border:1px solid transparent; color:var(--text-secondary); font-family:inherit; font-size:12.5px; font-weight:500; cursor:pointer;">Dark</button>
+                  <button class="seg" data-active="{{ themeLightActive }}" onClick="{{ toggleTheme }}" style="height:30px; padding:0 16px; border-radius:6px; background:transparent; border:1px solid transparent; color:var(--text-secondary); font-family:inherit; font-size:12.5px; font-weight:500; cursor:pointer;">Light</button>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:13px; font-weight:500; margin-bottom:4px;">Accent color</div>
+                <div style="font-size:12px; color:var(--text-muted); margin-bottom:16px;">One discreet signal color, used across selections and actions.</div>
+                <div style="display:flex; flex-wrap:wrap; gap:14px;">
+                  <sc-for list="{{ accents }}" as="a" hint-placeholder-count="10">
+                    <button class="aswatch" data-active="{{ a.active }}" onClick="{{ a.onClick }}" aria-label="{{ a.key }}" style="--dot:{{ a.hex }}; width:26px; height:26px; border-radius:999px; background:var(--dot); border:none; padding:0; cursor:pointer; box-shadow:0 0 0 1px var(--border-default);"></button>
+                  </sc-for>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ secKeyboard }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:18px; font-weight:600; letter-spacing:-0.01em; margin-bottom:4px;">Keyboard shortcuts</div>
+              <div style="font-size:13px; color:var(--text-secondary); margin-bottom:28px;">Mellon is built to be driven from the keyboard.</div>
+              <div style="border:1px solid var(--border-subtle); border-radius:11px; overflow:hidden;">
+                <sc-for list="{{ shortcuts }}" as="s" hint-placeholder-count="6">
+                  <div style="display:flex; align-items:center; justify-content:space-between; height:46px; padding:0 16px; border-bottom:1px solid var(--border-subtle); background:var(--bg-surface);">
+                    <span style="font-size:13px; color:var(--text-secondary);">{{ s.label }}</span>
+                    <span style="display:flex; gap:5px;">
+                      <sc-for list="{{ s.keys }}" as="k" hint-placeholder-count="2">
+                        <span style="min-width:22px; height:22px; display:flex; align-items:center; justify-content:center; padding:0 6px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--text-secondary); background:var(--bg-elevated); border:1px solid var(--border-default); border-radius:5px;">{{ k }}</span>
+                      </sc-for>
+                    </span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ secEditor }}" hint-placeholder-val="{{ false }}">
+              <div style="font-size:18px; font-weight:600; letter-spacing:-0.01em; margin-bottom:4px;">Editor</div>
+              <div style="font-size:13px; color:var(--text-secondary); margin-bottom:30px;">How text and code read while you write.</div>
+              <div style="display:flex; flex-direction:column; gap:26px; max-width:420px;">
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <div><div style="font-size:13px; font-weight:500;">Interface font</div><div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">Used across the app</div></div>
+                  <div style="height:34px; display:flex; align-items:center; gap:8px; padding:0 12px; border-radius:8px; background:var(--bg-surface); border:1px solid var(--border-default); font-size:13px;">Geist <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted);"><path d="m6 9 6 6 6-6"></path></svg></div>
+                </div>
+                <div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;"><div style="font-size:13px; font-weight:500;">Font size</div><div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-secondary);">{{ editorSizeLabel }}</div></div>
+                  <input type="range" min="12" max="20" step="1" value="{{ editorSize }}" onChange="{{ onSize }}" style="width:100%; accent-color:var(--accent);" />
+                </div>
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <div><div style="font-size:13px; font-weight:500;">Monospace for code</div><div style="font-size:11.5px; color:var(--text-muted); margin-top:2px;">JetBrains Mono in code blocks</div></div>
+                  <div class="swit" data-active="{{ editorMono }}" onClick="{{ toggleMono }}" style="width:38px; height:22px; flex:none; border-radius:999px; background:var(--border-default); position:relative; cursor:pointer;">
+                    <div class="knob" style="position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:999px; background:#fff; box-shadow:0 1px 2px rgba(0,0,0,.3);"></div>
+                  </div>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{ secAbout }}" hint-placeholder-val="{{ false }}">
+              <div style="display:flex; flex-direction:column; align-items:flex-start;">
+                <div style="width:42px; height:42px; border-radius:11px; background:var(--bg-surface); border:1px solid var(--border-default); display:flex; align-items:center; justify-content:center; margin-bottom:18px;"><div style="width:15px; height:15px; border-radius:4px; background:var(--accent);"></div></div>
+                <div style="font-size:18px; font-weight:600; letter-spacing:-0.01em;">Mellon</div>
+                <div style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--text-muted); margin:6px 0 18px;">v0.1.0 · June 2026</div>
+                <div style="font-size:13.5px; color:var(--text-secondary); line-height:1.6; max-width:380px;">A quiet personal workspace for developers. Organize knowledge in folders, iterate on text, markdown, and a visual canvas — calm, focused, out of your way.</div>
+              </div>
+            </sc-if>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1280,&quot;height&quot;:860}}">
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    const md = (blocks) => ({ type: 'md', blocks });
+    this.tree = [
+      { id: 'projects', name: 'Projects', type: 'folder', children: [
+        { id: 'mellon', name: 'Mellon', type: 'folder', children: [
+          { id: 'notes', name: 'notes.md', type: 'md', edited: '2h ago', words: 214, content: md([
+            { k: 'h1', t: 'Mellon — working notes' },
+            { k: 'p', t: 'A personal workspace that gets out of the way. The whole thing is one calm surface: folders on the left, the current file on the right.' },
+            { k: 'h2', t: 'Today' },
+            { k: 'ul', items: ['Lock the token palette (dark-first)', 'Infinite folder nesting in the tree', 'Three file kinds: md, txt, canvas'] },
+            { k: 'p', t: 'Selection state lives in one place, so opening a file is instant and the layout never jumps.' },
+            { k: 'code', t: 'const file = workspace.open("notes.md")\nfile.render({ theme: "dark" })' },
+            { k: 'h2', t: 'Open questions' },
+            { k: 'ul', items: ['Should the canvas share the same breadcrumb?', 'Where do per-file settings live?'] },
+          ]) },
+          { id: 'arch', name: 'architecture.md', type: 'md', edited: 'yesterday', words: 96, content: md([
+            { k: 'h1', t: 'Architecture' },
+            { k: 'p', t: 'One workspace, a tree of nodes, and a single selected node. Everything else is a projection of those three facts.' },
+            { k: 'h2', t: 'Nodes' },
+            { k: 'ul', items: ['Folder — has children, can expand', 'File — md / txt / canvas'] },
+            { k: 'code', t: 'type Node = Folder | File\ntype Selected = Node["id"] | null' },
+          ]) },
+          { id: 'flow', name: 'flow.canvas', type: 'canvas', edited: '3d ago' },
+        ] },
+        { id: 'sidequests', name: 'Side quests', type: 'folder', children: [
+          { id: 'ideas', name: 'ideas.md', type: 'md', edited: '1w ago', words: 64, content: md([
+            { k: 'h1', t: 'Ideas parking lot' },
+            { k: 'p', t: 'Half-formed things worth keeping. No pressure to act on any of them.' },
+            { k: 'ul', items: ['Command palette with fuzzy file search', 'Backlinks between notes', 'A focus mode that hides the sidebar'] },
+          ]) },
+        ] },
+      ] },
+      { id: 'research', name: 'Research', type: 'folder', children: [
+        { id: 'papers', name: 'papers.md', type: 'md', edited: '4d ago', words: 80, content: md([
+          { k: 'h1', t: 'Reading list' },
+          { k: 'p', t: 'Papers and posts to revisit, with a line on why each one matters.' },
+          { k: 'ul', items: ['Local-first software — sync without a server', 'The humane representation of thought', 'Calm technology — designing for attention'] },
+        ]) },
+        { id: 'quotes', name: 'quotes.txt', type: 'txt', edited: '5d ago', content: 'Simplicity is the ultimate sophistication.\n\nThe details are not the details. They make the design.\n\nA tool should be an extension of the hand, not a thing you fight.\n\nGood software, like good prose, is mostly about what you leave out.' },
+      ] },
+      { id: 'journal', name: 'Journal', type: 'folder', children: [
+        { id: 'june', name: '2026-06.md', type: 'md', edited: 'today', words: 58, content: md([
+          { k: 'h1', t: 'June 2026' },
+          { k: 'p', t: 'A quieter month. Spent most of it shaping Mellon and resisting the urge to add features.' },
+          { k: 'ul', items: ['Shipped the folder tree', 'Killed two settings nobody used'] },
+        ]) },
+      ] },
+      { id: 'scratch', name: 'scratch.txt', type: 'txt', edited: '10m ago', content: 'remember to:\n- export the token sheet\n- ask about light mode contrast\n- name the canvas frames\n\n…then take a walk.' },
+      { id: 'moodboard', name: 'moodboard.canvas', type: 'canvas', edited: '2w ago' },
+    ];
+    this.byId = {};
+    const index = (nodes) => nodes.forEach(n => { this.byId[n.id] = n; if (n.children) index(n.children); });
+    index(this.tree);
+    this.state = {
+      theme: 'dark',
+      accent: 'indigo',
+      expanded: { projects: true, mellon: true, research: false, journal: true, sidequests: false },
+      selected: 'notes',
+      paletteOpen: false,
+      paletteQuery: '',
+      paletteIndex: 0,
+      settingsOpen: false,
+      settingsSection: 'appearance',
+      editorMono: true,
+      editorSize: 15,
+    };
+    this._seq = 0;
+  }
+
+  componentDidMount() {
+    this._onKey = (e) => {
+      const meta = e.metaKey || e.ctrlKey;
+      if (meta && (e.key === 'k' || e.key === 'K')) { e.preventDefault(); this.setState(s => ({ paletteOpen: !s.paletteOpen, paletteQuery: '', paletteIndex: 0 })); return; }
+      if (meta && (e.key === ',' )) { e.preventDefault(); this.setState({ settingsOpen: true, paletteOpen: false }); return; }
+      if (meta && (e.key === 'j' || e.key === 'J')) { e.preventDefault(); this.setState(s => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })); return; }
+      if (e.key === 'Escape') {
+        if (this.state.paletteOpen) { e.preventDefault(); this.setState({ paletteOpen: false }); }
+        else if (this.state.settingsOpen) { e.preventDefault(); this.setState({ settingsOpen: false }); }
+        return;
+      }
+      if (!this.state.paletteOpen) return;
+      if (e.key === 'ArrowDown') { e.preventDefault(); this.setState(s => ({ paletteIndex: Math.min((this._visible.length - 1), s.paletteIndex + 1) })); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); this.setState(s => ({ paletteIndex: Math.max(0, s.paletteIndex - 1) })); }
+      else if (e.key === 'Enter') { e.preventDefault(); const it = this._visible[this.state.paletteIndex]; if (it) it.run(); }
+    };
+    window.addEventListener('keydown', this._onKey);
+  }
+
+  componentWillUnmount() { window.removeEventListener('keydown', this._onKey); }
+
+  addNode(type) {
+    const id = type + '-' + (++this._seq);
+    const presets = {
+      md: { name: 'untitled.md', edited: 'just now', words: 0, content: { type: 'md', blocks: [{ k: 'h1', t: 'Untitled' }, { k: 'p', t: 'Start writing…' }] } },
+      txt: { name: 'untitled.txt', edited: 'just now', content: '' },
+      canvas: { name: 'untitled.canvas', edited: 'just now' },
+      folder: { name: 'New folder', children: [] },
+    };
+    const node = Object.assign({ id, type }, presets[type]);
+    this.tree.push(node);
+    this.byId[id] = node;
+    if (type === 'folder') this.setState(s => ({ expanded: { ...s.expanded, [id]: true }, paletteOpen: false }));
+    else this.setState({ selected: id, paletteOpen: false });
+  }
+
+  allFiles() {
+    const out = [];
+    const walk = (nodes, parent) => nodes.forEach(n => {
+      if (n.type === 'folder') walk(n.children || [], n.name);
+      else out.push({ node: n, parent });
+    });
+    walk(this.tree, 'Workspace');
+    return out;
+  }
+
+  iconSvg(type) {
+    const f = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+    if (type === 'md') return '<svg width="15" height="15" viewBox="0 0 24 24" ' + f + '><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v5h5"></path><path d="M8 13h6M8 17h5"></path></svg>';
+    if (type === 'txt') return '<svg width="15" height="15" viewBox="0 0 24 24" ' + f + '><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v5h5"></path><path d="M8 13h2M8 17h2"></path></svg>';
+    return '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 21V9"></path></svg>';
+  }
+
+  flatten() {
+    const out = [];
+    const walk = (nodes, depth) => {
+      nodes.forEach(n => {
+        const isFolder = n.type === 'folder';
+        const open = !!this.state.expanded[n.id];
+        const selected = !isFolder && this.state.selected === n.id;
+        out.push({
+          id: n.id, name: n.name, depth,
+          isFolder, isMd: n.type === 'md', isTxt: n.type === 'txt', isCanvas: n.type === 'canvas',
+          selected,
+          padLeft: (10 + depth * 15) + 'px',
+          chevron: open ? 'rotate(90deg)' : 'rotate(0deg)',
+          iconColor: selected ? 'var(--accent)' : (isFolder ? 'var(--text-secondary)' : 'var(--text-muted)'),
+          nameColor: (selected || isFolder) ? 'var(--text-primary)' : 'var(--text-secondary)',
+          nameWeight: (selected || isFolder) ? '500' : '400',
+          onClick: () => {
+            if (isFolder) this.setState(s => ({ expanded: { ...s.expanded, [n.id]: !s.expanded[n.id] } }));
+            else this.setState({ selected: n.id });
+          },
+        });
+        if (isFolder && open && n.children) walk(n.children, depth + 1);
+      });
+    };
+    walk(this.tree, 0);
+    return out;
+  }
+
+  breadcrumbFor(id) {
+    const path = [];
+    const find = (nodes, trail) => {
+      for (const n of nodes) {
+        const t = [...trail, n.name];
+        if (n.id === id) { path.push(...t); return true; }
+        if (n.children && find(n.children, t)) return true;
+      }
+      return false;
+    };
+    find(this.tree, []);
+    return path;
+  }
+
+  renderVals() {
+    const sel = this.byId[this.state.selected];
+    const recentIds = ['scratch', 'june', 'notes'];
+
+    // ---- command palette ----
+    const tflags = (t) => ({ isMd: t === 'md', isTxt: t === 'txt', isCanvas: t === 'canvas', isFolder: t === 'folder' });
+    const q = this.state.paletteQuery.trim().toLowerCase();
+    const createItems = [
+      { label: 'New note', icon: 'plus', run: () => this.addNode('md') },
+      { label: 'New canvas', icon: 'plus', run: () => this.addNode('canvas') },
+      { label: 'New folder', icon: 'plus', run: () => this.addNode('folder') },
+    ];
+    const fileItems = this.allFiles().map(({ node, parent }) => Object.assign({ label: node.name, hint: parent, run: () => this.setState({ selected: node.id, paletteOpen: false }) }, tflags(node.type)));
+    const actionItems = [
+      { label: 'Open settings', icon: 'settings', run: () => this.setState({ settingsOpen: true, paletteOpen: false }) },
+      { label: this.state.theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme', icon: 'theme', run: () => this.setState(s => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })) },
+    ];
+    let groups;
+    if (q) {
+      const m = (s) => s.toLowerCase().includes(q);
+      groups = [
+        { name: 'Go to', items: fileItems.filter(i => m(i.label)) },
+        { name: 'Create', items: createItems.filter(i => m(i.label)) },
+        { name: 'Actions', items: actionItems.filter(i => m(i.label)) },
+      ].filter(g => g.items.length);
+    } else {
+      const recentItems = recentIds.map(id => { const n = this.byId[id]; return Object.assign({ label: n.name, hint: n.edited, run: () => this.setState({ selected: id, paletteOpen: false }) }, tflags(n.type)); });
+      groups = [
+        { name: 'Recent', items: recentItems },
+        { name: 'Create', items: createItems },
+        { name: 'Actions', items: actionItems },
+      ];
+    }
+    const flat = [];
+    groups.forEach(g => g.items.forEach(it => flat.push(it)));
+    this._visible = flat;
+    const idx = Math.min(this.state.paletteIndex, Math.max(0, flat.length - 1));
+    let counter = 0;
+    const paletteGroups = groups.map(g => ({
+      name: g.name,
+      items: g.items.map(it => {
+        const i = counter++;
+        return Object.assign({}, it, {
+          active: i === idx,
+          isPlus: it.icon === 'plus', isSettings: it.icon === 'settings', isTheme: it.icon === 'theme',
+          onClick: it.run, onEnter: () => this.setState({ paletteIndex: i }),
+        });
+      }),
+    }));
+
+    // ---- accent palette ----
+    const accentDefs = [['indigo', '#6571e3'], ['blue', '#5b82e6'], ['cyan', '#3aa6c9'], ['teal', '#1fb39c'], ['green', '#43a86d'], ['amber', '#c1973f'], ['orange', '#cf7a52'], ['rose', '#cf6a84'], ['violet', '#9b6cf0'], ['slate', '#8590a8']];
+    const accents = accentDefs.map(([key, hex]) => ({ key, hex, active: this.state.accent === key, onClick: () => this.setState({ accent: key }) }));
+
+    // ---- settings ----
+    const ssection = this.state.settingsSection;
+    const settingsNav = [['account', 'Account'], ['appearance', 'Appearance'], ['keyboard', 'Keyboard'], ['editor', 'Editor'], ['about', 'About']]
+      .map(([key, label]) => ({ key, label, active: ssection === key, onClick: () => this.setState({ settingsSection: key }) }));
+    const shortcuts = [
+      { keys: ['⌘', 'K'], label: 'Open command palette' },
+      { keys: ['⌘', ','], label: 'Open settings' },
+      { keys: ['⌘', 'J'], label: 'Toggle theme' },
+      { keys: ['⌘', 'N'], label: 'New note' },
+      { keys: ['⌘', '⇧', 'N'], label: 'New folder' },
+      { keys: ['⌘', 'B'], label: 'Toggle sidebar' },
+      { keys: ['Esc'], label: 'Close palette / settings' },
+    ];
+
+    return {
+      theme: this.state.theme,
+      isDark: this.state.theme === 'dark',
+      isLight: this.state.theme === 'light',
+      toggleTheme: () => this.setState(s => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
+      goHome: () => this.setState({ selected: null }),
+      rows: this.flatten(),
+      hasSelection: !!sel,
+      isEmpty: !sel,
+      recent: recentIds.map(id => {
+        const n = this.byId[id];
+        return { name: n.name, when: n.edited, isMd: n.type === 'md', isTxt: n.type === 'txt', isCanvas: n.type === 'canvas', onClick: () => this.setState({ selected: id }) };
+      }),
+      sel,
+      selName: sel ? sel.name : '',
+      selBreadcrumb: sel ? this.breadcrumbFor(sel.id).map((nm, i, arr) => ({ name: nm, color: i === arr.length - 1 ? 'var(--text-primary)' : 'var(--text-muted)', weight: i === arr.length - 1 ? '500' : '400', notLast: i !== arr.length - 1 })) : [],
+      selMeta: sel ? (sel.words ? sel.words + ' words · edited ' + sel.edited : 'edited ' + sel.edited) : '',
+      selIsMd: !!sel && sel.type === 'md',
+      selIsTxt: !!sel && sel.type === 'txt',
+      selIsCanvas: !!sel && sel.type === 'canvas',
+      selText: sel && sel.type === 'txt' ? sel.content : '',
+      selBlocks: (sel && sel.type === 'md' && sel.content) ? sel.content.blocks.map(b => ({
+        isH1: b.k === 'h1', isH2: b.k === 'h2', isP: b.k === 'p', isCode: b.k === 'code', isUl: b.k === 'ul',
+        text: b.t || '', items: b.items || [],
+      })) : [],
+
+      // command palette
+      accent: this.state.accent,
+      paletteOpen: this.state.paletteOpen,
+      paletteQuery: this.state.paletteQuery,
+      paletteGroups,
+      paletteEmpty: flat.length === 0,
+      onPaletteInput: (e) => this.setState({ paletteQuery: e.target.value, paletteIndex: 0 }),
+      openPalette: () => this.setState({ paletteOpen: true, paletteQuery: '', paletteIndex: 0 }),
+      closePalette: () => this.setState({ paletteOpen: false }),
+      stop: (e) => e.stopPropagation(),
+
+      // settings
+      settingsOpen: this.state.settingsOpen,
+      openSettings: () => this.setState({ settingsOpen: true }),
+      closeSettings: () => this.setState({ settingsOpen: false }),
+      settingsNav,
+      secAccount: ssection === 'account',
+      secAppearance: ssection === 'appearance',
+      secKeyboard: ssection === 'keyboard',
+      secEditor: ssection === 'editor',
+      secAbout: ssection === 'about',
+      accents,
+      shortcuts,
+      themeDarkActive: this.state.theme === 'dark',
+      themeLightActive: this.state.theme === 'light',
+      editorMono: this.state.editorMono,
+      toggleMono: () => this.setState(s => ({ editorMono: !s.editorMono })),
+      editorSize: this.state.editorSize,
+      editorSizeLabel: this.state.editorSize + 'px',
+      onSize: (e) => this.setState({ editorSize: +e.target.value }),
+    };
+  }
+}
+</script>
+</body>
+</html>
