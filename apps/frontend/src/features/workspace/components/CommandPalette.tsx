@@ -1,0 +1,192 @@
+import { useEffect, useRef } from 'react';
+
+import { recentIds } from '../data/tree';
+import { allFiles, indexById } from '../lib';
+import { useWorkspace } from '../store';
+import type { FileKind, FileNode, NodeKind } from '../types';
+import { PlusIcon, SearchIcon, SettingsIcon, SunIcon } from './icons';
+import { FileTypeIcon, Kbd } from './primitives';
+
+type PaletteIcon = 'plus' | 'settings' | 'theme' | NodeKind;
+type PaletteItem = { label: string; hint?: string; icon: PaletteIcon; run: () => void };
+type PaletteGroup = { name: string; items: PaletteItem[] };
+
+function ItemIcon({ icon }: { icon: PaletteIcon }) {
+  if (icon === 'plus') return <PlusIcon size={15} />;
+  if (icon === 'settings') return <SettingsIcon size={15} />;
+  if (icon === 'theme') return <SunIcon size={15} />;
+  return <FileTypeIcon type={icon} />;
+}
+
+export function CommandPalette() {
+  const open = useWorkspace((s) => s.paletteOpen);
+  const query = useWorkspace((s) => s.paletteQuery);
+  const index = useWorkspace((s) => s.paletteIndex);
+  const tree = useWorkspace((s) => s.tree);
+  const theme = useWorkspace((s) => s.theme);
+  const setQuery = useWorkspace((s) => s.setPaletteQuery);
+  const setIndex = useWorkspace((s) => s.setPaletteIndex);
+  const close = useWorkspace((s) => s.closePalette);
+  const select = useWorkspace((s) => s.select);
+  const createNode = useWorkspace((s) => s.createNode);
+  const openSettings = useWorkspace((s) => s.openSettings);
+  const toggleTheme = useWorkspace((s) => s.toggleTheme);
+
+  const create: PaletteItem[] = (
+    [
+      ['New note', 'md'],
+      ['New canvas', 'canvas'],
+      ['New folder', 'folder'],
+    ] as [string, FileKind | 'folder'][]
+  ).map(([label, kind]) => ({ label, icon: 'plus', run: () => createNode(kind) }));
+
+  const files: PaletteItem[] = allFiles(tree).map(({ node, parent }) => ({
+    label: node.name,
+    hint: parent,
+    icon: node.type,
+    run: () => {
+      select(node.id);
+      close();
+    },
+  }));
+
+  const actions: PaletteItem[] = [
+    { label: 'Open settings', icon: 'settings', run: openSettings },
+    {
+      label: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+      icon: 'theme',
+      run: toggleTheme,
+    },
+  ];
+
+  const q = query.trim().toLowerCase();
+  let groups: PaletteGroup[];
+  if (q) {
+    const match = (s: string) => s.toLowerCase().includes(q);
+    groups = [
+      { name: 'Go to', items: files.filter((i) => match(i.label)) },
+      { name: 'Create', items: create.filter((i) => match(i.label)) },
+      { name: 'Actions', items: actions.filter((i) => match(i.label)) },
+    ].filter((g) => g.items.length > 0);
+  } else {
+    const byId = indexById(tree);
+    const recent: PaletteItem[] = recentIds
+      .map((id) => byId[id])
+      .filter((n): n is FileNode => !!n && n.type !== 'folder')
+      .map((n) => ({
+        label: n.name,
+        hint: n.edited,
+        icon: n.type,
+        run: () => {
+          select(n.id);
+          close();
+        },
+      }));
+    groups = [
+      { name: 'Recent', items: recent },
+      { name: 'Create', items: create },
+      { name: 'Actions', items: actions },
+    ];
+  }
+
+  const flat = groups.flatMap((g) => g.items);
+  const activeIndex = Math.min(index, Math.max(0, flat.length - 1));
+
+  // Keep current list/index reachable from the keydown handler without rebinding.
+  const navRef = useRef({ flat, activeIndex });
+  navRef.current = { flat, activeIndex };
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      const { flat, activeIndex } = navRef.current;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setIndex(Math.min(flat.length - 1, activeIndex + 1));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setIndex(Math.max(0, activeIndex - 1));
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        flat[activeIndex]?.run();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open, setIndex]);
+
+  if (!open) return null;
+
+  let counter = 0;
+  return (
+    <div
+      onClick={close}
+      className="fixed inset-0 z-50 flex items-start justify-center bg-[rgba(0,0,0,0.46)] pt-[13vh] backdrop-blur-[3px]"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-[564px] max-w-[92vw] overflow-hidden rounded-[13px] border border-border-default bg-bg-overlay shadow-[var(--shadow-md)]"
+      >
+        <div className="flex items-center gap-[11px] border-b border-border-subtle px-4 py-[14px]">
+          <SearchIcon size={17} className="flex-none text-text-muted" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            autoFocus
+            placeholder="Search files or type a command…"
+            className="min-w-0 flex-1 border-none bg-transparent text-[14.5px] text-text-primary outline-none placeholder:text-text-muted"
+          />
+        </div>
+
+        <div className="max-h-[336px] overflow-y-auto p-[6px]">
+          {groups.map((group) => (
+            <div key={group.name}>
+              <div className="px-[10px] pb-[5px] pt-[9px] font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-text-muted">
+                {group.name}
+              </div>
+              {group.items.map((item) => {
+                const i = counter++;
+                const active = i === activeIndex;
+                return (
+                  <div
+                    key={i}
+                    onClick={item.run}
+                    onMouseEnter={() => setIndex(i)}
+                    className={`flex h-[38px] cursor-pointer items-center gap-[11px] rounded-lg px-[11px] ${
+                      active ? 'bg-bg-elevated' : ''
+                    }`}
+                  >
+                    <span className="flex h-4 w-4 flex-none items-center justify-center text-text-muted">
+                      <ItemIcon icon={item.icon} />
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-[13.5px] text-text-primary">
+                      {item.label}
+                    </span>
+                    {item.hint && (
+                      <span className="flex-none text-[11.5px] text-text-muted">{item.hint}</span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          ))}
+          {flat.length === 0 && (
+            <div className="p-7 text-center text-[13px] text-text-muted">No matches</div>
+          )}
+        </div>
+
+        <div className="flex items-center gap-4 border-t border-border-subtle px-[14px] py-[9px] text-[11px] text-text-muted">
+          <span className="flex items-center gap-[6px]">
+            <Kbd>↑↓</Kbd> navigate
+          </span>
+          <span className="flex items-center gap-[6px]">
+            <Kbd>↵</Kbd> select
+          </span>
+          <span className="flex items-center gap-[6px]">
+            <Kbd>esc</Kbd> close
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}

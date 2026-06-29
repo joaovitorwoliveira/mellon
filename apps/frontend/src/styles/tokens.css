@@ -1,9 +1,93 @@
 /*
- * Mellon design tokens — placeholder.
- * Populated from the Claude Design system export. Dark-first.
- * Components must consume these via var(--token), never hardcoded values.
- * See docs/design.md.
+ * Mellon design tokens — imported from the Claude Design system.
+ * Source of truth: semantic CSS custom properties. Dark-first.
+ * The theme is a swap of one map ([data-theme]); the accent is a single
+ * variable swap ([data-accent]). Tailwind maps onto these in index.css, so
+ * components consume tokens (never hardcoded hex). See docs/design.md.
  */
+
+:root,
+[data-theme='dark'] {
+  --bg-base: #0a0b0d;
+  --bg-surface: #0f1113;
+  --bg-elevated: #16181c;
+  --bg-overlay: #1b1e23;
+
+  --border-subtle: #1c1f24;
+  --border-default: #282c33;
+
+  --text-primary: #e7e8ea;
+  --text-secondary: #9b9fa6;
+  --text-muted: #62666d;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 28px rgba(0, 0, 0, 0.36);
+
+  /* accent-subtle/border derive from --accent so the accent swap cascades */
+  --accent-fg: #ffffff;
+  --accent-subtle: color-mix(in srgb, var(--accent) 14%, transparent);
+  --accent-border: color-mix(in srgb, var(--accent) 42%, transparent);
+
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  --bg-base: #ffffff;
+  --bg-surface: #fafafa;
+  --bg-elevated: #f3f3f4;
+  --bg-overlay: #ffffff;
+
+  --border-subtle: #ededee;
+  --border-default: #e2e2e4;
+
+  --text-primary: #18191b;
+  --text-secondary: #5c5f66;
+  --text-muted: #8c9097;
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 1px 2px rgba(0, 0, 0, 0.06), 0 10px 30px rgba(15, 18, 25, 0.1);
+
+  --accent-subtle: color-mix(in srgb, var(--accent) 11%, transparent);
+  --accent-border: color-mix(in srgb, var(--accent) 40%, transparent);
+
+  color-scheme: light;
+}
+
+/* Accent — one signal color, used for selection + primary actions.
+ * amber overrides --accent-fg (dark glyph on light accent). */
+[data-accent='indigo'] {
+  --accent: #6571e3;
+}
+[data-accent='blue'] {
+  --accent: #5b82e6;
+}
+[data-accent='cyan'] {
+  --accent: #3aa6c9;
+}
+[data-accent='teal'] {
+  --accent: #1fb39c;
+}
+[data-accent='green'] {
+  --accent: #43a86d;
+}
+[data-accent='amber'] {
+  --accent: #c1973f;
+  --accent-fg: #1a1405;
+}
+[data-accent='orange'] {
+  --accent: #cf7a52;
+}
+[data-accent='rose'] {
+  --accent: #cf6a84;
+}
+[data-accent='violet'] {
+  --accent: #9b6cf0;
+}
+[data-accent='slate'] {
+  --accent: #8590a8;
+}
+
+/* Default accent when none is set on the root. */
 :root {
-  /* color, spacing, radius, typography, motion tokens land here */
+  --accent: #6571e3;
 }
