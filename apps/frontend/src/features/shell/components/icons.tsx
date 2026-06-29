@@ -154,3 +154,10 @@ export const ToolFrameIcon = (p: IconProps) => (
     <path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2" />
   </Icon>
 );
+
+export const BellIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+    <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+  </Icon>
+);

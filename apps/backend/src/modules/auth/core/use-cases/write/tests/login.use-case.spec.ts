@@ -7,6 +7,8 @@ const userRow: User = {
   id: 'user-1',
   email: 'a@b.com',
   passwordHash: 'hashed',
+  role: 'USER',
+  plan: 'FREE',
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-02T00:00:00.000Z'),
 };

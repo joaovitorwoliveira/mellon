@@ -8,7 +8,8 @@ const created: File = {
   name: 'note.txt',
   type: 'TEXT',
   folderId: null,
-  ownerId: 'owner-1',
+  workspaceId: 'workspace-1',
+  createdById: 'user-1',
   content: { text: '' },
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -31,12 +32,13 @@ describe('createFileUseCase', () => {
 
     await createFileUseCase(
       { repository: { create }, getFolder },
-      { ownerId: 'owner-1', name: 'note.txt', type: 'TEXT' },
+      { workspaceId: 'workspace-1', createdById: 'user-1', name: 'note.txt', type: 'TEXT' },
     );
 
     expect(getFolder).not.toHaveBeenCalled();
     expect(create).toHaveBeenCalledWith({
-      ownerId: 'owner-1',
+      workspaceId: 'workspace-1',
+      createdById: 'user-1',
       name: 'note.txt',
       type: 'TEXT',
       folderId: null,
@@ -53,14 +55,15 @@ describe('createFileUseCase', () => {
     await createFileUseCase(
       { repository: { create }, getFolder },
       {
-        ownerId: 'owner-1',
+        workspaceId: 'workspace-1',
+        createdById: 'user-1',
         name: 'note.txt',
         type: 'MARKDOWN',
         folderId: 'folder-1',
       },
     );
 
-    expect(getFolder).toHaveBeenCalledWith('owner-1', 'folder-1');
+    expect(getFolder).toHaveBeenCalledWith('workspace-1', 'folder-1');
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
         folderId: 'folder-1',
@@ -75,7 +78,8 @@ describe('createFileUseCase', () => {
     await createFileUseCase(
       { repository: { create }, getFolder: jest.fn() },
       {
-        ownerId: 'owner-1',
+        workspaceId: 'workspace-1',
+        createdById: 'user-1',
         name: 'note.txt',
         type: 'TEXT',
         content: { text: 'seeded' },
@@ -96,7 +100,7 @@ describe('createFileUseCase', () => {
     await expect(
       createFileUseCase(
         { repository: { create }, getFolder },
-        { ownerId: 'owner-1', name: 'x', type: 'TEXT', folderId: 'gone' },
+        { workspaceId: 'workspace-1', createdById: 'user-1', name: 'x', type: 'TEXT', folderId: 'gone' },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(create).not.toHaveBeenCalled();

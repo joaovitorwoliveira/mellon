@@ -6,7 +6,8 @@ const row = (id: string, parentId: string | null): Folder => ({
   id,
   name: id,
   parentId,
-  ownerId: 'owner-1',
+  workspaceId: 'workspace-1',
+  createdById: 'user-1',
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -25,10 +26,10 @@ describe('getFolderBreadcrumbUseCase', () => {
 
     const chain = await getFolderBreadcrumbUseCase(
       { repository: { findById, findBreadcrumb } },
-      { ownerId: 'owner-1', id: 'leaf' },
+      { workspaceId: 'workspace-1', id: 'leaf' },
     );
 
-    expect(findBreadcrumb).toHaveBeenCalledWith('owner-1', 'leaf');
+    expect(findBreadcrumb).toHaveBeenCalledWith('workspace-1', 'leaf');
     expect(chain.map((f) => f.id)).toEqual(['root', 'mid', 'leaf']);
   });
 
@@ -41,7 +42,7 @@ describe('getFolderBreadcrumbUseCase', () => {
             findBreadcrumb: jest.fn(),
           },
         },
-        { ownerId: 'owner-1', id: 'gone' },
+        { workspaceId: 'workspace-1', id: 'gone' },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
   });

@@ -6,7 +6,8 @@ const folder: Folder = {
   id: 'folder-1',
   name: 'Docs',
   parentId: null,
-  ownerId: 'owner-1',
+  workspaceId: 'workspace-1',
+  createdById: 'user-1',
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -19,7 +20,7 @@ describe('deleteFolderUseCase', () => {
 
     await deleteFolderUseCase(
       { repository: { findById, delete: del } },
-      { ownerId: 'owner-1', id: 'folder-1' },
+      { workspaceId: 'workspace-1', id: 'folder-1' },
     );
 
     expect(del).toHaveBeenCalledWith('folder-1');
@@ -36,7 +37,7 @@ describe('deleteFolderUseCase', () => {
             delete: del,
           },
         },
-        { ownerId: 'owner-1', id: 'gone' },
+        { workspaceId: 'workspace-1', id: 'gone' },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(del).not.toHaveBeenCalled();

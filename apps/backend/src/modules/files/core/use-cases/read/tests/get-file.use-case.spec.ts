@@ -7,7 +7,8 @@ const file: File = {
   name: 'note.txt',
   type: 'TEXT',
   folderId: null,
-  ownerId: 'owner-1',
+  workspaceId: 'workspace-1',
+  createdById: 'user-1',
   content: { text: 'hello' },
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -20,10 +21,10 @@ describe('getFileUseCase', () => {
 
     const result = await getFileUseCase(
       { repository: { findById } },
-      { ownerId: 'owner-1', id: 'file-1' },
+      { workspaceId: 'workspace-1', id: 'file-1' },
     );
 
-    expect(findById).toHaveBeenCalledWith('owner-1', 'file-1');
+    expect(findById).toHaveBeenCalledWith('workspace-1', 'file-1');
     expect(result.content).toEqual({ text: 'hello' });
   });
 
@@ -31,7 +32,7 @@ describe('getFileUseCase', () => {
     await expect(
       getFileUseCase(
         { repository: { findById: jest.fn().mockResolvedValue(null) } },
-        { ownerId: 'owner-1', id: 'gone' },
+        { workspaceId: 'workspace-1', id: 'gone' },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
   });

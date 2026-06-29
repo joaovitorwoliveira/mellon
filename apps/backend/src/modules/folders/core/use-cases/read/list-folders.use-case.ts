@@ -3,13 +3,13 @@ import type { FolderRepositoryContract } from '../../../types';
 import { toFolderDto } from '../../helpers/to-folder-dto.helper';
 
 export type ListFoldersDeps = {
-  repository: Pick<FolderRepositoryContract, 'findManyByOwner'>;
+  repository: Pick<FolderRepositoryContract, 'findManyByWorkspace'>;
 };
 
 export async function listFoldersUseCase(
   deps: ListFoldersDeps,
-  ownerId: string,
+  workspaceId: string,
 ): Promise<FolderDto[]> {
-  const folders = await deps.repository.findManyByOwner(ownerId);
+  const folders = await deps.repository.findManyByWorkspace(workspaceId);
   return folders.map(toFolderDto);
 }

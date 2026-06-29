@@ -1,0 +1,89 @@
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  ParseUUIDPipe,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
+import type { WorkspaceDto, WorkspaceMemberDto } from '@mellon/shared';
+import { CurrentUser } from '../auth/current-user.decorator';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import type { AuthenticatedUser } from '../auth/types';
+import { CurrentWorkspace } from './decorators/current-workspace.decorator';
+import { RequireOwnerGuard } from './guards/require-owner.guard';
+import { WorkspaceMemberGuard } from './guards/workspace-member.guard';
+import type { WorkspaceContext } from './types';
+import { CreateWorkspaceDto } from './dtos/create-workspace.dto';
+import { UpdateWorkspaceDto } from './dtos/update-workspace.dto';
+import { WorkspacesService } from './workspaces.service';
+
+@Controller('workspaces')
+export class WorkspacesController {
+  constructor(private readonly workspacesService: WorkspacesService) {}
+
+  @Post()
+  @UseGuards(JwtAuthGuard)
+  create(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: CreateWorkspaceDto,
+  ): Promise<WorkspaceDto> {
+    return this.workspacesService.create(user.userId, dto);
+  }
+
+  @Get()
+  @UseGuards(JwtAuthGuard)
+  list(@CurrentUser() user: AuthenticatedUser): Promise<WorkspaceDto[]> {
+    return this.workspacesService.list(user.userId);
+  }
+
+  @Get(':id')
+  @UseGuards(JwtAuthGuard, WorkspaceMemberGuard)
+  get(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<WorkspaceDto> {
+    return this.workspacesService.get(id, user.userId);
+  }
+
+  @Patch(':id')
+  @UseGuards(JwtAuthGuard, WorkspaceMemberGuard, RequireOwnerGuard)
+  update(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: UpdateWorkspaceDto,
+  ): Promise<WorkspaceDto> {
+    return this.workspacesService.update(id, user.userId, dto);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(JwtAuthGuard, WorkspaceMemberGuard, RequireOwnerGuard)
+  remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
+    return this.workspacesService.remove(id);
+  }
+
+  @Get(':id/members')
+  @UseGuards(JwtAuthGuard, WorkspaceMemberGuard)
+  listMembers(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+  ): Promise<WorkspaceMemberDto[]> {
+    return this.workspacesService.listMembers(workspace.workspaceId);
+  }
+
+  @Delete(':id/members/:userId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(JwtAuthGuard, WorkspaceMemberGuard, RequireOwnerGuard)
+  removeMember(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('userId', ParseUUIDPipe) userId: string,
+  ): Promise<void> {
+    return this.workspacesService.removeMember(workspace.workspaceId, userId);
+  }
+
+}

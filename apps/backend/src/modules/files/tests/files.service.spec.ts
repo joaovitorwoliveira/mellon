@@ -9,7 +9,8 @@ const file: File = {
   name: 'note.txt',
   type: 'TEXT',
   folderId: null,
-  ownerId: 'owner-1',
+  workspaceId: 'workspace-1',
+  createdById: 'user-1',
   content: { text: '' },
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -28,7 +29,7 @@ describe('FilesService', () => {
     const create = jest.fn().mockResolvedValue(file);
     const service = makeService({ create });
 
-    const result = await service.create('owner-1', {
+    const result = await service.create('workspace-1', 'user-1', {
       name: 'note.txt',
       type: 'TEXT',
     });
@@ -47,7 +48,7 @@ describe('FilesService', () => {
     const service = makeService({ create }, { getFolder });
 
     await expect(
-      service.create('owner-1', {
+      service.create('workspace-1', 'user-1', {
         name: 'x',
         type: 'TEXT',
         folderId: 'gone',
@@ -61,7 +62,7 @@ describe('FilesService', () => {
       findById: jest.fn().mockResolvedValue(null),
     });
 
-    await expect(service.getFile('owner-1', 'gone')).rejects.toBeInstanceOf(
+    await expect(service.getFile('workspace-1', 'gone')).rejects.toBeInstanceOf(
       NotFoundException,
     );
   });

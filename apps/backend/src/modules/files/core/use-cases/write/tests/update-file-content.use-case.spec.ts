@@ -7,7 +7,8 @@ const file: File = {
   name: 'note.txt',
   type: 'TEXT',
   folderId: null,
-  ownerId: 'owner-1',
+  workspaceId: 'workspace-1',
+  createdById: 'user-1',
   content: { text: 'old' },
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -23,7 +24,7 @@ describe('updateFileContentUseCase', () => {
 
     const result = await updateFileContentUseCase(
       { repository: { findById, updateContent } },
-      { ownerId: 'owner-1', id: 'file-1', content: { text: 'new' } },
+      { workspaceId: 'workspace-1', id: 'file-1', content: { text: 'new' } },
     );
 
     expect(updateContent).toHaveBeenCalledWith('file-1', { text: 'new' });
@@ -41,7 +42,7 @@ describe('updateFileContentUseCase', () => {
             updateContent,
           },
         },
-        { ownerId: 'owner-1', id: 'gone', content: { text: 'x' } },
+        { workspaceId: 'workspace-1', id: 'gone', content: { text: 'x' } },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(updateContent).not.toHaveBeenCalled();

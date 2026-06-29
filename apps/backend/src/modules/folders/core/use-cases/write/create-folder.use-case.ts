@@ -7,7 +7,10 @@ export type CreateFolderDeps = {
   repository: Pick<FolderRepositoryContract, 'findById' | 'create'>;
 };
 
-export type CreateFolderInput = { ownerId: string } & CreateFolderRequest;
+export type CreateFolderInput = {
+  workspaceId: string;
+  createdById: string;
+} & CreateFolderRequest;
 
 export async function createFolderUseCase(
   deps: CreateFolderDeps,
@@ -15,13 +18,14 @@ export async function createFolderUseCase(
 ): Promise<FolderDto> {
   const parentId = input.parentId ?? null;
   if (parentId) {
-    const parent = await deps.repository.findById(input.ownerId, parentId);
+    const parent = await deps.repository.findById(input.workspaceId, parentId);
     if (!parent) {
       throw new NotFoundException('Parent folder not found');
     }
   }
   const folder = await deps.repository.create({
-    ownerId: input.ownerId,
+    workspaceId: input.workspaceId,
+    createdById: input.createdById,
     name: input.name,
     parentId,
   });

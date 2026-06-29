@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, useState } from 'react';
+import { useState, type FormEvent, type ReactNode } from 'react';
 
 import type { Credentials } from '../types/auth.types';
 
@@ -39,7 +39,7 @@ export function AuthForm({
 
         <form
           onSubmit={handleSubmit}
-          className="rounded-[12px] border border-border-subtle bg-bg-surface p-5 shadow-[var(--shadow-md)]"
+          className="rounded-[12px] border border-border-subtle bg-bg-surface p-5 shadow-(--shadow-md)"
         >
           <Field
             label="Email"

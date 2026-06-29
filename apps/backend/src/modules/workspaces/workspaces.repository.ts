@@ -1,0 +1,74 @@
+import { Injectable } from '@nestjs/common';
+import type {
+  Invitation,
+  Workspace,
+  WorkspaceMember,
+} from '@prisma/client';
+import { PrismaService } from '../../prisma/prisma.service';
+import type { WorkspaceRepositoryContract } from './types';
+
+type MemberWithUser = WorkspaceMember & {
+  user: { id: string; email: string };
+};
+
+@Injectable()
+export class WorkspacesRepository implements WorkspaceRepositoryContract {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async createWithOwner(input: {
+    name: string;
+    ownerId: string;
+  }): Promise<Workspace> {
+    return this.prisma.$transaction(async (tx) => {
+      const workspace = await tx.workspace.create({
+        data: { name: input.name, ownerId: input.ownerId },
+      });
+      await tx.workspaceMember.create({
+        data: { workspaceId: workspace.id, userId: input.ownerId },
+      });
+      return workspace;
+    });
+  }
+
+  findById(id: string): Promise<Workspace | null> {
+    return this.prisma.workspace.findUnique({ where: { id } });
+  }
+
+  findAllByUserId(userId: string): Promise<Workspace[]> {
+    return this.prisma.workspace.findMany({
+      where: { members: { some: { userId } } },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
+  update(id: string, data: { name: string }): Promise<Workspace> {
+    return this.prisma.workspace.update({ where: { id }, data });
+  }
+
+  async delete(id: string): Promise<void> {
+    await this.prisma.workspace.delete({ where: { id } });
+  }
+
+  findMembers(workspaceId: string): Promise<MemberWithUser[]> {
+    return this.prisma.workspaceMember.findMany({
+      where: { workspaceId },
+      include: { user: { select: { id: true, email: true } } },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
+  async removeMember(workspaceId: string, userId: string): Promise<void> {
+    await this.prisma.workspaceMember.delete({
+      where: { workspaceId_userId: { workspaceId, userId } },
+    });
+  }
+
+  findPendingInvitationByEmail(
+    workspaceId: string,
+    email: string,
+  ): Promise<Invitation | null> {
+    return this.prisma.invitation.findFirst({
+      where: { workspaceId, email, status: 'PENDING' },
+    });
+  }
+}

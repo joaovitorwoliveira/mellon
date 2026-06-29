@@ -8,7 +8,7 @@ export type UpdateFileDeps = {
 };
 
 export type UpdateFileInput = {
-  ownerId: string;
+  workspaceId: string;
   id: string;
 } & UpdateFileRequest;
 
@@ -16,7 +16,7 @@ export async function updateFileUseCase(
   deps: UpdateFileDeps,
   input: UpdateFileInput,
 ): Promise<FileWithContentDto> {
-  const file = await deps.repository.findById(input.ownerId, input.id);
+  const file = await deps.repository.findById(input.workspaceId, input.id);
   if (!file) {
     throw new NotFoundException('File not found');
   }

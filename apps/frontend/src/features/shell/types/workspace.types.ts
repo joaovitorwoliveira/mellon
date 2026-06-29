@@ -46,4 +46,10 @@ export type AccentKey =
   | 'violet'
   | 'slate';
 
-export type SettingsSection = 'account' | 'appearance' | 'keyboard' | 'editor' | 'about';
+export type SettingsSection =
+  | 'account'
+  | 'appearance'
+  | 'keyboard'
+  | 'editor'
+  | 'about'
+  | 'members';

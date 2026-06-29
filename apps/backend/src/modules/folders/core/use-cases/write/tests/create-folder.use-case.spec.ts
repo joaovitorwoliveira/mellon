@@ -6,7 +6,8 @@ const created: Folder = {
   id: 'folder-1',
   name: 'Docs',
   parentId: null,
-  ownerId: 'owner-1',
+  workspaceId: 'workspace-1',
+  createdById: 'user-1',
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -19,12 +20,13 @@ describe('createFolderUseCase', () => {
 
     const result = await createFolderUseCase(
       { repository: { findById, create } },
-      { ownerId: 'owner-1', name: 'Docs' },
+      { workspaceId: 'workspace-1', createdById: 'user-1', name: 'Docs' },
     );
 
     expect(findById).not.toHaveBeenCalled();
     expect(create).toHaveBeenCalledWith({
-      ownerId: 'owner-1',
+      workspaceId: 'workspace-1',
+      createdById: 'user-1',
       name: 'Docs',
       parentId: null,
     });
@@ -39,12 +41,13 @@ describe('createFolderUseCase', () => {
 
     await createFolderUseCase(
       { repository: { findById, create } },
-      { ownerId: 'owner-1', name: 'Sub', parentId: 'parent' },
+      { workspaceId: 'workspace-1', createdById: 'user-1', name: 'Sub', parentId: 'parent' },
     );
 
-    expect(findById).toHaveBeenCalledWith('owner-1', 'parent');
+    expect(findById).toHaveBeenCalledWith('workspace-1', 'parent');
     expect(create).toHaveBeenCalledWith({
-      ownerId: 'owner-1',
+      workspaceId: 'workspace-1',
+      createdById: 'user-1',
       name: 'Sub',
       parentId: 'parent',
     });
@@ -58,7 +61,7 @@ describe('createFolderUseCase', () => {
         {
           repository: { findById: jest.fn().mockResolvedValue(null), create },
         },
-        { ownerId: 'owner-1', name: 'Sub', parentId: 'gone' },
+        { workspaceId: 'workspace-1', createdById: 'user-1', name: 'Sub', parentId: 'gone' },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(create).not.toHaveBeenCalled();

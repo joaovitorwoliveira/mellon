@@ -7,7 +7,8 @@ const file: File = {
   name: 'note.txt',
   type: 'TEXT',
   folderId: null,
-  ownerId: 'owner-1',
+  workspaceId: 'workspace-1',
+  createdById: 'user-1',
   content: { text: '' },
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -23,7 +24,7 @@ describe('updateFileUseCase', () => {
 
     const result = await updateFileUseCase(
       { repository: { findById, update } },
-      { ownerId: 'owner-1', id: 'file-1', name: 'renamed.txt', sortOrder: 2 },
+      { workspaceId: 'workspace-1', id: 'file-1', name: 'renamed.txt', sortOrder: 2 },
     );
 
     expect(update).toHaveBeenCalledWith('file-1', {
@@ -39,7 +40,7 @@ describe('updateFileUseCase', () => {
     await expect(
       updateFileUseCase(
         { repository: { findById: jest.fn().mockResolvedValue(null), update } },
-        { ownerId: 'owner-1', id: 'gone', name: 'x' },
+        { workspaceId: 'workspace-1', id: 'gone', name: 'x' },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(update).not.toHaveBeenCalled();

@@ -6,6 +6,10 @@
 
 export type Id = string;
 
+export type UserRole = 'USER' | 'ADMIN';
+export type UserPlan = 'FREE' | 'PAID';
+export type InvitationStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'REVOKED';
+
 /** JSON-serializable value. Used for editor payloads whose precise shape is
  * defined by the editor libraries added in Slice 7 (no `any`). */
 export type JsonValue =
@@ -19,6 +23,8 @@ export type FileType = (typeof FILE_TYPES)[number];
 export type AuthUser = {
   id: Id;
   email: string;
+  role: UserRole;
+  plan: UserPlan;
   createdAt: string;
   updatedAt: string;
 };
@@ -83,3 +89,36 @@ export type CreateFileRequest = {
 export type UpdateFileRequest = { name?: string; sortOrder?: number };
 export type MoveFileRequest = { folderId: Id | null };
 export type UpdateFileContentRequest = { content: JsonValue };
+
+/** Workspace contracts (Slice 6). */
+export type WorkspaceDto = {
+  id: Id;
+  name: string;
+  ownerId: Id;
+  isOwner: boolean;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type WorkspaceMemberDto = {
+  id: Id;
+  userId: Id;
+  email: string;
+  isOwner: boolean;
+  joinedAt: string;
+};
+
+export type InvitationDto = {
+  id: Id;
+  workspaceId: Id;
+  workspaceName: string;
+  email: string;
+  status: InvitationStatus;
+  invitedById: Id;
+  respondedAt: string | null;
+  createdAt: string;
+};
+
+export type CreateWorkspaceRequest = { name: string };
+export type UpdateWorkspaceRequest = { name: string };
+export type InviteMemberRequest = { email: string };

@@ -6,7 +6,8 @@ const folder: Folder = {
   id: 'folder-1',
   name: 'Docs',
   parentId: null,
-  ownerId: 'owner-1',
+  workspaceId: 'workspace-1',
+  createdById: 'user-1',
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -21,7 +22,7 @@ describe('updateFolderUseCase', () => {
 
     const result = await updateFolderUseCase(
       { repository: { findById, update } },
-      { ownerId: 'owner-1', id: 'folder-1', name: 'Renamed', sortOrder: 3 },
+      { workspaceId: 'workspace-1', id: 'folder-1', name: 'Renamed', sortOrder: 3 },
     );
 
     expect(update).toHaveBeenCalledWith('folder-1', {
@@ -39,7 +40,7 @@ describe('updateFolderUseCase', () => {
         {
           repository: { findById: jest.fn().mockResolvedValue(null), update },
         },
-        { ownerId: 'owner-1', id: 'gone', name: 'x' },
+        { workspaceId: 'workspace-1', id: 'gone', name: 'x' },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(update).not.toHaveBeenCalled();

@@ -7,13 +7,13 @@ export type GetFolderDeps = {
   repository: Pick<FolderRepositoryContract, 'findById'>;
 };
 
-export type GetFolderInput = { ownerId: string; id: string };
+export type GetFolderInput = { workspaceId: string; id: string };
 
 export async function getFolderUseCase(
   deps: GetFolderDeps,
   input: GetFolderInput,
 ): Promise<FolderDto> {
-  const folder = await deps.repository.findById(input.ownerId, input.id);
+  const folder = await deps.repository.findById(input.workspaceId, input.id);
   if (!folder) {
     throw new NotFoundException('Folder not found');
   }

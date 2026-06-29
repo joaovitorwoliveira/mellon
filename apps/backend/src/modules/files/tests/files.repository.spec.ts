@@ -14,37 +14,37 @@ function makeRepo(file: Partial<FileDelegate>) {
 }
 
 describe('FilesRepository', () => {
-  it('findById scopes the query to id and owner', async () => {
+  it('findById scopes the query to id and workspace', async () => {
     const findFirst = jest.fn().mockResolvedValue(null);
     const repo = makeRepo({ findFirst });
 
-    await repo.findById('owner-1', 'file-1');
+    await repo.findById('workspace-1', 'file-1');
 
     expect(findFirst).toHaveBeenCalledWith({
-      where: { id: 'file-1', ownerId: 'owner-1' },
+      where: { id: 'file-1', workspaceId: 'workspace-1' },
     });
   });
 
-  it('findManyByOwner omits the folder filter when none is given', async () => {
+  it('findManyByWorkspace omits the folder filter when none is given', async () => {
     const findMany = jest.fn().mockResolvedValue([]);
     const repo = makeRepo({ findMany });
 
-    await repo.findManyByOwner('owner-1');
+    await repo.findManyByWorkspace('workspace-1');
 
     expect(findMany).toHaveBeenCalledWith({
-      where: { ownerId: 'owner-1' },
+      where: { workspaceId: 'workspace-1' },
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
     });
   });
 
-  it('findManyByOwner applies the folder filter when given', async () => {
+  it('findManyByWorkspace applies the folder filter when given', async () => {
     const findMany = jest.fn().mockResolvedValue([]);
     const repo = makeRepo({ findMany });
 
-    await repo.findManyByOwner('owner-1', 'folder-1');
+    await repo.findManyByWorkspace('workspace-1', 'folder-1');
 
     expect(findMany).toHaveBeenCalledWith({
-      where: { ownerId: 'owner-1', folderId: 'folder-1' },
+      where: { workspaceId: 'workspace-1', folderId: 'folder-1' },
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
     });
   });

@@ -8,19 +8,23 @@ import type { FileRepositoryContract } from './types';
 export class FilesRepository implements FileRepositoryContract {
   constructor(private readonly prisma: PrismaService) {}
 
-  findById(ownerId: string, id: string): Promise<File | null> {
-    return this.prisma.file.findFirst({ where: { id, ownerId } });
+  findById(workspaceId: string, id: string): Promise<File | null> {
+    return this.prisma.file.findFirst({ where: { id, workspaceId } });
   }
 
-  findManyByOwner(ownerId: string, folderId?: string): Promise<File[]> {
+  findManyByWorkspace(workspaceId: string, folderId?: string): Promise<File[]> {
     return this.prisma.file.findMany({
-      where: { ownerId, ...(folderId === undefined ? {} : { folderId }) },
+      where: {
+        workspaceId,
+        ...(folderId === undefined ? {} : { folderId }),
+      },
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
     });
   }
 
   create(input: {
-    ownerId: string;
+    workspaceId: string;
+    createdById: string;
     name: string;
     type: FileType;
     folderId: string | null;
@@ -28,7 +32,8 @@ export class FilesRepository implements FileRepositoryContract {
   }): Promise<File> {
     return this.prisma.file.create({
       data: {
-        ownerId: input.ownerId,
+        workspaceId: input.workspaceId,
+        createdById: input.createdById,
         name: input.name,
         type: input.type,
         folderId: input.folderId,

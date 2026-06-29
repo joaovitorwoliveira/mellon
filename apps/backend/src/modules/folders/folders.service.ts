@@ -17,57 +17,64 @@ import { FoldersRepository } from './folders.repository';
 export class FoldersService {
   constructor(private readonly repository: FoldersRepository) {}
 
-  create(ownerId: string, dto: CreateFolderDto): Promise<FolderDto> {
+  create(
+    workspaceId: string,
+    createdById: string,
+    dto: CreateFolderDto,
+  ): Promise<FolderDto> {
     return createFolderUseCase(
       { repository: this.repository },
-      { ownerId, ...dto },
+      { workspaceId, createdById, ...dto },
     );
   }
 
-  list(ownerId: string): Promise<FolderDto[]> {
-    return listFoldersUseCase({ repository: this.repository }, ownerId);
+  list(workspaceId: string): Promise<FolderDto[]> {
+    return listFoldersUseCase({ repository: this.repository }, workspaceId);
   }
 
-  getFolder(ownerId: string, id: string): Promise<FolderDto> {
-    return getFolderUseCase({ repository: this.repository }, { ownerId, id });
+  getFolder(workspaceId: string, id: string): Promise<FolderDto> {
+    return getFolderUseCase(
+      { repository: this.repository },
+      { workspaceId, id },
+    );
   }
 
-  getTree(ownerId: string, rootId: string): Promise<FolderTreeNode> {
+  getTree(workspaceId: string, rootId: string): Promise<FolderTreeNode> {
     return getFolderTreeUseCase(
       { repository: this.repository },
-      { ownerId, rootId },
+      { workspaceId, rootId },
     );
   }
 
-  getBreadcrumb(ownerId: string, id: string): Promise<FolderDto[]> {
+  getBreadcrumb(workspaceId: string, id: string): Promise<FolderDto[]> {
     return getFolderBreadcrumbUseCase(
       { repository: this.repository },
-      { ownerId, id },
+      { workspaceId, id },
     );
   }
 
   update(
-    ownerId: string,
+    workspaceId: string,
     id: string,
     dto: UpdateFolderDto,
   ): Promise<FolderDto> {
     return updateFolderUseCase(
       { repository: this.repository },
-      { ownerId, id, ...dto },
+      { workspaceId, id, ...dto },
     );
   }
 
-  move(ownerId: string, id: string, dto: MoveFolderDto): Promise<FolderDto> {
+  move(workspaceId: string, id: string, dto: MoveFolderDto): Promise<FolderDto> {
     return moveFolderUseCase(
       { repository: this.repository },
-      { ownerId, id, parentId: dto.parentId },
+      { workspaceId, id, parentId: dto.parentId },
     );
   }
 
-  remove(ownerId: string, id: string): Promise<void> {
+  remove(workspaceId: string, id: string): Promise<void> {
     return deleteFolderUseCase(
       { repository: this.repository },
-      { ownerId, id },
+      { workspaceId, id },
     );
   }
 }

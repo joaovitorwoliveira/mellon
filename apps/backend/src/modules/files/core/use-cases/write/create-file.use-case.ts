@@ -9,10 +9,13 @@ import { toFileWithContentDto } from '../../helpers/to-file-dto.helper';
 
 export type CreateFileDeps = {
   repository: Pick<FileRepositoryContract, 'create'>;
-  getFolder: (ownerId: string, id: string) => Promise<FolderDto>;
+  getFolder: (workspaceId: string, id: string) => Promise<FolderDto>;
 };
 
-export type CreateFileInput = { ownerId: string } & CreateFileRequest;
+export type CreateFileInput = {
+  workspaceId: string;
+  createdById: string;
+} & CreateFileRequest;
 
 export async function createFileUseCase(
   deps: CreateFileDeps,
@@ -20,10 +23,11 @@ export async function createFileUseCase(
 ): Promise<FileWithContentDto> {
   const folderId = input.folderId ?? null;
   if (folderId) {
-    await deps.getFolder(input.ownerId, folderId);
+    await deps.getFolder(input.workspaceId, folderId);
   }
   const file = await deps.repository.create({
-    ownerId: input.ownerId,
+    workspaceId: input.workspaceId,
+    createdById: input.createdById,
     name: input.name,
     type: input.type,
     folderId,

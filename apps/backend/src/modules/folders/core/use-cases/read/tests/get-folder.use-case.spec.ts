@@ -6,7 +6,8 @@ const folder: Folder = {
   id: 'folder-1',
   name: 'Docs',
   parentId: null,
-  ownerId: 'owner-1',
+  workspaceId: 'workspace-1',
+  createdById: 'user-1',
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-02T00:00:00.000Z'),
@@ -18,10 +19,10 @@ describe('getFolderUseCase', () => {
 
     const result = await getFolderUseCase(
       { repository: { findById } },
-      { ownerId: 'owner-1', id: 'folder-1' },
+      { workspaceId: 'workspace-1', id: 'folder-1' },
     );
 
-    expect(findById).toHaveBeenCalledWith('owner-1', 'folder-1');
+    expect(findById).toHaveBeenCalledWith('workspace-1', 'folder-1');
     expect(result.id).toBe('folder-1');
     expect(result.createdAt).toBe('2026-01-01T00:00:00.000Z');
   });
@@ -30,7 +31,7 @@ describe('getFolderUseCase', () => {
     await expect(
       getFolderUseCase(
         { repository: { findById: jest.fn().mockResolvedValue(null) } },
-        { ownerId: 'owner-1', id: 'gone' },
+        { workspaceId: 'workspace-1', id: 'gone' },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
   });

@@ -9,9 +9,7 @@ export function EditorHeader({ file }: { file: FileNode }) {
   const segments = breadcrumb(tree, file.id);
 
   const meta =
-    file.type === 'md'
-      ? `${file.words} words · edited ${file.edited}`
-      : `edited ${file.edited}`;
+    file.type === 'md' ? `${file.words} words · edited ${file.edited}` : `edited ${file.edited}`;
 
   return (
     <div className="flex h-[48px] flex-none items-center justify-between border-b border-border-subtle px-[22px]">
@@ -28,7 +26,11 @@ export function EditorHeader({ file }: { file: FileNode }) {
                 {name}
               </span>
               {!last && (
-                <ChevronRightIcon size={13} strokeWidth={1.7} className="flex-none text-text-muted" />
+                <ChevronRightIcon
+                  size={13}
+                  strokeWidth={1.7}
+                  className="flex-none text-text-muted"
+                />
               )}
             </span>
           );

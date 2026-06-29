@@ -7,7 +7,8 @@ const file: File = {
   name: 'note.txt',
   type: 'TEXT',
   folderId: null,
-  ownerId: 'owner-1',
+  workspaceId: 'workspace-1',
+  createdById: 'user-1',
   content: { text: '' },
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -21,7 +22,7 @@ describe('deleteFileUseCase', () => {
 
     await deleteFileUseCase(
       { repository: { findById, delete: del } },
-      { ownerId: 'owner-1', id: 'file-1' },
+      { workspaceId: 'workspace-1', id: 'file-1' },
     );
 
     expect(del).toHaveBeenCalledWith('file-1');
@@ -38,7 +39,7 @@ describe('deleteFileUseCase', () => {
             delete: del,
           },
         },
-        { ownerId: 'owner-1', id: 'gone' },
+        { workspaceId: 'workspace-1', id: 'gone' },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(del).not.toHaveBeenCalled();

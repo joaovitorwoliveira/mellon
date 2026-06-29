@@ -7,16 +7,16 @@ export type GetFolderBreadcrumbDeps = {
   repository: Pick<FolderRepositoryContract, 'findById' | 'findBreadcrumb'>;
 };
 
-export type GetFolderBreadcrumbInput = { ownerId: string; id: string };
+export type GetFolderBreadcrumbInput = { workspaceId: string; id: string };
 
 export async function getFolderBreadcrumbUseCase(
   deps: GetFolderBreadcrumbDeps,
   input: GetFolderBreadcrumbInput,
 ): Promise<FolderDto[]> {
-  const folder = await deps.repository.findById(input.ownerId, input.id);
+  const folder = await deps.repository.findById(input.workspaceId, input.id);
   if (!folder) {
     throw new NotFoundException('Folder not found');
   }
-  const chain = await deps.repository.findBreadcrumb(input.ownerId, input.id);
+  const chain = await deps.repository.findBreadcrumb(input.workspaceId, input.id);
   return chain.map(toFolderDto);
 }

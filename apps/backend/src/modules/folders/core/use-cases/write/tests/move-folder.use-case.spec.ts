@@ -6,7 +6,8 @@ const row = (id: string, parentId: string | null = null): Folder => ({
   id,
   name: id,
   parentId,
-  ownerId: 'owner-1',
+  workspaceId: 'workspace-1',
+  createdById: 'user-1',
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -20,7 +21,7 @@ describe('moveFolderUseCase', () => {
 
     await moveFolderUseCase(
       { repository: { findById, findSubtree, updateParent } },
-      { ownerId: 'owner-1', id: 'a', parentId: null },
+      { workspaceId: 'workspace-1', id: 'a', parentId: null },
     );
 
     expect(findSubtree).not.toHaveBeenCalled();
@@ -39,7 +40,7 @@ describe('moveFolderUseCase', () => {
 
     await moveFolderUseCase(
       { repository: { findById, findSubtree, updateParent } },
-      { ownerId: 'owner-1', id: 'a', parentId: 'target' },
+      { workspaceId: 'workspace-1', id: 'a', parentId: 'target' },
     );
 
     expect(updateParent).toHaveBeenCalledWith('a', 'target');
@@ -57,7 +58,7 @@ describe('moveFolderUseCase', () => {
             updateParent,
           },
         },
-        { ownerId: 'owner-1', id: 'a', parentId: 'a' },
+        { workspaceId: 'workspace-1', id: 'a', parentId: 'a' },
       ),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(updateParent).not.toHaveBeenCalled();
@@ -76,7 +77,7 @@ describe('moveFolderUseCase', () => {
     await expect(
       moveFolderUseCase(
         { repository: { findById, findSubtree, updateParent } },
-        { ownerId: 'owner-1', id: 'a', parentId: 'a-child' },
+        { workspaceId: 'workspace-1', id: 'a', parentId: 'a-child' },
       ),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(updateParent).not.toHaveBeenCalled();
@@ -97,7 +98,7 @@ describe('moveFolderUseCase', () => {
             updateParent: jest.fn(),
           },
         },
-        { ownerId: 'owner-1', id: 'a', parentId: 'gone' },
+        { workspaceId: 'workspace-1', id: 'a', parentId: 'gone' },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
   });

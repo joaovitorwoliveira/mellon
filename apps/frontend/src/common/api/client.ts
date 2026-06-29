@@ -1,3 +1,4 @@
+import { getActiveWorkspaceId } from './active-workspace';
 import { getAuthToken } from './auth-token';
 
 const DEFAULT_API_URL = 'http://localhost:3000';
@@ -18,6 +19,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   const headers: Record<string, string> = { 'Content-Type': 'application/json' };
   const token = getAuthToken();
   if (token) headers.Authorization = `Bearer ${token}`;
+  const workspaceId = getActiveWorkspaceId();
+  if (workspaceId) headers['X-Workspace-Id'] = workspaceId;
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,

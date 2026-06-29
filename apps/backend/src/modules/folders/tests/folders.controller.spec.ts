@@ -1,9 +1,11 @@
 import type { FolderDto } from '@mellon/shared';
 import type { AuthenticatedUser } from '../../auth/types';
+import type { WorkspaceContext } from '../../workspaces/types';
 import { FoldersController } from '../folders.controller';
 import type { FoldersService } from '../folders.service';
 
-const user: AuthenticatedUser = { userId: 'owner-1', email: 'a@b.com' };
+const user: AuthenticatedUser = { userId: 'user-1', email: 'a@b.com' };
+const workspace: WorkspaceContext = { workspaceId: 'workspace-1', isOwner: true, isSystemAdmin: false };
 const folder: FolderDto = {
   id: 'folder-1',
   name: 'Docs',
@@ -18,21 +20,21 @@ function makeController(service: Partial<FoldersService>) {
 }
 
 describe('FoldersController', () => {
-  it('create forwards the owner id and dto to the service', async () => {
+  it('create forwards the workspace id and user id to the service', async () => {
     const create = jest.fn().mockResolvedValue(folder);
     const controller = makeController({ create });
     const dto = { name: 'Docs' };
 
-    await expect(controller.create(user, dto)).resolves.toBe(folder);
-    expect(create).toHaveBeenCalledWith('owner-1', dto);
+    await expect(controller.create(user, workspace, dto)).resolves.toBe(folder);
+    expect(create).toHaveBeenCalledWith('workspace-1', 'user-1', dto);
   });
 
-  it('list passes the owner id', async () => {
+  it('list passes the workspace id', async () => {
     const list = jest.fn().mockResolvedValue([folder]);
     const controller = makeController({ list });
 
-    await expect(controller.list(user)).resolves.toEqual([folder]);
-    expect(list).toHaveBeenCalledWith('owner-1');
+    await expect(controller.list(workspace)).resolves.toEqual([folder]);
+    expect(list).toHaveBeenCalledWith('workspace-1');
   });
 
   it('move forwards id and dto', async () => {
@@ -40,15 +42,15 @@ describe('FoldersController', () => {
     const controller = makeController({ move });
     const dto = { parentId: 'target' };
 
-    await controller.move(user, 'folder-1', dto);
-    expect(move).toHaveBeenCalledWith('owner-1', 'folder-1', dto);
+    await controller.move(workspace, 'folder-1', dto);
+    expect(move).toHaveBeenCalledWith('workspace-1', 'folder-1', dto);
   });
 
   it('remove delegates to the service', async () => {
     const remove = jest.fn().mockResolvedValue(undefined);
     const controller = makeController({ remove });
 
-    await controller.remove(user, 'folder-1');
-    expect(remove).toHaveBeenCalledWith('owner-1', 'folder-1');
+    await controller.remove(workspace, 'folder-1');
+    expect(remove).toHaveBeenCalledWith('workspace-1', 'folder-1');
   });
 });

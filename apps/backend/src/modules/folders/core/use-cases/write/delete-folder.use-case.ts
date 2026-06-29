@@ -5,13 +5,13 @@ export type DeleteFolderDeps = {
   repository: Pick<FolderRepositoryContract, 'findById' | 'delete'>;
 };
 
-export type DeleteFolderInput = { ownerId: string; id: string };
+export type DeleteFolderInput = { workspaceId: string; id: string };
 
 export async function deleteFolderUseCase(
   deps: DeleteFolderDeps,
   input: DeleteFolderInput,
 ): Promise<void> {
-  const folder = await deps.repository.findById(input.ownerId, input.id);
+  const folder = await deps.repository.findById(input.workspaceId, input.id);
   if (!folder) {
     throw new NotFoundException('Folder not found');
   }

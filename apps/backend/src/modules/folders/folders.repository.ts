@@ -7,19 +7,20 @@ import type { FolderRepositoryContract } from './types';
 export class FoldersRepository implements FolderRepositoryContract {
   constructor(private readonly prisma: PrismaService) {}
 
-  findById(ownerId: string, id: string): Promise<Folder | null> {
-    return this.prisma.folder.findFirst({ where: { id, ownerId } });
+  findById(workspaceId: string, id: string): Promise<Folder | null> {
+    return this.prisma.folder.findFirst({ where: { id, workspaceId } });
   }
 
-  findManyByOwner(ownerId: string): Promise<Folder[]> {
+  findManyByWorkspace(workspaceId: string): Promise<Folder[]> {
     return this.prisma.folder.findMany({
-      where: { ownerId },
+      where: { workspaceId },
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
     });
   }
 
   create(input: {
-    ownerId: string;
+    workspaceId: string;
+    createdById: string;
     name: string;
     parentId: string | null;
   }): Promise<Folder> {
@@ -41,31 +42,31 @@ export class FoldersRepository implements FolderRepositoryContract {
     await this.prisma.folder.delete({ where: { id } });
   }
 
-  findSubtree(ownerId: string, rootId: string): Promise<Folder[]> {
+  findSubtree(workspaceId: string, rootId: string): Promise<Folder[]> {
     return this.prisma.$queryRaw<Folder[]>(Prisma.sql`
       WITH RECURSIVE subtree AS (
         SELECT * FROM "Folder"
-        WHERE id = ${rootId}::uuid AND "ownerId" = ${ownerId}::uuid
+        WHERE id = ${rootId}::uuid AND "workspaceId" = ${workspaceId}::uuid
         UNION ALL
         SELECT f.* FROM "Folder" f
         JOIN subtree s ON f."parentId" = s.id
-        WHERE f."ownerId" = ${ownerId}::uuid
+        WHERE f."workspaceId" = ${workspaceId}::uuid
       )
       SELECT * FROM subtree
     `);
   }
 
-  findBreadcrumb(ownerId: string, id: string): Promise<Folder[]> {
+  findBreadcrumb(workspaceId: string, id: string): Promise<Folder[]> {
     return this.prisma.$queryRaw<Folder[]>(Prisma.sql`
       WITH RECURSIVE path AS (
         SELECT *, 0 AS depth FROM "Folder"
-        WHERE id = ${id}::uuid AND "ownerId" = ${ownerId}::uuid
+        WHERE id = ${id}::uuid AND "workspaceId" = ${workspaceId}::uuid
         UNION ALL
         SELECT f.*, p.depth + 1 FROM "Folder" f
         JOIN path p ON f.id = p."parentId"
-        WHERE f."ownerId" = ${ownerId}::uuid
+        WHERE f."workspaceId" = ${workspaceId}::uuid
       )
-      SELECT id, name, "parentId", "ownerId", "sortOrder", "createdAt", "updatedAt"
+      SELECT id, name, "parentId", "workspaceId", "createdById", "sortOrder", "createdAt", "updatedAt"
       FROM path
       ORDER BY depth DESC
     `);

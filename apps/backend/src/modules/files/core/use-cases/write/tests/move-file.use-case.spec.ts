@@ -8,7 +8,8 @@ const file: File = {
   name: 'note.txt',
   type: 'TEXT',
   folderId: 'folder-1',
-  ownerId: 'owner-1',
+  workspaceId: 'workspace-1',
+  createdById: 'user-1',
   content: { text: '' },
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -34,7 +35,7 @@ describe('moveFileUseCase', () => {
 
     await moveFileUseCase(
       { repository: { findById, updateFolder }, getFolder },
-      { ownerId: 'owner-1', id: 'file-1', folderId: null },
+      { workspaceId: 'workspace-1', id: 'file-1', folderId: null },
     );
 
     expect(getFolder).not.toHaveBeenCalled();
@@ -50,10 +51,10 @@ describe('moveFileUseCase', () => {
 
     await moveFileUseCase(
       { repository: { findById, updateFolder }, getFolder },
-      { ownerId: 'owner-1', id: 'file-1', folderId: 'folder-2' },
+      { workspaceId: 'workspace-1', id: 'file-1', folderId: 'folder-2' },
     );
 
-    expect(getFolder).toHaveBeenCalledWith('owner-1', 'folder-2');
+    expect(getFolder).toHaveBeenCalledWith('workspace-1', 'folder-2');
     expect(updateFolder).toHaveBeenCalledWith('file-1', 'folder-2');
   });
 
@@ -67,7 +68,7 @@ describe('moveFileUseCase', () => {
           },
           getFolder: jest.fn(),
         },
-        { ownerId: 'owner-1', id: 'gone', folderId: null },
+        { workspaceId: 'workspace-1', id: 'gone', folderId: null },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
   });

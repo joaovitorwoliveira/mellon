@@ -6,7 +6,8 @@ import { LoginScreen } from '@/features/auth/components/LoginScreen';
 import { ProtectedRoute } from '@/features/auth/components/ProtectedRoute';
 import { PublicOnlyRoute } from '@/features/auth/components/PublicOnlyRoute';
 import { RegisterScreen } from '@/features/auth/components/RegisterScreen';
-import { Workspace } from '@/features/workspace/Workspace';
+import { Workspace } from '@/features/shell/Workspace';
+import { WorkspaceGate } from '@/features/workspaces/components/WorkspaceGate';
 
 function App() {
   return (
@@ -18,7 +19,9 @@ function App() {
             <Route path="/register" element={<RegisterScreen />} />
           </Route>
           <Route element={<ProtectedRoute />}>
-            <Route path="/workspace" element={<Workspace />} />
+            <Route element={<WorkspaceGate />}>
+              <Route path="/workspace" element={<Workspace />} />
+            </Route>
           </Route>
           <Route path="*" element={<Navigate to="/workspace" replace />} />
         </Routes>

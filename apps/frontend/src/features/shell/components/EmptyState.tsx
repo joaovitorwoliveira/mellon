@@ -1,5 +1,5 @@
-import { recentIds } from '../data/tree';
 import { account } from '../data/settings';
+import { recentIds } from '../data/tree';
 import { indexById } from '../lib/tree';
 import { useWorkspace } from '../store/workspace.store';
 import type { FileKind, FileNode } from '../types/workspace.types';
@@ -55,7 +55,7 @@ export function EmptyState() {
       </div>
 
       <div className="w-[340px] text-left">
-        <div className="mb-2 pl-[2px] font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-text-muted">
+        <div className="mb-2 pl-[2px] font-mono text-[10px] font-medium uppercase tracking-widest text-text-muted">
           Recent
         </div>
         {recents.map((node) => (

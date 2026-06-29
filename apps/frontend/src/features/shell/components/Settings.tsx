@@ -1,5 +1,8 @@
+import { useAuth } from '@/features/auth/store/auth.store';
+import { MembersSection } from '@/features/workspaces/components/MembersSection';
+import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 import { accents } from '../data/accents';
-import { about, account, settingsNav, shortcuts } from '../data/settings';
+import { about, settingsNav, shortcuts } from '../data/settings';
 import { MAX_EDITOR_SIZE, MIN_EDITOR_SIZE, useWorkspace } from '../store/workspace.store';
 import { ChevronDownIcon, CloseIcon } from './icons';
 import { Kbd } from './primitives';
@@ -14,38 +17,38 @@ function SectionTitle({ title, subtitle }: { title: string; subtitle: string }) 
 }
 
 function AccountSection() {
+  const user = useAuth((s) => s.user);
+  const initial = user?.email?.[0]?.toUpperCase() ?? '?';
+  const email = user?.email ?? '';
+  const plan = user?.plan === 'PAID' ? 'Paid plan' : 'Free plan';
+
   return (
     <>
       <SectionTitle title="Account" subtitle="Your basic profile and plan." />
       <div className="mb-[30px] flex items-center gap-4">
         <div className="flex h-[56px] w-[56px] flex-none items-center justify-center rounded-full border border-accent-border bg-accent-subtle text-[20px] font-semibold text-accent">
-          {account.initial}
+          {initial}
         </div>
-        <button className="h-8 cursor-pointer rounded-[7px] border border-border-default bg-bg-surface px-[14px] text-[12.5px] font-medium text-text-secondary transition-colors hover:bg-bg-elevated">
-          Change avatar
-        </button>
       </div>
       <div className="flex max-w-[380px] flex-col gap-[18px]">
         <div>
-          <div className="mb-[7px] text-[12px] text-text-muted">Display name</div>
-          <div className="flex h-[36px] items-center rounded-lg border border-border-default bg-bg-surface px-3 text-[13.5px]">
-            {account.displayName}
-          </div>
-        </div>
-        <div>
           <div className="mb-[7px] text-[12px] text-text-muted">Email</div>
           <div className="flex h-[36px] items-center rounded-lg border border-border-default bg-bg-surface px-3 text-[13.5px]">
-            {account.email}
+            {email}
           </div>
         </div>
         <div className="flex items-center justify-between rounded-[10px] border border-border-subtle bg-bg-surface p-4">
           <div>
-            <div className="text-[13px] font-medium">{account.plan}</div>
-            <div className="mt-[2px] text-[11.5px] text-text-muted">Unlimited local files</div>
+            <div className="text-[13px] font-medium">{plan}</div>
+            <div className="mt-[2px] text-[11.5px] text-text-muted">
+              {user?.plan === 'PAID' ? 'Full access' : 'Basic access'}
+            </div>
           </div>
-          <button className="h-8 cursor-pointer rounded-[7px] border-none bg-accent px-[14px] text-[12.5px] font-medium text-accent-fg transition-colors hover:opacity-90">
-            Upgrade
-          </button>
+          {user?.plan === 'FREE' && (
+            <button className="h-8 cursor-pointer rounded-[7px] border-none bg-accent px-[14px] text-[12.5px] font-medium text-accent-fg transition-colors hover:opacity-90">
+              Upgrade
+            </button>
+          )}
         </div>
       </div>
     </>
@@ -228,6 +231,12 @@ export function Settings() {
   const section = useWorkspace((s) => s.settingsSection);
   const setSection = useWorkspace((s) => s.setSettingsSection);
   const close = useWorkspace((s) => s.closeSettings);
+  const activeWorkspace = useActiveWorkspace((s) => s.activeWorkspace);
+
+  const nav = [
+    ...settingsNav,
+    ...(activeWorkspace ? [{ key: 'members' as const, label: 'Members' }] : []),
+  ];
 
   if (!open) return null;
 
@@ -247,7 +256,7 @@ export function Settings() {
 
       <div className="flex min-h-0 flex-1">
         <div className="w-[212px] flex-none border-r border-border-subtle p-3 pt-[18px]">
-          {settingsNav.map((n) => {
+          {nav.map((n) => {
             const active = section === n.key;
             return (
               <div
@@ -270,6 +279,7 @@ export function Settings() {
             {section === 'keyboard' && <KeyboardSection />}
             {section === 'editor' && <EditorSection />}
             {section === 'about' && <AboutSection />}
+            {section === 'members' && <MembersSection />}
           </div>
         </div>
       </div>

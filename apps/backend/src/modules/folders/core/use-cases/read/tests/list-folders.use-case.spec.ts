@@ -5,7 +5,8 @@ const row = (id: string): Folder => ({
   id,
   name: id,
   parentId: null,
-  ownerId: 'owner-1',
+  workspaceId: 'workspace-1',
+  createdById: 'user-1',
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -13,14 +14,14 @@ const row = (id: string): Folder => ({
 
 describe('listFoldersUseCase', () => {
   it('maps every owned folder to its DTO', async () => {
-    const findManyByOwner = jest.fn().mockResolvedValue([row('a'), row('b')]);
+    const findManyByWorkspace = jest.fn().mockResolvedValue([row('a'), row('b')]);
 
     const result = await listFoldersUseCase(
-      { repository: { findManyByOwner } },
-      'owner-1',
+      { repository: { findManyByWorkspace } },
+      'workspace-1',
     );
 
-    expect(findManyByOwner).toHaveBeenCalledWith('owner-1');
+    expect(findManyByWorkspace).toHaveBeenCalledWith('workspace-1');
     expect(result.map((f) => f.id)).toEqual(['a', 'b']);
   });
 });

@@ -7,16 +7,16 @@ export type GetFolderTreeDeps = {
   repository: Pick<FolderRepositoryContract, 'findById' | 'findSubtree'>;
 };
 
-export type GetFolderTreeInput = { ownerId: string; rootId: string };
+export type GetFolderTreeInput = { workspaceId: string; rootId: string };
 
 export async function getFolderTreeUseCase(
   deps: GetFolderTreeDeps,
   input: GetFolderTreeInput,
 ): Promise<FolderTreeNode> {
-  const root = await deps.repository.findById(input.ownerId, input.rootId);
+  const root = await deps.repository.findById(input.workspaceId, input.rootId);
   if (!root) {
     throw new NotFoundException('Folder not found');
   }
-  const rows = await deps.repository.findSubtree(input.ownerId, input.rootId);
+  const rows = await deps.repository.findSubtree(input.workspaceId, input.rootId);
   return buildFolderTree(rows, input.rootId);
 }

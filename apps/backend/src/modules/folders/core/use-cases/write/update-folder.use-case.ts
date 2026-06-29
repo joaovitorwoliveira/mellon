@@ -8,7 +8,7 @@ export type UpdateFolderDeps = {
 };
 
 export type UpdateFolderInput = {
-  ownerId: string;
+  workspaceId: string;
   id: string;
 } & UpdateFolderRequest;
 
@@ -16,7 +16,7 @@ export async function updateFolderUseCase(
   deps: UpdateFolderDeps,
   input: UpdateFolderInput,
 ): Promise<FolderDto> {
-  const folder = await deps.repository.findById(input.ownerId, input.id);
+  const folder = await deps.repository.findById(input.workspaceId, input.id);
   if (!folder) {
     throw new NotFoundException('Folder not found');
   }

@@ -17,25 +17,25 @@ function makeRepo(folder: Partial<FolderDelegate>, queryRaw = jest.fn()) {
 }
 
 describe('FoldersRepository', () => {
-  it('findById scopes the query to id and owner', async () => {
+  it('findById scopes the query to id and workspace', async () => {
     const findFirst = jest.fn().mockResolvedValue(null);
     const repo = makeRepo({ findFirst });
 
-    await repo.findById('owner-1', 'folder-1');
+    await repo.findById('workspace-1', 'folder-1');
 
     expect(findFirst).toHaveBeenCalledWith({
-      where: { id: 'folder-1', ownerId: 'owner-1' },
+      where: { id: 'folder-1', workspaceId: 'workspace-1' },
     });
   });
 
-  it('create stores owner, name and parent', async () => {
+  it('create stores workspace, createdBy, name and parent', async () => {
     const create = jest.fn().mockResolvedValue({});
     const repo = makeRepo({ create });
 
-    await repo.create({ ownerId: 'owner-1', name: 'Docs', parentId: null });
+    await repo.create({ workspaceId: 'workspace-1', createdById: 'user-1', name: 'Docs', parentId: null });
 
     expect(create).toHaveBeenCalledWith({
-      data: { ownerId: 'owner-1', name: 'Docs', parentId: null },
+      data: { workspaceId: 'workspace-1', createdById: 'user-1', name: 'Docs', parentId: null },
     });
   });
 
@@ -43,7 +43,7 @@ describe('FoldersRepository', () => {
     const queryRaw = jest.fn().mockResolvedValue([]);
     const repo = makeRepo({}, queryRaw);
 
-    await repo.findSubtree('owner-1', 'root');
+    await repo.findSubtree('workspace-1', 'root');
 
     expect(queryRaw).toHaveBeenCalledTimes(1);
   });

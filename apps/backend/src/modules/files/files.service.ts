@@ -26,62 +26,72 @@ export class FilesService {
   ) {}
 
   private readonly getFolder = (
-    ownerId: string,
+    workspaceId: string,
     id: string,
-  ): Promise<FolderDto> => this.foldersService.getFolder(ownerId, id);
+  ): Promise<FolderDto> => this.foldersService.getFolder(workspaceId, id);
 
-  create(ownerId: string, dto: CreateFileDto): Promise<FileWithContentDto> {
+  create(
+    workspaceId: string,
+    createdById: string,
+    dto: CreateFileDto,
+  ): Promise<FileWithContentDto> {
     return createFileUseCase(
       { repository: this.repository, getFolder: this.getFolder },
-      { ownerId, ...dto },
+      { workspaceId, createdById, ...dto },
     );
   }
 
-  list(ownerId: string, folderId?: string): Promise<FileDto[]> {
+  list(workspaceId: string, folderId?: string): Promise<FileDto[]> {
     return listFilesUseCase(
       { repository: this.repository },
-      { ownerId, folderId },
+      { workspaceId, folderId },
     );
   }
 
-  getFile(ownerId: string, id: string): Promise<FileWithContentDto> {
-    return getFileUseCase({ repository: this.repository }, { ownerId, id });
+  getFile(workspaceId: string, id: string): Promise<FileWithContentDto> {
+    return getFileUseCase(
+      { repository: this.repository },
+      { workspaceId, id },
+    );
   }
 
   update(
-    ownerId: string,
+    workspaceId: string,
     id: string,
     dto: UpdateFileDto,
   ): Promise<FileWithContentDto> {
     return updateFileUseCase(
       { repository: this.repository },
-      { ownerId, id, ...dto },
+      { workspaceId, id, ...dto },
     );
   }
 
   move(
-    ownerId: string,
+    workspaceId: string,
     id: string,
     dto: MoveFileDto,
   ): Promise<FileWithContentDto> {
     return moveFileUseCase(
       { repository: this.repository, getFolder: this.getFolder },
-      { ownerId, id, folderId: dto.folderId },
+      { workspaceId, id, folderId: dto.folderId },
     );
   }
 
   updateContent(
-    ownerId: string,
+    workspaceId: string,
     id: string,
     content: JsonValue,
   ): Promise<FileWithContentDto> {
     return updateFileContentUseCase(
       { repository: this.repository },
-      { ownerId, id, content },
+      { workspaceId, id, content },
     );
   }
 
-  remove(ownerId: string, id: string): Promise<void> {
-    return deleteFileUseCase({ repository: this.repository }, { ownerId, id });
+  remove(workspaceId: string, id: string): Promise<void> {
+    return deleteFileUseCase(
+      { repository: this.repository },
+      { workspaceId, id },
+    );
   }
 }
