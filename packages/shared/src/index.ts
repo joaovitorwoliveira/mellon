@@ -14,6 +14,18 @@ export type JsonValue =
 export const FILE_TYPES = ['MARKDOWN', 'TEXT', 'CANVAS'] as const;
 export type FileType = (typeof FILE_TYPES)[number];
 
+/** Auth contracts (Slice 2). Backend DTOs implement the request shapes and add
+ * validation; this module owns the shape shared with the frontend. */
+export type AuthUser = {
+  id: Id;
+  email: string;
+  createdAt: string;
+  updatedAt: string;
+};
+export type RegisterRequest = { email: string; password: string };
+export type LoginRequest = { email: string; password: string };
+export type AuthResponse = { accessToken: string; user: AuthUser };
+
 /** Per-type `File.content` payloads (the JSONB `content` column). */
 export type TextContent = { text: string };
 export type MarkdownContent = { doc: JsonValue }; // ProseMirror JSON

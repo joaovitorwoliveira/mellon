@@ -1,6 +1,4 @@
-// Mellon database schema.
-// Foundation (Slice 0): datasource + generator only.
-// Models (User, Folder, File, FileType enum) land in Slice 1 — see docs/data-model.md.
+// Mellon database schema. See docs/data-model.md.
 //
 // Prisma 7: the connection URL lives in prisma.config.ts (Migrate) and is passed
 // to PrismaClient via the pg driver adapter in app code — not in this datasource block.
@@ -11,4 +9,59 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum FileType {
+  MARKDOWN
+  TEXT
+  CANVAS
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
+
+  folders Folder[]
+  files   File[]
+}
+
+// Self-referencing adjacency list. Subtree/path reads use a recursive CTE
+// (added in Slice 3); the schema stays a plain parentId edge.
+model Folder {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  parentId  String?  @db.Uuid // NULL = root-level
+  ownerId   String   @db.Uuid
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  parent   Folder?  @relation("FolderChildren", fields: [parentId], references: [id], onDelete: Cascade)
+  children Folder[] @relation("FolderChildren")
+  owner    User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  files    File[]
+
+  @@index([ownerId, parentId])
+  @@index([parentId])
+}
+
+model File {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String
+  type      FileType
+  folderId  String?  @db.Uuid // NULL = root-level
+  ownerId   String   @db.Uuid
+  content   Json     @db.JsonB // shape discriminated by `type`, validated app-side
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @db.Timestamptz(6)
+
+  folder Folder? @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  owner  User    @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+
+  @@index([ownerId, folderId])
+  @@index([folderId])
 }
