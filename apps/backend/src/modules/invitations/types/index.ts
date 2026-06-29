@@ -12,12 +12,17 @@ export type InvitationRepositoryContract = {
     email: string,
   ): Promise<Invitation | null>;
   findAllByWorkspace(workspaceId: string): Promise<Invitation[]>;
-  findPendingByEmail(email: string): Promise<(Invitation & { workspace: Workspace })[]>;
+  findPendingByEmail(
+    email: string,
+  ): Promise<(Invitation & { workspace: Workspace })[]>;
   updateStatus(
     id: string,
     status: 'ACCEPTED' | 'DECLINED' | 'REVOKED',
   ): Promise<Invitation>;
   createMembership(workspaceId: string, userId: string): Promise<void>;
   findUserByEmail(email: string): Promise<{ id: string } | null>;
-  findMembership(workspaceId: string, userId: string): Promise<{ id: string } | null>;
+  findMembership(
+    workspaceId: string,
+    userId: string,
+  ): Promise<{ id: string } | null>;
 };

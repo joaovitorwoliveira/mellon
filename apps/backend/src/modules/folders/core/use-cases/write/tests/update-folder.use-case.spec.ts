@@ -22,7 +22,12 @@ describe('updateFolderUseCase', () => {
 
     const result = await updateFolderUseCase(
       { repository: { findById, update } },
-      { workspaceId: 'workspace-1', id: 'folder-1', name: 'Renamed', sortOrder: 3 },
+      {
+        workspaceId: 'workspace-1',
+        id: 'folder-1',
+        name: 'Renamed',
+        sortOrder: 3,
+      },
     );
 
     expect(update).toHaveBeenCalledWith('folder-1', {

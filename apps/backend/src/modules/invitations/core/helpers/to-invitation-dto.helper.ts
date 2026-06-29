@@ -18,7 +18,10 @@ export function toInvitationDto(
   };
 }
 
-export function toInvitationDtoPlain(invitation: Invitation, workspaceName: string): InvitationDto {
+export function toInvitationDtoPlain(
+  invitation: Invitation,
+  workspaceName: string,
+): InvitationDto {
   return {
     id: invitation.id,
     workspaceId: invitation.workspaceId,

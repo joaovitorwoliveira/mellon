@@ -24,7 +24,9 @@ describe('FoldersService', () => {
       create: jest.fn().mockResolvedValue(row('folder-1')),
     });
 
-    const result = await service.create('workspace-1', 'user-1', { name: 'Docs' });
+    const result = await service.create('workspace-1', 'user-1', {
+      name: 'Docs',
+    });
 
     expect(result.id).toBe('folder-1');
   });
@@ -34,9 +36,9 @@ describe('FoldersService', () => {
       findById: jest.fn().mockResolvedValue(null),
     });
 
-    await expect(service.getFolder('workspace-1', 'gone')).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
+    await expect(
+      service.getFolder('workspace-1', 'gone'),
+    ).rejects.toBeInstanceOf(NotFoundException);
   });
 
   it('move surfaces a cycle rejection from the use-case', async () => {

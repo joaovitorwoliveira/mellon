@@ -32,10 +32,20 @@ describe('FoldersRepository', () => {
     const create = jest.fn().mockResolvedValue({});
     const repo = makeRepo({ create });
 
-    await repo.create({ workspaceId: 'workspace-1', createdById: 'user-1', name: 'Docs', parentId: null });
+    await repo.create({
+      workspaceId: 'workspace-1',
+      createdById: 'user-1',
+      name: 'Docs',
+      parentId: null,
+    });
 
     expect(create).toHaveBeenCalledWith({
-      data: { workspaceId: 'workspace-1', createdById: 'user-1', name: 'Docs', parentId: null },
+      data: {
+        workspaceId: 'workspace-1',
+        createdById: 'user-1',
+        name: 'Docs',
+        parentId: null,
+      },
     });
   });
 

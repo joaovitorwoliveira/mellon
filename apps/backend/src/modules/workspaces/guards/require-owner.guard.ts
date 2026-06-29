@@ -22,6 +22,8 @@ export class RequireOwnerGuard implements CanActivate {
       return true;
     }
 
-    throw new ForbiddenException('Only workspace owners can perform this action');
+    throw new ForbiddenException(
+      'Only workspace owners can perform this action',
+    );
   }
 }

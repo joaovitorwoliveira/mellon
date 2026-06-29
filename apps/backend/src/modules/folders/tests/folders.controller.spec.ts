@@ -5,7 +5,11 @@ import { FoldersController } from '../folders.controller';
 import type { FoldersService } from '../folders.service';
 
 const user: AuthenticatedUser = { userId: 'user-1', email: 'a@b.com' };
-const workspace: WorkspaceContext = { workspaceId: 'workspace-1', isOwner: true, isSystemAdmin: false };
+const workspace: WorkspaceContext = {
+  workspaceId: 'workspace-1',
+  isOwner: true,
+  isSystemAdmin: false,
+};
 const folder: FolderDto = {
   id: 'folder-1',
   name: 'Docs',

@@ -17,6 +17,9 @@ export async function getFolderBreadcrumbUseCase(
   if (!folder) {
     throw new NotFoundException('Folder not found');
   }
-  const chain = await deps.repository.findBreadcrumb(input.workspaceId, input.id);
+  const chain = await deps.repository.findBreadcrumb(
+    input.workspaceId,
+    input.id,
+  );
   return chain.map(toFolderDto);
 }

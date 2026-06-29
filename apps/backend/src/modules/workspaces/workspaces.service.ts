@@ -49,10 +49,7 @@ export class WorkspacesService {
   }
 
   listMembers(workspaceId: string): Promise<WorkspaceMemberDto[]> {
-    return listMembersUseCase(
-      { repository: this.repository },
-      { workspaceId },
-    );
+    return listMembersUseCase({ repository: this.repository }, { workspaceId });
   }
 
   removeMember(workspaceId: string, targetUserId: string): Promise<void> {

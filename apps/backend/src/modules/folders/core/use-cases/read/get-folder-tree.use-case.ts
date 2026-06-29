@@ -17,6 +17,9 @@ export async function getFolderTreeUseCase(
   if (!root) {
     throw new NotFoundException('Folder not found');
   }
-  const rows = await deps.repository.findSubtree(input.workspaceId, input.rootId);
+  const rows = await deps.repository.findSubtree(
+    input.workspaceId,
+    input.rootId,
+  );
   return buildFolderTree(rows, input.rootId);
 }

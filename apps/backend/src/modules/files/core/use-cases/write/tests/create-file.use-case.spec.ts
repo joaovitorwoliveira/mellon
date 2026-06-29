@@ -32,7 +32,12 @@ describe('createFileUseCase', () => {
 
     await createFileUseCase(
       { repository: { create }, getFolder },
-      { workspaceId: 'workspace-1', createdById: 'user-1', name: 'note.txt', type: 'TEXT' },
+      {
+        workspaceId: 'workspace-1',
+        createdById: 'user-1',
+        name: 'note.txt',
+        type: 'TEXT',
+      },
     );
 
     expect(getFolder).not.toHaveBeenCalled();
@@ -57,7 +62,7 @@ describe('createFileUseCase', () => {
       {
         workspaceId: 'workspace-1',
         createdById: 'user-1',
-        name: 'note.txt',
+        name: 'note.md',
         type: 'MARKDOWN',
         folderId: 'folder-1',
       },
@@ -100,7 +105,13 @@ describe('createFileUseCase', () => {
     await expect(
       createFileUseCase(
         { repository: { create }, getFolder },
-        { workspaceId: 'workspace-1', createdById: 'user-1', name: 'x', type: 'TEXT', folderId: 'gone' },
+        {
+          workspaceId: 'workspace-1',
+          createdById: 'user-1',
+          name: 'x',
+          type: 'TEXT',
+          folderId: 'gone',
+        },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(create).not.toHaveBeenCalled();

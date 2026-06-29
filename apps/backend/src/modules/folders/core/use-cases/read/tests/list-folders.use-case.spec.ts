@@ -14,7 +14,9 @@ const row = (id: string): Folder => ({
 
 describe('listFoldersUseCase', () => {
   it('maps every owned folder to its DTO', async () => {
-    const findManyByWorkspace = jest.fn().mockResolvedValue([row('a'), row('b')]);
+    const findManyByWorkspace = jest
+      .fn()
+      .mockResolvedValue([row('a'), row('b')]);
 
     const result = await listFoldersUseCase(
       { repository: { findManyByWorkspace } },

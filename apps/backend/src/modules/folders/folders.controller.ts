@@ -38,9 +38,7 @@ export class FoldersController {
   }
 
   @Get()
-  list(
-    @CurrentWorkspace() workspace: WorkspaceContext,
-  ): Promise<FolderDto[]> {
+  list(@CurrentWorkspace() workspace: WorkspaceContext): Promise<FolderDto[]> {
     return this.foldersService.list(workspace.workspaceId);
   }
 

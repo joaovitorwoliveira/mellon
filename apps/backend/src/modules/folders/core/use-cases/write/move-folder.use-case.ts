@@ -34,7 +34,10 @@ export async function moveFolderUseCase(
     if (!parent) {
       throw new NotFoundException('Target folder not found');
     }
-    const subtree = await deps.repository.findSubtree(input.workspaceId, input.id);
+    const subtree = await deps.repository.findSubtree(
+      input.workspaceId,
+      input.id,
+    );
     if (subtree.some((node) => node.id === parentId)) {
       throw new BadRequestException(
         'A folder cannot be moved into one of its descendants',

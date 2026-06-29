@@ -16,7 +16,9 @@ const row = (id: string): File => ({
 
 describe('listFilesUseCase', () => {
   it('lists owned files, forwarding the folder filter and omitting content', async () => {
-    const findManyByWorkspace = jest.fn().mockResolvedValue([row('a'), row('b')]);
+    const findManyByWorkspace = jest
+      .fn()
+      .mockResolvedValue([row('a'), row('b')]);
 
     const result = await listFilesUseCase(
       { repository: { findManyByWorkspace } },

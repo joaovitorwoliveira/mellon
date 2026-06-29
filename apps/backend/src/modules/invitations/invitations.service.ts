@@ -68,10 +68,7 @@ export class InvitationsService {
     );
   }
 
-  decline(
-    invitationId: string,
-    callerEmail: string,
-  ): Promise<InvitationDto> {
+  decline(invitationId: string, callerEmail: string): Promise<InvitationDto> {
     return declineInvitationUseCase(
       { repository: this.repository },
       { invitationId, callerEmail },

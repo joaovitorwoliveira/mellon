@@ -64,7 +64,11 @@ export class FoldersService {
     );
   }
 
-  move(workspaceId: string, id: string, dto: MoveFolderDto): Promise<FolderDto> {
+  move(
+    workspaceId: string,
+    id: string,
+    dto: MoveFolderDto,
+  ): Promise<FolderDto> {
     return moveFolderUseCase(
       { repository: this.repository },
       { workspaceId, id, parentId: dto.parentId },

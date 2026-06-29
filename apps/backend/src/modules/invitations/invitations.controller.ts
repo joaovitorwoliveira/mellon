@@ -20,9 +20,7 @@ export class InvitationsController {
   constructor(private readonly invitationsService: InvitationsService) {}
 
   @Get('me')
-  listMine(
-    @CurrentUser() user: AuthenticatedUser,
-  ): Promise<InvitationDto[]> {
+  listMine(@CurrentUser() user: AuthenticatedUser): Promise<InvitationDto[]> {
     return this.invitationsService.listMine(user.email);
   }
 

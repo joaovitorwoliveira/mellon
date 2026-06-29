@@ -41,7 +41,12 @@ describe('createFolderUseCase', () => {
 
     await createFolderUseCase(
       { repository: { findById, create } },
-      { workspaceId: 'workspace-1', createdById: 'user-1', name: 'Sub', parentId: 'parent' },
+      {
+        workspaceId: 'workspace-1',
+        createdById: 'user-1',
+        name: 'Sub',
+        parentId: 'parent',
+      },
     );
 
     expect(findById).toHaveBeenCalledWith('workspace-1', 'parent');
@@ -61,7 +66,12 @@ describe('createFolderUseCase', () => {
         {
           repository: { findById: jest.fn().mockResolvedValue(null), create },
         },
-        { workspaceId: 'workspace-1', createdById: 'user-1', name: 'Sub', parentId: 'gone' },
+        {
+          workspaceId: 'workspace-1',
+          createdById: 'user-1',
+          name: 'Sub',
+          parentId: 'gone',
+        },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(create).not.toHaveBeenCalled();

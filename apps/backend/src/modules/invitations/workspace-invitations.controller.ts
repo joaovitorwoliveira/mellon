@@ -32,7 +32,11 @@ export class WorkspaceInvitationsController {
     @CurrentWorkspace() workspace: WorkspaceContext,
     @Body() dto: InviteMemberDto,
   ): Promise<InvitationDto> {
-    return this.invitationsService.invite(workspace.workspaceId, user.userId, dto);
+    return this.invitationsService.invite(
+      workspace.workspaceId,
+      user.userId,
+      dto,
+    );
   }
 
   @Get()

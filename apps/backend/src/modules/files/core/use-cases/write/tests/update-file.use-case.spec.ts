@@ -24,7 +24,12 @@ describe('updateFileUseCase', () => {
 
     const result = await updateFileUseCase(
       { repository: { findById, update } },
-      { workspaceId: 'workspace-1', id: 'file-1', name: 'renamed.txt', sortOrder: 2 },
+      {
+        workspaceId: 'workspace-1',
+        id: 'file-1',
+        name: 'renamed.txt',
+        sortOrder: 2,
+      },
     );
 
     expect(update).toHaveBeenCalledWith('file-1', {
@@ -55,7 +60,12 @@ describe('updateFileUseCase', () => {
   it('rejects an invalid file name', async () => {
     await expect(
       updateFileUseCase(
-        { repository: { findById: jest.fn().mockResolvedValue(file), update: jest.fn() } },
+        {
+          repository: {
+            findById: jest.fn().mockResolvedValue(file),
+            update: jest.fn(),
+          },
+        },
         { workspaceId: 'workspace-1', id: 'file-1', name: 'invalid.doc' },
       ),
     ).rejects.toThrow('File names must end with .md, .txt, or .canvas');

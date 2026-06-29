@@ -49,10 +49,7 @@ export class FilesService {
   }
 
   getFile(workspaceId: string, id: string): Promise<FileWithContentDto> {
-    return getFileUseCase(
-      { repository: this.repository },
-      { workspaceId, id },
-    );
+    return getFileUseCase({ repository: this.repository }, { workspaceId, id });
   }
 
   update(

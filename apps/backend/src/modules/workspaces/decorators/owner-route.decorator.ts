@@ -4,4 +4,6 @@ import { RequireOwnerGuard } from '../guards/require-owner.guard';
 import { WorkspaceMemberGuard } from '../guards/workspace-member.guard';
 
 export const OwnerRoute = () =>
-  applyDecorators(UseGuards(JwtAuthGuard, WorkspaceMemberGuard, RequireOwnerGuard));
+  applyDecorators(
+    UseGuards(JwtAuthGuard, WorkspaceMemberGuard, RequireOwnerGuard),
+  );

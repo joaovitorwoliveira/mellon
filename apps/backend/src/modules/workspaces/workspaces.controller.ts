@@ -85,5 +85,4 @@ export class WorkspacesController {
   ): Promise<void> {
     return this.workspacesService.removeMember(workspace.workspaceId, userId);
   }
-
 }
