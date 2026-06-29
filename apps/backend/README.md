@@ -1,98 +1,129 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Mellon — Backend
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+NestJS + Prisma + Postgres REST API. Auth (JWT) and the Folder + File APIs.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+For the module layout and coding rules, see [CONVENTIONS.md](CONVENTIONS.md).
+For the broader project setup, see the [root README](../../README.md).
 
-## Description
+## Prerequisites
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- Node `>=22`, pnpm `9.x`
+- A running Postgres reachable via `DATABASE_URL` (use `pnpm db:up` from the repo
+  root to start the bundled Docker container `mellon-db`)
 
-## Project setup
+## Environment
+
+Copy the example file and fill it in. `.env` is never committed.
 
 ```bash
-$ pnpm install
+cp .env.example .env
 ```
 
-## Compile and run the project
+| Variable         | Required | Default                  | Notes                                            |
+| ---------------- | -------- | ------------------------ | ------------------------------------------------ |
+| `DATABASE_URL`   | yes      | —                        | Postgres connection string (Prisma + runtime)    |
+| `JWT_SECRET`     | yes      | —                        | Signing secret for auth tokens                   |
+| `JWT_EXPIRES_IN` | no       | `7d`                     | Token lifetime (e.g. `3600s`, `7d`)              |
+| `PORT`           | no       | `3000`                   | HTTP port                                         |
+
+Both the Prisma CLI (via `prisma.config.ts`, which loads `dotenv`) and the
+running app read `DATABASE_URL` from this `.env`.
+
+## Database & Prisma
+
+Prisma 7 with the `pg` driver adapter. The connection URL lives in `.env` /
+`prisma.config.ts` (not in `schema.prisma`). Run these from `apps/backend`
+(or prefix with `pnpm --filter backend exec` from the repo root):
 
 ```bash
-# development
-$ pnpm run start
+# Generate the typed client (run after install and after editing schema.prisma)
+pnpm exec prisma generate
 
-# watch mode
-$ pnpm run start:dev
+# Apply migrations and create/sync the schema in development
+pnpm exec prisma migrate dev
 
-# production mode
-$ pnpm run start:prod
+# Apply existing migrations without generating new ones (CI / production)
+pnpm exec prisma migrate deploy
+
+# Inspect data in a browser UI
+pnpm exec prisma studio
 ```
 
-## Run tests
+A fresh clone needs `prisma generate` + `prisma migrate dev` once before the
+app will build and boot.
+
+## Run
 
 ```bash
-# unit tests
-$ pnpm run test
-
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
+pnpm dev          # nest start --watch (hot reload) — default for development
+pnpm start        # nest start (no watch)
+pnpm build        # nest build  -> dist/
+pnpm start:prod   # node dist/main  (after build)
 ```
 
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+The API serves on `http://localhost:3000`. Smoke-test it:
 
 ```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+curl http://localhost:3000/health         # { "status": "ok", "db": "up", ... }
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+### Auth quickstart
 
-## Resources
+```bash
+# register -> returns { accessToken, user }
+curl -X POST http://localhost:3000/auth/register \
+  -H 'Content-Type: application/json' \
+  -d '{"email":"me@example.com","password":"supersecret"}'
 
-Check out a few resources that may come in handy when working with NestJS:
+# use the token on protected routes
+curl http://localhost:3000/folders -H "Authorization: Bearer <accessToken>"
+```
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+## Tests
 
-## Support
+```bash
+pnpm test         # unit tests (Jest) — no database needed
+pnpm test:watch   # unit tests in watch mode
+pnpm test:cov     # unit tests with coverage
+pnpm test:e2e     # e2e tests — boot the real app, REQUIRES a running database
+```
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+Unit specs live in a `tests/` folder beside the code they cover; e2e specs
+(`*.e2e-spec.ts`) boot the real Nest app against the database and clean up after
+themselves. Make sure Postgres is up (`pnpm db:up`) and migrations are applied
+before running `pnpm test:e2e`.
 
-## Stay in touch
+## Quality
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+```bash
+pnpm typecheck    # tsc --noEmit
+pnpm lint         # eslint --fix
+pnpm format       # prettier --write
+```
 
-## License
+## API surface
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+All routes except `/health` and `/auth/*` register/login require a
+`Authorization: Bearer <token>` header and are owner-scoped.
+
+| Method   | Route                       | Purpose                                  |
+| -------- | --------------------------- | ---------------------------------------- |
+| GET      | `/health`                   | Liveness + database check                |
+| POST     | `/auth/register`            | Create account, return token             |
+| POST     | `/auth/login`               | Log in, return token                     |
+| GET      | `/auth/me`                  | Current user                             |
+| POST     | `/folders`                  | Create folder                            |
+| GET      | `/folders`                  | List folders                             |
+| GET      | `/folders/:id`              | Get one folder                           |
+| GET      | `/folders/:id/tree`         | Nested subtree (recursive)               |
+| GET      | `/folders/:id/breadcrumb`   | Ancestor chain, root-first               |
+| PATCH    | `/folders/:id`              | Rename / reorder                         |
+| PATCH    | `/folders/:id/move`         | Move (rejects cycles)                    |
+| DELETE   | `/folders/:id`              | Delete (cascades children + files)       |
+| POST     | `/files`                    | Create file                              |
+| GET      | `/files?folderId=`          | List files (optionally by folder)        |
+| GET      | `/files/:id`                | Get file with content                    |
+| PATCH    | `/files/:id`                | Rename / reorder                         |
+| PATCH    | `/files/:id/move`           | Move to a folder / root                  |
+| PATCH    | `/files/:id/content`        | Replace content (autosave)               |
+| DELETE   | `/files/:id`                | Delete file                              |

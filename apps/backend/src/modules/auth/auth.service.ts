@@ -13,8 +13,6 @@ import type { LoginDto } from './dtos/login.dto';
 import type { RegisterDto } from './dtos/register.dto';
 import type { JwtPayload } from './types';
 
-/** Declares the module's methods; each delegates its logic to a use-case,
- * passing the repository and helpers as explicit dependencies. */
 @Injectable()
 export class AuthService {
   constructor(

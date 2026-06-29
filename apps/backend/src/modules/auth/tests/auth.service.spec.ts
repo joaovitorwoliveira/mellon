@@ -1,18 +1,14 @@
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { User } from '@prisma/client';
-import { AuthRepository } from './auth.repository';
-import { AuthService } from './auth.service';
+import { AuthRepository } from '../auth.repository';
+import { AuthService } from '../auth.service';
 
-/**
- * Exercises the service wired to its real use-cases, with the repository and
- * JwtService mocked. Verifies the method-to-use-case delegation end to end.
- */
 describe('AuthService', () => {
   const userRow: User = {
     id: 'user-1',
     email: 'a@b.com',
-    passwordHash: '$2b$12$abcdefghijklmnopqrstuv', // not a real verify target here
+    passwordHash: '$2b$12$abcdefghijklmnopqrstuv',
     createdAt: new Date('2026-01-01T00:00:00.000Z'),
     updatedAt: new Date('2026-01-02T00:00:00.000Z'),
   };

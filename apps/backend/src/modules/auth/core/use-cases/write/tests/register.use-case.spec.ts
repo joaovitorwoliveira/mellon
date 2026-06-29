@@ -1,7 +1,7 @@
 import { ConflictException } from '@nestjs/common';
 import type { User } from '@prisma/client';
-import type { RegisterDto } from '../../../dtos/register.dto';
-import { registerUseCase, type RegisterDeps } from './register.use-case';
+import type { RegisterDto } from '../../../../dtos/register.dto';
+import { registerUseCase, type RegisterDeps } from '../register.use-case';
 
 const userRow: User = {
   id: 'user-1',

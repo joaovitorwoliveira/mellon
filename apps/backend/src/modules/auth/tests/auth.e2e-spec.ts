@@ -3,13 +3,9 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import type { AuthResponse, AuthUser } from '@mellon/shared';
 import request from 'supertest';
 import type { App } from 'supertest/types';
-import { AppModule } from '../../app.module';
-import { PrismaService } from '../../prisma/prisma.service';
+import { AppModule } from '../../../app.module';
+import { PrismaService } from '../../../prisma/prisma.service';
 
-/**
- * Boots the real Nest app against the real database. Uses a unique email per
- * run and deletes the created user afterwards.
- */
 describe('Auth (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;

@@ -59,3 +59,27 @@ export type FileDto = {
   createdAt: string;
   updatedAt: string;
 };
+
+/** A file plus its JSONB `content`. Returned on single-file reads; the list
+ * shape (`FileDto`) omits content to keep tree/list payloads small. */
+export type FileWithContentDto = FileDto & { content: JsonValue };
+
+/** Folder API contracts (Slice 3). Backend DTOs implement the request shapes
+ * and add validation; this module owns the shape shared with the frontend. */
+export type CreateFolderRequest = { name: string; parentId?: Id | null };
+export type UpdateFolderRequest = { name?: string; sortOrder?: number };
+export type MoveFolderRequest = { parentId: Id | null };
+
+/** A folder with its children nested — the recursive subtree read. */
+export type FolderTreeNode = FolderDto & { children: FolderTreeNode[] };
+
+/** File API contracts (Slice 4). */
+export type CreateFileRequest = {
+  name: string;
+  type: FileType;
+  folderId?: Id | null;
+  content?: JsonValue;
+};
+export type UpdateFileRequest = { name?: string; sortOrder?: number };
+export type MoveFileRequest = { folderId: Id | null };
+export type UpdateFileContentRequest = { content: JsonValue };

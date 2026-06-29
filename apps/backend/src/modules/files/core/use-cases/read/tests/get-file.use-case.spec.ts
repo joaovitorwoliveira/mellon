@@ -1,0 +1,38 @@
+import { NotFoundException } from '@nestjs/common';
+import type { File } from '@prisma/client';
+import { getFileUseCase } from '../get-file.use-case';
+
+const file: File = {
+  id: 'file-1',
+  name: 'note.txt',
+  type: 'TEXT',
+  folderId: null,
+  ownerId: 'owner-1',
+  content: { text: 'hello' },
+  sortOrder: 0,
+  createdAt: new Date('2026-01-01T00:00:00.000Z'),
+  updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+};
+
+describe('getFileUseCase', () => {
+  it('returns the file with its content', async () => {
+    const findById = jest.fn().mockResolvedValue(file);
+
+    const result = await getFileUseCase(
+      { repository: { findById } },
+      { ownerId: 'owner-1', id: 'file-1' },
+    );
+
+    expect(findById).toHaveBeenCalledWith('owner-1', 'file-1');
+    expect(result.content).toEqual({ text: 'hello' });
+  });
+
+  it('rejects a missing or non-owned file', async () => {
+    await expect(
+      getFileUseCase(
+        { repository: { findById: jest.fn().mockResolvedValue(null) } },
+        { ownerId: 'owner-1', id: 'gone' },
+      ),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+});

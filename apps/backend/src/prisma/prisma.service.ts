@@ -7,11 +7,6 @@ import {
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
 
-/**
- * Single Prisma client provider. Prisma 7 connects through the pg driver
- * adapter (the connection URL is not in the datasource block) — see
- * docs/architecture.md.
- */
 @Injectable()
 export class PrismaService
   extends PrismaClient

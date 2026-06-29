@@ -12,7 +12,6 @@ export async function getMeUseCase(
   userId: string,
 ): Promise<AuthUser> {
   const user = await deps.repository.findById(userId);
-  // Token was valid but the user no longer exists (e.g. deleted account).
   if (!user) {
     throw new UnauthorizedException('User no longer exists');
   }

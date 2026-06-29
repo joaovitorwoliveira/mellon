@@ -1,0 +1,68 @@
+import { NotFoundException } from '@nestjs/common';
+import type { File } from '@prisma/client';
+import type { FoldersService } from '../../folders/folders.service';
+import { FilesRepository } from '../files.repository';
+import { FilesService } from '../files.service';
+
+const file: File = {
+  id: 'file-1',
+  name: 'note.txt',
+  type: 'TEXT',
+  folderId: null,
+  ownerId: 'owner-1',
+  content: { text: '' },
+  sortOrder: 0,
+  createdAt: new Date('2026-01-01T00:00:00.000Z'),
+  updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+};
+
+function makeService(
+  repo: Partial<FilesRepository>,
+  folders: Partial<FoldersService> = {},
+) {
+  return new FilesService(repo as FilesRepository, folders as FoldersService);
+}
+
+describe('FilesService', () => {
+  it('create delegates and defaults content', async () => {
+    const create = jest.fn().mockResolvedValue(file);
+    const service = makeService({ create });
+
+    const result = await service.create('owner-1', {
+      name: 'note.txt',
+      type: 'TEXT',
+    });
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ content: { text: '' } }),
+    );
+    expect(result.id).toBe('file-1');
+  });
+
+  it('create rejects when the folder dependency throws', async () => {
+    const create = jest.fn();
+    const getFolder = jest
+      .fn()
+      .mockRejectedValue(new NotFoundException('Folder not found'));
+    const service = makeService({ create }, { getFolder });
+
+    await expect(
+      service.create('owner-1', {
+        name: 'x',
+        type: 'TEXT',
+        folderId: 'gone',
+      }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('getFile surfaces a not-found', async () => {
+    const service = makeService({
+      findById: jest.fn().mockResolvedValue(null),
+    });
+
+    await expect(service.getFile('owner-1', 'gone')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
+});

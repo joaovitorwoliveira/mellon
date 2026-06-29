@@ -1,6 +1,6 @@
 import { UnauthorizedException } from '@nestjs/common';
 import type { User } from '@prisma/client';
-import { getMeUseCase, type GetMeDeps } from './get-me.use-case';
+import { getMeUseCase, type GetMeDeps } from '../get-me.use-case';
 
 const userRow: User = {
   id: 'user-1',

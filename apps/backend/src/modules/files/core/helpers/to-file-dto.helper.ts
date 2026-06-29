@@ -1,0 +1,21 @@
+import type { FileDto, FileWithContentDto, JsonValue } from '@mellon/shared';
+import type { File } from '@prisma/client';
+
+export function toFileDto(file: File): FileDto {
+  return {
+    id: file.id,
+    name: file.name,
+    type: file.type,
+    folderId: file.folderId,
+    sortOrder: file.sortOrder,
+    createdAt: file.createdAt.toISOString(),
+    updatedAt: file.updatedAt.toISOString(),
+  };
+}
+
+export function toFileWithContentDto(file: File): FileWithContentDto {
+  return {
+    ...toFileDto(file),
+    content: file.content as JsonValue,
+  };
+}

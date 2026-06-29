@@ -1,0 +1,104 @@
+import { NotFoundException } from '@nestjs/common';
+import type { FolderDto } from '@mellon/shared';
+import type { File } from '@prisma/client';
+import { createFileUseCase } from '../create-file.use-case';
+
+const created: File = {
+  id: 'file-1',
+  name: 'note.txt',
+  type: 'TEXT',
+  folderId: null,
+  ownerId: 'owner-1',
+  content: { text: '' },
+  sortOrder: 0,
+  createdAt: new Date('2026-01-01T00:00:00.000Z'),
+  updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+};
+
+const folderDto: FolderDto = {
+  id: 'folder-1',
+  name: 'Docs',
+  parentId: null,
+  sortOrder: 0,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+};
+
+describe('createFileUseCase', () => {
+  it('defaults content for the type at root and skips the folder check', async () => {
+    const create = jest.fn().mockResolvedValue(created);
+    const getFolder = jest.fn();
+
+    await createFileUseCase(
+      { repository: { create }, getFolder },
+      { ownerId: 'owner-1', name: 'note.txt', type: 'TEXT' },
+    );
+
+    expect(getFolder).not.toHaveBeenCalled();
+    expect(create).toHaveBeenCalledWith({
+      ownerId: 'owner-1',
+      name: 'note.txt',
+      type: 'TEXT',
+      folderId: null,
+      content: { text: '' },
+    });
+  });
+
+  it('verifies the target folder when folderId is given', async () => {
+    const create = jest
+      .fn()
+      .mockResolvedValue({ ...created, folderId: 'folder-1' });
+    const getFolder = jest.fn().mockResolvedValue(folderDto);
+
+    await createFileUseCase(
+      { repository: { create }, getFolder },
+      {
+        ownerId: 'owner-1',
+        name: 'note.txt',
+        type: 'MARKDOWN',
+        folderId: 'folder-1',
+      },
+    );
+
+    expect(getFolder).toHaveBeenCalledWith('owner-1', 'folder-1');
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        folderId: 'folder-1',
+        content: { doc: { type: 'doc', content: [] } },
+      }),
+    );
+  });
+
+  it('honours explicit content over the default', async () => {
+    const create = jest.fn().mockResolvedValue(created);
+
+    await createFileUseCase(
+      { repository: { create }, getFolder: jest.fn() },
+      {
+        ownerId: 'owner-1',
+        name: 'note.txt',
+        type: 'TEXT',
+        content: { text: 'seeded' },
+      },
+    );
+
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ content: { text: 'seeded' } }),
+    );
+  });
+
+  it('propagates a not-found when the folder check fails', async () => {
+    const create = jest.fn();
+    const getFolder = jest
+      .fn()
+      .mockRejectedValue(new NotFoundException('Folder not found'));
+
+    await expect(
+      createFileUseCase(
+        { repository: { create }, getFolder },
+        { ownerId: 'owner-1', name: 'x', type: 'TEXT', folderId: 'gone' },
+      ),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(create).not.toHaveBeenCalled();
+  });
+});

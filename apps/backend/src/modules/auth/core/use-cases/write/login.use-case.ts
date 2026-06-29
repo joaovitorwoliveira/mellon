@@ -18,8 +18,6 @@ export async function loginUseCase(
   input: LoginDto,
 ): Promise<AuthResponse> {
   const user = await deps.repository.findByEmail(input.email);
-  // Same error whether the user is missing or the password is wrong — do not
-  // leak which emails are registered.
   if (!user) {
     throw new UnauthorizedException(INVALID_CREDENTIALS);
   }

@@ -1,0 +1,47 @@
+import { BadRequestException, NotFoundException } from '@nestjs/common';
+import type { FolderDto } from '@mellon/shared';
+import type { FolderRepositoryContract } from '../../../types';
+import { toFolderDto } from '../../helpers/to-folder-dto.helper';
+
+export type MoveFolderDeps = {
+  repository: Pick<
+    FolderRepositoryContract,
+    'findById' | 'findSubtree' | 'updateParent'
+  >;
+};
+
+export type MoveFolderInput = {
+  ownerId: string;
+  id: string;
+  parentId: string | null;
+};
+
+export async function moveFolderUseCase(
+  deps: MoveFolderDeps,
+  input: MoveFolderInput,
+): Promise<FolderDto> {
+  const folder = await deps.repository.findById(input.ownerId, input.id);
+  if (!folder) {
+    throw new NotFoundException('Folder not found');
+  }
+
+  const { parentId } = input;
+  if (parentId !== null) {
+    if (parentId === input.id) {
+      throw new BadRequestException('A folder cannot be moved into itself');
+    }
+    const parent = await deps.repository.findById(input.ownerId, parentId);
+    if (!parent) {
+      throw new NotFoundException('Target folder not found');
+    }
+    const subtree = await deps.repository.findSubtree(input.ownerId, input.id);
+    if (subtree.some((node) => node.id === parentId)) {
+      throw new BadRequestException(
+        'A folder cannot be moved into one of its descendants',
+      );
+    }
+  }
+
+  const moved = await deps.repository.updateParent(input.id, parentId);
+  return toFolderDto(moved);
+}

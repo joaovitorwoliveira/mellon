@@ -14,27 +14,31 @@ src/
     <name>/
       <name>.module.ts          # Nest module: wires controller, service, repository
       <name>.controller.ts      # HTTP layer only — no business logic
-      <name>.controller.spec.ts # unit test
       <name>.service.ts         # declares methods, delegates logic to use-cases
-      <name>.service.spec.ts    # unit test
       <name>.repository.ts      # the ONLY file that touches Prisma
-      <name>.repository.spec.ts # unit test
-      <name>.e2e-spec.ts        # e2e test (co-located, real Nest app + DB)
       dtos/                     # request/response DTOs (class-validator)
         <action>.dto.ts
       types/                    # module-local TS types (not HTTP contracts)
         index.ts
+      tests/                    # top-level module tests (controller/service/
+        <name>.controller.spec.ts #   repository unit specs + the e2e spec)
+        <name>.service.spec.ts
+        <name>.repository.spec.ts
+        <name>.e2e-spec.ts      # e2e test (real Nest app + DB)
       core/
         use-cases/              # business logic, pure functions
           read/                 # queries — no mutation
             <name>.use-case.ts
-            <name>.use-case.spec.ts
+            tests/
+              <name>.use-case.spec.ts
           write/                # mutations
             <name>.use-case.ts
-            <name>.use-case.spec.ts
+            tests/
+              <name>.use-case.spec.ts
         helpers/                # small pure auxiliary functions
           <name>.helper.ts
-          <name>.helper.spec.ts
+          tests/
+            <name>.helper.spec.ts
   prisma/                       # shared infra — global PrismaModule + PrismaService
 ```
 
@@ -72,8 +76,9 @@ src/
 - Split by intent: `read/` for queries, `write/` for mutations.
 - One use-case per file, named `<action>.use-case.ts`.
 
+`core/use-cases/write/register.use-case.ts`:
+
 ```ts
-// core/use-cases/write/register.use-case.ts
 export type RegisterDeps = {
   repository: Pick<AuthRepository, 'findByEmail' | 'create'>;
   hashPassword: (plain: string) => Promise<string>;
@@ -90,8 +95,9 @@ export async function registerUseCase(
 }
 ```
 
+The service declares the method and imports the use-case logic:
+
 ```ts
-// <name>.service.ts — declares the method, imports the use-case logic
 @Injectable()
 export class AuthService {
   constructor(private readonly repository: AuthRepository) {}
@@ -121,15 +127,23 @@ export class AuthService {
 
 ## Testing
 
-- **Unit tests** co-located, `*.spec.ts`, one per controller/service/repository/
-  use-case/helper. Use-cases are tested by passing mocked `deps` — no
-  `TestingModule` needed. Run: `pnpm --filter backend test`.
-- **E2E tests** co-located, `*.e2e-spec.ts`, boot the real Nest app against a
-  real database. Run: `pnpm --filter backend test:e2e`.
+- Every folder that holds tests keeps them in a `tests/` subfolder beside the
+  source — never loose next to the files they cover:
+  - module root: `tests/` holds the controller/service/repository unit specs
+    plus the `*.e2e-spec.ts`.
+  - `core/use-cases/read/`, `core/use-cases/write/`, `core/helpers/`: each has
+    its own `tests/` holding that folder's `*.spec.ts`.
+- Use-cases are tested by passing mocked `deps` — no `TestingModule` needed.
+- Runners: `pnpm --filter backend test` (unit, ignores `*.e2e-spec.ts`) and
+  `pnpm --filter backend test:e2e` (matches only `*.e2e-spec.ts`). Both recurse,
+  so file location does not affect discovery.
 - The unit runner ignores `*.e2e-spec.ts`; the e2e runner matches only them.
 
 ## Rules (inherited from global conventions)
 
 - No `any`. No magic values — name constants. Early returns.
 - Errors fail loud with actionable messages; never swallowed.
-- Self-documenting names; comments explain _why_.
+- **No comments in code.** Names, types, and tests are the documentation. If a
+  piece of code needs a comment to be understood, rename or restructure it
+  instead. (Functional directives like `eslint-disable` are not comments in this
+  sense and may stay when genuinely required.)

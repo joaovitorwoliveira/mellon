@@ -1,5 +1,5 @@
 import type { User } from '@prisma/client';
-import { toAuthUser } from './to-auth-user.helper';
+import { toAuthUser } from '../to-auth-user.helper';
 
 describe('toAuthUser', () => {
   it('serializes dates to ISO and drops the password hash', () => {

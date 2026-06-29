@@ -1,7 +1,7 @@
 import type { AuthResponse, AuthUser } from '@mellon/shared';
-import { AuthController } from './auth.controller';
-import type { AuthService } from './auth.service';
-import type { AuthenticatedUser } from './types';
+import { AuthController } from '../auth.controller';
+import type { AuthService } from '../auth.service';
+import type { AuthenticatedUser } from '../types';
 
 describe('AuthController', () => {
   const authResponse: AuthResponse = {

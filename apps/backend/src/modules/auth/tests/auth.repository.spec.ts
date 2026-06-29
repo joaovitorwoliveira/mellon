@@ -1,5 +1,5 @@
-import type { PrismaService } from '../../prisma/prisma.service';
-import { AuthRepository } from './auth.repository';
+import type { PrismaService } from '../../../prisma/prisma.service';
+import { AuthRepository } from '../auth.repository';
 
 describe('AuthRepository', () => {
   function makeRepo(user: { findUnique: jest.Mock; create: jest.Mock }) {

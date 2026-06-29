@@ -1,7 +1,7 @@
 import { UnauthorizedException } from '@nestjs/common';
 import type { User } from '@prisma/client';
-import type { LoginDto } from '../../../dtos/login.dto';
-import { loginUseCase, type LoginDeps } from './login.use-case';
+import type { LoginDto } from '../../../../dtos/login.dto';
+import { loginUseCase, type LoginDeps } from '../login.use-case';
 
 const userRow: User = {
   id: 'user-1',

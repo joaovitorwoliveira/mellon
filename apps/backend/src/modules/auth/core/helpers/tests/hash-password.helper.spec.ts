@@ -1,4 +1,4 @@
-import { hashPassword, verifyPassword } from './hash-password.helper';
+import { hashPassword, verifyPassword } from '../hash-password.helper';
 
 describe('hash-password helper', () => {
   it('hashes a password to a non-plaintext bcrypt string', async () => {
