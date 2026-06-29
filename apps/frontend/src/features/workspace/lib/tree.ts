@@ -1,4 +1,4 @@
-import type { FileNode, NodeKind, TreeNode } from './types';
+import type { FileNode, NodeKind, TreeNode } from '../types/workspace.types';
 
 /** Flat id → node lookup, backing breadcrumbs, recents, and selection reads. */
 export function indexById(tree: TreeNode[]): Record<string, TreeNode> {

@@ -2,7 +2,8 @@ import { CommandPalette } from './components/CommandPalette';
 import { MainPane } from './components/MainPane';
 import { Settings } from './components/Settings';
 import { Sidebar } from './components/Sidebar';
-import { useGlobalShortcuts, useThemeAttributes } from './hooks';
+import { useGlobalShortcuts } from './hooks/use-global-shortcuts';
+import { useThemeAttributes } from './hooks/use-theme-attributes';
 
 export function Workspace() {
   useThemeAttributes();

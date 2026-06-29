@@ -1,8 +1,8 @@
 import { recentIds } from '../data/tree';
 import { account } from '../data/settings';
-import { indexById } from '../lib';
-import { useWorkspace } from '../store';
-import type { FileKind, FileNode } from '../types';
+import { indexById } from '../lib/tree';
+import { useWorkspace } from '../store/workspace.store';
+import type { FileKind, FileNode } from '../types/workspace.types';
 import { CanvasIcon, FileMdIcon, FolderIcon } from './icons';
 import { FileTypeIcon } from './primitives';
 

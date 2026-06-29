@@ -1,6 +1,6 @@
 import { accents } from '../data/accents';
 import { about, account, settingsNav, shortcuts } from '../data/settings';
-import { MAX_EDITOR_SIZE, MIN_EDITOR_SIZE, useWorkspace } from '../store';
+import { MAX_EDITOR_SIZE, MIN_EDITOR_SIZE, useWorkspace } from '../store/workspace.store';
 import { ChevronDownIcon, CloseIcon } from './icons';
 import { Kbd } from './primitives';
 

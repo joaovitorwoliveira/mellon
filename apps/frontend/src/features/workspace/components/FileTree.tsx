@@ -1,5 +1,5 @@
-import { flatten } from '../lib';
-import { useWorkspace } from '../store';
+import { flatten } from '../lib/tree';
+import { useWorkspace } from '../store/workspace.store';
 import { ChevronRightIcon, MoreHorizontalIcon } from './icons';
 import { FileTypeIcon } from './primitives';
 

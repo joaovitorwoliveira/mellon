@@ -1,5 +1,5 @@
 import { account } from '../data/settings';
-import { useWorkspace } from '../store';
+import { useWorkspace } from '../store/workspace.store';
 import { FileTree } from './FileTree';
 import { MoonIcon, PlusIcon, SearchIcon, SunIcon } from './icons';
 import { IconButton } from './primitives';

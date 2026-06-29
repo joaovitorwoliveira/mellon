@@ -1,4 +1,4 @@
-import type { MarkdownContent } from '../types';
+import type { MarkdownContent } from '../types/workspace.types';
 
 export function MarkdownView({ content }: { content: MarkdownContent }) {
   return (

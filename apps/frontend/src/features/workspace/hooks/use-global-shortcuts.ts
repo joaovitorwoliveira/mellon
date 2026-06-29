@@ -1,20 +1,7 @@
 import { useEffect } from 'react';
 
-import { useWorkspace } from './store';
+import { useWorkspace } from '../store/workspace.store';
 
-/** Reflect theme/accent onto <html> so overlays (palette, settings) inherit the tokens. */
-export function useThemeAttributes() {
-  const theme = useWorkspace((s) => s.theme);
-  const accent = useWorkspace((s) => s.accent);
-
-  useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.theme = theme;
-    root.dataset.accent = accent;
-  }, [theme, accent]);
-}
-
-/** App-wide keyboard shortcuts. Palette arrow/enter nav lives in CommandPalette. */
 export function useGlobalShortcuts() {
   const store = useWorkspace;
 

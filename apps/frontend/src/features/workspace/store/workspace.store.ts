@@ -1,8 +1,8 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import { tree as mockTree } from './data/tree';
-import type { AccentKey, FileKind, SettingsSection, Theme, TreeNode } from './types';
+import { tree as mockTree } from '../data/tree';
+import type { AccentKey, FileKind, SettingsSection, Theme, TreeNode } from '../types/workspace.types';
 
 const MIN_EDITOR_SIZE = 12;
 const MAX_EDITOR_SIZE = 20;

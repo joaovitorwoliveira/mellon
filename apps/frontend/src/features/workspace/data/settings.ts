@@ -1,4 +1,4 @@
-import type { SettingsSection } from '../types';
+import type { SettingsSection } from '../types/workspace.types';
 
 /** Left-nav sections of the settings overlay, in order. */
 export const settingsNav: { key: SettingsSection; label: string }[] = [

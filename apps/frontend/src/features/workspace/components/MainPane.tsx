@@ -1,5 +1,5 @@
-import { indexById } from '../lib';
-import { useWorkspace } from '../store';
+import { indexById } from '../lib/tree';
+import { useWorkspace } from '../store/workspace.store';
 import { CanvasView } from './CanvasView';
 import { EditorHeader } from './EditorHeader';
 import { EmptyState } from './EmptyState';

@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 
 import { recentIds } from '../data/tree';
-import { allFiles, indexById } from '../lib';
-import { useWorkspace } from '../store';
-import type { FileKind, FileNode, NodeKind } from '../types';
+import { allFiles, indexById } from '../lib/tree';
+import { useWorkspace } from '../store/workspace.store';
+import type { FileKind, FileNode, NodeKind } from '../types/workspace.types';
 import { PlusIcon, SearchIcon, SettingsIcon, SunIcon } from './icons';
 import { FileTypeIcon, Kbd } from './primitives';
 

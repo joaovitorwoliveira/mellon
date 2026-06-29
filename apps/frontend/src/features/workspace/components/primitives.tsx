@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
-import type { NodeKind } from '../types';
+import type { NodeKind } from '../types/workspace.types';
 import { CanvasIcon, FileMdIcon, FileTxtIcon, FolderIcon } from './icons';
 
 /** Ghost icon button — transparent at rest, lifts to elevated on hover. */

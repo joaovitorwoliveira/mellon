@@ -1,6 +1,6 @@
-import { breadcrumb } from '../lib';
-import { useWorkspace } from '../store';
-import type { FileNode } from '../types';
+import { breadcrumb } from '../lib/tree';
+import { useWorkspace } from '../store/workspace.store';
+import type { FileNode } from '../types/workspace.types';
 import { ChevronRightIcon, MoreVerticalIcon } from './icons';
 import { IconButton } from './primitives';
 

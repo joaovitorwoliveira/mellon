@@ -1,4 +1,4 @@
-import type { MarkdownContent, MarkdownBlock, TreeNode } from '../types';
+import type { MarkdownContent, MarkdownBlock, TreeNode } from '../types/workspace.types';
 
 const md = (blocks: MarkdownBlock[]): MarkdownContent => ({ type: 'md', blocks });
 
