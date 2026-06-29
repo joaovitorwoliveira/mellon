@@ -3,10 +3,10 @@ import { useAuth } from '@/features/auth/store/auth.store';
 import { useMyInvitations, useWorkspaces } from '@/features/workspaces/hooks/use-workspaces';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 import { NotificationsPanel } from '@/features/workspaces/components/NotificationsPanel';
-import { useWorkspace } from '../store/workspace.store';
-import { FileTree } from './FileTree';
-import { BellIcon, MoonIcon, PlusIcon, SearchIcon, SunIcon } from './icons';
-import { IconButton } from './primitives';
+import { useWorkspace } from '@/features/shell/store/workspace.store';
+import { FileTree } from '@/features/tree/components/FileTree';
+import { BellIcon, MoonIcon, PlusIcon, SearchIcon, SunIcon } from '@/common/ui/icons';
+import { IconButton } from '@/common/ui/primitives';
 
 function WorkspaceSwitcher() {
   const goHome = useWorkspace((s) => s.goHome);

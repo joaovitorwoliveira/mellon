@@ -1,4 +1,4 @@
-import type { FileNode, NodeKind, TreeNode } from '../types/workspace.types';
+import type { FileNode, NodeKind, TreeNode } from '../types/tree.types';
 
 export function indexById(tree: TreeNode[]): Record<string, TreeNode> {
   const byId: Record<string, TreeNode> = {};

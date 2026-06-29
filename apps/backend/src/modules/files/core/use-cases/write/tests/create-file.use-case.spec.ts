@@ -67,7 +67,7 @@ describe('createFileUseCase', () => {
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
         folderId: 'folder-1',
-        content: { doc: { type: 'doc', content: [] } },
+        content: { markdown: '' },
       }),
     );
   });

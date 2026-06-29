@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-import type { AccentKey, SettingsSection, Theme } from '../types/workspace.types';
+import type { AccentKey, MarkdownViewMode, SettingsSection, Theme } from '../types/workspace.types';
 
 const MIN_EDITOR_SIZE = 12;
 const MAX_EDITOR_SIZE = 20;
@@ -18,6 +18,7 @@ type WorkspaceState = {
   settingsSection: SettingsSection;
   editorMono: boolean;
   editorSize: number;
+  mdViewMode: MarkdownViewMode;
   toggleTheme: () => void;
   setAccent: (accent: AccentKey) => void;
   toggleExpanded: (id: string) => void;
@@ -39,6 +40,7 @@ type WorkspaceState = {
 
   toggleMono: () => void;
   setEditorSize: (size: number) => void;
+  setMdViewMode: (mode: MarkdownViewMode) => void;
 };
 
 export const useWorkspace = create<WorkspaceState>()(
@@ -60,6 +62,7 @@ export const useWorkspace = create<WorkspaceState>()(
 
       editorMono: true,
       editorSize: 15,
+      mdViewMode: 'source' as MarkdownViewMode,
 
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
       setAccent: (accent) => set({ accent }),
@@ -89,6 +92,7 @@ export const useWorkspace = create<WorkspaceState>()(
       toggleMono: () => set((s) => ({ editorMono: !s.editorMono })),
       setEditorSize: (size) =>
         set({ editorSize: Math.min(MAX_EDITOR_SIZE, Math.max(MIN_EDITOR_SIZE, size)) }),
+      setMdViewMode: (mdViewMode) => set({ mdViewMode }),
     }),
     {
       name: 'mellon-workspace',
@@ -99,6 +103,7 @@ export const useWorkspace = create<WorkspaceState>()(
         selected: s.selected,
         editorMono: s.editorMono,
         editorSize: s.editorSize,
+        mdViewMode: s.mdViewMode,
       }),
     },
   ),

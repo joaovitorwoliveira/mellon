@@ -5,7 +5,7 @@ export function defaultContentFor(type: FileType): JsonValue {
     case 'TEXT':
       return { text: '' };
     case 'MARKDOWN':
-      return { doc: { type: 'doc', content: [] } };
+      return { markdown: '' };
     case 'CANVAS':
       return { elements: [], appState: {}, files: {} };
   }

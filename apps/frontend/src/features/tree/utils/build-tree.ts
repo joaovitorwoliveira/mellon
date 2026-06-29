@@ -1,6 +1,6 @@
 import type { FileDto, FileType, FolderDto } from '@mellon/shared';
 
-import type { FileKind, FileNode, TreeNode } from '@/features/shell/types/workspace.types';
+import type { FileKind, FileNode, TreeNode } from '@/features/tree/types/tree.types';
 import { defaultFileNameForKind } from '@mellon/shared';
 
 import { formatRelativeTime } from './format-relative-time';
@@ -43,7 +43,6 @@ function fileToNode(file: FileDto): FileNode {
       type: 'md',
       edited,
       words: 0,
-      content: { type: 'md', blocks: [] },
     };
   }
 
@@ -53,7 +52,6 @@ function fileToNode(file: FileDto): FileNode {
       name: file.name,
       type: 'txt',
       edited,
-      content: '',
     };
   }
 

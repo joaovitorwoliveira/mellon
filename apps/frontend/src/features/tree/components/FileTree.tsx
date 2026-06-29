@@ -10,10 +10,11 @@ import {
 } from '@/features/tree/hooks/use-tree';
 import type { FlatRow } from '../utils/tree';
 import { flatten } from '../utils/tree';
-import { useWorkspace } from '../store/workspace.store';
+import { useWorkspace } from '@/features/shell/store/workspace.store';
 import { ConfirmDialog } from './ConfirmDialog';
-import { ChevronRightIcon, FileMdIcon, FolderIcon, TrashIcon } from './icons';
-import { FileTypeIcon, IconButton } from './primitives';
+import { ChevronRightIcon, FileMdIcon, FolderIcon, TrashIcon } from '@/common/ui/icons';
+import { IconButton } from '@/common/ui/primitives';
+import { FileTypeIcon } from './FileTypeIcon';
 
 const INDENT_BASE = 10;
 const INDENT_STEP = 15;

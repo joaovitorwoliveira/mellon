@@ -1,9 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { CreateFileRequest, CreateFolderRequest } from '@mellon/shared';
+import type { CreateFileRequest, CreateFolderRequest, JsonValue } from '@mellon/shared';
 
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
-import type { FileKind } from '@/features/shell/types/workspace.types';
-import { resolveCreateParentId, folderPathIds } from '@/features/shell/utils/tree';
+import type { FileKind } from '@/features/tree/types/tree.types';
+import { resolveCreateParentId, folderPathIds } from '@/features/tree/utils/tree';
 import { useWorkspace } from '@/features/shell/store/workspace.store';
 
 import * as filesApi from '../api/files.api';
@@ -147,6 +147,20 @@ export function useDeleteNode() {
       qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
       qc.removeQueries({ queryKey: fileQueryKey(activeWorkspaceId, vars.id) });
       if (selected === vars.id) goHome();
+    },
+  });
+}
+
+export function useUpdateFileContent() {
+  const qc = useQueryClient();
+  const { activeWorkspaceId } = useActiveWorkspace();
+
+  return useMutation({
+    mutationFn: ({ id, content }: { id: string; content: JsonValue }) =>
+      filesApi.updateFileContent(id, { content }),
+    onSuccess: (file) => {
+      qc.setQueryData(fileQueryKey(activeWorkspaceId, file.id), file);
+      qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
     },
   });
 }

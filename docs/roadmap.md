@@ -28,29 +28,30 @@ features) for the patterns all slices follow.
   idempotent seed with dev admin + sample tree.
 - **Slice 7 — Tree UI:** folder/file tree from the API; selection; create/rename/
   delete; extension-based file types (`.md`, `.txt`, `.canvas`) with inline
-  validation; expand-on-create and auto-rename flow. _(Content editing → Slice 8;
-  drag/move → later polish.)_
+  validation; expand-on-create and auto-rename flow. _(Drag/move → later polish.)_
+- **Slice 8 — Text & Markdown editors:** `.txt` and `.md` editors with line
+  numbers, debounced autosave, and three markdown view modes (source / split /
+  preview). Markdown stored as raw string (`{ markdown }`); preview via
+  `react-markdown` + `remark-gfm`. Frontend split into `files`, `tree`, and
+  `shell` features.
 
-## Slice 8 — Editors `[ ]` not started
+## Slice 9 — Canvas editor `[ ]` not started
 
-- `.txt` plain editor. _(adds no major deps)_
-- `.md` TipTap editor + autosave. _(adds `@tiptap/*`)_
 - `canvas` Excalidraw editor + autosave. _(adds `@excalidraw/excalidraw`)_
-- _Exit:_ edit and persist all three types.
+- _Exit:_ edit and persist canvas files.
 
-> Editor libraries (TipTap, Excalidraw) are intentionally installed here, not in
-> Slice 0, to keep the foundation lean.
-
-## Slice 9 — Cross-reference `[ ]` not started
+## Slice 10 — Cross-reference `[ ]` not started
 
 - Insert a canvas-file link inside a `.md`; resolve + navigate on click.
 - _Exit:_ md references a canvas file, click opens it.
 
-## Slice 10 — Polish `[ ]` not started
+## Slice 11 — Polish `[ ]` not started
 
 - Dark-first theme tokens, empty states, keyboard nav, error/loading states.
 
-## Slice 11 — Hardening `[ ]` not started
+## Slice 12 — Text & Markdown refinement `[ ]` not started
 
-- Validation coverage, consistent error handling, tests, deploy config (CI,
-  Docker/Postgres, env management).
+- Editor UX polish: syntax highlighting, scroll-synced gutter, keyboard shortcuts.
+- Evaluate alternative renderers or editors (CodeMirror, TipTap, marked, etc.).
+- Preview styling, export, and performance for large documents.
+- _Exit:_ deliberate improvements to `.txt` / `.md` editing after v1 ships.

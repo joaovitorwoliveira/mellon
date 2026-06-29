@@ -2,6 +2,7 @@ import type {
   CreateFileRequest,
   FileDto,
   FileWithContentDto,
+  UpdateFileContentRequest,
   UpdateFileRequest,
 } from '@mellon/shared';
 
@@ -21,6 +22,13 @@ export function createFile(body: CreateFileRequest): Promise<FileWithContentDto>
 
 export function updateFile(id: string, body: UpdateFileRequest): Promise<FileWithContentDto> {
   return apiClient.patch(`/files/${id}`, body);
+}
+
+export function updateFileContent(
+  id: string,
+  body: UpdateFileContentRequest,
+): Promise<FileWithContentDto> {
+  return apiClient.patch(`/files/${id}/content`, body);
 }
 
 export function deleteFile(id: string): Promise<void> {

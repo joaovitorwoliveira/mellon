@@ -1,11 +1,12 @@
 import { useEffect, useRef } from 'react';
 
-import { allFiles } from '../utils/tree';
-import { useWorkspace } from '../store/workspace.store';
-import type { FileKind, NodeKind } from '../types/workspace.types';
+import { allFiles } from '@/features/tree/utils/tree';
+import { useWorkspace } from '@/features/shell/store/workspace.store';
+import type { FileKind, NodeKind } from '@/features/tree/types/tree.types';
 import { useCreateTreeNode, useTree } from '@/features/tree/hooks/use-tree';
-import { PlusIcon, SearchIcon, SettingsIcon, SunIcon } from './icons';
-import { FileTypeIcon, Kbd } from './primitives';
+import { PlusIcon, SearchIcon, SettingsIcon, SunIcon } from '@/common/ui/icons';
+import { Kbd } from '@/common/ui/primitives';
+import { FileTypeIcon } from '@/features/tree/components/FileTypeIcon';
 
 type PaletteIcon = 'plus' | 'settings' | 'theme' | NodeKind;
 type PaletteItem = { label: string; hint?: string; icon: PaletteIcon; run: () => void };

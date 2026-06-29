@@ -1,22 +1,38 @@
-import { breadcrumb } from '../utils/tree';
-import { useWorkspace } from '../store/workspace.store';
-import type { FileNode } from '../types/workspace.types';
+import { breadcrumb } from '@/features/tree/utils/tree';
+import { useWorkspace } from '@/features/shell/store/workspace.store';
+import type { FileNode } from '@/features/tree/types/tree.types';
 import { useTree } from '@/features/tree/hooks/use-tree';
-import { ChevronRightIcon, MoreVerticalIcon } from './icons';
-import { IconButton } from './primitives';
+import { ChevronRightIcon, MoreVerticalIcon } from '@/common/ui/icons';
+import { IconButton } from '@/common/ui/primitives';
+
+import { MarkdownViewModeToggle } from '../markdown/MarkdownViewModeToggle';
 
 export function EditorHeader({
   file,
   edited,
+  wordCount,
+  lineCount,
+  saveStatus,
 }: {
   file: FileNode;
   edited: string;
+  wordCount?: number;
+  lineCount?: number;
+  saveStatus?: 'idle' | 'dirty' | 'saving';
 }) {
   const { data: tree = [] } = useTree();
   const segments = breadcrumb(tree, file.id);
+  const mdViewMode = useWorkspace((s) => s.mdViewMode);
+  const setMdViewMode = useWorkspace((s) => s.setMdViewMode);
 
-  const meta =
-    file.type === 'md' ? `${file.words} words · edited ${edited}` : `edited ${edited}`;
+  const statusLabel =
+    saveStatus === 'saving' ? 'Saving…' : saveStatus === 'dirty' ? 'Unsaved' : null;
+
+  const metaParts: string[] = [];
+  if (lineCount !== undefined) metaParts.push(`${lineCount} lines`);
+  if (file.type === 'md' && wordCount !== undefined) metaParts.push(`${wordCount} words`);
+  metaParts.push(`edited ${edited}`);
+  const meta = metaParts.join(' · ');
 
   return (
     <div className="flex h-[48px] flex-none items-center justify-between border-b border-border-subtle px-[22px]">
@@ -43,7 +59,13 @@ export function EditorHeader({
           );
         })}
       </div>
-      <div className="flex flex-none items-center gap-[14px]">
+      <div className="flex flex-none items-center gap-[10px]">
+        {file.type === 'md' && (
+          <MarkdownViewModeToggle value={mdViewMode} onChange={setMdViewMode} />
+        )}
+        {statusLabel && (
+          <span className="text-[11px] text-text-muted">{statusLabel}</span>
+        )}
         <span className="text-[11.5px] tabular-nums text-text-muted">{meta}</span>
         <IconButton className="h-[28px] w-[28px]" aria-label="More">
           <MoreVerticalIcon size={16} />

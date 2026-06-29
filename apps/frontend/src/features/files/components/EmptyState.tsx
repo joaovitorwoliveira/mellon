@@ -1,10 +1,10 @@
 import { useAuth } from '@/features/auth/store/auth.store';
 import { useCreateTreeNode, useTree } from '@/features/tree/hooks/use-tree';
-import { allFiles } from '../utils/tree';
-import { useWorkspace } from '../store/workspace.store';
-import type { FileKind, FileNode } from '../types/workspace.types';
-import { CanvasIcon, FileMdIcon, FileTxtIcon, FolderIcon } from './icons';
-import { FileTypeIcon } from './primitives';
+import { allFiles } from '@/features/tree/utils/tree';
+import { useWorkspace } from '@/features/shell/store/workspace.store';
+import type { FileKind } from '@/features/tree/types/tree.types';
+import { CanvasIcon, FileMdIcon, FileTxtIcon, FolderIcon } from '@/common/ui/icons';
+import { FileTypeIcon } from '@/features/tree/components/FileTypeIcon';
 
 const QUICK_ACTIONS: {
   kind: FileKind | 'folder';
@@ -26,8 +26,7 @@ export function EmptyState() {
 
   const recents = allFiles(tree)
     .slice(0, 5)
-    .map(({ node }) => node)
-    .filter((n): n is FileNode => n.type !== 'folder');
+    .map(({ node }) => node);
 
   const displayName = user?.email?.split('@')[0] ?? 'there';
 

@@ -112,8 +112,8 @@ app-side via `packages/shared` types:
 // TEXT
 { text: string }
 
-// MARKDOWN  (TipTap / ProseMirror document JSON — canonical source of truth)
-{ doc: ProseMirrorJSON }
+// MARKDOWN  (raw markdown string — editable with # / * syntax + split preview)
+{ markdown: string }
 
 // CANVAS    (Excalidraw scene)
 { elements: ExcalidrawElement[], appState: Partial<AppState>, files: BinaryFiles }
@@ -121,8 +121,9 @@ app-side via `packages/shared` types:
 
 Notes:
 
-- Markdown is stored as **ProseMirror JSON**, not a markdown string, to preserve
-  editor fidelity. A markdown string can be derived on export.
+- Markdown is stored as a **raw markdown string** so the editor can show `#` /
+  `*` syntax with a rendered preview beside it. ProseMirror JSON remains an
+  option if we add a WYSIWYG mode later.
 - Canvas is the raw Excalidraw scene; embedded image blobs (`files`) are kept
   inline in v1.
 
@@ -163,8 +164,8 @@ unguarded `folderId` update.
 
 Tracked here and surfaced for decision before the relevant slice:
 
-1. **Markdown storage** — ProseMirror JSON (fidelity, recommended) vs. raw
-   markdown string (portability). Default: ProseMirror JSON.
+1. **Markdown storage** — raw markdown string (current) vs. ProseMirror JSON
+   (WYSIWYG fidelity). Default: raw markdown string.
 2. **Sibling ordering** — integer `sortOrder` (simple, needs rebalancing on
    reorder) vs. fractional/LexoRank (drag-friendly, more code). Default: integer
    for v1.

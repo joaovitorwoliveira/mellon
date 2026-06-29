@@ -5,10 +5,8 @@ describe('defaultContentFor', () => {
     expect(defaultContentFor('TEXT')).toEqual({ text: '' });
   });
 
-  it('returns an empty ProseMirror doc for MARKDOWN', () => {
-    expect(defaultContentFor('MARKDOWN')).toEqual({
-      doc: { type: 'doc', content: [] },
-    });
+  it('returns an empty markdown body for MARKDOWN', () => {
+    expect(defaultContentFor('MARKDOWN')).toEqual({ markdown: '' });
   });
 
   it('returns an empty scene for CANVAS', () => {

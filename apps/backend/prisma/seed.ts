@@ -101,7 +101,7 @@ async function main() {
       workspaceId: workspace.id,
       createdById: admin.id,
       folderId: notesFolder.id,
-      content: { doc: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Welcome to Mellon!' }] }] } },
+      content: { markdown: '# Welcome to Mellon!\n\nEverything starts as a quick note.' },
       sortOrder: 0,
     },
   });

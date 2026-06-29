@@ -132,41 +132,30 @@ export const CloseIcon = (p: IconProps) => (
   </Icon>
 );
 
-// Canvas toolbar tools
-export const ToolPlusIcon = (p: IconProps) => (
-  <Icon strokeWidth={1.7} {...p}>
-    <path d="M5 12h14M12 5v14" />
-  </Icon>
-);
-
-export const ToolRectIcon = (p: IconProps) => (
-  <Icon strokeWidth={1.7} {...p}>
-    <rect x="4" y="6" width="16" height="12" rx="2" />
-  </Icon>
-);
-
-export const ToolCircleIcon = (p: IconProps) => (
-  <Icon strokeWidth={1.7} {...p}>
-    <circle cx="12" cy="12" r="8" />
-  </Icon>
-);
-
-export const ToolArrowIcon = (p: IconProps) => (
-  <Icon strokeWidth={1.7} {...p}>
-    <path d="M5 12h14" />
-    <path d="m13 6 6 6-6 6" />
-  </Icon>
-);
-
-export const ToolFrameIcon = (p: IconProps) => (
-  <Icon strokeWidth={1.7} {...p}>
-    <path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2" />
-  </Icon>
-);
-
 export const BellIcon = (p: IconProps) => (
   <Icon strokeWidth={1.7} {...p}>
     <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
     <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
+  </Icon>
+);
+
+export const ColumnsIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <rect x="3" y="4" width="8" height="16" rx="1.5" />
+    <rect x="13" y="4" width="8" height="16" rx="1.5" />
+  </Icon>
+);
+
+export const SourceViewIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <path d="M8 6h8M8 10h8M8 14h5" />
+    <path d="M6 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z" />
+  </Icon>
+);
+
+export const EyeIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+    <circle cx="12" cy="12" r="2.5" />
   </Icon>
 );
