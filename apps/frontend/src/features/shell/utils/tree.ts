@@ -1,6 +1,5 @@
 import type { FileNode, NodeKind, TreeNode } from '../types/workspace.types';
 
-/** Flat id → node lookup, backing breadcrumbs, recents, and selection reads. */
 export function indexById(tree: TreeNode[]): Record<string, TreeNode> {
   const byId: Record<string, TreeNode> = {};
   const walk = (nodes: TreeNode[]) => {
@@ -22,7 +21,6 @@ export type FlatRow = {
   open: boolean;
 };
 
-/** Depth-first flatten of the visible tree (collapsed folders hide children). */
 export function flatten(tree: TreeNode[], expanded: Record<string, boolean>): FlatRow[] {
   const rows: FlatRow[] = [];
   const walk = (nodes: TreeNode[], depth: number) => {
@@ -37,7 +35,6 @@ export function flatten(tree: TreeNode[], expanded: Record<string, boolean>): Fl
   return rows;
 }
 
-/** Names from root to the node, for the editor-header breadcrumb. */
 export function breadcrumb(tree: TreeNode[], id: string): string[] {
   const path: string[] = [];
   const find = (nodes: TreeNode[], trail: string[]): boolean => {
@@ -55,7 +52,6 @@ export function breadcrumb(tree: TreeNode[], id: string): string[] {
   return path;
 }
 
-/** Every file with its parent folder name (palette "Go to" hint). */
 export function allFiles(tree: TreeNode[]): { node: FileNode; parent: string }[] {
   const out: { node: FileNode; parent: string }[] = [];
   const walk = (nodes: TreeNode[], parent: string) => {
@@ -66,4 +62,41 @@ export function allFiles(tree: TreeNode[]): { node: FileNode; parent: string }[]
   };
   walk(tree, 'Workspace');
   return out;
+}
+
+export function findParentFolderId(tree: TreeNode[], nodeId: string): string | null {
+  let parent: string | null = null;
+  const walk = (nodes: TreeNode[], parentId: string | null): boolean => {
+    for (const n of nodes) {
+      if (n.id === nodeId) {
+        parent = parentId;
+        return true;
+      }
+      if (n.type === 'folder' && walk(n.children, n.id)) return true;
+    }
+    return false;
+  };
+  walk(tree, null);
+  return parent;
+}
+
+export function resolveCreateParentId(
+  tree: TreeNode[],
+  selectedId: string | null,
+): string | null {
+  if (!selectedId) return null;
+  const node = indexById(tree)[selectedId];
+  if (!node) return null;
+  if (node.type === 'folder') return node.id;
+  return findParentFolderId(tree, selectedId);
+}
+
+export function folderPathIds(tree: TreeNode[], folderId: string): string[] {
+  const path: string[] = [];
+  let id: string | null = folderId;
+  while (id) {
+    path.unshift(id);
+    id = findParentFolderId(tree, id);
+  }
+  return path;
 }

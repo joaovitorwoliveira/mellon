@@ -30,8 +30,35 @@ describe('updateFileUseCase', () => {
     expect(update).toHaveBeenCalledWith('file-1', {
       name: 'renamed.txt',
       sortOrder: 2,
+      type: 'TEXT',
     });
     expect(result.name).toBe('renamed.txt');
+  });
+
+  it('updates type when the extension changes', async () => {
+    const findById = jest.fn().mockResolvedValue(file);
+    const update = jest
+      .fn()
+      .mockResolvedValue({ ...file, name: 'note.md', type: 'MARKDOWN' });
+
+    await updateFileUseCase(
+      { repository: { findById, update } },
+      { workspaceId: 'workspace-1', id: 'file-1', name: 'note.md' },
+    );
+
+    expect(update).toHaveBeenCalledWith('file-1', {
+      name: 'note.md',
+      type: 'MARKDOWN',
+    });
+  });
+
+  it('rejects an invalid file name', async () => {
+    await expect(
+      updateFileUseCase(
+        { repository: { findById: jest.fn().mockResolvedValue(file), update: jest.fn() } },
+        { workspaceId: 'workspace-1', id: 'file-1', name: 'invalid.doc' },
+      ),
+    ).rejects.toThrow('File names must end with .md, .txt, or .canvas');
   });
 
   it('rejects a missing file', async () => {
@@ -40,7 +67,7 @@ describe('updateFileUseCase', () => {
     await expect(
       updateFileUseCase(
         { repository: { findById: jest.fn().mockResolvedValue(null), update } },
-        { workspaceId: 'workspace-1', id: 'gone', name: 'x' },
+        { workspaceId: 'workspace-1', id: 'gone', name: 'note.txt' },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(update).not.toHaveBeenCalled();

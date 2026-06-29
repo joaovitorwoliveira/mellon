@@ -10,6 +10,7 @@ import { IconButton } from './primitives';
 
 function WorkspaceSwitcher() {
   const goHome = useWorkspace((s) => s.goHome);
+  const openPalette = useWorkspace((s) => s.openPalette);
   const { activeWorkspace, setActiveWorkspace } = useActiveWorkspace();
   const { data: workspaces } = useWorkspaces();
   const [open, setOpen] = useState(false);
@@ -38,7 +39,11 @@ function WorkspaceSwitcher() {
             </div>
           </div>
         </button>
-        <IconButton className="h-[28px] w-[28px] flex-none" aria-label="New">
+        <IconButton
+          onClick={openPalette}
+          className="h-[28px] w-[28px] flex-none"
+          aria-label="New"
+        >
           <PlusIcon size={16} />
         </IconButton>
       </div>
@@ -49,6 +54,7 @@ function WorkspaceSwitcher() {
             <button
               key={ws.id}
               onClick={() => {
+                if (ws.id !== activeWorkspace?.id) goHome();
                 setActiveWorkspace(ws);
                 setOpen(false);
               }}

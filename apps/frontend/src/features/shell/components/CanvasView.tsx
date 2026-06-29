@@ -1,6 +1,5 @@
 import { ToolArrowIcon, ToolCircleIcon, ToolFrameIcon, ToolPlusIcon, ToolRectIcon } from './icons';
 
-/** Read-only canvas mock: dotted grid, floating toolbar, sample connected nodes. */
 export function CanvasView() {
   return (
     <div
@@ -10,7 +9,6 @@ export function CanvasView() {
         backgroundSize: '24px 24px',
       }}
     >
-      {/* floating toolbar */}
       <div className="absolute left-1/2 top-[18px] z-[5] flex -translate-x-1/2 items-center gap-[2px] rounded-[11px] border border-border-default bg-bg-overlay p-[5px] shadow-[var(--shadow-md)]">
         <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-subtle text-accent">
           <ToolPlusIcon size={16} />
@@ -29,7 +27,6 @@ export function CanvasView() {
         </button>
       </div>
 
-      {/* connectors */}
       <svg className="pointer-events-none absolute inset-0 h-full w-full">
         <defs>
           <marker id="mln-arrow" markerWidth="9" markerHeight="9" refX="6" refY="4.5" orient="auto">
@@ -59,7 +56,6 @@ export function CanvasView() {
         />
       </svg>
 
-      {/* nodes */}
       <div className="absolute left-[96px] top-[150px] w-[156px] rounded-[10px] border border-accent-border bg-bg-surface px-4 py-[14px] shadow-[var(--shadow-sm)]">
         <div className="mb-1 text-[13px] font-semibold text-text-primary">Capture</div>
         <div className="text-[11.5px] leading-normal text-text-muted">

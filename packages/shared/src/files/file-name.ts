@@ -1,0 +1,41 @@
+import { ALLOWED_FILE_EXTENSIONS } from './constants.js';
+import type { FileType } from './types.js';
+
+const EXTENSION_TO_TYPE: Record<(typeof ALLOWED_FILE_EXTENSIONS)[number], FileType> = {
+  '.md': 'MARKDOWN',
+  '.txt': 'TEXT',
+  '.canvas': 'CANVAS',
+};
+
+const TYPE_TO_EXTENSION: Record<FileType, (typeof ALLOWED_FILE_EXTENSIONS)[number]> = {
+  MARKDOWN: '.md',
+  TEXT: '.txt',
+  CANVAS: '.canvas',
+};
+
+export function fileTypeFromName(name: string): FileType | null {
+  const lower = name.trim().toLowerCase();
+  for (const ext of ALLOWED_FILE_EXTENSIONS) {
+    if (lower.endsWith(ext)) return EXTENSION_TO_TYPE[ext];
+  }
+  return null;
+}
+
+export function isAllowedFileName(name: string): boolean {
+  return fileTypeFromName(name) !== null;
+}
+
+export function defaultFileNameForType(type: FileType): string {
+  return `Untitled${TYPE_TO_EXTENSION[type]}`;
+}
+
+export function defaultFileNameForKind(kind: 'md' | 'txt' | 'canvas'): string {
+  switch (kind) {
+    case 'md':
+      return defaultFileNameForType('MARKDOWN');
+    case 'txt':
+      return defaultFileNameForType('TEXT');
+    case 'canvas':
+      return defaultFileNameForType('CANVAS');
+  }
+}

@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 
-import { recentIds } from '../data/tree';
-import { allFiles, indexById } from '../lib/tree';
+import { allFiles } from '../utils/tree';
 import { useWorkspace } from '../store/workspace.store';
-import type { FileKind, FileNode, NodeKind } from '../types/workspace.types';
+import type { FileKind, NodeKind } from '../types/workspace.types';
+import { useCreateTreeNode, useTree } from '@/features/tree/hooks/use-tree';
 import { PlusIcon, SearchIcon, SettingsIcon, SunIcon } from './icons';
 import { FileTypeIcon, Kbd } from './primitives';
 
@@ -22,23 +22,30 @@ export function CommandPalette() {
   const open = useWorkspace((s) => s.paletteOpen);
   const query = useWorkspace((s) => s.paletteQuery);
   const index = useWorkspace((s) => s.paletteIndex);
-  const tree = useWorkspace((s) => s.tree);
+  const { data: tree = [] } = useTree();
   const theme = useWorkspace((s) => s.theme);
   const setQuery = useWorkspace((s) => s.setPaletteQuery);
   const setIndex = useWorkspace((s) => s.setPaletteIndex);
   const close = useWorkspace((s) => s.closePalette);
   const select = useWorkspace((s) => s.select);
-  const createNode = useWorkspace((s) => s.createNode);
+  const createTreeNode = useCreateTreeNode();
   const openSettings = useWorkspace((s) => s.openSettings);
   const toggleTheme = useWorkspace((s) => s.toggleTheme);
 
   const create: PaletteItem[] = (
     [
       ['New note', 'md'],
+      ['New text', 'txt'],
       ['New canvas', 'canvas'],
       ['New folder', 'folder'],
     ] as [string, FileKind | 'folder'][]
-  ).map(([label, kind]) => ({ label, icon: 'plus', run: () => createNode(kind) }));
+  ).map(([label, kind]) => ({
+    label,
+    icon: 'plus' as const,
+    run: () => {
+      void createTreeNode(kind).then(() => close());
+    },
+  }));
 
   const files: PaletteItem[] = allFiles(tree).map(({ node, parent }) => ({
     label: node.name,
@@ -69,16 +76,14 @@ export function CommandPalette() {
       { name: 'Actions', items: actions.filter((i) => match(i.label)) },
     ].filter((g) => g.items.length > 0);
   } else {
-    const byId = indexById(tree);
-    const recent: PaletteItem[] = recentIds
-      .map((id) => byId[id])
-      .filter((n): n is FileNode => !!n && n.type !== 'folder')
-      .map((n) => ({
-        label: n.name,
-        hint: n.edited,
-        icon: n.type,
+    const recent: PaletteItem[] = allFiles(tree)
+      .slice(0, 5)
+      .map(({ node }) => ({
+        label: node.name,
+        hint: node.edited,
+        icon: node.type,
         run: () => {
-          select(n.id);
+          select(node.id);
           close();
         },
       }));
@@ -92,7 +97,6 @@ export function CommandPalette() {
   const flat = groups.flatMap((g) => g.items);
   const activeIndex = Math.min(index, Math.max(0, flat.length - 1));
 
-  // Keep current list/index reachable from the keydown handler without rebinding.
   const navRef = useRef({ flat, activeIndex });
   navRef.current = { flat, activeIndex };
 

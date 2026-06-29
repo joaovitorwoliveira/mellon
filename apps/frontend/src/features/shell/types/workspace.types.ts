@@ -1,11 +1,3 @@
-/*
- * Visualization-only types for the workspace mock. These mirror the prototype's
- * shape, NOT the eventual backend DTOs (the API stores markdown as ProseMirror
- * JSON and uses a `MARKDOWN | TEXT | CANVAS` enum — see docs/data-model.md).
- * When the backend lands, swap the mock data + these types for the shared
- * contracts in `@mellon/shared`.
- */
-
 export type FileKind = 'md' | 'txt' | 'canvas';
 export type NodeKind = 'folder' | FileKind;
 

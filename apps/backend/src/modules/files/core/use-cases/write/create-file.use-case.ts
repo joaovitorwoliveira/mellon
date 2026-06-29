@@ -5,6 +5,7 @@ import type {
 } from '@mellon/shared';
 import type { FileRepositoryContract } from '../../../types';
 import { defaultContentFor } from '../../helpers/default-content.helper';
+import { requireMatchingFileType } from '../../helpers/validate-file-name.helper';
 import { toFileWithContentDto } from '../../helpers/to-file-dto.helper';
 
 export type CreateFileDeps = {
@@ -25,6 +26,7 @@ export async function createFileUseCase(
   if (folderId) {
     await deps.getFolder(input.workspaceId, folderId);
   }
+  requireMatchingFileType(input.name, input.type);
   const file = await deps.repository.create({
     workspaceId: input.workspaceId,
     createdById: input.createdById,

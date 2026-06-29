@@ -38,7 +38,7 @@ src/
         <name>.store.ts
       data/                     # mock fixtures (temporary — deleted once api/ lands)
         <name>.ts
-      lib/                      # feature-local pure utils (optional)
+      utils/                      # feature-local pure utils (optional)
         <name>.ts
       types/                    # feature-local TS types (not cross-boundary)
         <name>.types.ts
@@ -122,7 +122,7 @@ export function useFolders() {
 - Each fixture is deleted in the same change that wires its real endpoint. No mock
   survives once its feature is integrated.
 
-### Lib (`lib/`)
+### Utils (`utils/`)
 
 - Optional. Feature-local **pure** functions with no React/transport coupling
   (tree walking, formatting, mappers) — the frontend parallel of the backend's

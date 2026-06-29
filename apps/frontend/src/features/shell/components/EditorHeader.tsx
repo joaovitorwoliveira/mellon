@@ -1,15 +1,22 @@
-import { breadcrumb } from '../lib/tree';
+import { breadcrumb } from '../utils/tree';
 import { useWorkspace } from '../store/workspace.store';
 import type { FileNode } from '../types/workspace.types';
+import { useTree } from '@/features/tree/hooks/use-tree';
 import { ChevronRightIcon, MoreVerticalIcon } from './icons';
 import { IconButton } from './primitives';
 
-export function EditorHeader({ file }: { file: FileNode }) {
-  const tree = useWorkspace((s) => s.tree);
+export function EditorHeader({
+  file,
+  edited,
+}: {
+  file: FileNode;
+  edited: string;
+}) {
+  const { data: tree = [] } = useTree();
   const segments = breadcrumb(tree, file.id);
 
   const meta =
-    file.type === 'md' ? `${file.words} words · edited ${file.edited}` : `edited ${file.edited}`;
+    file.type === 'md' ? `${file.words} words · edited ${edited}` : `edited ${edited}`;
 
   return (
     <div className="flex h-[48px] flex-none items-center justify-between border-b border-border-subtle px-[22px]">

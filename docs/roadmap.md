@@ -22,29 +22,16 @@ features) for the patterns all slices follow.
 - **Slice 5 — Frontend shell:** routing, app layout, auth screens, REST client +
   TanStack Query, Zustand. Established the frontend feature pattern. _(Pending:
   live login verification against a running backend + DB.)_
+- **Slice 6 — Workspaces & membership:** workspace as tenant (`workspaceId` on
+  tree rows); `X-Workspace-Id` + `WorkspaceMemberGuard`; create/list/switch
+  workspaces; invite/accept/decline via in-app notifications; two-step onboarding;
+  idempotent seed with dev admin + sample tree.
+- **Slice 7 — Tree UI:** folder/file tree from the API; selection; create/rename/
+  delete; extension-based file types (`.md`, `.txt`, `.canvas`) with inline
+  validation; expand-on-create and auto-rename flow. _(Content editing → Slice 8;
+  drag/move → later polish.)_
 
-## Slice 6 — Workspaces & membership `[ ] not started`
-
-Reshape ownership so a **workspace** is the tenant that owns the tree. Each
-workspace has an owner (its creator); others join as members via invitation. A
-system-admin (dev superuser) exists seed-only; users carry a FREE/PAID tier
-(unenforced for now). New users onboard by creating or joining a workspace; a
-seed boots a ready workspace.
-
-Detailed design + sub-slices live in **[workspaces.md](workspaces.md)** — delete
-that doc once this slice ships and fold its final model into
-[data-model.md](data-model.md).
-
-- _Exit:_ register → create or join a workspace → see its shared tree; an owner
-  invites a member who accepts via in-app notifications; the seed boots a
-  workspace under a dev-admin with sample folders/files (creds printed).
-
-## Slice 7 — Tree UI `[ ] not started`
-
-- Render folder/file tree; create / rename / delete / move (drag); selection.
-- _Exit:_ manage the tree fully from the UI.
-
-## Slice 8 — Editors `[ ] not started`
+## Slice 8 — Editors `[ ]` not started
 
 - `.txt` plain editor. _(adds no major deps)_
 - `.md` TipTap editor + autosave. _(adds `@tiptap/*`)_
@@ -54,16 +41,16 @@ that doc once this slice ships and fold its final model into
 > Editor libraries (TipTap, Excalidraw) are intentionally installed here, not in
 > Slice 0, to keep the foundation lean.
 
-## Slice 9 — Cross-reference `[ ] not started`
+## Slice 9 — Cross-reference `[ ]` not started
 
 - Insert a canvas-file link inside a `.md`; resolve + navigate on click.
 - _Exit:_ md references a canvas file, click opens it.
 
-## Slice 10 — Polish `[ ] not started`
+## Slice 10 — Polish `[ ]` not started
 
 - Dark-first theme tokens, empty states, keyboard nav, error/loading states.
 
-## Slice 11 — Hardening `[ ] not started`
+## Slice 11 — Hardening `[ ]` not started
 
 - Validation coverage, consistent error handling, tests, deploy config (CI,
   Docker/Postgres, env management).
