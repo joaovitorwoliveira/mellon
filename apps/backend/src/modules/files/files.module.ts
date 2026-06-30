@@ -1,13 +1,13 @@
 import { Module } from '@nestjs/common';
-import { WorkspaceMemberGuard } from '../workspaces/guards/workspace-member.guard';
+import { WorkspacesModule } from '../workspaces/workspaces.module';
 import { FoldersModule } from '../folders/folders.module';
 import { FilesController } from './files.controller';
 import { FilesRepository } from './files.repository';
 import { FilesService } from './files.service';
 
 @Module({
-  imports: [FoldersModule],
+  imports: [FoldersModule, WorkspacesModule],
   controllers: [FilesController],
-  providers: [FilesService, FilesRepository, WorkspaceMemberGuard],
+  providers: [FilesService, FilesRepository],
 })
 export class FilesModule {}

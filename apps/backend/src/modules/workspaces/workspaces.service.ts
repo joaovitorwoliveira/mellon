@@ -1,8 +1,9 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import type { WorkspaceDto, WorkspaceMemberDto } from '@mellon/shared';
 import { getWorkspaceUseCase } from './core/use-cases/read/get-workspace.use-case';
 import { listMembersUseCase } from './core/use-cases/read/list-members.use-case';
 import { listWorkspacesUseCase } from './core/use-cases/read/list-workspaces.use-case';
+import { addMemberUseCase } from './core/use-cases/write/add-member.use-case';
 import { createWorkspaceUseCase } from './core/use-cases/write/create-workspace.use-case';
 import { deleteWorkspaceUseCase } from './core/use-cases/write/delete-workspace.use-case';
 import { removeMemberUseCase } from './core/use-cases/write/remove-member.use-case';
@@ -50,6 +51,34 @@ export class WorkspacesService {
 
   listMembers(workspaceId: string): Promise<WorkspaceMemberDto[]> {
     return listMembersUseCase({ repository: this.repository }, { workspaceId });
+  }
+
+  async getName(id: string): Promise<string> {
+    const workspace = await this.repository.findById(id);
+    if (!workspace) throw new NotFoundException('Workspace not found');
+    return workspace.name;
+  }
+
+  findById(id: string): Promise<{ ownerId: string } | null> {
+    return this.repository
+      .findById(id)
+      .then((workspace) =>
+        workspace ? { ownerId: workspace.ownerId } : null,
+      );
+  }
+
+  findMembership(
+    workspaceId: string,
+    userId: string,
+  ): Promise<{ id: string } | null> {
+    return this.repository.findMembership(workspaceId, userId);
+  }
+
+  addMember(workspaceId: string, userId: string): Promise<void> {
+    return addMemberUseCase(
+      { repository: this.repository },
+      { workspaceId, userId },
+    );
   }
 
   removeMember(workspaceId: string, targetUserId: string): Promise<void> {

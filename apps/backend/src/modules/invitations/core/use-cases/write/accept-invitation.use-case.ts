@@ -8,10 +8,12 @@ import type { InvitationRepositoryContract } from '../../../types';
 import { toInvitationDto } from '../../helpers/to-invitation-dto.helper';
 
 export type AcceptInvitationDeps = {
-  repository: Pick<
-    InvitationRepositoryContract,
-    'findById' | 'updateStatus' | 'createMembership' | 'findMembership'
-  >;
+  repository: Pick<InvitationRepositoryContract, 'findById' | 'updateStatus'>;
+  findMembership: (
+    workspaceId: string,
+    userId: string,
+  ) => Promise<{ id: string } | null>;
+  addWorkspaceMember: (workspaceId: string, userId: string) => Promise<void>;
 };
 
 export type AcceptInvitationInput = {
@@ -37,15 +39,12 @@ export async function acceptInvitationUseCase(
     );
   }
 
-  const existing = await deps.repository.findMembership(
+  const existing = await deps.findMembership(
     invitation.workspaceId,
     input.callerId,
   );
   if (!existing) {
-    await deps.repository.createMembership(
-      invitation.workspaceId,
-      input.callerId,
-    );
+    await deps.addWorkspaceMember(invitation.workspaceId, input.callerId);
   }
 
   const updated = await deps.repository.updateStatus(

@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import type { InvitationDto } from '@mellon/shared';
-import { WorkspacesRepository } from '../workspaces/workspaces.repository';
+import { AuthService } from '../auth/auth.service';
+import { WorkspacesService } from '../workspaces/workspaces.service';
 import { acceptInvitationUseCase } from './core/use-cases/write/accept-invitation.use-case';
 import { declineInvitationUseCase } from './core/use-cases/write/decline-invitation.use-case';
 import { inviteMemberUseCase } from './core/use-cases/write/invite-member.use-case';
@@ -14,16 +15,9 @@ import { InvitationsRepository } from './invitations.repository';
 export class InvitationsService {
   constructor(
     private readonly repository: InvitationsRepository,
-    private readonly workspacesRepository: WorkspacesRepository,
+    private readonly workspacesService: WorkspacesService,
+    private readonly authService: AuthService,
   ) {}
-
-  private readonly getWorkspaceName = async (
-    workspaceId: string,
-  ): Promise<string> => {
-    const workspace = await this.workspacesRepository.findById(workspaceId);
-    if (!workspace) throw new NotFoundException('Workspace not found');
-    return workspace.name;
-  };
 
   invite(
     workspaceId: string,
@@ -31,14 +25,23 @@ export class InvitationsService {
     dto: InviteMemberDto,
   ): Promise<InvitationDto> {
     return inviteMemberUseCase(
-      { repository: this.repository, getWorkspaceName: this.getWorkspaceName },
+      {
+        repository: this.repository,
+        getWorkspaceName: (id) => this.workspacesService.getName(id),
+        findUserIdByEmail: (email) => this.authService.findUserIdByEmail(email),
+        findMembership: (wsId, userId) =>
+          this.workspacesService.findMembership(wsId, userId),
+      },
       { workspaceId, email: dto.email, invitedById },
     );
   }
 
   listByWorkspace(workspaceId: string): Promise<InvitationDto[]> {
     return listWorkspaceInvitationsUseCase(
-      { repository: this.repository, getWorkspaceName: this.getWorkspaceName },
+      {
+        repository: this.repository,
+        getWorkspaceName: (id) => this.workspacesService.getName(id),
+      },
       { workspaceId },
     );
   }
@@ -63,7 +66,13 @@ export class InvitationsService {
     callerEmail: string,
   ): Promise<InvitationDto> {
     return acceptInvitationUseCase(
-      { repository: this.repository },
+      {
+        repository: this.repository,
+        findMembership: (wsId, userId) =>
+          this.workspacesService.findMembership(wsId, userId),
+        addWorkspaceMember: (wsId, userId) =>
+          this.workspacesService.addMember(wsId, userId),
+      },
       { invitationId, callerId, callerEmail },
     );
   }

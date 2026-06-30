@@ -7,7 +7,8 @@ import {
 } from '@nestjs/common';
 import type { Request } from 'express';
 import type { AuthenticatedUser } from '../../auth/types';
-import { PrismaService } from '../../../prisma/prisma.service';
+import { AuthService } from '../../auth/auth.service';
+import { WorkspacesService } from '../workspaces.service';
 import type { WorkspaceContext } from '../types';
 
 const WORKSPACE_ID_HEADER = 'x-workspace-id';
@@ -16,7 +17,10 @@ const UUID_REGEX =
 
 @Injectable()
 export class WorkspaceMemberGuard implements CanActivate {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly workspacesService: WorkspacesService,
+    private readonly authService: AuthService,
+  ) {}
 
   async canActivate(ctx: ExecutionContext): Promise<boolean> {
     const req = ctx.switchToHttp().getRequest<Request>();
@@ -30,12 +34,8 @@ export class WorkspaceMemberGuard implements CanActivate {
       throw new BadRequestException('Invalid X-Workspace-Id header');
     }
 
-    const dbUser = await this.prisma.user.findUnique({
-      where: { id: user.userId },
-      select: { role: true },
-    });
-
-    const isSystemAdmin = dbUser?.role === 'ADMIN';
+    const role = await this.authService.findRoleById(user.userId);
+    const isSystemAdmin = role === 'ADMIN';
 
     if (isSystemAdmin) {
       (req as Request & { workspace: WorkspaceContext }).workspace = {
@@ -46,18 +46,16 @@ export class WorkspaceMemberGuard implements CanActivate {
       return true;
     }
 
-    const workspace = await this.prisma.workspace.findUnique({
-      where: { id: workspaceId },
-      select: { ownerId: true },
-    });
+    const workspace = await this.workspacesService.findById(workspaceId);
 
     if (!workspace) {
       throw new ForbiddenException('Workspace not found or access denied');
     }
 
-    const membership = await this.prisma.workspaceMember.findUnique({
-      where: { workspaceId_userId: { workspaceId, userId: user.userId } },
-    });
+    const membership = await this.workspacesService.findMembership(
+      workspaceId,
+      user.userId,
+    );
 
     if (!membership) {
       throw new ForbiddenException('You are not a member of this workspace');

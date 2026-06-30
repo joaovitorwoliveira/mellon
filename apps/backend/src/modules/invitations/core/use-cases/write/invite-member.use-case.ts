@@ -6,12 +6,14 @@ import { toInvitationDtoPlain } from '../../helpers/to-invitation-dto.helper';
 export type InviteMemberDeps = {
   repository: Pick<
     InvitationRepositoryContract,
-    | 'findPendingByWorkspaceAndEmail'
-    | 'findUserByEmail'
-    | 'findMembership'
-    | 'create'
+    'findPendingByWorkspaceAndEmail' | 'create'
   >;
   getWorkspaceName: (workspaceId: string) => Promise<string>;
+  findUserIdByEmail: (email: string) => Promise<string | null>;
+  findMembership: (
+    workspaceId: string,
+    userId: string,
+  ) => Promise<{ id: string } | null>;
 };
 
 export type InviteMemberInput = {
@@ -36,12 +38,9 @@ export async function inviteMemberUseCase(
     );
   }
 
-  const user = await deps.repository.findUserByEmail(normalizedEmail);
-  if (user) {
-    const membership = await deps.repository.findMembership(
-      input.workspaceId,
-      user.id,
-    );
+  const userId = await deps.findUserIdByEmail(normalizedEmail);
+  if (userId) {
+    const membership = await deps.findMembership(input.workspaceId, userId);
     if (membership) {
       throw new ConflictException(
         'This user is already a member of this workspace',

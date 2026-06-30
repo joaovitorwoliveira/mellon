@@ -17,6 +17,11 @@ export type WorkspaceRepositoryContract = {
   update(id: string, data: { name: string }): Promise<Workspace>;
   delete(id: string): Promise<void>;
   findMembers(workspaceId: string): Promise<MemberWithUser[]>;
+  findMembership(
+    workspaceId: string,
+    userId: string,
+  ): Promise<{ id: string } | null>;
+  addMember(workspaceId: string, userId: string): Promise<void>;
   removeMember(workspaceId: string, userId: string): Promise<void>;
   findPendingInvitationByEmail(
     workspaceId: string,

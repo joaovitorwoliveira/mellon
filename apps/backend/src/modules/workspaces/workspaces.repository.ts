@@ -53,6 +53,22 @@ export class WorkspacesRepository implements WorkspaceRepositoryContract {
     });
   }
 
+  findMembership(
+    workspaceId: string,
+    userId: string,
+  ): Promise<{ id: string } | null> {
+    return this.prisma.workspaceMember.findUnique({
+      where: { workspaceId_userId: { workspaceId, userId } },
+      select: { id: true },
+    });
+  }
+
+  async addMember(workspaceId: string, userId: string): Promise<void> {
+    await this.prisma.workspaceMember.create({
+      data: { workspaceId, userId },
+    });
+  }
+
   async removeMember(workspaceId: string, userId: string): Promise<void> {
     await this.prisma.workspaceMember.delete({
       where: { workspaceId_userId: { workspaceId, userId } },

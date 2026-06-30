@@ -44,4 +44,14 @@ export class AuthService {
   getMe(userId: string): Promise<AuthUser> {
     return getMeUseCase({ repository: this.repository }, userId);
   }
+
+  async findUserIdByEmail(email: string): Promise<string | null> {
+    const user = await this.repository.findByEmail(email.toLowerCase());
+    return user?.id ?? null;
+  }
+
+  async findRoleById(userId: string): Promise<'ADMIN' | 'USER' | null> {
+    const user = await this.repository.findById(userId);
+    return user?.role ?? null;
+  }
 }

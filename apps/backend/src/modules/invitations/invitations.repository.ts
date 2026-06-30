@@ -65,27 +65,4 @@ export class InvitationsRepository implements InvitationRepositoryContract {
       data: { status, ...(respondedAt ? { respondedAt } : {}) },
     });
   }
-
-  async createMembership(workspaceId: string, userId: string): Promise<void> {
-    await this.prisma.workspaceMember.create({
-      data: { workspaceId, userId },
-    });
-  }
-
-  findUserByEmail(email: string): Promise<{ id: string } | null> {
-    return this.prisma.user.findUnique({
-      where: { email: email.toLowerCase() },
-      select: { id: true },
-    });
-  }
-
-  findMembership(
-    workspaceId: string,
-    userId: string,
-  ): Promise<{ id: string } | null> {
-    return this.prisma.workspaceMember.findUnique({
-      where: { workspaceId_userId: { workspaceId, userId } },
-      select: { id: true },
-    });
-  }
 }

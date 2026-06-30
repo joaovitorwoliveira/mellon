@@ -19,10 +19,4 @@ export type InvitationRepositoryContract = {
     id: string,
     status: 'ACCEPTED' | 'DECLINED' | 'REVOKED',
   ): Promise<Invitation>;
-  createMembership(workspaceId: string, userId: string): Promise<void>;
-  findUserByEmail(email: string): Promise<{ id: string } | null>;
-  findMembership(
-    workspaceId: string,
-    userId: string,
-  ): Promise<{ id: string } | null>;
 };
