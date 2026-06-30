@@ -1,8 +1,8 @@
 import { useAuth } from '@/features/auth/store/auth.store';
 import { MembersSection } from '@/features/workspaces/components/MembersSection';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
-import { accents } from '../../data/accents';
-import { about, settingsNav, shortcuts } from '../../data/settings';
+import { accents } from '../../constants/accents';
+import { about, settingsNav, shortcuts } from '../../constants/settings';
 import { MAX_EDITOR_SIZE, MIN_EDITOR_SIZE, useWorkspace } from '../../store/workspace.store';
 import { ChevronDownIcon, CloseIcon } from '@/common/ui/icons';
 import { Kbd } from '@/common/ui/primitives';

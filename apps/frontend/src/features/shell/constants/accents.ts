@@ -1,6 +1,5 @@
 import type { AccentKey } from '../types/workspace.types';
 
-/** The 10 selectable accent swatches (Appearance settings). Hex mirrors tokens.css. */
 export const accents: { key: AccentKey; hex: string }[] = [
   { key: 'indigo', hex: '#6571e3' },
   { key: 'blue', hex: '#5b82e6' },

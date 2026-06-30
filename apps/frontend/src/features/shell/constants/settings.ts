@@ -1,6 +1,5 @@
 import type { SettingsSection } from '../types/workspace.types';
 
-/** Left-nav sections of the settings overlay, in order. */
 export const settingsNav: { key: SettingsSection; label: string }[] = [
   { key: 'account', label: 'Account' },
   { key: 'appearance', label: 'Appearance' },
@@ -9,7 +8,6 @@ export const settingsNav: { key: SettingsSection; label: string }[] = [
   { key: 'about', label: 'About' },
 ];
 
-/** Keyboard shortcuts shown in the Keyboard settings section. */
 export const shortcuts: { keys: string[]; label: string }[] = [
   { keys: ['⌘', 'K'], label: 'Open command palette' },
   { keys: ['⌘', ','], label: 'Open settings' },
@@ -20,7 +18,6 @@ export const shortcuts: { keys: string[]; label: string }[] = [
   { keys: ['Esc'], label: 'Close palette / settings' },
 ];
 
-/** Read-only account profile shown in the Account section (mock). */
 export const account = {
   initial: 'G',
   displayName: 'Gandalf the Grey',

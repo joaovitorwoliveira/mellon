@@ -1,11 +1,5 @@
 import type { SVGProps } from 'react';
 
-/*
- * Lucide-style inline icons (1.5–1.8 stroke, round caps), copied 1:1 from the
- * design handoff so the UI stays pixel-matched without pulling an icon dep.
- * `size` sets width/height; color comes from `currentColor` (set via Tailwind
- * text-* on the parent or className here). `strokeWidth` overridable per use.
- */
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
 function Icon({ size = 16, strokeWidth = 1.7, children, ...props }: IconProps) {

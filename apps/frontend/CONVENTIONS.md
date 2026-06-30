@@ -36,8 +36,6 @@ src/
         use-<name>.ts
       store/                    # Zustand store(s) — client/UI state only
         <name>.store.ts
-      data/                     # mock fixtures (temporary — deleted once api/ lands)
-        <name>.ts
       utils/                      # feature-local pure utils (optional)
         <name>.ts
       types/                    # feature-local TS types (not cross-boundary)
@@ -47,7 +45,7 @@ src/
 ```
 
 A feature only needs the folders it uses. Don't scaffold empty `store/` or
-`data/` to match the template — add a folder when its first file exists.
+`utils/` to match the template — add a folder when its first file exists.
 
 ## Responsibilities per layer
 
@@ -115,12 +113,6 @@ export function useFolders() {
 - `persist` only the slice worth surviving a reload (prefs, navigation), never
   server data or transient overlays (the existing `mellon-workspace` store is the
   pattern).
-
-### Data (`data/`)
-
-- **Temporary** mock fixtures driving the UI until the matching `api/` lands.
-- Each fixture is deleted in the same change that wires its real endpoint. No mock
-  survives once its feature is integrated.
 
 ### Utils (`utils/`)
 

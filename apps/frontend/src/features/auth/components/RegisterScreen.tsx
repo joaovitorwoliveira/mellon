@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 
-import { toErrorMessage } from '@/common/lib/error';
+import { toErrorMessage } from '@/common/utils/error';
 
 import { useRegister } from '../hooks/use-auth';
 import { AuthForm } from './AuthForm';

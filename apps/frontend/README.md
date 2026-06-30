@@ -1,32 +1,33 @@
-# React + TypeScript + Vite
+# Mellon — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Run instructions for the Vite + React SPA. For feature layout and coding rules
+see [CONVENTIONS.md](CONVENTIONS.md); for the broader project see the
+[root README](../../README.md).
 
-Currently, two official plugins are available:
+## Prerequisites
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node `>=22`, pnpm `9.x`
+- The backend running on `http://localhost:3000` (see
+  [../backend/README.md](../backend/README.md)) — the SPA talks to its REST API.
 
-## React Compiler
+## Run
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Run from `apps/frontend` (or use `pnpm dev` at the repo root to start the whole
+stack at once):
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+pnpm dev        # vite dev server with HMR -> http://localhost:5173
+pnpm build      # tsc -b && vite build -> dist/
+pnpm preview    # serve the production build locally
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+The SPA calls the backend directly at `http://localhost:3000` (override with the
+`VITE_API_URL` env var). Make sure the backend is up before logging in.
+
+## Quality
+
+```bash
+pnpm typecheck   # tsc -b
+pnpm lint        # eslint --fix
+pnpm lint:check  # eslint (no fix)
+```

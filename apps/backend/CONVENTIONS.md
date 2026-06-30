@@ -125,6 +125,69 @@ export class AuthService {
 - Module-local TS types that are **not** HTTP contracts (internal records,
   dependency shapes). Cross-boundary contracts go in `@mellon/shared`.
 
+## Cross-module dependencies
+
+A module owns its domain — its tables, its rows, its rules. Modules talk to each
+other through narrow, explicit seams, never by reaching into each other's
+internals. This keeps domains swappable and the dependency graph readable as the
+API surface grows.
+
+### Rules
+
+1. **A module's public surface is its service.** When module B needs something
+   from module A, it depends on `AService` via Nest DI: A `exports` the service,
+   B `imports: [AModule]` and injects `AService`. The service is the contract;
+   everything behind it is private.
+2. **Never import another module's repository or its Prisma rows.** Data access
+   is private to the owning module — the repository and `PrismaService` stay
+   behind that module's service. Crossing this line couples you to another
+   domain's storage shape.
+3. **A repository and its use-cases touch only their own domain's tables.** A
+   write that belongs to another domain is performed by *that* domain's service.
+   `InvitationsService` does not write `WorkspaceMember`; it asks
+   `WorkspacesService` to add the member. One table has exactly one module that
+   mutates it.
+4. **Shared cross-cutting pieces are exported deliberately.** Guards, decorators,
+   and contract types meant for reuse (`JwtAuthGuard`, `AuthenticatedUser`,
+   `WorkspaceMemberGuard`) are the intended seams — import them from the module
+   that exports them, not by deep-pathing into private files.
+5. **No circular module dependencies.** If A and B each need the other, the
+   shared concept belongs in a third module both depend on, or as a contract in
+   `@mellon/shared`. Nest will surface the cycle at boot — treat it as a design
+   smell, not a `forwardRef` to paper over.
+
+### Example — invitation accepts, membership is a workspace concern
+
+```ts
+// workspaces.module.ts — expose the service as the public surface
+@Module({
+  providers: [WorkspacesService, WorkspacesRepository],
+  exports: [WorkspacesService],
+})
+export class WorkspacesModule {}
+
+// invitations.module.ts — depend on the service, not the repository
+@Module({
+  imports: [WorkspacesModule],
+  providers: [InvitationsService, InvitationsRepository],
+})
+export class InvitationsModule {}
+```
+
+The accept use-case mutates only invitation rows; adding the member is delegated
+to the workspace domain via its service:
+
+```ts
+export type AcceptInvitationDeps = {
+  repository: Pick<InvitationRepositoryContract, 'findById' | 'updateStatus'>;
+  addWorkspaceMember: (workspaceId: string, userId: string) => Promise<void>;
+};
+```
+
+`InvitationsService` supplies `addWorkspaceMember` by forwarding to
+`WorkspacesService.addMember` — so `WorkspaceMember` is still written only by the
+workspaces module.
+
 ## Testing
 
 - Every folder that holds tests keeps them in a `tests/` subfolder beside the

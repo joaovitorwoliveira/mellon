@@ -1,31 +1,7 @@
 # Mellon
 
-A minimalist, dark-first personal knowledge workspace for developers. Infinite
-folder nesting, three independent file types (`.md`, `.txt`, `canvas`).
-Single-player in v1.
-
-> Status: **Backend v1 in place.** Slices 0–4 done — data core, auth, and the
-> Folder + File REST APIs. Frontend is still mocked. See
-> [docs/roadmap.md](docs/roadmap.md).
-
-## Monorepo layout
-
-```
-mellon/
-├── apps/
-│   ├── backend/      # NestJS + Prisma + Postgres (REST API)
-│   └── frontend/     # Vite + React + React Router (SPA)
-├── packages/
-│   └── shared/       # shared TS types (API contracts)
-├── docs/             # specs (read these first)
-└── turbo.json, pnpm-workspace.yaml, tsconfig.base.json
-```
-
-## Stack
-
-Vite · React · React Router · TanStack Query · Zustand · TipTap · Excalidraw ·
-NestJS · Prisma · Postgres · JWT auth. Rationale in
-[docs/architecture.md](docs/architecture.md).
+Run instructions for the full monorepo. For what the project is and how it's
+built, see [AGENTS.md](AGENTS.md) and [docs/](docs/).
 
 ## Prerequisites
 
@@ -33,9 +9,9 @@ NestJS · Prisma · Postgres · JWT auth. Rationale in
 - pnpm `9.x` (`corepack enable` to get the pinned version)
 - Docker (for Postgres via `docker compose`) — or a local Postgres `>=14`
 
-## Getting started
+## Setup
 
-Run these from the repository root.
+Run from the repository root.
 
 ```bash
 # 1. Install all workspace dependencies
@@ -58,26 +34,17 @@ pnpm dev
 ```
 
 `pnpm dev` runs via Turbo. Its `predev` hook builds `@mellon/shared` and starts
-the `db` container automatically, so steps 3–6 on a normal day collapse to just
-`pnpm dev` (run the one-time `prisma generate` + `migrate dev` after a fresh
-clone or whenever the schema changes).
+the `db` container, so on a normal day steps 3–6 collapse to just `pnpm dev`.
+Run the one-time `prisma generate` + `migrate dev` after a fresh clone or
+whenever the schema changes.
 
 Default ports:
 
-| Service          | URL                            |
-| ---------------- | ------------------------------ |
-| Backend (NestJS) | http://localhost:3000          |
-| Health check     | http://localhost:3000/health   |
-| Frontend (Vite)  | http://localhost:5173          |
-
-Verify the backend + database are up:
-
-```bash
-curl http://localhost:3000/health      # -> { "status": "ok", "db": "up", ... }
-```
-
-Backend-specific details (env vars, Prisma commands, tests, module layout) live
-in [apps/backend/README.md](apps/backend/README.md).
+| Service          | URL                          |
+| ---------------- | ---------------------------- |
+| Backend (NestJS) | http://localhost:3000        |
+| Health check     | http://localhost:3000/health |
+| Frontend (Vite)  | http://localhost:5173        |
 
 ## Common commands
 
@@ -106,9 +73,5 @@ Backend on `:3000`, frontend on `:8080`. Migrations still need to be applied
 against the containerized database (run `prisma migrate deploy` inside the
 backend container, or `migrate dev` from the host pointed at `localhost:5432`).
 
-## Docs
-
-- [overview.md](docs/overview.md) — vision, scope, out of scope
-- [architecture.md](docs/architecture.md) — stack, decisions, data flow
-- [data-model.md](docs/data-model.md) — entities, tree, content persistence
-- [roadmap.md](docs/roadmap.md) — delivery slices
+Per-app run details: [apps/backend/README.md](apps/backend/README.md),
+[apps/frontend/README.md](apps/frontend/README.md).
