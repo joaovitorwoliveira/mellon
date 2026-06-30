@@ -1,18 +1,39 @@
+import { lazy, Suspense } from 'react';
+
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 import { EditorSurface } from '../../shared/components/EditorSurface';
-import { MarkdownPreview } from './MarkdownPreview';
+
+const MarkdownPreview = lazy(() =>
+  import('./MarkdownPreview').then((module) => ({ default: module.MarkdownPreview })),
+);
 
 type MarkdownEditorProps = {
   value: string;
   onChange: (value: string) => void;
 };
 
+function MarkdownPreviewFallback() {
+  return (
+    <div className="flex min-h-0 flex-1 items-center justify-center text-[13px] text-text-muted">
+      Loading preview…
+    </div>
+  );
+}
+
+function PreviewPane({ markdown }: { markdown: string }) {
+  return (
+    <Suspense fallback={<MarkdownPreviewFallback />}>
+      <MarkdownPreview markdown={markdown} />
+    </Suspense>
+  );
+}
+
 export function MarkdownEditor({ value, onChange }: MarkdownEditorProps) {
   const viewMode = useAppPrefs((s) => s.mdViewMode);
 
   if (viewMode === 'preview') {
-    return <MarkdownPreview markdown={value} />;
+    return <PreviewPane markdown={value} />;
   }
 
   if (viewMode === 'split') {
@@ -25,7 +46,7 @@ export function MarkdownEditor({ value, onChange }: MarkdownEditorProps) {
             placeholder="# Start writing in markdown…"
           />
         </div>
-        <MarkdownPreview markdown={value} />
+        <PreviewPane markdown={value} />
       </div>
     );
   }

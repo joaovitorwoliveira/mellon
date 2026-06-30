@@ -1,7 +1,11 @@
 import 'dotenv/config';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import bcrypt from 'bcrypt';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from '@prisma/client';
+
+const MOC_MARKDOWN = readFileSync(join(__dirname, 'seeds', 'moc.md'), 'utf8');
 
 const ADMIN_EMAIL = 'admin@mellon.dev';
 const ADMIN_PASSWORD = 'admin1234';
@@ -16,6 +20,7 @@ const IDS = {
   folderProjects: '00000000-0000-4000-8000-000000000002',
   folderMellon: '00000000-0000-4000-8000-000000000003',
   folderReference: '00000000-0000-4000-8000-000000000004',
+  folderMoCs: '00000000-0000-4000-8000-000000000005',
   fileWelcome: '00000000-0000-4000-8000-000000000010',
   fileTodo: '00000000-0000-4000-8000-000000000011',
   fileIdeas: '00000000-0000-4000-8000-000000000012',
@@ -26,6 +31,7 @@ const IDS = {
   fileLinks: '00000000-0000-4000-8000-000000000017',
   fileInbox: '00000000-0000-4000-8000-000000000018',
   fileArchitecture: '00000000-0000-4000-8000-000000000019',
+  fileMoc: '00000000-0000-4000-8000-00000000001a',
 } as const;
 
 function canvasText(id: string, x: number, y: number, text: string, fontSize = 20) {
@@ -253,6 +259,19 @@ async function main() {
     },
   });
 
+  const mocsFolder = await prisma.folder.upsert({
+    where: { id: IDS.folderMoCs },
+    update: { name: 'MoCs', sortOrder: 3 },
+    create: {
+      id: IDS.folderMoCs,
+      name: 'MoCs',
+      workspaceId: workspace.id,
+      createdById: admin.id,
+      parentId: null,
+      sortOrder: 3,
+    },
+  });
+
   const welcomeContent = {
     markdown:
       '# Welcome to Mellon\n\nA personal knowledge workspace for notes, docs, and canvases.\n\n## Quick start\n\n- Browse the folder tree on the left\n- Open **Architecture** canvas at the workspace root\n- Try markdown, plain text, and canvas file types',
@@ -293,6 +312,8 @@ async function main() {
   const inboxContent = {
     text: 'Inbox — quick captures land here before sorting into Notes or Projects.',
   };
+
+  const mocContent = { markdown: MOC_MARKDOWN };
 
   const demoFiles: SeedFile[] = [
     {
@@ -374,6 +395,14 @@ async function main() {
       folderId: null,
       content: ARCHITECTURE_CANVAS,
       sortOrder: 1,
+    },
+    {
+      id: IDS.fileMoc,
+      name: 'moc.md',
+      type: 'MARKDOWN',
+      folderId: mocsFolder.id,
+      content: mocContent,
+      sortOrder: 0,
     },
   ];
 

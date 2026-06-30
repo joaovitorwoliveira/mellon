@@ -34,15 +34,11 @@ features) for the patterns all slices follow.
 - **Slice 11 — Frontend polish:** skeletons, query retry banners, minimal toasts,
   save status in editors, focus traps, arrow-key tree nav, sidebar DnD, tooltips,
   editor file menu (rename/delete).
-
-## Slice 12 — Text & Markdown refinement `[ ]` not started
-
-- Editor UX polish: syntax highlighting, scroll-synced gutter, editor-specific
-  shortcuts.
-- Evaluate alternative renderers or editors (CodeMirror, TipTap, marked, etc.).
-- Preview styling, export, and performance for large documents.
-- _Exit:_ deliberate improvements to `.txt` / `.md` editing and file tree
-  interaction after v1 ships.
+- **Slice 12 — Text & Markdown refinement:** markdown preview component overrides
+  (`react-markdown` + `remark-gfm`); Shiki syntax highlighting (`react-shiki`) with
+  theme sync; preview typography tied to editor font-size pref; extended `.md-preview`
+  styles (lists, task lists, tables, images, code blocks); lazy-loaded preview chunk;
+  dev seed `MoCs/moc.md` style reference.
 
 ## Slice 13 — Object storage `[ ]` not started
 
@@ -95,6 +91,7 @@ features) for the patterns all slices follow.
 - _Exit:_ users can authenticate with a provider or credentials; profile and
   email management match what settings already promises.
 - Rethink the workspace select by the user (where the user can select the workspaces of he is part of and where he can change it)
+- Maybe add some "GUEST" role to a workspace for a user to see the files but not able to edit anything
 
 ## Slice 18 — Security review `[ ]` not started
 
