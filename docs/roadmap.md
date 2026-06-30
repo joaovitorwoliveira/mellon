@@ -51,7 +51,18 @@ features) for the patterns all slices follow.
 - Upload API, stored object keys/URLs on `User.avatarUrl` (and later file assets).
 - _Exit:_ images no longer live in Postgres JSON/text columns.
 
-## Slice 14 — Import & export (spike) `[ ]` not started
+## Slice 14 — Real-time collaboration (spike) `[ ]` not started
+
+- Spike multi-user editing in the same workspace: two or more members changing
+  `.txt`, `.md`, or canvas content at once without silent overwrites or data loss.
+- Compare approaches — WebSockets/SSE presence, CRDT (e.g. Yjs), operational
+  transform, optimistic locking, last-write-wins — per file type (text vs canvas).
+- Map required backend, protocol, and frontend changes; Excalidraw may need a
+  different strategy than plain text/markdown.
+- _Exit:_ written proposal with recommended protocol, conflict model, and phased
+  implementation path (or explicit defer).
+
+## Slice 15 — Import & export (spike) `[ ]` not started
 
 - Spike drag-and-drop import: drop `.txt` / `.md` from the desktop onto the tree
   (or editor) → create the file in the workspace with correct type and content,
@@ -63,7 +74,7 @@ features) for the patterns all slices follow.
 - _Exit:_ written proposal for import/export UX, API needs, and canvas boundaries;
   enough clarity to implement or defer.
 
-## Slice 15 — TanStack hotkeys & router `[ ]` not started
+## Slice 16 — TanStack hotkeys & router `[ ]` not started
 
 - Spike **TanStack Hotkeys** (`@tanstack/react-hotkeys`) for keyboard shortcuts —
   scoped bindings, cross-platform `Mod`, sequences; compare with the current
@@ -72,7 +83,7 @@ features) for the patterns all slices follow.
   routes, loaders, search params).
 - _Exit:_ adopt or reject each library with a documented migration path if yes.
 
-## Slice 16 — Auth & account `[ ]` not started
+## Slice 17 — Auth & account `[ ]` not started
 
 - **OAuth:** sign in with Google and GitHub (alpha), alongside existing email +
   password register/login.
@@ -83,8 +94,9 @@ features) for the patterns all slices follow.
   accounts to existing users where applicable.
 - _Exit:_ users can authenticate with a provider or credentials; profile and
   email management match what settings already promises.
+- Rethink the workspace select by the user (where the user can select the workspaces of he is part of and where he can change it)
 
-## Slice 17 — Security review `[ ]` not started
+## Slice 18 — Security review `[ ]` not started
 
 - Frontend: token/session handling during requests; nothing sensitive leaking via
   network errors, storage, or client state.
