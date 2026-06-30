@@ -49,29 +49,47 @@ Default ports:
 ## Common commands
 
 ```bash
-pnpm dev            # run all apps (turbo)
-pnpm build          # build all packages
-pnpm test           # run all test suites
-pnpm typecheck      # typecheck all packages
-pnpm lint           # lint all packages
-pnpm db:up          # start the Postgres container
-pnpm db:down        # stop the Postgres container (data volume kept)
-pnpm docker:up      # build + run the full stack in containers (db + backend + frontend)
-pnpm docker:down    # stop the full container stack
+pnpm docker:dev      # build + start full stack (db + backend + frontend) in containers
+pnpm docker:down     # stop the full stack (data volume kept)
+
+pnpm dev             # host dev: turbo + Postgres container only
+pnpm build           # build all packages
+pnpm test            # run all test suites
+pnpm typecheck       # typecheck all packages
+pnpm lint            # lint all packages
+pnpm db:up           # Postgres only (for host dev)
+pnpm db:down         # stop the Postgres container only
+pnpm db:seed         # run the seed script (against whichever DATABASE_URL is active)
 ```
 
 ## Run the whole stack in Docker
 
-No host Node/pnpm needed beyond Docker:
+One command to start, one to stop:
 
 ```bash
-cp apps/backend/.env.example apps/backend/.env   # secrets are read by compose
-pnpm docker:up                                   # or: docker compose --profile app up --build
+pnpm docker:dev
 ```
 
-Backend on `:3000`, frontend on `:8080`. Migrations still need to be applied
-against the containerized database (run `prisma migrate deploy` inside the
-backend container, or `migrate dev` from the host pointed at `localhost:5432`).
+- Frontend: http://localhost:8080
+- Backend: http://localhost:3000
+- Postgres: `localhost:5432` — user `postgres`, password `postgres`, database `mellon`
+
+The backend container runs `prisma migrate deploy` on every start, so the schema
+is always up to date. Seeding is manual — Postgres is exposed on `localhost:5432`,
+so from the host (with `apps/backend/.env` pointed at it, as in `.env.example`) run:
+
+```bash
+pnpm db:seed                                          # seed demo data
+pnpm --filter backend exec prisma migrate reset       # wipe + re-migrate + re-seed
+```
+
+Login with `admin@mellon.dev` / `admin1234` or `demo@mellon.dev` / `demo1234`.
+
+```bash
+pnpm docker:down
+```
+
+Stops db, backend, and frontend together. Data stays in the `mellon-db-data` volume.
 
 Per-app run details: [apps/backend/README.md](apps/backend/README.md),
 [apps/frontend/README.md](apps/frontend/README.md).

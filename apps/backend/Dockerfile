@@ -5,7 +5,8 @@ WORKDIR /repo
 
 # Full workspace copy (respects root .dockerignore), then a frozen install.
 COPY . .
-RUN pnpm install --frozen-lockfile \
+ARG DATABASE_URL=postgresql://postgres:postgres@localhost:5432/mellon?schema=public
+RUN DATABASE_URL="${DATABASE_URL}" pnpm install --frozen-lockfile \
   && pnpm --filter @mellon/shared build \
   && pnpm --filter backend exec prisma generate \
   && pnpm --filter backend build
@@ -13,4 +14,4 @@ RUN pnpm install --frozen-lockfile \
 WORKDIR /repo/apps/backend
 ENV NODE_ENV=production
 EXPOSE 3000
-CMD ["node", "dist/main.js"]
+CMD ["sh", "-c", "pnpm exec prisma migrate deploy && node dist/main.js"]
