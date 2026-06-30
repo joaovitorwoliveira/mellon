@@ -8,7 +8,7 @@ export const MELLON_EXCALIDRAW_UI_OPTIONS: Partial<UIOptions> = {
     saveAsImage: false,
     toggleTheme: false,
     clearCanvas: false,
-    changeViewBackgroundColor: true,
+    changeViewBackgroundColor: false,
   },
 };
 
@@ -18,10 +18,14 @@ function readCssVar(name: string, fallback: string): string {
   return value || fallback;
 }
 
-export function mellonCanvasDefaults(theme: 'dark' | 'light'): Partial<AppState> {
+export function mellonCanvasBackground(): string {
+  return 'transparent';
+}
+
+export function mellonCanvasDefaults(_theme: 'dark' | 'light'): Partial<AppState> {
   return {
     showWelcomeScreen: false,
-    viewBackgroundColor: readCssVar('--bg-base', theme === 'dark' ? '#0a0b0d' : '#ffffff'),
+    viewBackgroundColor: mellonCanvasBackground(),
     currentItemStrokeColor: readCssVar('--accent', '#6571e3'),
     currentItemBackgroundColor: 'transparent',
   };

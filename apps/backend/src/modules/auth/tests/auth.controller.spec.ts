@@ -9,6 +9,8 @@ describe('AuthController', () => {
     user: {
       id: 'user-1',
       email: 'a@b.com',
+      name: null,
+      avatarUrl: null,
       role: 'USER',
       plan: 'FREE',
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -37,5 +39,16 @@ describe('AuthController', () => {
 
     await expect(controller.me(user)).resolves.toBe(me);
     expect(getMe).toHaveBeenCalledWith('user-1');
+  });
+
+  it('updateMe forwards the dto to the service', async () => {
+    const updated: AuthUser = { ...authResponse.user, name: 'Test' };
+    const updateMe = jest.fn().mockResolvedValue(updated);
+    const controller = makeController({ updateMe });
+    const user: AuthenticatedUser = { userId: 'user-1', email: 'a@b.com' };
+    const dto = { name: 'Test' };
+
+    await expect(controller.updateMe(user, dto)).resolves.toBe(updated);
+    expect(updateMe).toHaveBeenCalledWith('user-1', dto);
   });
 });

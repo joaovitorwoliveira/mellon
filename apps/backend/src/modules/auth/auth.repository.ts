@@ -17,4 +17,11 @@ export class AuthRepository {
   create(input: { email: string; passwordHash: string }): Promise<User> {
     return this.prisma.user.create({ data: input });
   }
+
+  updateProfile(
+    id: string,
+    data: { name?: string; avatarUrl?: string | null },
+  ): Promise<User> {
+    return this.prisma.user.update({ where: { id }, data });
+  }
 }

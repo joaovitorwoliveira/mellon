@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AppState, BinaryFiles } from '@excalidraw/excalidraw/types';
 import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { JsonValue } from '@mellon/shared';
 
+import { forceSaveRegistry } from '@/common/lib/force-save';
 import { useUpdateFileContent } from '@/features/tree/hooks/use-tree';
 
 import {
@@ -33,6 +34,7 @@ export function useAutosaveCanvas({ fileId, content, onSaved }: UseAutosaveCanva
       );
     })(),
   );
+  const latestRef = useRef<{ payload: JsonValue; dirtyKey: string } | null>(null);
 
   useEffect(() => {
     if (dirty) return;
@@ -44,18 +46,35 @@ export function useAutosaveCanvas({ fileId, content, onSaved }: UseAutosaveCanva
     setDirty(false);
   }, [fileId, contentKey, dirty, content]);
 
-  const flushSave = useDebouncedCallback((payload: JsonValue, dirtyKey: string) => {
-    updateContent.mutate(
-      { id: fileId, content: payload },
-      {
-        onSuccess: () => {
-          lastSavedKeyRef.current = dirtyKey;
-          setDirty(false);
-          onSaved?.();
+  const persist = useCallback(
+    (payload: JsonValue, dirtyKey: string) => {
+      updateContent.mutate(
+        { id: fileId, content: payload },
+        {
+          onSuccess: () => {
+            lastSavedKeyRef.current = dirtyKey;
+            setDirty(false);
+            onSaved?.();
+          },
         },
-      },
-    );
+      );
+    },
+    [fileId, onSaved, updateContent],
+  );
+
+  const flushSave = useDebouncedCallback((payload: JsonValue, dirtyKey: string) => {
+    persist(payload, dirtyKey);
   }, AUTOSAVE_DELAY_MS);
+
+  const saveNow = useCallback(() => {
+    flushSave.flush();
+    const latest = latestRef.current;
+    if (!latest || latest.dirtyKey === lastSavedKeyRef.current) return;
+    flushSave.cancel();
+    persist(latest.payload, latest.dirtyKey);
+  }, [flushSave, persist]);
+
+  useEffect(() => forceSaveRegistry.register(saveNow), [saveNow]);
 
   const onChange = (
     elements: readonly OrderedExcalidrawElement[],
@@ -63,15 +82,19 @@ export function useAutosaveCanvas({ fileId, content, onSaved }: UseAutosaveCanva
     files: BinaryFiles,
   ) => {
     const dirtyKey = canvasDirtyKey(elements, files);
+    const payload = canvasContentPayload(elements, appState, files);
+    latestRef.current = { payload, dirtyKey };
+
     if (dirtyKey === lastSavedKeyRef.current) return;
 
     setDirty(true);
-    flushSave(canvasContentPayload(elements, appState, files), dirtyKey);
+    flushSave(payload, dirtyKey);
   };
 
   return {
     onChange,
     isSaving: updateContent.isPending,
     isDirty: dirty,
+    saveNow,
   };
 }

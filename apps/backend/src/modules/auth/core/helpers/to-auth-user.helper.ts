@@ -5,6 +5,8 @@ export function toAuthUser(user: User): AuthUser {
   return {
     id: user.id,
     email: user.email,
+    name: user.name,
+    avatarUrl: user.avatarUrl,
     role: user.role,
     plan: user.plan,
     createdAt: user.createdAt.toISOString(),

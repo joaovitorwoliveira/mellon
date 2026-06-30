@@ -3,6 +3,7 @@ type ConfirmDialogProps = {
   message: string;
   confirmLabel?: string;
   cancelLabel?: string;
+  variant?: 'danger' | 'default';
   onConfirm: () => void;
   onCancel: () => void;
 };
@@ -12,9 +13,15 @@ export function ConfirmDialog({
   message,
   confirmLabel = 'Delete',
   cancelLabel = 'Cancel',
+  variant = 'danger',
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const confirmClass =
+    variant === 'danger'
+      ? 'border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20'
+      : 'border border-accent-border bg-accent-subtle text-accent hover:opacity-90';
+
   return (
     <div
       onClick={onCancel}
@@ -37,7 +44,7 @@ export function ConfirmDialog({
           </button>
           <button
             onClick={onConfirm}
-            className="h-[34px] cursor-pointer rounded-lg border border-red-500/30 bg-red-500/10 px-4 text-[13px] font-medium text-red-400 transition-colors hover:bg-red-500/20"
+            className={`h-[34px] cursor-pointer rounded-lg px-4 text-[13px] font-medium transition-colors ${confirmClass}`}
           >
             {confirmLabel}
           </button>

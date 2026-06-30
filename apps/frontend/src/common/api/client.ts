@@ -34,6 +34,10 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 }
 
 async function extractError(response: Response): Promise<string> {
+  if (response.status === 413) {
+    return 'Upload is too large. Try a smaller image.';
+  }
+
   const fallback = `Request failed with status ${response.status}`;
   const contentType = response.headers.get('content-type') ?? '';
   if (!contentType.includes('application/json')) return fallback;

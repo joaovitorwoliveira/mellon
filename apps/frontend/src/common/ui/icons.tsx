@@ -120,6 +120,12 @@ export const SettingsIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const ChevronLeftIcon = (p: IconProps) => (
+  <Icon strokeWidth={2} {...p}>
+    <path d="m15 18-6-6 6-6" />
+  </Icon>
+);
+
 export const CloseIcon = (p: IconProps) => (
   <Icon strokeWidth={1.7} {...p}>
     <path d="M18 6 6 18M6 6l12 12" />

@@ -1,6 +1,6 @@
-import { useRef } from 'react';
+import { useCallback, useLayoutEffect, useRef } from 'react';
 import { Excalidraw } from '@excalidraw/excalidraw';
-import type { AppState, BinaryFiles } from '@excalidraw/excalidraw/types';
+import type { AppState, BinaryFiles, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { JsonValue } from '@mellon/shared';
 import '@excalidraw/excalidraw/index.css';
@@ -8,7 +8,10 @@ import './canvas-excalidraw.css';
 
 import { useWorkspace } from '@/features/shell/store/workspace.store';
 
-import { MELLON_EXCALIDRAW_UI_OPTIONS } from '../utils/canvas-excalidraw-config';
+import {
+  mellonCanvasBackground,
+  MELLON_EXCALIDRAW_UI_OPTIONS,
+} from '../utils/canvas-excalidraw-config';
 import { canvasInitialData } from '../utils/canvas-content';
 
 if (typeof window !== 'undefined') {
@@ -25,13 +28,44 @@ type CanvasEditorProps = {
   ) => void;
 };
 
+function applyCanvasBackground(api: ExcalidrawImperativeAPI) {
+  api.updateScene({
+    appState: {
+      viewBackgroundColor: mellonCanvasBackground(),
+    },
+  });
+}
+
+function scheduleCanvasBackground(api: ExcalidrawImperativeAPI) {
+  applyCanvasBackground(api);
+  requestAnimationFrame(() => {
+    applyCanvasBackground(api);
+  });
+}
+
 export default function CanvasEditor({ content, onChange }: CanvasEditorProps) {
   const theme = useWorkspace((s) => s.theme);
   const initialDataRef = useRef(canvasInitialData(content, theme));
+  const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
+
+  useLayoutEffect(() => {
+    const api = apiRef.current;
+    if (!api) return;
+    scheduleCanvasBackground(api);
+  }, [theme]);
+
+  const handleApi = useCallback((api: ExcalidrawImperativeAPI) => {
+    apiRef.current = api;
+    requestAnimationFrame(() => {
+      if (apiRef.current !== api) return;
+      scheduleCanvasBackground(api);
+    });
+  }, []);
 
   return (
     <div className="mellon-canvas-editor relative min-h-0 flex-1 [&_.excalidraw]:h-full">
       <Excalidraw
+        excalidrawAPI={handleApi}
         initialData={initialDataRef.current}
         onChange={onChange}
         theme={theme}

@@ -29,6 +29,25 @@ export function defaultFileNameForType(type: FileType): string {
   return `Untitled${TYPE_TO_EXTENSION[type]}`;
 }
 
+export function splitFileName(name: string): { stem: string; extension: string } | null {
+  const trimmed = name.trim();
+  const lower = trimmed.toLowerCase();
+  for (const ext of ALLOWED_FILE_EXTENSIONS) {
+    if (lower.endsWith(ext)) {
+      return {
+        stem: trimmed.slice(0, trimmed.length - ext.length),
+        extension: trimmed.slice(trimmed.length - ext.length),
+      };
+    }
+  }
+  return null;
+}
+
+export function fileNameStemEnd(name: string): number {
+  const split = splitFileName(name);
+  return split ? split.stem.length : name.length;
+}
+
 export function defaultFileNameForKind(kind: 'md' | 'txt' | 'canvas'): string {
   switch (kind) {
     case 'md':

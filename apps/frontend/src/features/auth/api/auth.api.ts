@@ -1,4 +1,10 @@
-import type { AuthResponse, AuthUser, LoginRequest, RegisterRequest } from '@mellon/shared';
+import type {
+  AuthResponse,
+  AuthUser,
+  LoginRequest,
+  RegisterRequest,
+  UpdateProfileRequest,
+} from '@mellon/shared';
 
 import { apiClient } from '@/common/api/client';
 
@@ -12,4 +18,8 @@ export function register(input: RegisterRequest): Promise<AuthResponse> {
 
 export function getMe(): Promise<AuthUser> {
   return apiClient.get<AuthUser>('/auth/me');
+}
+
+export function updateProfile(input: UpdateProfileRequest): Promise<AuthUser> {
+  return apiClient.patch<AuthUser>('/auth/me', input);
 }

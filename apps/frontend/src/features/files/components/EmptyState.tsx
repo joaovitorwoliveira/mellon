@@ -1,4 +1,6 @@
 import { useAuth } from '@/features/auth/store/auth.store';
+import { userDisplayName } from '@/common/lib/user-display';
+import { MellonLogo } from '@/common/ui/MellonLogo';
 import { useCreateTreeNode, useTree } from '@/features/tree/hooks/use-tree';
 import { allFiles } from '@/features/tree/utils/tree';
 import { useWorkspace } from '@/features/shell/store/workspace.store';
@@ -22,18 +24,19 @@ export function EmptyState() {
   const { data: tree = [] } = useTree();
   const createTreeNode = useCreateTreeNode();
   const select = useWorkspace((s) => s.select);
+  const theme = useWorkspace((s) => s.theme);
   const user = useAuth((s) => s.user);
 
   const recents = allFiles(tree)
     .slice(0, 5)
     .map(({ node }) => node);
 
-  const displayName = user?.email?.split('@')[0] ?? 'there';
+  const displayName = userDisplayName(user);
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center p-10 text-center">
       <div className="mb-[22px] flex h-[56px] w-[56px] items-center justify-center rounded-[14px] border border-border-subtle bg-bg-surface">
-        <div className="h-[18px] w-[18px] rounded-[5px] bg-accent" />
+        <MellonLogo size={32} theme={theme} />
       </div>
       <div className="mb-2 text-[19px] font-semibold tracking-[-0.02em]">
         Welcome back, {displayName}

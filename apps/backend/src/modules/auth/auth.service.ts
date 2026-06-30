@@ -9,8 +9,10 @@ import {
 import { getMeUseCase } from './core/use-cases/read/get-me.use-case';
 import { loginUseCase } from './core/use-cases/write/login.use-case';
 import { registerUseCase } from './core/use-cases/write/register.use-case';
+import { updateMeUseCase } from './core/use-cases/write/update-me.use-case';
 import type { LoginDto } from './dtos/login.dto';
 import type { RegisterDto } from './dtos/register.dto';
+import type { UpdateProfileDto } from './dtos/update-profile.dto';
 import type { JwtPayload } from './types';
 
 @Injectable()
@@ -43,6 +45,10 @@ export class AuthService {
 
   getMe(userId: string): Promise<AuthUser> {
     return getMeUseCase({ repository: this.repository }, userId);
+  }
+
+  updateMe(userId: string, dto: UpdateProfileDto): Promise<AuthUser> {
+    return updateMeUseCase({ repository: this.repository }, userId, dto);
   }
 
   async findUserIdByEmail(email: string): Promise<string | null> {

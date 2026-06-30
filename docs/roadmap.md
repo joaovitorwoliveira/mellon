@@ -38,7 +38,7 @@ features) for the patterns all slices follow.
   autosave; persists `{ elements, appState, files }` via existing
   `PATCH /files/:id/content`. _(adds `@excalidraw/excalidraw`)_
 
-## Slice 10 — FIX (cmd + k shortcut modal) + make configs work `[ ]` not started
+## Slice 10 — FIX (cmd + k shortcut modal) + make configs work `[x]` done
 
 - make all configs work,
 - logout button
@@ -57,3 +57,10 @@ features) for the patterns all slices follow.
 - Preview styling, export, and performance for large documents.
 - _Exit:_ deliberate improvements to `.txt` / `.md` editing after v1 ships.
 - user should be able to move files on the sidebar.
+
+## Slice 13 — Object storage `[ ]` not started
+
+- Replace inline base64 blobs (profile avatars, future attachments) with object
+  storage — MinIO or any S3-compatible bucket.
+- Upload API, stored object keys/URLs on `User.avatarUrl` (and later file assets).
+- _Exit:_ images no longer live in Postgres JSON/text columns.

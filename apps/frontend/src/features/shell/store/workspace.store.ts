@@ -20,6 +20,7 @@ type WorkspaceState = {
   editorSize: number;
   mdViewMode: MarkdownViewMode;
   toggleTheme: () => void;
+  setTheme: (theme: Theme) => void;
   setAccent: (accent: AccentKey) => void;
   toggleExpanded: (id: string) => void;
   expandFolders: (ids: string[]) => void;
@@ -39,6 +40,7 @@ type WorkspaceState = {
   setSettingsSection: (section: SettingsSection) => void;
 
   toggleMono: () => void;
+  setEditorMono: (editorMono: boolean) => void;
   setEditorSize: (size: number) => void;
   setMdViewMode: (mode: MarkdownViewMode) => void;
 };
@@ -65,6 +67,7 @@ export const useWorkspace = create<WorkspaceState>()(
       mdViewMode: 'source' as MarkdownViewMode,
 
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
+      setTheme: (theme) => set({ theme }),
       setAccent: (accent) => set({ accent }),
       toggleExpanded: (id) =>
         set((s) => ({ expanded: { ...s.expanded, [id]: !s.expanded[id] } })),
@@ -90,6 +93,7 @@ export const useWorkspace = create<WorkspaceState>()(
       setSettingsSection: (settingsSection) => set({ settingsSection }),
 
       toggleMono: () => set((s) => ({ editorMono: !s.editorMono })),
+      setEditorMono: (editorMono) => set({ editorMono }),
       setEditorSize: (size) =>
         set({ editorSize: Math.min(MAX_EDITOR_SIZE, Math.max(MIN_EDITOR_SIZE, size)) }),
       setMdViewMode: (mdViewMode) => set({ mdViewMode }),

@@ -6,6 +6,8 @@ const userRow: User = {
   id: 'user-1',
   email: 'a@b.com',
   passwordHash: 'hashed',
+  name: null,
+  avatarUrl: null,
   role: 'USER',
   plan: 'FREE',
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -23,6 +25,8 @@ describe('getMeUseCase', () => {
     expect(result).toEqual({
       id: 'user-1',
       email: 'a@b.com',
+      name: null,
+      avatarUrl: null,
       role: 'USER',
       plan: 'FREE',
       createdAt: '2026-01-01T00:00:00.000Z',

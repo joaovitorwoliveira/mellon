@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { FILE_NAME_HINT, isAllowedFileName } from '@mellon/shared';
+import { FILE_NAME_HINT, fileNameStemEnd, isAllowedFileName } from '@mellon/shared';
 
 import {
   useCreateTreeNode,
@@ -11,7 +11,7 @@ import {
 import type { FlatRow } from '../utils/tree';
 import { flatten } from '../utils/tree';
 import { useWorkspace } from '@/features/shell/store/workspace.store';
-import { ConfirmDialog } from './ConfirmDialog';
+import { ConfirmDialog } from '@/common/ui/ConfirmDialog';
 import { ChevronRightIcon, FileMdIcon, FolderIcon, TrashIcon } from '@/common/ui/icons';
 import { IconButton } from '@/common/ui/primitives';
 import { FileTypeIcon } from './FileTypeIcon';
@@ -55,10 +55,16 @@ function TreeRow({
       : 'text-text-muted';
 
   useEffect(() => {
-    if (!isEditing) return;
-    inputRef.current?.focus();
-    inputRef.current?.select();
-  }, [isEditing]);
+    if (!isEditing || !inputRef.current) return;
+    const input = inputRef.current;
+    input.focus();
+    if (row.isFolder) {
+      input.select();
+      return;
+    }
+    const end = fileNameStemEnd(row.name);
+    input.setSelectionRange(0, end);
+  }, [isEditing, row.isFolder, row.name]);
 
   return (
     <div

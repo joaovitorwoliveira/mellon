@@ -1,16 +1,20 @@
 import { useState } from 'react';
 import { useAuth } from '@/features/auth/store/auth.store';
+import { userDisplayName } from '@/common/lib/user-display';
+import { MellonLogo } from '@/common/ui/MellonLogo';
+import { UserAvatar } from '@/common/ui/UserAvatar';
 import { useMyInvitations, useWorkspaces } from '@/features/workspaces/hooks/use-workspaces';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 import { NotificationsPanel } from '@/features/workspaces/components/NotificationsPanel';
 import { useWorkspace } from '@/features/shell/store/workspace.store';
 import { FileTree } from '@/features/tree/components/FileTree';
-import { BellIcon, MoonIcon, PlusIcon, SearchIcon, SunIcon } from '@/common/ui/icons';
+import { BellIcon, MoonIcon, PlusIcon, SearchIcon, SettingsIcon, SunIcon } from '@/common/ui/icons';
 import { IconButton } from '@/common/ui/primitives';
 
 function WorkspaceSwitcher() {
   const goHome = useWorkspace((s) => s.goHome);
   const openPalette = useWorkspace((s) => s.openPalette);
+  const theme = useWorkspace((s) => s.theme);
   const { activeWorkspace, setActiveWorkspace } = useActiveWorkspace();
   const { data: workspaces } = useWorkspaces();
   const [open, setOpen] = useState(false);
@@ -27,8 +31,8 @@ function WorkspaceSwitcher() {
           }}
           className="-m-1 flex flex-1 cursor-pointer items-center gap-[10px] rounded-lg border-none bg-transparent p-1 text-left"
         >
-          <div className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-[7px] border border-border-default bg-bg-elevated">
-            <div className="h-[10px] w-[10px] rounded-[3px] bg-accent" />
+          <div className="flex h-[26px] w-[26px] flex-none items-center justify-center overflow-hidden rounded-[7px] border border-border-default bg-bg-elevated">
+            <MellonLogo size={18} theme={theme} />
           </div>
           <div className="min-w-0">
             <div className="text-[13px] font-semibold leading-tight tracking-[-0.01em] text-text-primary">
@@ -62,8 +66,8 @@ function WorkspaceSwitcher() {
                 ws.id === activeWorkspace?.id ? 'text-accent' : 'text-text-primary'
               }`}
             >
-              <div className="flex h-5 w-5 flex-none items-center justify-center rounded-[5px] border border-border-default bg-bg-elevated">
-                <div className="h-2 w-2 rounded-[2px] bg-accent" />
+              <div className="flex h-5 w-5 flex-none items-center justify-center overflow-hidden rounded-[5px] border border-border-default bg-bg-elevated">
+                <MellonLogo size={14} theme={theme} />
               </div>
               <span className="truncate">{ws.name}</span>
             </button>
@@ -96,12 +100,13 @@ function SearchBox() {
 function SidebarFooter() {
   const theme = useWorkspace((s) => s.theme);
   const toggleTheme = useWorkspace((s) => s.toggleTheme);
+  const openSettings = useWorkspace((s) => s.openSettings);
   const user = useAuth((s) => s.user);
   const [bellOpen, setBellOpen] = useState(false);
   const { data: myInvitations } = useMyInvitations();
 
-  const initial = user?.email?.[0]?.toUpperCase() ?? '?';
   const email = user?.email ?? '';
+  const displayName = userDisplayName(user);
   const plan = user?.plan === 'PAID' ? 'Paid plan' : 'Free plan';
   const pendingCount = myInvitations?.length ?? 0;
 
@@ -110,14 +115,14 @@ function SidebarFooter() {
       {bellOpen && (
         <NotificationsPanel onClose={() => setBellOpen(false)} />
       )}
-      <div className="flex h-[26px] w-[26px] flex-none items-center justify-center rounded-full border border-border-default bg-bg-elevated text-[11px] font-semibold text-text-secondary">
-        {initial}
-      </div>
+      <UserAvatar user={user} size={26} className="text-[11px]" />
       <div className="min-w-0 flex-1">
         <div className="truncate text-[12px] font-medium leading-tight text-text-primary">
-          {email}
+          {displayName}
         </div>
-        <div className="text-[10.5px] leading-tight text-text-muted">{plan}</div>
+        <div className="truncate text-[10.5px] leading-tight text-text-muted">
+          {user?.name ? email : plan}
+        </div>
       </div>
       <div className="relative flex-none">
         <IconButton
@@ -133,6 +138,14 @@ function SidebarFooter() {
           </span>
         )}
       </div>
+      <IconButton
+        onClick={openSettings}
+        className="h-[28px] w-[28px]"
+        aria-label="Settings"
+        title="Settings (⌘,)"
+      >
+        <SettingsIcon size={15} />
+      </IconButton>
       <IconButton
         onClick={toggleTheme}
         className="h-[28px] w-[28px]"

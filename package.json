@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "predev": "pnpm --filter @mellon/shared build && docker compose up -d db",
+    "predev": "pnpm --filter @mellon/shared build && docker compose up -d db && pnpm --filter backend exec prisma generate",
     "dev": "turbo run dev",
     "docker:dev": "docker compose --profile app up --build",
     "build": "turbo run build",

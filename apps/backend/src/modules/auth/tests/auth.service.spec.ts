@@ -9,6 +9,8 @@ describe('AuthService', () => {
     id: 'user-1',
     email: 'a@b.com',
     passwordHash: '$2b$12$abcdefghijklmnopqrstuv',
+    name: null,
+    avatarUrl: null,
     role: 'USER',
     plan: 'FREE',
     createdAt: new Date('2026-01-01T00:00:00.000Z'),

@@ -8,22 +8,26 @@ export const settingsNav: { key: SettingsSection; label: string }[] = [
   { key: 'about', label: 'About' },
 ];
 
-export const shortcuts: { keys: string[]; label: string }[] = [
-  { keys: ['⌘', 'K'], label: 'Open command palette' },
-  { keys: ['⌘', ','], label: 'Open settings' },
-  { keys: ['⌘', 'J'], label: 'Toggle theme' },
-  { keys: ['⌘', 'N'], label: 'New note' },
-  { keys: ['⌘', '⇧', 'N'], label: 'New folder' },
-  { keys: ['⌘', 'B'], label: 'Toggle sidebar' },
-  { keys: ['Esc'], label: 'Close palette / settings' },
-];
+export type ShortcutEntry = { keys: string[]; label: string };
 
-export const account = {
-  initial: 'G',
-  displayName: 'Gandalf the Grey',
-  email: 'gandalf@mellon.app',
-  plan: 'Free plan',
-};
+export const shortcutGroups: { name: string; items: ShortcutEntry[] }[] = [
+  {
+    name: 'Workspace',
+    items: [
+      { keys: ['⌘', 'K'], label: 'Command palette' },
+      { keys: ['⌘', ','], label: 'Settings' },
+      { keys: ['⌘', 'S'], label: 'Save file' },
+      { keys: ['Esc'], label: 'Close palette or settings' },
+    ],
+  },
+  {
+    name: 'Command palette',
+    items: [
+      { keys: ['↑', '↓'], label: 'Navigate results' },
+      { keys: ['↵'], label: 'Run selected action' },
+    ],
+  },
+];
 
 export const about = {
   name: 'Mellon',

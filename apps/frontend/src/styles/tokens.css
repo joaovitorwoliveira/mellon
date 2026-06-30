@@ -87,7 +87,6 @@
   --accent: #8590a8;
 }
 
-/* Default accent when none is set on the root. */
-:root {
+html:not([data-accent]) {
   --accent: #6571e3;
 }

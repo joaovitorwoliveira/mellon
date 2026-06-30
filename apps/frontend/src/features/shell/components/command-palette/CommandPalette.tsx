@@ -59,7 +59,14 @@ export function CommandPalette() {
   }));
 
   const actions: PaletteItem[] = [
-    { label: 'Open settings', icon: 'settings', run: openSettings },
+    {
+      label: 'Open settings',
+      icon: 'settings',
+      run: () => {
+        close();
+        openSettings();
+      },
+    },
     {
       label: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
       icon: 'theme',
@@ -100,6 +107,14 @@ export function CommandPalette() {
 
   const navRef = useRef({ flat, activeIndex });
   navRef.current = { flat, activeIndex };
+
+  const listRef = useRef<HTMLDivElement>(null);
+  const itemRefs = useRef(new Map<number, HTMLDivElement>());
+
+  useEffect(() => {
+    if (!open) return;
+    itemRefs.current.get(activeIndex)?.scrollIntoView({ block: 'nearest' });
+  }, [open, activeIndex]);
 
   useEffect(() => {
     if (!open) return;
@@ -143,7 +158,7 @@ export function CommandPalette() {
           />
         </div>
 
-        <div className="max-h-[336px] overflow-y-auto p-[6px]">
+        <div ref={listRef} className="max-h-[336px] overflow-y-auto p-[6px]">
           {groups.map((group) => (
             <div key={group.name}>
               <div className="px-[10px] pb-[5px] pt-[9px] font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-text-muted">
@@ -155,6 +170,10 @@ export function CommandPalette() {
                 return (
                   <div
                     key={i}
+                    ref={(el) => {
+                      if (el) itemRefs.current.set(i, el);
+                      else itemRefs.current.delete(i);
+                    }}
                     onClick={item.run}
                     onMouseEnter={() => setIndex(i)}
                     className={`flex h-[38px] cursor-pointer items-center gap-[11px] rounded-lg px-[11px] ${

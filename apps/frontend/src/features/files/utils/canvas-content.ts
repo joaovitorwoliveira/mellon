@@ -28,14 +28,16 @@ export function canvasContentFromJson(content: JsonValue): CanvasContent {
 export function canvasInitialData(content: JsonValue, theme: 'dark' | 'light') {
   const { elements, appState, files } = canvasContentFromJson(content);
   const saved = appState as Partial<AppState>;
+  const defaults = mellonCanvasDefaults(theme);
 
   return {
     elements: elements as unknown as readonly OrderedExcalidrawElement[],
     appState: {
-      ...mellonCanvasDefaults(theme),
       ...saved,
+      ...defaults,
       showWelcomeScreen: false,
       theme,
+      viewBackgroundColor: defaults.viewBackgroundColor,
     },
     files: files as BinaryFiles,
   };
@@ -53,6 +55,8 @@ export function cleanAppState(appState: AppState): JsonValue {
     collaborators: _collaborators,
     fileHandle: _fileHandle,
     followedBy: _followedBy,
+    viewBackgroundColor: _viewBackgroundColor,
+    theme: _theme,
     ...rest
   } = appState;
   return JSON.parse(JSON.stringify(rest)) as JsonValue;

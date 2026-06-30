@@ -5,6 +5,7 @@ export type {
   RegisterRequest,
   LoginRequest,
   AuthResponse,
+  UpdateProfileRequest,
 } from './auth/types.js';
 
 export { FILE_TYPES, ALLOWED_FILE_EXTENSIONS, FILE_NAME_HINT } from './files/constants.js';
@@ -26,6 +27,8 @@ export type {
 export {
   fileTypeFromName,
   isAllowedFileName,
+  splitFileName,
+  fileNameStemEnd,
   defaultFileNameForType,
   defaultFileNameForKind,
 } from './files/file-name.js';
