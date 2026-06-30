@@ -463,11 +463,53 @@ export function Settings() {
   const activeWorkspace = useActiveWorkspace((s) => s.activeWorkspace);
   const logout = useLogout();
   const [logoutOpen, setLogoutOpen] = useState(false);
+  const navButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const nav = [
     ...settingsNav,
     ...(activeWorkspace ? [{ key: 'members' as const, label: 'Members' }] : []),
   ];
+
+  const sectionIndex = nav.findIndex((item) => item.key === section);
+  const activeIndex = sectionIndex >= 0 ? sectionIndex : 0;
+
+  useEffect(() => {
+    if (!open) return;
+    navButtonRefs.current[activeIndex]?.focus();
+  }, [open]);
+
+  const focusNavItem = (index: number) => {
+    const item = nav[index];
+    if (!item) return;
+    setSection(item.key);
+    navButtonRefs.current[index]?.focus();
+  };
+
+  const onNavKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (
+      e.key !== 'ArrowDown' &&
+      e.key !== 'ArrowUp' &&
+      e.key !== 'Home' &&
+      e.key !== 'End'
+    ) {
+      return;
+    }
+
+    e.preventDefault();
+
+    if (e.key === 'Home') {
+      focusNavItem(0);
+      return;
+    }
+    if (e.key === 'End') {
+      focusNavItem(nav.length - 1);
+      return;
+    }
+
+    const delta = e.key === 'ArrowDown' ? 1 : -1;
+    const next = Math.min(nav.length - 1, Math.max(0, activeIndex + delta));
+    if (next !== activeIndex) focusNavItem(next);
+  };
 
   if (!open) return null;
 
@@ -497,24 +539,33 @@ export function Settings() {
 
         <div className="flex min-h-0 flex-1">
           <div className="flex w-[212px] flex-none flex-col border-r border-border-subtle p-3 pt-[18px]">
-            <div className="min-h-0 flex-1">
-              {nav.map((n) => {
+            <nav
+              aria-label="Settings sections"
+              className="min-h-0 flex-1"
+              onKeyDown={onNavKeyDown}
+            >
+              {nav.map((n, index) => {
                 const active = section === n.key;
                 return (
-                  <div
+                  <button
                     key={n.key}
+                    ref={(el) => {
+                      navButtonRefs.current[index] = el;
+                    }}
+                    type="button"
                     onClick={() => setSection(n.key)}
-                    className={`mb-[2px] flex h-[34px] cursor-pointer items-center rounded-[7px] px-3 text-[13px] transition-colors ${
+                    aria-current={active ? 'page' : undefined}
+                    className={`mb-[2px] flex h-[34px] w-full cursor-pointer items-center rounded-[7px] border-none px-3 text-left text-[13px] transition-colors ${
                       active
                         ? 'bg-accent-subtle text-accent'
-                        : 'text-text-secondary hover:bg-bg-elevated'
+                        : 'bg-transparent text-text-secondary hover:bg-bg-elevated'
                     }`}
                   >
                     {n.label}
-                  </div>
+                  </button>
                 );
               })}
-            </div>
+            </nav>
             <button
               type="button"
               onClick={() => setLogoutOpen(true)}

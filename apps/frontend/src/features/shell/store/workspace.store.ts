@@ -60,7 +60,7 @@ export const useWorkspace = create<WorkspaceState>()(
       paletteIndex: 0,
 
       settingsOpen: false,
-      settingsSection: 'appearance',
+      settingsSection: 'account',
 
       editorMono: true,
       editorSize: 15,
@@ -88,7 +88,8 @@ export const useWorkspace = create<WorkspaceState>()(
       togglePalette: () =>
         set((s) => ({ paletteOpen: !s.paletteOpen, paletteQuery: '', paletteIndex: 0 })),
 
-      openSettings: () => set({ settingsOpen: true, paletteOpen: false }),
+      openSettings: () =>
+        set({ settingsOpen: true, paletteOpen: false, settingsSection: 'account' }),
       closeSettings: () => set({ settingsOpen: false }),
       setSettingsSection: (settingsSection) => set({ settingsSection }),
 

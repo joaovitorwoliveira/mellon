@@ -141,11 +141,11 @@ export function CommandPalette() {
   return (
     <div
       onClick={close}
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[rgba(0,0,0,0.46)] pt-[13vh] backdrop-blur-[3px]"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,0.46)] backdrop-blur-[3px]"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-[564px] max-w-[92vw] overflow-hidden rounded-[13px] border border-border-default bg-bg-overlay shadow-[var(--shadow-md)]"
+        className="w-[664px] max-w-[92vw] overflow-hidden rounded-[13px] border border-border-default bg-bg-overlay shadow-[var(--shadow-md)]"
       >
         <div className="flex items-center gap-[11px] border-b border-border-subtle px-4 py-[14px]">
           <SearchIcon size={17} className="flex-none text-text-muted" />

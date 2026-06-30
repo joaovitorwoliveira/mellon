@@ -37,26 +37,40 @@ features) for the patterns all slices follow.
 - **Slice 9 — Canvas editor:** Excalidraw editor (lazy-loaded) with debounced
   autosave; persists `{ elements, appState, files }` via existing
   `PATCH /files/:id/content`. _(adds `@excalidraw/excalidraw`)_
+- **Slice 10 — Settings, shortcuts & shell polish:** functional settings (account,
+  appearance, editor) with save bars and live preview; `PATCH /auth/me` for name
+  and avatar; Mellon logo and user avatar across shell; command palette as the
+  primary action surface (⌘K); global shortcuts (⌘,, ⌘S force-save, Esc); settings
+  sidebar keyboard nav with Account as default; file rename selects stem only;
+  canvas theme synced with app theme.
 
-## Slice 10 — FIX (cmd + k shortcut modal) + make configs work `[x]` done
+## Slice 11 — Frontend polish `[ ]` not started
 
-- make all configs work,
-- logout button
-- put mellon logo on the locals where has a purble square
-- edit profile options on settings (image, name, email ...)
-- settings button shortcut somewhere..
+Pass over the whole UI and make states explicit and consistent — the app should
+feel finished even when things go wrong or take time.
 
-## Slice 11 — Polish `[ ]` not started
-
-- Dark-first theme tokens, empty states, keyboard nav, error/loading states.
+- **Loading:** skeletons or placeholders where data is fetched (tree, file
+  content, workspace list, settings profile); avoid layout shift and blank panes.
+- **Errors:** user-facing messages for failed API calls (network, 4xx/5xx);
+  retry where it makes sense; toasts or inline banners instead of silent failure.
+- **Status & feedback:** save indicators (dirty / saving / saved) aligned across
+  editors; disabled states during mutations; confirm destructive actions.
+- **Empty states:** consistent copy and actions when there is no selection, no
+  files, or no workspace members.
+- **Accessibility & keyboard:** focus traps in modals, visible focus, arrow-key
+  nav where lists/menus exist; shortcuts documented in settings.
+- _Exit:_ every major surface has clear loading, error, and empty behavior; no
+  dead ends after a failed request.
 
 ## Slice 12 — Text & Markdown refinement `[ ]` not started
 
-- Editor UX polish: syntax highlighting, scroll-synced gutter, keyboard shortcuts.
+- Editor UX polish: syntax highlighting, scroll-synced gutter, editor-specific
+  shortcuts.
 - Evaluate alternative renderers or editors (CodeMirror, TipTap, marked, etc.).
 - Preview styling, export, and performance for large documents.
-- _Exit:_ deliberate improvements to `.txt` / `.md` editing after v1 ships.
-- user should be able to move files on the sidebar.
+- Sidebar drag-and-drop to move files and folders in the tree.
+- _Exit:_ deliberate improvements to `.txt` / `.md` editing and file tree
+  interaction after v1 ships.
 
 ## Slice 13 — Object storage `[ ]` not started
 
@@ -64,3 +78,15 @@ features) for the patterns all slices follow.
   storage — MinIO or any S3-compatible bucket.
 - Upload API, stored object keys/URLs on `User.avatarUrl` (and later file assets).
 - _Exit:_ images no longer live in Postgres JSON/text columns.
+
+## Slice 14 — Auth & account `[ ]` not started
+
+- **OAuth:** sign in with Google and GitHub (alpha), alongside existing email +
+  password register/login.
+- **Account:** email change flow, profile image upload via object storage (depends
+  on Slice 13 or a minimal upload path), display name and plan visibility in
+  settings.
+- **Session UX:** clear login/register/forgot-password screens; link OAuth
+  accounts to existing users where applicable.
+- _Exit:_ users can authenticate with a provider or credentials; profile and
+  email management match what settings already promises.
