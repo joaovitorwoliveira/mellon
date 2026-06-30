@@ -2,6 +2,9 @@ import { indexById } from '@/features/explorer/utils/tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { useFile, useTree } from '@/features/explorer/hooks/use-tree';
 
+import { QueryErrorPane } from '@/common/components/ui/QueryState';
+import { EditorSkeleton } from '@/common/components/ui/Skeleton';
+
 import { CanvasEditorPane } from './canvas/components/CanvasEditorPane';
 import { MarkdownEditorPane } from './markdown/components/MarkdownEditorPane';
 import { TextEditorPane } from './text/components/TextEditorPane';
@@ -14,7 +17,7 @@ export function EditorsPane() {
 
   const node = selected ? indexById(tree)[selected] : undefined;
   const file = node && node.type !== 'folder' ? node : undefined;
-  const { data: fileData, isLoading, isError } = useFile(file?.id ?? null);
+  const { data: fileData, isLoading, isError, refetch } = useFile(file?.id ?? null);
 
   return (
     <main className="flex min-w-0 flex-1 flex-col bg-bg-base">
@@ -25,17 +28,16 @@ export function EditorsPane() {
           {isLoading && (
             <>
               <EditorHeader file={file} edited={file.edited} />
-              <div className="flex flex-1 items-center justify-center text-[13px] text-text-muted">
-                Loading…
-              </div>
+              <EditorSkeleton />
             </>
           )}
           {isError && (
             <>
               <EditorHeader file={file} edited={file.edited} />
-              <div className="flex flex-1 items-center justify-center text-[13px] text-text-muted">
-                Could not load file.
-              </div>
+              <QueryErrorPane
+                message="Could not load this file."
+                onRetry={() => void refetch()}
+              />
             </>
           )}
           {fileData && file.type === 'txt' && (

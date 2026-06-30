@@ -19,7 +19,13 @@ type CanvasEditorPaneProps = {
 export function CanvasEditorPane({ file, fileId, content, updatedAt }: CanvasEditorPaneProps) {
   const autosave = useAutosaveCanvas({ fileId, content });
 
-  const saveStatus = autosave.isSaving ? 'saving' : autosave.isDirty ? 'dirty' : 'idle';
+  const saveStatus = autosave.saveError
+    ? 'error'
+    : autosave.isSaving
+      ? 'saving'
+      : autosave.isDirty
+        ? 'dirty'
+        : 'idle';
 
   return (
     <>

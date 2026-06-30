@@ -2,6 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 
 import { queryClient } from '@/common/api/query-client';
+import { ToastHost } from '@/common/components/ToastHost';
 import { LoginScreen } from '@/features/auth/components/login/LoginScreen';
 import { ProtectedRoute } from '@/features/auth/components/routes/ProtectedRoute';
 import { PublicOnlyRoute } from '@/features/auth/components/routes/PublicOnlyRoute';
@@ -12,6 +13,7 @@ import { WorkspaceGate } from '@/features/workspaces/components/WorkspaceGate';
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
+      <ToastHost />
       <BrowserRouter>
         <Routes>
           <Route element={<PublicOnlyRoute />}>

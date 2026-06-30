@@ -19,48 +19,21 @@ features) for the patterns all slices follow.
   (recursive CTE), owner-scoped, under `/folders/*`.
 - **Slice 4 — File API:** CRUD, move, per-type content read/update, debounced
   autosave (`PATCH /files/:id/content`), under `/files/*`.
-- **Slice 5 — Frontend shell:** routing, app layout, auth screens, REST client +
-  TanStack Query, Zustand. Established the frontend feature pattern. _(Pending:
-  live login verification against a running backend + DB.)_
-- **Slice 6 — Workspaces & membership:** workspace as tenant (`workspaceId` on
-  tree rows); `X-Workspace-Id` + `WorkspaceMemberGuard`; create/list/switch
-  workspaces; invite/accept/decline via in-app notifications; two-step onboarding;
-  idempotent seed with dev admin + sample tree.
-- **Slice 7 — Tree UI:** folder/file tree from the API; selection; create/rename/
-  delete; extension-based file types (`.md`, `.txt`, `.canvas`) with inline
-  validation; expand-on-create and auto-rename flow. _(Drag/move → later polish.)_
-- **Slice 8 — Text & Markdown editors:** `.txt` and `.md` editors with line
-  numbers, debounced autosave, and three markdown view modes (source / split /
-  preview). Markdown stored as raw string (`{ markdown }`); preview via
-  `react-markdown` + `remark-gfm`. Frontend split into `files`, `tree`, and
-  `shell` features.
-- **Slice 9 — Canvas editor:** Excalidraw editor (lazy-loaded) with debounced
-  autosave; persists `{ elements, appState, files }` via existing
-  `PATCH /files/:id/content`. _(adds `@excalidraw/excalidraw`)_
-- **Slice 10 — Settings, shortcuts & shell polish:** functional settings (account,
-  appearance, editor) with save bars and live preview; `PATCH /auth/me` for name
-  and avatar; Mellon logo and user avatar across shell; command palette as the
-  primary action surface (⌘K); global shortcuts (⌘,, ⌘S force-save, Esc); settings
-  sidebar keyboard nav with Account as default; file rename selects stem only;
-  canvas theme synced with app theme.
-
-## Slice 11 — Frontend polish `[ ]` not started
-
-Pass over the whole UI and make states explicit and consistent — the app should
-feel finished even when things go wrong or take time.
-
-- **Loading:** skeletons or placeholders where data is fetched (tree, file
-  content, workspace list, settings profile); avoid layout shift and blank panes.
-- **Errors:** user-facing messages for failed API calls (network, 4xx/5xx);
-  retry where it makes sense; toasts or inline banners instead of silent failure.
-- **Status & feedback:** save indicators (dirty / saving / saved) aligned across
-  editors; disabled states during mutations; confirm destructive actions.
-- **Empty states:** consistent copy and actions when there is no selection, no
-  files, or no workspace members.
-- **Accessibility & keyboard:** focus traps in modals, visible focus, arrow-key
-  nav where lists/menus exist; shortcuts documented in settings.
-- _Exit:_ every major surface has clear loading, error, and empty behavior; no
-  dead ends after a failed request.
+- **Slice 5 — Frontend shell:** routing, layout, auth screens, REST client,
+  TanStack Query, Zustand; frontend feature pattern established.
+- **Slice 6 — Workspaces & membership:** multi-tenant workspaces, `X-Workspace-Id`,
+  invites/onboarding, idempotent dev seed.
+- **Slice 7 — Tree UI:** API-backed tree; create/rename/delete; `.md`/`.txt`/
+  `.canvas` types with inline validation.
+- **Slice 8 — Text & Markdown editors:** autosave `.txt`/`.md` editors; markdown
+  source / split / preview (`react-markdown` + `remark-gfm`).
+- **Slice 9 — Canvas editor:** Excalidraw (lazy-loaded) with debounced autosave
+  (`{ elements, appState, files }`).
+- **Slice 10 — Settings & shell polish:** settings save bars, command palette
+  (⌘K), global shortcuts, canvas theme sync, `PATCH /auth/me`.
+- **Slice 11 — Frontend polish:** skeletons, query retry banners, minimal toasts,
+  save status in editors, focus traps, arrow-key tree nav, sidebar DnD, tooltips,
+  editor file menu (rename/delete).
 
 ## Slice 12 — Text & Markdown refinement `[ ]` not started
 
@@ -68,7 +41,6 @@ feel finished even when things go wrong or take time.
   shortcuts.
 - Evaluate alternative renderers or editors (CodeMirror, TipTap, marked, etc.).
 - Preview styling, export, and performance for large documents.
-- Sidebar drag-and-drop to move files and folders in the tree.
 - _Exit:_ deliberate improvements to `.txt` / `.md` editing and file tree
   interaction after v1 ships.
 
@@ -79,7 +51,28 @@ feel finished even when things go wrong or take time.
 - Upload API, stored object keys/URLs on `User.avatarUrl` (and later file assets).
 - _Exit:_ images no longer live in Postgres JSON/text columns.
 
-## Slice 14 — Auth & account `[ ]` not started
+## Slice 14 — Import & export (spike) `[ ]` not started
+
+- Spike drag-and-drop import: drop `.txt` / `.md` from the desktop onto the tree
+  (or editor) → create the file in the workspace with correct type and content,
+  open in the right editor.
+- Spike export path: download workspace files in a sensible format (single file,
+  folder zip, etc.).
+- **Canvas:** decide explicitly — likely out of scope for desktop drop (Excalidraw
+  JSON is not a normal file extension); document alternatives if ever supported.
+- _Exit:_ written proposal for import/export UX, API needs, and canvas boundaries;
+  enough clarity to implement or defer.
+
+## Slice 15 — TanStack hotkeys & router `[ ]` not started
+
+- Spike **TanStack Hotkeys** (`@tanstack/react-hotkeys`) for keyboard shortcuts —
+  scoped bindings, cross-platform `Mod`, sequences; compare with the current
+  hand-rolled shortcut system.
+- Spike **TanStack Router** as a possible replacement for React Router (typed
+  routes, loaders, search params).
+- _Exit:_ adopt or reject each library with a documented migration path if yes.
+
+## Slice 16 — Auth & account `[ ]` not started
 
 - **OAuth:** sign in with Google and GitHub (alpha), alongside existing email +
   password register/login.
@@ -90,3 +83,12 @@ feel finished even when things go wrong or take time.
   accounts to existing users where applicable.
 - _Exit:_ users can authenticate with a provider or credentials; profile and
   email management match what settings already promises.
+
+## Slice 17 — Security review `[ ]` not started
+
+- Frontend: token/session handling during requests; nothing sensitive leaking via
+  network errors, storage, or client state.
+- Backend: auth boundaries, input validation, Prisma parameterization (SQL
+  injection), secrets and config hygiene.
+- _Exit:_ documented findings and fixes for critical/high issues before wider
+  release.

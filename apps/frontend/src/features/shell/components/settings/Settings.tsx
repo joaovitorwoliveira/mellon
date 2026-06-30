@@ -4,14 +4,16 @@ import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import { MellonLogo } from '@/common/components/MellonLogo';
 import { UserAvatar } from '@/common/components/UserAvatar';
 import { userDisplayName } from '@/common/utils/user-display';
+import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
+import { modKeyLabel } from '@/common/utils/platform';
 import { useAuth } from '@/features/auth/store/auth.store';
 import { useLogout, useUpdateProfile } from '@/features/auth/hooks/use-auth';
 import { readAvatarDataUrl } from '@/features/auth/utils/avatar';
 import { MembersSection } from '@/features/workspaces/components/MembersSection';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 import { accents } from '@/features/prefs/constants/accents';
-import { about, settingsNav, shortcutGroups } from '@/features/prefs/constants/settings';
+import { about, getShortcutGroups, settingsNav } from '@/features/prefs/constants/settings';
 import {
   MAX_EDITOR_SIZE,
   MIN_EDITOR_SIZE,
@@ -22,6 +24,7 @@ import type { AccentKey, Theme } from '@/features/prefs/types/app-prefs.types';
 import { SettingsSaveBar } from './SettingsSaveBar';
 import { ChevronLeftIcon, CloseIcon } from '@/common/components/icons';
 import { Kbd } from '@/common/components/ui/primitives';
+import { Tooltip } from '@/common/components/ui/Tooltip';
 import { LINE_HEIGHT_RATIO } from '@/features/editors/shared/utils/editor-metrics';
 
 function SectionTitle({ title, subtitle }: { title: string; subtitle: string }) {
@@ -72,6 +75,7 @@ function AccountSection() {
     try {
       await updateProfile.mutateAsync(payload);
       setAvatarTouched(false);
+      toast.success('Profile updated');
     } catch (err) {
       setError(toErrorMessage(err));
     }
@@ -210,6 +214,7 @@ function AppearanceSection() {
   const save = () => {
     setTheme(draftTheme);
     setAccent(draftAccent);
+    toast.success('Appearance updated');
   };
 
   return (
@@ -292,6 +297,9 @@ function AppearanceSection() {
 }
 
 function KeyboardSection() {
+  const mod = modKeyLabel();
+  const shortcutGroups = getShortcutGroups();
+
   return (
     <>
       <SectionTitle
@@ -300,7 +308,7 @@ function KeyboardSection() {
       />
       <p className="mb-6 max-w-[480px] text-[13px] leading-relaxed text-text-secondary">
         Create notes, text files, canvases, and folders from the command palette (
-        <span className="font-mono text-[12px] text-text-muted">⌘K</span>
+        <span className="font-mono text-[12px] text-text-muted">{mod}K</span>
         ). Type &quot;new&quot; to see the options.
       </p>
       <div className="flex flex-col gap-6">
@@ -360,6 +368,7 @@ function EditorSection() {
   const save = () => {
     setEditorMono(draftMono);
     setEditorSize(draftSize);
+    toast.success('Editor preferences updated');
   };
 
   const previewStyle = {
@@ -527,15 +536,17 @@ export function Settings() {
             Back to workspace
           </button>
           <div className="text-[14px] font-semibold tracking-[-0.01em]">Settings</div>
-          <button
-            type="button"
-            onClick={close}
-            aria-label="Close"
-            className="flex h-[30px] cursor-pointer items-center gap-[7px] justify-self-end rounded-[7px] border-none bg-transparent py-0 pl-2 pr-[10px] text-[12px] text-text-muted transition-colors hover:bg-bg-elevated"
-          >
-            <CloseIcon size={16} />
-            <Kbd>esc</Kbd>
-          </button>
+          <Tooltip label="Close">
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Close"
+              className="flex h-[30px] cursor-pointer items-center gap-[7px] justify-self-end rounded-[7px] border-none bg-transparent py-0 pl-2 pr-[10px] text-[12px] text-text-muted transition-colors hover:bg-bg-elevated"
+            >
+              <CloseIcon size={16} />
+              <Kbd>esc</Kbd>
+            </button>
+          </Tooltip>
         </div>
 
         <div className="flex min-h-0 flex-1">

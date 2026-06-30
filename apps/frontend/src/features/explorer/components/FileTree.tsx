@@ -5,25 +5,37 @@ import { FILE_NAME_HINT, fileNameStemEnd, isAllowedFileName } from '@mellon/shar
 import {
   useCreateTreeNode,
   useDeleteNode,
+  useMoveNode,
   useRenameNode,
   useTree,
 } from '@/features/explorer/hooks/use-tree';
 import type { FlatRow } from '../utils/tree';
 import { flatten } from '../utils/tree';
+import type { DragSource } from '../utils/tree-move';
+import { canDrop, resolveDropParent } from '../utils/tree-move';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { useOverlays } from '@/features/shell/store/overlays.store';
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
+import { QueryError } from '@/common/components/ui/QueryState';
+import { TreeSkeleton } from '@/common/components/ui/Skeleton';
+import { toast } from '@/common/store/toast.store';
+import { toErrorMessage } from '@/common/utils/error';
 import { ChevronRightIcon, FileMdIcon, FolderIcon, TrashIcon } from '@/common/components/icons';
 import { IconButton } from '@/common/components/ui/primitives';
 import { FileTypeIcon } from './FileTypeIcon';
 
 const INDENT_BASE = 10;
 const INDENT_STEP = 15;
+const DRAG_MIME = 'application/x-mellon-tree-node';
+
+type DropHighlight = 'valid' | 'invalid' | null;
 
 type TreeRowProps = {
   row: FlatRow;
   isSelected: boolean;
   isEditing: boolean;
+  isDragging: boolean;
+  dropHighlight: DropHighlight;
   editName: string;
   onSelect: () => void;
   onToggle: () => void;
@@ -31,6 +43,11 @@ type TreeRowProps = {
   onEditNameChange: (name: string) => void;
   onCommitEdit: () => void;
   onCancelEdit: () => void;
+  onDragStart: (e: React.DragEvent) => void;
+  onDragEnd: () => void;
+  onDragOver: (e: React.DragEvent) => void;
+  onDragLeave: () => void;
+  onDrop: (e: React.DragEvent) => void;
   editInvalid?: boolean;
 };
 
@@ -38,6 +55,8 @@ function TreeRow({
   row,
   isSelected,
   isEditing,
+  isDragging,
+  dropHighlight,
   editName,
   onSelect,
   onToggle,
@@ -45,6 +64,11 @@ function TreeRow({
   onEditNameChange,
   onCommitEdit,
   onCancelEdit,
+  onDragStart,
+  onDragEnd,
+  onDragOver,
+  onDragLeave,
+  onDrop,
   editInvalid = false,
 }: TreeRowProps) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -67,15 +91,28 @@ function TreeRow({
     input.setSelectionRange(0, end);
   }, [isEditing, row.isFolder, row.name]);
 
+  const dropClass =
+    dropHighlight === 'valid'
+      ? 'ring-1 ring-inset ring-accent-border bg-accent-subtle/60'
+      : dropHighlight === 'invalid'
+        ? 'ring-1 ring-inset ring-rose-400/30'
+        : '';
+
   return (
     <div
+      draggable={!isEditing}
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
       onClick={onSelect}
       style={{ paddingLeft: INDENT_BASE + row.depth * INDENT_STEP }}
       className={`group relative flex h-[30px] cursor-pointer items-center gap-[6px] rounded-[6px] pr-2 ${
         isSelected ? 'bg-accent-subtle' : 'hover:bg-bg-elevated'
-      }`}
+      } ${isDragging ? 'opacity-40' : ''} ${dropClass}`}
     >
-      {isSelected && (
+      {isSelected && !dropHighlight && (
         <div className="absolute bottom-[7px] left-[2px] top-[7px] w-[2px] rounded-[2px] bg-accent" />
       )}
 
@@ -148,6 +185,8 @@ function TreeRow({
             }}
             className="h-[22px] w-[22px] flex-none text-text-muted opacity-0 transition-opacity hover:text-red-400 group-hover:opacity-100"
             aria-label="Delete"
+            tooltip="Delete"
+            tooltipSide="bottom"
           >
             <TrashIcon size={12} />
           </IconButton>
@@ -157,8 +196,20 @@ function TreeRow({
   );
 }
 
+function parseDragSource(e: React.DragEvent): DragSource | null {
+  const raw = e.dataTransfer.getData(DRAG_MIME);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw) as DragSource;
+    if (parsed?.id && typeof parsed.isFolder === 'boolean') return parsed;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function FileTree() {
-  const { data: tree = [], isLoading, isError } = useTree();
+  const { data: tree = [], isLoading, isError, refetch } = useTree();
   const expanded = useNavigation((s) => s.expanded);
   const selected = useNavigation((s) => s.selected);
   const paletteOpen = useOverlays((s) => s.paletteOpen);
@@ -170,10 +221,17 @@ export function FileTree() {
   const createTreeNode = useCreateTreeNode();
   const renameNode = useRenameNode();
   const deleteNode = useDeleteNode();
+  const moveNode = useMoveNode();
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<FlatRow | null>(null);
+  const [dragSource, setDragSource] = useState<DragSource | null>(null);
+  const [dropTarget, setDropTarget] = useState<{
+    rowId: string | 'root';
+    parentId: string | null;
+    valid: boolean;
+  } | null>(null);
 
   const rows = flatten(tree, expanded);
 
@@ -207,7 +265,60 @@ export function FileTree() {
     if (!deleteTarget) return;
     const target = deleteTarget;
     setDeleteTarget(null);
-    await deleteNode.mutateAsync({ id: target.id, isFolder: target.isFolder });
+    try {
+      await deleteNode.mutateAsync({ id: target.id, isFolder: target.isFolder });
+    } catch (err) {
+      toast.error(toErrorMessage(err) ?? 'Could not delete item.');
+    }
+  };
+
+  const clearDrag = () => {
+    setDragSource(null);
+    setDropTarget(null);
+  };
+
+  const handleDragStart = (row: FlatRow) => (e: React.DragEvent) => {
+    const source = { id: row.id, isFolder: row.isFolder };
+    e.dataTransfer.setData(DRAG_MIME, JSON.stringify(source));
+    e.dataTransfer.effectAllowed = 'move';
+    setDragSource(source);
+  };
+
+  const handleDragOverRow = (row: FlatRow) => (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const source = dragSource ?? parseDragSource(e);
+    if (!source) return;
+    const parentId = resolveDropParent(tree, row);
+    const valid = canDrop(tree, source, parentId);
+    e.dataTransfer.dropEffect = valid ? 'move' : 'none';
+    setDropTarget({ rowId: row.id, parentId, valid });
+  };
+
+  const handleDragOverRoot = (e: React.DragEvent) => {
+    e.preventDefault();
+    const source = dragSource ?? parseDragSource(e);
+    if (!source) return;
+    const valid = canDrop(tree, source, null);
+    e.dataTransfer.dropEffect = valid ? 'move' : 'none';
+    setDropTarget({ rowId: 'root', parentId: null, valid });
+  };
+
+  const handleDrop = (parentId: string | null) => async (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const source = dragSource ?? parseDragSource(e);
+    clearDrag();
+    if (!source || !canDrop(tree, source, parentId)) return;
+    try {
+      await moveNode.mutateAsync({
+        id: source.id,
+        isFolder: source.isFolder,
+        parentId,
+      });
+    } catch (err) {
+      toast.error(toErrorMessage(err) ?? 'Could not move item.');
+    }
   };
 
   useEffect(() => {
@@ -223,9 +334,26 @@ export function FileTree() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (paletteOpen || settingsOpen || editingId || deleteTarget) return;
-      if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       const target = e.target as HTMLElement;
       if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        if (rows.length === 0) return;
+        e.preventDefault();
+        const currentIndex = selected ? rows.findIndex((r) => r.id === selected) : -1;
+        const delta = e.key === 'ArrowDown' ? 1 : -1;
+        const nextIndex =
+          currentIndex === -1
+            ? delta > 0
+              ? 0
+              : rows.length - 1
+            : Math.min(rows.length - 1, Math.max(0, currentIndex + delta));
+        const next = rows[nextIndex];
+        if (next) select(next.id);
+        return;
+      }
+
+      if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       if (!selected) return;
       const row = rows.find((r) => r.id === selected);
       if (!row) return;
@@ -234,12 +362,24 @@ export function FileTree() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [paletteOpen, settingsOpen, editingId, deleteTarget, selected, rows]);
+  }, [paletteOpen, settingsOpen, editingId, deleteTarget, selected, rows, select]);
+
+  const rootDropActive = dropTarget?.rowId === 'root';
+  const rootDropValid = rootDropActive && dropTarget.valid;
 
   return (
     <>
-      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
-        <div className="flex items-center justify-between px-2 py-[6px] pl-[10px]">
+      <div
+        className="min-h-0 flex-1 overflow-y-auto px-2 pb-3"
+        onDragOver={dragSource ? handleDragOverRoot : undefined}
+        onDragLeave={() => setDropTarget(null)}
+        onDrop={dragSource ? (e) => void handleDrop(null)(e) : undefined}
+      >
+        <div
+          className={`flex items-center justify-between rounded-[6px] px-2 py-[6px] pl-[10px] transition-colors ${
+            rootDropValid ? 'bg-accent-subtle ring-1 ring-inset ring-accent-border' : ''
+          }`}
+        >
           <span className="font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-text-muted">
             Files
           </span>
@@ -248,7 +388,8 @@ export function FileTree() {
               onClick={() => void createTreeNode('md')}
               className="h-[22px] w-[22px]"
               aria-label="New file"
-              title="New file"
+              tooltip="New file"
+              tooltipSide="bottom"
             >
               <FileMdIcon size={13} />
             </IconButton>
@@ -256,19 +397,18 @@ export function FileTree() {
               onClick={() => void createTreeNode('folder')}
               className="h-[22px] w-[22px]"
               aria-label="New folder"
-              title="New folder"
+              tooltip="New folder"
+              tooltipSide="bottom"
             >
               <FolderIcon size={13} />
             </IconButton>
           </div>
         </div>
 
-        {isLoading && (
-          <div className="px-3 py-4 text-[12px] text-text-muted">Loading tree…</div>
-        )}
+        {isLoading && <TreeSkeleton />}
 
         {isError && (
-          <div className="px-3 py-4 text-[12px] text-text-muted">Could not load files.</div>
+          <QueryError message="Could not load files." onRetry={() => void refetch()} />
         )}
 
         {!isLoading && !isError && rows.length === 0 && (
@@ -280,12 +420,19 @@ export function FileTree() {
           const isEditing = editingId === row.id;
           const editInvalid =
             isEditing && !row.isFolder && editName.trim() !== '' && !isAllowedFileName(editName.trim());
+          const isDragging = dragSource?.id === row.id;
+          let dropHighlight: DropHighlight = null;
+          if (dropTarget?.rowId === row.id) {
+            dropHighlight = dropTarget.valid ? 'valid' : 'invalid';
+          }
           return (
             <TreeRow
               key={row.id}
               row={row}
               isSelected={isSelected}
               isEditing={isEditing}
+              isDragging={isDragging}
+              dropHighlight={dropHighlight}
               editName={editName}
               editInvalid={editInvalid}
               onSelect={() => {
@@ -297,6 +444,11 @@ export function FileTree() {
               onEditNameChange={setEditName}
               onCommitEdit={() => void commitEdit(row)}
               onCancelEdit={cancelEdit}
+              onDragStart={handleDragStart(row)}
+              onDragEnd={clearDrag}
+              onDragOver={handleDragOverRow(row)}
+              onDragLeave={() => setDropTarget(null)}
+              onDrop={(e) => void handleDrop(resolveDropParent(tree, row))(e)}
             />
           );
         })}

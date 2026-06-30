@@ -1,3 +1,5 @@
+import { modKeyLabel } from '@/common/utils/platform';
+
 import type { SettingsSection } from '../types/app-prefs.types';
 
 export const settingsNav: { key: SettingsSection; label: string }[] = [
@@ -10,24 +12,34 @@ export const settingsNav: { key: SettingsSection; label: string }[] = [
 
 export type ShortcutEntry = { keys: string[]; label: string };
 
-export const shortcutGroups: { name: string; items: ShortcutEntry[] }[] = [
-  {
-    name: 'Workspace',
-    items: [
-      { keys: ['⌘', 'K'], label: 'Command palette' },
-      { keys: ['⌘', ','], label: 'Settings' },
-      { keys: ['⌘', 'S'], label: 'Save file' },
-      { keys: ['Esc'], label: 'Close palette or settings' },
-    ],
-  },
-  {
-    name: 'Command palette',
-    items: [
-      { keys: ['↑', '↓'], label: 'Navigate results' },
-      { keys: ['↵'], label: 'Run selected action' },
-    ],
-  },
-];
+export function getShortcutGroups(): { name: string; items: ShortcutEntry[] }[] {
+  const mod = modKeyLabel();
+  return [
+    {
+      name: 'Workspace',
+      items: [
+        { keys: [mod, 'K'], label: 'Command palette' },
+        { keys: [mod, ','], label: 'Settings' },
+        { keys: [mod, 'S'], label: 'Save file' },
+        { keys: ['Esc'], label: 'Close palette or settings' },
+      ],
+    },
+    {
+      name: 'File tree',
+      items: [
+        { keys: ['↑', '↓'], label: 'Move selection' },
+        { keys: ['↵'], label: 'Rename selected item' },
+      ],
+    },
+    {
+      name: 'Command palette',
+      items: [
+        { keys: ['↑', '↓'], label: 'Navigate results' },
+        { keys: ['↵'], label: 'Run selected action' },
+      ],
+    },
+  ];
+}
 
 export const about = {
   name: 'Mellon',

@@ -2,6 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CreateFileRequest, CreateFolderRequest, JsonValue } from '@mellon/shared';
 
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
+import { toast } from '@/common/store/toast.store';
+import { toErrorMessage } from '@/common/utils/error';
 import type { FileKind } from '@/features/explorer/types/tree.types';
 import { resolveCreateParentId, folderPathIds } from '@/features/explorer/utils/tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
@@ -80,29 +82,33 @@ export function useCreateTreeNode() {
   const { data: tree = [] } = useTree();
 
   return async (kind: FileKind | 'folder', folderId?: string | null) => {
-    const parent =
-      folderId !== undefined ? folderId : resolveCreateParentId(tree, selected);
+    try {
+      const parent =
+        folderId !== undefined ? folderId : resolveCreateParentId(tree, selected);
 
-    if (parent) expandFolders(folderPathIds(tree, parent));
+      if (parent) expandFolders(folderPathIds(tree, parent));
 
-    if (kind === 'folder') {
-      const folder = await createFolder.mutateAsync({
-        name: defaultNameFor('folder'),
-        parentId: parent,
+      if (kind === 'folder') {
+        const folder = await createFolder.mutateAsync({
+          name: defaultNameFor('folder'),
+          parentId: parent,
+        });
+        expandFolders([...(parent ? folderPathIds(tree, parent) : []), folder.id]);
+        select(folder.id);
+        setPendingRename({ id: folder.id, name: folder.name });
+        return;
+      }
+
+      const file = await createFile.mutateAsync({
+        name: defaultNameFor(kind),
+        type: kindToFileType(kind),
+        folderId: parent,
       });
-      expandFolders([...(parent ? folderPathIds(tree, parent) : []), folder.id]);
-      select(folder.id);
-      setPendingRename({ id: folder.id, name: folder.name });
-      return;
+      select(file.id);
+      setPendingRename({ id: file.id, name: file.name });
+    } catch (err) {
+      toast.error(toErrorMessage(err) ?? 'Could not create item.');
     }
-
-    const file = await createFile.mutateAsync({
-      name: defaultNameFor(kind),
-      type: kindToFileType(kind),
-      folderId: parent,
-    });
-    select(file.id);
-    setPendingRename({ id: file.id, name: file.name });
   };
 }
 
@@ -147,6 +153,31 @@ export function useDeleteNode() {
       qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
       qc.removeQueries({ queryKey: fileQueryKey(activeWorkspaceId, vars.id) });
       if (selected === vars.id) goHome();
+    },
+  });
+}
+
+export function useMoveNode() {
+  const qc = useQueryClient();
+  const { activeWorkspaceId } = useActiveWorkspace();
+  const expandFolders = useNavigation((s) => s.expandFolders);
+
+  return useMutation({
+    mutationFn: async ({
+      id,
+      isFolder,
+      parentId,
+    }: {
+      id: string;
+      isFolder: boolean;
+      parentId: string | null;
+    }) => {
+      if (isFolder) return foldersApi.moveFolder(id, { parentId });
+      return filesApi.moveFile(id, { folderId: parentId });
+    },
+    onSuccess: (_data, vars) => {
+      qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
+      if (vars.parentId) expandFolders([vars.parentId]);
     },
   });
 }

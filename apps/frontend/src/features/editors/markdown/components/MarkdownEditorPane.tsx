@@ -24,7 +24,13 @@ export function MarkdownEditorPane({ file, fileId, content, updatedAt }: Markdow
     build: markdownContentPayload,
   });
 
-  const saveStatus = autosave.isSaving ? 'saving' : autosave.isDirty ? 'dirty' : 'idle';
+  const saveStatus = autosave.saveError
+    ? 'error'
+    : autosave.isSaving
+      ? 'saving'
+      : autosave.isDirty
+        ? 'dirty'
+        : 'idle';
 
   return (
     <>

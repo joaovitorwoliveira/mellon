@@ -2,10 +2,10 @@ import { breadcrumb } from '@/features/explorer/utils/tree';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 import type { FileNode } from '@/features/explorer/types/tree.types';
 import { useTree } from '@/features/explorer/hooks/use-tree';
-import { ChevronRightIcon, MoreVerticalIcon } from '@/common/components/icons';
-import { IconButton } from '@/common/components/ui/primitives';
+import { ChevronRightIcon } from '@/common/components/icons';
 
 import { MarkdownViewModeToggle } from '../../markdown/components/MarkdownViewModeToggle';
+import { EditorFileMenu } from './EditorFileMenu';
 
 export function EditorHeader({
   file,
@@ -18,7 +18,7 @@ export function EditorHeader({
   edited: string;
   wordCount?: number;
   lineCount?: number;
-  saveStatus?: 'idle' | 'dirty' | 'saving';
+  saveStatus?: 'idle' | 'dirty' | 'saving' | 'error';
 }) {
   const { data: tree = [] } = useTree();
   const segments = breadcrumb(tree, file.id);
@@ -26,7 +26,13 @@ export function EditorHeader({
   const setMdViewMode = useAppPrefs((s) => s.setMdViewMode);
 
   const statusLabel =
-    saveStatus === 'saving' ? 'Saving…' : saveStatus === 'dirty' ? 'Unsaved' : null;
+    saveStatus === 'saving'
+      ? 'Saving…'
+      : saveStatus === 'dirty'
+        ? 'Unsaved'
+        : saveStatus === 'error'
+          ? "Couldn't save"
+          : null;
 
   const metaParts: string[] = [];
   if (lineCount !== undefined) metaParts.push(`${lineCount} lines`);
@@ -64,12 +70,14 @@ export function EditorHeader({
           <MarkdownViewModeToggle value={mdViewMode} onChange={setMdViewMode} />
         )}
         {statusLabel && (
-          <span className="text-[11px] text-text-muted">{statusLabel}</span>
+          <span
+            className={`text-[11px] ${saveStatus === 'error' ? 'text-rose-400' : 'text-text-muted'}`}
+          >
+            {statusLabel}
+          </span>
         )}
         <span className="text-[11.5px] tabular-nums text-text-muted">{meta}</span>
-        <IconButton className="h-[28px] w-[28px]" aria-label="More">
-          <MoreVerticalIcon size={16} />
-        </IconButton>
+        <EditorFileMenu file={file} />
       </div>
     </div>
   );

@@ -95,6 +95,7 @@ export function useAutosaveCanvas({ fileId, content, onSaved }: UseAutosaveCanva
     onChange,
     isSaving: updateContent.isPending,
     isDirty: dirty,
+    saveError: updateContent.error,
     saveNow,
   };
 }

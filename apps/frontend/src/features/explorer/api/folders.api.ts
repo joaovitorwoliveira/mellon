@@ -1,4 +1,4 @@
-import type { CreateFolderRequest, FolderDto, UpdateFolderRequest } from '@mellon/shared';
+import type { CreateFolderRequest, FolderDto, MoveFolderRequest, UpdateFolderRequest } from '@mellon/shared';
 
 import { apiClient } from '@/common/api/client';
 
@@ -12,6 +12,10 @@ export function createFolder(body: CreateFolderRequest): Promise<FolderDto> {
 
 export function updateFolder(id: string, body: UpdateFolderRequest): Promise<FolderDto> {
   return apiClient.patch(`/folders/${id}`, body);
+}
+
+export function moveFolder(id: string, body: MoveFolderRequest): Promise<FolderDto> {
+  return apiClient.patch(`/folders/${id}/move`, body);
 }
 
 export function deleteFolder(id: string): Promise<void> {

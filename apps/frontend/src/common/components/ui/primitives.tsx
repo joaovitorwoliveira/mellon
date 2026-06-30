@@ -1,17 +1,33 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
+import { Tooltip } from './Tooltip';
+
+type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  tooltip?: string;
+  tooltipSide?: 'top' | 'bottom';
+};
+
 export function IconButton({
   className = '',
   children,
+  tooltip,
+  tooltipSide = 'top',
   ...props
-}: ButtonHTMLAttributes<HTMLButtonElement>) {
-  return (
+}: IconButtonProps) {
+  const button = (
     <button
       className={`flex items-center justify-center rounded-[7px] border-none bg-transparent text-text-muted transition-colors hover:bg-bg-elevated hover:text-text-secondary ${className}`}
       {...props}
     >
       {children}
     </button>
+  );
+
+  if (!tooltip) return button;
+  return (
+    <Tooltip label={tooltip} side={tooltipSide}>
+      {button}
+    </Tooltip>
   );
 }
 

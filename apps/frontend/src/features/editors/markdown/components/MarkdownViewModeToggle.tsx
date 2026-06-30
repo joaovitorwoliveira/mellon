@@ -1,10 +1,16 @@
 import type { MarkdownViewMode } from '@/features/prefs/types/app-prefs.types';
+import { Tooltip } from '@/common/components/ui/Tooltip';
 import { ColumnsIcon, EyeIcon, SourceViewIcon } from '@/common/components/icons';
 
-const MODES: { mode: MarkdownViewMode; label: string; Icon: typeof SourceViewIcon }[] = [
-  { mode: 'source', label: 'Source', Icon: SourceViewIcon },
-  { mode: 'split', label: 'Split', Icon: ColumnsIcon },
-  { mode: 'preview', label: 'Preview', Icon: EyeIcon },
+const MODES: {
+  mode: MarkdownViewMode;
+  label: string;
+  tooltip: string;
+  Icon: typeof SourceViewIcon;
+}[] = [
+  { mode: 'source', label: 'Source', tooltip: 'Edit markdown', Icon: SourceViewIcon },
+  { mode: 'split', label: 'Split', tooltip: 'Source and preview', Icon: ColumnsIcon },
+  { mode: 'preview', label: 'Preview', tooltip: 'Read-only preview', Icon: EyeIcon },
 ];
 
 type MarkdownViewModeToggleProps = {
@@ -19,25 +25,25 @@ export function MarkdownViewModeToggle({ value, onChange }: MarkdownViewModeTogg
       role="radiogroup"
       aria-label="Markdown view mode"
     >
-      {MODES.map(({ mode, label, Icon }) => {
+      {MODES.map(({ mode, label, tooltip, Icon }) => {
         const active = value === mode;
         return (
-          <button
-            key={mode}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            aria-label={label}
-            title={label}
-            onClick={() => onChange(mode)}
-            className={`flex h-[26px] w-[28px] cursor-pointer items-center justify-center rounded-[6px] border-none transition-colors ${
-              active
-                ? 'bg-accent-subtle text-accent'
-                : 'bg-transparent text-text-muted hover:bg-bg-elevated hover:text-text-secondary'
-            }`}
-          >
-            <Icon size={15} />
-          </button>
+          <Tooltip key={mode} label={tooltip} side="bottom">
+            <button
+              type="button"
+              role="radio"
+              aria-checked={active}
+              aria-label={label}
+              onClick={() => onChange(mode)}
+              className={`flex h-[26px] w-[28px] cursor-pointer items-center justify-center rounded-[6px] border-none transition-colors ${
+                active
+                  ? 'bg-accent-subtle text-accent'
+                  : 'bg-transparent text-text-muted hover:bg-bg-elevated hover:text-text-secondary'
+              }`}
+            >
+              <Icon size={15} />
+            </button>
+          </Tooltip>
         );
       })}
     </div>

@@ -24,7 +24,13 @@ export function TextEditorPane({ file, fileId, content, updatedAt }: TextEditorP
     build: textContentPayload,
   });
 
-  const saveStatus = autosave.isSaving ? 'saving' : autosave.isDirty ? 'dirty' : 'idle';
+  const saveStatus = autosave.saveError
+    ? 'error'
+    : autosave.isSaving
+      ? 'saving'
+      : autosave.isDirty
+        ? 'dirty'
+        : 'idle';
 
   return (
     <>

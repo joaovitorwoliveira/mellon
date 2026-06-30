@@ -7,6 +7,7 @@ import { useOverlays } from '@/features/shell/store/overlays.store';
 import type { FileKind, NodeKind } from '@/features/explorer/types/tree.types';
 import { useCreateTreeNode, useTree } from '@/features/explorer/hooks/use-tree';
 import { PlusIcon, SearchIcon, SettingsIcon, SunIcon } from '@/common/components/icons';
+import { useFocusTrap } from '@/common/hooks/use-focus-trap';
 import { Kbd } from '@/common/components/ui/primitives';
 import { FileTypeIcon } from '@/features/explorer/components/FileTypeIcon';
 
@@ -111,7 +112,10 @@ export function CommandPalette() {
   navRef.current = { flat, activeIndex };
 
   const listRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef(new Map<number, HTMLDivElement>());
+
+  useFocusTrap(panelRef, open);
 
   useEffect(() => {
     if (!open) return;
@@ -146,6 +150,10 @@ export function CommandPalette() {
       className="fixed inset-0 z-50 flex items-center justify-center bg-[rgba(0,0,0,0.46)] backdrop-blur-[3px]"
     >
       <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Command palette"
         onClick={(e) => e.stopPropagation()}
         className="w-[664px] max-w-[92vw] overflow-hidden rounded-[13px] border border-border-default bg-bg-overlay shadow-[var(--shadow-md)]"
       >
