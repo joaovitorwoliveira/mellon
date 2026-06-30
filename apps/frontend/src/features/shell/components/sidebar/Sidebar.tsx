@@ -1,20 +1,22 @@
 import { useState } from 'react';
 import { useAuth } from '@/features/auth/store/auth.store';
-import { userDisplayName } from '@/common/lib/user-display';
-import { MellonLogo } from '@/common/ui/MellonLogo';
-import { UserAvatar } from '@/common/ui/UserAvatar';
+import { userDisplayName } from '@/common/utils/user-display';
+import { MellonLogo } from '@/common/components/MellonLogo';
+import { UserAvatar } from '@/common/components/UserAvatar';
 import { useMyInvitations, useWorkspaces } from '@/features/workspaces/hooks/use-workspaces';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 import { NotificationsPanel } from '@/features/workspaces/components/NotificationsPanel';
-import { useWorkspace } from '@/features/shell/store/workspace.store';
-import { FileTree } from '@/features/tree/components/FileTree';
-import { BellIcon, MoonIcon, PlusIcon, SearchIcon, SettingsIcon, SunIcon } from '@/common/ui/icons';
-import { IconButton } from '@/common/ui/primitives';
+import { useNavigation } from '@/features/explorer/store/navigation.store';
+import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
+import { useOverlays } from '@/features/shell/store/overlays.store';
+import { FileTree } from '@/features/explorer/components/FileTree';
+import { BellIcon, MoonIcon, PlusIcon, SearchIcon, SettingsIcon, SunIcon } from '@/common/components/icons';
+import { IconButton } from '@/common/components/ui/primitives';
 
 function WorkspaceSwitcher() {
-  const goHome = useWorkspace((s) => s.goHome);
-  const openPalette = useWorkspace((s) => s.openPalette);
-  const theme = useWorkspace((s) => s.theme);
+  const goHome = useNavigation((s) => s.goHome);
+  const openPalette = useOverlays((s) => s.openPalette);
+  const theme = useAppPrefs((s) => s.theme);
   const { activeWorkspace, setActiveWorkspace } = useActiveWorkspace();
   const { data: workspaces } = useWorkspaces();
   const [open, setOpen] = useState(false);
@@ -79,7 +81,7 @@ function WorkspaceSwitcher() {
 }
 
 function SearchBox() {
-  const openPalette = useWorkspace((s) => s.openPalette);
+  const openPalette = useOverlays((s) => s.openPalette);
 
   return (
     <div className="px-3 pb-3 pt-[2px]">
@@ -98,9 +100,9 @@ function SearchBox() {
 }
 
 function SidebarFooter() {
-  const theme = useWorkspace((s) => s.theme);
-  const toggleTheme = useWorkspace((s) => s.toggleTheme);
-  const openSettings = useWorkspace((s) => s.openSettings);
+  const theme = useAppPrefs((s) => s.theme);
+  const toggleTheme = useAppPrefs((s) => s.toggleTheme);
+  const openSettings = useOverlays((s) => s.openSettings);
   const user = useAuth((s) => s.user);
   const [bellOpen, setBellOpen] = useState(false);
   const { data: myInvitations } = useMyInvitations();

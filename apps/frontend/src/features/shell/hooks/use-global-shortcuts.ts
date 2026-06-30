@@ -1,11 +1,11 @@
 import { useEffect } from 'react';
 
-import { forceSaveRegistry } from '@/common/lib/force-save';
+import { forceSaveRegistry } from '@/common/utils/force-save';
 
-import { useWorkspace } from '../store/workspace.store';
+import { useOverlays } from '../store/overlays.store';
 
 export function useGlobalShortcuts() {
-  const store = useWorkspace;
+  const store = useOverlays;
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

@@ -1,5 +1,5 @@
-import { getActiveWorkspaceId } from './active-workspace';
-import { getAuthToken } from './auth-token';
+import { getAuthToken } from '@/features/auth/utils/auth-token';
+import { getActiveWorkspaceId } from '@/features/workspaces/utils/active-workspace-persistence';
 
 const DEFAULT_API_URL = 'http://localhost:3000';
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? DEFAULT_API_URL;

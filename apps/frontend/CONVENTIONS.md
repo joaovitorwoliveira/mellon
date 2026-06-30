@@ -11,41 +11,42 @@ state), React Router, Tailwind v4. Cross-boundary contracts come from
 ## Layout
 
 Domain features live under `src/features/<name>/`. Anything shared across
-features lives in `src/common/`. Features may import from `common/`; `common/`
-**never** imports from a feature, and features **never** import from each other —
-lift the shared piece into `common/` instead.
+features lives in `src/common/`. `common/` never imports from a feature.
+Domain features do not import `shell/` (the layout compositor). Cross-imports
+between domain features should be rare — prefer `@mellon/shared` types or lift
+shared code into `common/`.
 
 ```
 src/
+  app/                          # bootstrap: router + providers
+    App.tsx
+    main.tsx
   common/                       # shared across features — no feature imports it back
-    ui/                         # design-system primitives (Button, Icon, ...)
-    layout/                     # app shell: sidebar + main pane chrome
+    components/                 # shared UI (ConfirmDialog, icons, …)
+      ui/                       #   primitives (Button, IconButton, Kbd, …)
     api/                        # REST client base + shared TanStack Query client
-      client.ts                 #   fetch wrapper (base URL, auth header, errors)
-      query-client.ts           #   QueryClient instance + global defaults
-    lib/                        # framework-agnostic utils (pure fns)
-    hooks/                      # global React hooks (not feature-specific)
+      client.ts
+      query-client.ts
+    utils/                      # framework-agnostic utils (pure fns)
   features/
-    <name>/
-      <Name>.tsx                # feature entry component (composes the rest)
-      components/               # presentational + container components (PascalCase)
-        <Component>.tsx
-      api/                      # transport: typed fetch fns, NO React
-        <name>.api.ts
-      hooks/                    # TanStack Query + other React hooks
-        use-<name>.ts
-      store/                    # Zustand store(s) — client/UI state only
-        <name>.store.ts
-      utils/                      # feature-local pure utils (optional)
-        <name>.ts
-      types/                    # feature-local TS types (not cross-boundary)
-        <name>.types.ts
-  main.tsx                      # root render
-  App.tsx                       # router + providers
+    auth/                       # login, register, session
+    workspaces/                 # tenant, members, invitations
+    explorer/                   # folder/file tree navigation + CRUD
+    editors/                    # file content editors
+      shared/                   # cross-type editor chrome (EditorHeader, …)
+      text/
+      markdown/
+      canvas/
+    prefs/                      # persisted user preferences (theme, editor)
+    shell/                      # layout compositor (sidebar, palette, settings)
+  styles/                       # theme tokens
 ```
 
-A feature only needs the folders it uses. Don't scaffold empty `store/` or
-`utils/` to match the template — add a folder when its first file exists.
+A feature only needs the folders it uses. Don't scaffold empty folders to match
+the template — add a folder when its first file exists.
+
+Vertical slices (e.g. `editors/text/`, `editors/markdown/`) own their own
+`components/`, `hooks/`, and `utils/` when the code is specific to that slice.
 
 ## Responsibilities per layer
 
@@ -59,7 +60,7 @@ A feature only needs the folders it uses. Don't scaffold empty `store/` or
 - PascalCase files. Presentational where possible; data comes in via props or a
   feature hook, not by reaching into `api/` directly.
 - Tailwind for styling. Design primitives shared across features live in
-  `common/ui/`, not duplicated per feature.
+  `common/components/ui/`, not duplicated per feature.
 
 ### API (`api/`)
 
@@ -69,7 +70,7 @@ A feature only needs the folders it uses. Don't scaffold empty `store/` or
 - Request/response types come from `@mellon/shared` — never redeclare a contract
   the backend already owns.
 
-`features/tree/api/folders.api.ts`:
+`features/explorer/api/folders.api.ts`:
 
 ```ts
 import type { Folder, CreateFolderRequest } from '@mellon/shared';
@@ -92,7 +93,7 @@ export function createFolder(input: CreateFolderRequest): Promise<Folder> {
 - Own query keys, cache invalidation, and optimistic updates here. Components
   consume these hooks, never the raw `api/` functions.
 
-`features/tree/hooks/use-folders.ts`:
+`features/explorer/hooks/use-tree.ts`:
 
 ```ts
 import { useQuery } from '@tanstack/react-query';
@@ -111,14 +112,13 @@ export function useFolders() {
 - Zustand, for **client/UI state only** — selection, expanded nodes, open
   overlays, editor prefs. Server data lives in the Query cache, not the store.
 - `persist` only the slice worth surviving a reload (prefs, navigation), never
-  server data or transient overlays (the existing `mellon-workspace` store is the
-  pattern).
+  server data or transient overlays (`mellon-prefs`, `mellon-navigation` stores).
 
 ### Utils (`utils/`)
 
 - Optional. Feature-local **pure** functions with no React/transport coupling
   (tree walking, formatting, mappers) — the frontend parallel of the backend's
-  `core/helpers`. Utilities shared across features live in `common/lib/` instead.
+  `core/helpers`. Utilities shared across features live in `common/utils/` instead.
 
 ### Types (`types/`)
 

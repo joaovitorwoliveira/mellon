@@ -1,27 +1,28 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { ConfirmDialog } from '@/common/ui/ConfirmDialog';
-import { MellonLogo } from '@/common/ui/MellonLogo';
-import { UserAvatar } from '@/common/ui/UserAvatar';
-import { userDisplayName } from '@/common/lib/user-display';
+import { ConfirmDialog } from '@/common/components/ConfirmDialog';
+import { MellonLogo } from '@/common/components/MellonLogo';
+import { UserAvatar } from '@/common/components/UserAvatar';
+import { userDisplayName } from '@/common/utils/user-display';
 import { toErrorMessage } from '@/common/utils/error';
 import { useAuth } from '@/features/auth/store/auth.store';
 import { useLogout, useUpdateProfile } from '@/features/auth/hooks/use-auth';
 import { readAvatarDataUrl } from '@/features/auth/utils/avatar';
 import { MembersSection } from '@/features/workspaces/components/MembersSection';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
-import { accents } from '../../constants/accents';
-import { about, settingsNav, shortcutGroups } from '../../constants/settings';
+import { accents } from '@/features/prefs/constants/accents';
+import { about, settingsNav, shortcutGroups } from '@/features/prefs/constants/settings';
 import {
   MAX_EDITOR_SIZE,
   MIN_EDITOR_SIZE,
-  useWorkspace,
-} from '../../store/workspace.store';
-import type { AccentKey, Theme } from '../../types/workspace.types';
+  useAppPrefs,
+} from '@/features/prefs/store/app-prefs.store';
+import { useOverlays } from '@/features/shell/store/overlays.store';
+import type { AccentKey, Theme } from '@/features/prefs/types/app-prefs.types';
 import { SettingsSaveBar } from './SettingsSaveBar';
-import { ChevronLeftIcon, CloseIcon } from '@/common/ui/icons';
-import { Kbd } from '@/common/ui/primitives';
-import { LINE_HEIGHT_RATIO } from '@/features/files/utils/file-content';
+import { ChevronLeftIcon, CloseIcon } from '@/common/components/icons';
+import { Kbd } from '@/common/components/ui/primitives';
+import { LINE_HEIGHT_RATIO } from '@/features/editors/shared/utils/editor-metrics';
 
 function SectionTitle({ title, subtitle }: { title: string; subtitle: string }) {
   return (
@@ -186,10 +187,10 @@ function AccountSection() {
 }
 
 function AppearanceSection() {
-  const savedTheme = useWorkspace((s) => s.theme);
-  const savedAccent = useWorkspace((s) => s.accent);
-  const setTheme = useWorkspace((s) => s.setTheme);
-  const setAccent = useWorkspace((s) => s.setAccent);
+  const savedTheme = useAppPrefs((s) => s.theme);
+  const savedAccent = useAppPrefs((s) => s.accent);
+  const setTheme = useAppPrefs((s) => s.setTheme);
+  const setAccent = useAppPrefs((s) => s.setAccent);
 
   const [draftTheme, setDraftTheme] = useState<Theme>(savedTheme);
   const [draftAccent, setDraftAccent] = useState<AccentKey>(savedAccent);
@@ -336,10 +337,10 @@ function KeyboardSection() {
 }
 
 function EditorSection() {
-  const savedMono = useWorkspace((s) => s.editorMono);
-  const savedSize = useWorkspace((s) => s.editorSize);
-  const setEditorMono = useWorkspace((s) => s.setEditorMono);
-  const setEditorSize = useWorkspace((s) => s.setEditorSize);
+  const savedMono = useAppPrefs((s) => s.editorMono);
+  const savedSize = useAppPrefs((s) => s.editorSize);
+  const setEditorMono = useAppPrefs((s) => s.setEditorMono);
+  const setEditorSize = useAppPrefs((s) => s.setEditorSize);
 
   const [draftMono, setDraftMono] = useState(savedMono);
   const [draftSize, setDraftSize] = useState(savedSize);
@@ -437,7 +438,7 @@ function EditorSection() {
 }
 
 function AboutSection() {
-  const theme = useWorkspace((s) => s.theme);
+  const theme = useAppPrefs((s) => s.theme);
 
   return (
     <div className="flex flex-col items-start">
@@ -456,10 +457,10 @@ function AboutSection() {
 }
 
 export function Settings() {
-  const open = useWorkspace((s) => s.settingsOpen);
-  const section = useWorkspace((s) => s.settingsSection);
-  const setSection = useWorkspace((s) => s.setSettingsSection);
-  const close = useWorkspace((s) => s.closeSettings);
+  const open = useOverlays((s) => s.settingsOpen);
+  const section = useOverlays((s) => s.settingsSection);
+  const setSection = useOverlays((s) => s.setSettingsSection);
+  const close = useOverlays((s) => s.closeSettings);
   const activeWorkspace = useActiveWorkspace((s) => s.activeWorkspace);
   const logout = useLogout();
   const [logoutOpen, setLogoutOpen] = useState(false);

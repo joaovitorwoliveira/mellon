@@ -82,19 +82,19 @@
 
 ```
 apps/frontend/src/
+  app/               # router + providers
   common/            # shared across features (no feature imports it back)
-    ui/              #   design-system primitives
+    components/      #   shared UI + ui/ primitives
     api/             #   REST client base + shared Query client
-    utils/             #   framework-agnostic utils
+    utils/           #   framework-agnostic utils
   features/
     auth/            # auth screens
-    shell/           # app layout: sidebar + main pane chrome
-    tree/            # folder/file tree
-    files/           # editors: text / markdown / canvas
+    shell/           # app layout compositor
+    explorer/        # folder/file tree
+    editors/           # text / markdown / canvas editors
+    prefs/           # theme, accent, editor preferences
     workspaces/      # workspace switch, membership, invitations
   styles/            # theme tokens (dark-first)
-  App.tsx            # router + providers
-  main.tsx           # root render
 ```
 
 Feature and layer responsibilities: see

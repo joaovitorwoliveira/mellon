@@ -4,7 +4,7 @@ import {
   clearActiveWorkspaceId,
   getActiveWorkspaceId,
   setActiveWorkspaceId,
-} from '@/common/api/active-workspace';
+} from '@/features/workspaces/utils/active-workspace-persistence';
 
 type ActiveWorkspaceState = {
   activeWorkspaceId: string | null;

@@ -1,0 +1,77 @@
+import { useCallback, useLayoutEffect, useRef } from 'react';
+import { Excalidraw } from '@excalidraw/excalidraw';
+import type { AppState, BinaryFiles, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
+import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
+import type { JsonValue } from '@mellon/shared';
+import '@excalidraw/excalidraw/index.css';
+import '../styles/canvas-excalidraw.css';
+
+import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
+
+import {
+  mellonCanvasBackground,
+  MELLON_EXCALIDRAW_UI_OPTIONS,
+} from '../utils/canvas-excalidraw-config';
+import { canvasInitialData } from '../utils/canvas-content';
+
+if (typeof window !== 'undefined') {
+  (window as Window & { EXCALIDRAW_ASSET_PATH?: string }).EXCALIDRAW_ASSET_PATH = '/';
+}
+
+type CanvasEditorProps = {
+  fileId: string;
+  content: JsonValue;
+  onChange: (
+    elements: readonly OrderedExcalidrawElement[],
+    appState: AppState,
+    files: BinaryFiles,
+  ) => void;
+};
+
+function applyCanvasBackground(api: ExcalidrawImperativeAPI) {
+  api.updateScene({
+    appState: {
+      viewBackgroundColor: mellonCanvasBackground(),
+    },
+  });
+}
+
+function scheduleCanvasBackground(api: ExcalidrawImperativeAPI) {
+  applyCanvasBackground(api);
+  requestAnimationFrame(() => {
+    applyCanvasBackground(api);
+  });
+}
+
+export default function CanvasEditor({ content, onChange }: CanvasEditorProps) {
+  const theme = useAppPrefs((s) => s.theme);
+  const initialDataRef = useRef(canvasInitialData(content, theme));
+  const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
+
+  useLayoutEffect(() => {
+    const api = apiRef.current;
+    if (!api) return;
+    scheduleCanvasBackground(api);
+  }, [theme]);
+
+  const handleApi = useCallback((api: ExcalidrawImperativeAPI) => {
+    apiRef.current = api;
+    requestAnimationFrame(() => {
+      if (apiRef.current !== api) return;
+      scheduleCanvasBackground(api);
+    });
+  }, []);
+
+  return (
+    <div className="mellon-canvas-editor relative min-h-0 flex-1 [&_.excalidraw]:h-full">
+      <Excalidraw
+        excalidrawAPI={handleApi}
+        initialData={initialDataRef.current}
+        onChange={onChange}
+        theme={theme}
+        UIOptions={MELLON_EXCALIDRAW_UI_OPTIONS}
+        aiEnabled={false}
+      />
+    </div>
+  );
+}

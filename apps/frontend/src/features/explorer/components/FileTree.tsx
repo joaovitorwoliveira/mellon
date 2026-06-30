@@ -1,0 +1,319 @@
+import { useEffect, useRef, useState } from 'react';
+
+import { FILE_NAME_HINT, fileNameStemEnd, isAllowedFileName } from '@mellon/shared';
+
+import {
+  useCreateTreeNode,
+  useDeleteNode,
+  useRenameNode,
+  useTree,
+} from '@/features/explorer/hooks/use-tree';
+import type { FlatRow } from '../utils/tree';
+import { flatten } from '../utils/tree';
+import { useNavigation } from '@/features/explorer/store/navigation.store';
+import { useOverlays } from '@/features/shell/store/overlays.store';
+import { ConfirmDialog } from '@/common/components/ConfirmDialog';
+import { ChevronRightIcon, FileMdIcon, FolderIcon, TrashIcon } from '@/common/components/icons';
+import { IconButton } from '@/common/components/ui/primitives';
+import { FileTypeIcon } from './FileTypeIcon';
+
+const INDENT_BASE = 10;
+const INDENT_STEP = 15;
+
+type TreeRowProps = {
+  row: FlatRow;
+  isSelected: boolean;
+  isEditing: boolean;
+  editName: string;
+  onSelect: () => void;
+  onToggle: () => void;
+  onDelete: () => void;
+  onEditNameChange: (name: string) => void;
+  onCommitEdit: () => void;
+  onCancelEdit: () => void;
+  editInvalid?: boolean;
+};
+
+function TreeRow({
+  row,
+  isSelected,
+  isEditing,
+  editName,
+  onSelect,
+  onToggle,
+  onDelete,
+  onEditNameChange,
+  onCommitEdit,
+  onCancelEdit,
+  editInvalid = false,
+}: TreeRowProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const nameStrong = isSelected || row.isFolder;
+  const iconColor = isSelected
+    ? 'text-accent'
+    : row.isFolder
+      ? 'text-text-secondary'
+      : 'text-text-muted';
+
+  useEffect(() => {
+    if (!isEditing || !inputRef.current) return;
+    const input = inputRef.current;
+    input.focus();
+    if (row.isFolder) {
+      input.select();
+      return;
+    }
+    const end = fileNameStemEnd(row.name);
+    input.setSelectionRange(0, end);
+  }, [isEditing, row.isFolder, row.name]);
+
+  return (
+    <div
+      onClick={onSelect}
+      style={{ paddingLeft: INDENT_BASE + row.depth * INDENT_STEP }}
+      className={`group relative flex h-[30px] cursor-pointer items-center gap-[6px] rounded-[6px] pr-2 ${
+        isSelected ? 'bg-accent-subtle' : 'hover:bg-bg-elevated'
+      }`}
+    >
+      {isSelected && (
+        <div className="absolute bottom-[7px] left-[2px] top-[7px] w-[2px] rounded-[2px] bg-accent" />
+      )}
+
+      <span
+        onClick={(e) => {
+          e.stopPropagation();
+          if (row.isFolder) onToggle();
+        }}
+        className="flex h-4 w-4 flex-none items-center justify-center"
+      >
+        {row.isFolder && (
+          <ChevronRightIcon
+            size={13}
+            className={`text-text-muted transition-transform duration-150 ${
+              row.open ? 'rotate-90' : ''
+            }`}
+          />
+        )}
+      </span>
+
+      <span className={`flex h-4 w-4 flex-none items-center justify-center ${iconColor}`}>
+        <FileTypeIcon type={row.type} />
+      </span>
+
+      {isEditing ? (
+        <div className="relative min-w-0 flex-1">
+          <input
+            ref={inputRef}
+            value={editName}
+            onClick={(e) => e.stopPropagation()}
+            onChange={(e) => onEditNameChange(e.target.value)}
+            onKeyDown={(e) => {
+              e.stopPropagation();
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                onCommitEdit();
+              } else if (e.key === 'Escape') {
+                e.preventDefault();
+                onCancelEdit();
+              }
+            }}
+            onBlur={onCommitEdit}
+            aria-invalid={editInvalid}
+            className={`w-full rounded-[4px] border bg-bg-base px-1 py-0 text-[13px] text-text-primary outline-none ${
+              editInvalid ? 'border-red-400' : 'border-accent-border'
+            }`}
+          />
+          {editInvalid && (
+            <div
+              role="tooltip"
+              className="absolute left-0 top-[calc(100%+4px)] z-20 max-w-[220px] rounded-[6px] border border-red-400/30 bg-bg-elevated px-2 py-1 text-[11px] leading-snug text-red-400 shadow-md"
+            >
+              {FILE_NAME_HINT}
+            </div>
+          )}
+        </div>
+      ) : (
+        <>
+          <span
+            className={`min-w-0 flex-1 truncate text-[13px] ${
+              nameStrong ? 'font-medium text-text-primary' : 'text-text-secondary'
+            }`}
+          >
+            {row.name}
+          </span>
+          <IconButton
+            onClick={(e) => {
+              e.stopPropagation();
+              onDelete();
+            }}
+            className="h-[22px] w-[22px] flex-none text-text-muted opacity-0 transition-opacity hover:text-red-400 group-hover:opacity-100"
+            aria-label="Delete"
+          >
+            <TrashIcon size={12} />
+          </IconButton>
+        </>
+      )}
+    </div>
+  );
+}
+
+export function FileTree() {
+  const { data: tree = [], isLoading, isError } = useTree();
+  const expanded = useNavigation((s) => s.expanded);
+  const selected = useNavigation((s) => s.selected);
+  const paletteOpen = useOverlays((s) => s.paletteOpen);
+  const settingsOpen = useOverlays((s) => s.settingsOpen);
+  const toggleExpanded = useNavigation((s) => s.toggleExpanded);
+  const select = useNavigation((s) => s.select);
+  const pendingRename = useNavigation((s) => s.pendingRename);
+  const setPendingRename = useNavigation((s) => s.setPendingRename);
+  const createTreeNode = useCreateTreeNode();
+  const renameNode = useRenameNode();
+  const deleteNode = useDeleteNode();
+
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<FlatRow | null>(null);
+
+  const rows = flatten(tree, expanded);
+
+  const startEdit = (row: FlatRow) => {
+    setEditingId(row.id);
+    setEditName(row.name);
+  };
+
+  const cancelEdit = () => {
+    setEditingId(null);
+    setEditName('');
+  };
+
+  const commitEdit = async (row: FlatRow) => {
+    const next = editName.trim();
+    if (!next) {
+      cancelEdit();
+      return;
+    }
+    if (!row.isFolder && !isAllowedFileName(next)) return;
+    if (next === row.name) {
+      cancelEdit();
+      return;
+    }
+    setEditingId(null);
+    setEditName('');
+    await renameNode.mutateAsync({ id: row.id, isFolder: row.isFolder, name: next });
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    const target = deleteTarget;
+    setDeleteTarget(null);
+    await deleteNode.mutateAsync({ id: target.id, isFolder: target.isFolder });
+  };
+
+  useEffect(() => {
+    if (!pendingRename) return;
+    const row = rows.find((r) => r.id === pendingRename.id);
+    if (!row) return;
+    select(row.id);
+    setEditingId(row.id);
+    setEditName(pendingRename.name);
+    setPendingRename(null);
+  }, [pendingRename, rows, select, setPendingRename]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (paletteOpen || settingsOpen || editingId || deleteTarget) return;
+      if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      const target = e.target as HTMLElement;
+      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+      if (!selected) return;
+      const row = rows.find((r) => r.id === selected);
+      if (!row) return;
+      e.preventDefault();
+      startEdit(row);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [paletteOpen, settingsOpen, editingId, deleteTarget, selected, rows]);
+
+  return (
+    <>
+      <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+        <div className="flex items-center justify-between px-2 py-[6px] pl-[10px]">
+          <span className="font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-text-muted">
+            Files
+          </span>
+          <div className="flex items-center gap-0.5">
+            <IconButton
+              onClick={() => void createTreeNode('md')}
+              className="h-[22px] w-[22px]"
+              aria-label="New file"
+              title="New file"
+            >
+              <FileMdIcon size={13} />
+            </IconButton>
+            <IconButton
+              onClick={() => void createTreeNode('folder')}
+              className="h-[22px] w-[22px]"
+              aria-label="New folder"
+              title="New folder"
+            >
+              <FolderIcon size={13} />
+            </IconButton>
+          </div>
+        </div>
+
+        {isLoading && (
+          <div className="px-3 py-4 text-[12px] text-text-muted">Loading tree…</div>
+        )}
+
+        {isError && (
+          <div className="px-3 py-4 text-[12px] text-text-muted">Could not load files.</div>
+        )}
+
+        {!isLoading && !isError && rows.length === 0 && (
+          <div className="px-3 py-4 text-[12px] text-text-muted">No files yet.</div>
+        )}
+
+        {rows.map((row) => {
+          const isSelected = selected === row.id;
+          const isEditing = editingId === row.id;
+          const editInvalid =
+            isEditing && !row.isFolder && editName.trim() !== '' && !isAllowedFileName(editName.trim());
+          return (
+            <TreeRow
+              key={row.id}
+              row={row}
+              isSelected={isSelected}
+              isEditing={isEditing}
+              editName={editName}
+              editInvalid={editInvalid}
+              onSelect={() => {
+                select(row.id);
+                if (row.isFolder && !row.open) toggleExpanded(row.id);
+              }}
+              onToggle={() => toggleExpanded(row.id)}
+              onDelete={() => setDeleteTarget(row)}
+              onEditNameChange={setEditName}
+              onCommitEdit={() => void commitEdit(row)}
+              onCancelEdit={cancelEdit}
+            />
+          );
+        })}
+      </div>
+
+      {deleteTarget && (
+        <ConfirmDialog
+          title={`Delete ${deleteTarget.isFolder ? 'folder' : 'file'}?`}
+          message={
+            deleteTarget.isFolder
+              ? `"${deleteTarget.name}" and everything inside it will be permanently deleted.`
+              : `"${deleteTarget.name}" will be permanently deleted.`
+          }
+          onConfirm={() => void confirmDelete()}
+          onCancel={() => setDeleteTarget(null)}
+        />
+      )}
+    </>
+  );
+}

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { AuthResponse, AuthUser } from '@mellon/shared';
 
-import { clearAuthToken, getAuthToken, setAuthToken } from '@/common/api/auth-token';
+import { clearAuthToken, getAuthToken, setAuthToken } from '@/features/auth/utils/auth-token';
 
 type AuthState = {
   token: string | null;

@@ -1,12 +1,14 @@
 import { useEffect, useRef } from 'react';
 
-import { allFiles } from '@/features/tree/utils/tree';
-import { useWorkspace } from '@/features/shell/store/workspace.store';
-import type { FileKind, NodeKind } from '@/features/tree/types/tree.types';
-import { useCreateTreeNode, useTree } from '@/features/tree/hooks/use-tree';
-import { PlusIcon, SearchIcon, SettingsIcon, SunIcon } from '@/common/ui/icons';
-import { Kbd } from '@/common/ui/primitives';
-import { FileTypeIcon } from '@/features/tree/components/FileTypeIcon';
+import { allFiles } from '@/features/explorer/utils/tree';
+import { useNavigation } from '@/features/explorer/store/navigation.store';
+import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
+import { useOverlays } from '@/features/shell/store/overlays.store';
+import type { FileKind, NodeKind } from '@/features/explorer/types/tree.types';
+import { useCreateTreeNode, useTree } from '@/features/explorer/hooks/use-tree';
+import { PlusIcon, SearchIcon, SettingsIcon, SunIcon } from '@/common/components/icons';
+import { Kbd } from '@/common/components/ui/primitives';
+import { FileTypeIcon } from '@/features/explorer/components/FileTypeIcon';
 
 type PaletteIcon = 'plus' | 'settings' | 'theme' | NodeKind;
 type PaletteItem = { label: string; hint?: string; icon: PaletteIcon; run: () => void };
@@ -20,18 +22,18 @@ function ItemIcon({ icon }: { icon: PaletteIcon }) {
 }
 
 export function CommandPalette() {
-  const open = useWorkspace((s) => s.paletteOpen);
-  const query = useWorkspace((s) => s.paletteQuery);
-  const index = useWorkspace((s) => s.paletteIndex);
+  const open = useOverlays((s) => s.paletteOpen);
+  const query = useOverlays((s) => s.paletteQuery);
+  const index = useOverlays((s) => s.paletteIndex);
   const { data: tree = [] } = useTree();
-  const theme = useWorkspace((s) => s.theme);
-  const setQuery = useWorkspace((s) => s.setPaletteQuery);
-  const setIndex = useWorkspace((s) => s.setPaletteIndex);
-  const close = useWorkspace((s) => s.closePalette);
-  const select = useWorkspace((s) => s.select);
+  const theme = useAppPrefs((s) => s.theme);
+  const setQuery = useOverlays((s) => s.setPaletteQuery);
+  const setIndex = useOverlays((s) => s.setPaletteIndex);
+  const close = useOverlays((s) => s.closePalette);
+  const select = useNavigation((s) => s.select);
   const createTreeNode = useCreateTreeNode();
-  const openSettings = useWorkspace((s) => s.openSettings);
-  const toggleTheme = useWorkspace((s) => s.toggleTheme);
+  const openSettings = useOverlays((s) => s.openSettings);
+  const toggleTheme = useAppPrefs((s) => s.toggleTheme);
 
   const create: PaletteItem[] = (
     [

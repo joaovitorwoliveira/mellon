@@ -1,10 +1,10 @@
 import { useLayoutEffect } from 'react';
 
-import { useWorkspace } from '../store/workspace.store';
+import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 export function useThemeAttributes() {
-  const theme = useWorkspace((s) => s.theme);
-  const accent = useWorkspace((s) => s.accent);
+  const theme = useAppPrefs((s) => s.theme);
+  const accent = useAppPrefs((s) => s.accent);
 
   useLayoutEffect(() => {
     const root = document.documentElement;
