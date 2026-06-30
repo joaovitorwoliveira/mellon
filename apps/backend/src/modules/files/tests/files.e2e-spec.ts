@@ -123,7 +123,7 @@ describe('Files (e2e)', () => {
       .send({
         name: 'orphan.txt',
         type: 'TEXT',
-        folderId: '00000000-0000-0000-0000-000000000000',
+        folderId: '00000000-0000-4000-8000-000000000000',
       })
       .expect(404);
   });
