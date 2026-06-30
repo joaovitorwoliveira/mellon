@@ -38,10 +38,13 @@ features) for the patterns all slices follow.
   autosave; persists `{ elements, appState, files }` via existing
   `PATCH /files/:id/content`. _(adds `@excalidraw/excalidraw`)_
 
-## Slice 10 — Cross-reference `[ ]` not started
+## Slice 10 — FIX (cmd + k shortcut modal) + make configs work `[ ]` not started
 
-- Insert a canvas-file link inside a `.md`; resolve + navigate on click.
-- _Exit:_ md references a canvas file, click opens it.
+- make all configs work,
+- logout button
+- put mellon logo on the locals where has a purble square
+- edit profile options on settings (image, name, email ...)
+- settings button shortcut somewhere..
 
 ## Slice 11 — Polish `[ ]` not started
 
@@ -53,3 +56,4 @@ features) for the patterns all slices follow.
 - Evaluate alternative renderers or editors (CodeMirror, TipTap, marked, etc.).
 - Preview styling, export, and performance for large documents.
 - _Exit:_ deliberate improvements to `.txt` / `.md` editing after v1 ships.
+- user should be able to move files on the sidebar.
