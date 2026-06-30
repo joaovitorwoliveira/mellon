@@ -16,5 +16,20 @@ export type LoginRequest = { email: string; password: string };
 export type AuthResponse = { accessToken: string; user: AuthUser };
 export type UpdateProfileRequest = {
   name?: string;
-  avatarUrl?: string | null;
+  avatarKey?: string | null;
+};
+
+export type PresignAvatarUploadRequest = {
+  contentType: string;
+  contentLength: number;
+};
+
+export type PresignAvatarUploadResponse = {
+  url: string;
+  key: string;
+  expiresInSeconds: number;
+};
+
+export type ConfirmAvatarUploadRequest = {
+  key: string;
 };

@@ -7,8 +7,8 @@ Run instructions for the NestJS API. For module layout and coding rules see
 ## Prerequisites
 
 - Node `>=22`, pnpm `9.x`
-- A running Postgres reachable via `DATABASE_URL` (use `pnpm db:up` from the repo
-  root to start the bundled Docker container `mellon-db`)
+- A running Postgres reachable via `DATABASE_URL`, plus MinIO for object storage
+  (use `pnpm db:up` from the repo root to start both Docker containers)
 
 ## Environment
 
@@ -24,6 +24,15 @@ cp .env.example .env
 | `JWT_SECRET`     | yes      | —       | Signing secret for auth tokens                |
 | `JWT_EXPIRES_IN` | no       | `7d`    | Token lifetime (e.g. `3600s`, `7d`)           |
 | `PORT`           | no       | `3000`  | HTTP port                                     |
+| `S3_ENDPOINT`    | yes*     | —       | S3 API URL (`http://localhost:9000` for MinIO) |
+| `S3_PUBLIC_ENDPOINT` | no   | —       | Browser-facing S3 URL; set when backend runs in Docker (`http://localhost:9000`) |
+| `S3_REGION`      | no       | `us-east-1` | AWS region string                         |
+| `S3_BUCKET`      | no       | `mellon` | Bucket name                                  |
+| `S3_ACCESS_KEY`  | yes*     | —       | MinIO/AWS access key                          |
+| `S3_SECRET_KEY`  | yes*     | —       | MinIO/AWS secret key                          |
+| `S3_FORCE_PATH_STYLE` | no  | `true`  | `true` for MinIO; `false` for AWS S3          |
+
+\* Required for avatar and canvas asset uploads. Copy from `.env.example`.
 
 Both the Prisma CLI (via `prisma.config.ts`, which loads `dotenv`) and the
 running app read `DATABASE_URL` from this `.env`.

@@ -1,6 +1,7 @@
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import type { User } from '@prisma/client';
+import { StorageService } from '../../../storage/storage.service';
 import { AuthRepository } from '../auth.repository';
 import { AuthService } from '../auth.service';
 
@@ -10,7 +11,7 @@ describe('AuthService', () => {
     email: 'a@b.com',
     passwordHash: '$2b$12$abcdefghijklmnopqrstuv',
     name: null,
-    avatarUrl: null,
+    avatarKey: null,
     role: 'USER',
     plan: 'FREE',
     createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -21,7 +22,14 @@ describe('AuthService', () => {
     const jwt = {
       sign: jest.fn().mockReturnValue('jwt-token'),
     } as unknown as JwtService;
-    return new AuthService(repo as AuthRepository, jwt);
+    const storage = {
+      createPresignedGetUrl: jest.fn().mockResolvedValue(null),
+      createPresignedPutUrl: jest.fn(),
+      headObject: jest.fn(),
+      deleteObject: jest.fn(),
+      rejectInvalidObject: jest.fn(),
+    } as unknown as StorageService;
+    return new AuthService(repo as AuthRepository, jwt, storage);
   }
 
   it('register delegates to the register use-case', async () => {

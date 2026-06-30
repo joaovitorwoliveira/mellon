@@ -8,7 +8,7 @@ import {
 } from 'class-validator';
 
 const MAX_NAME_LENGTH = 100;
-const MAX_AVATAR_URL_LENGTH = 750_000;
+const MAX_AVATAR_KEY_LENGTH = 500;
 
 export class UpdateProfileDto implements UpdateProfileRequest {
   @IsOptional()
@@ -20,6 +20,6 @@ export class UpdateProfileDto implements UpdateProfileRequest {
   @IsOptional()
   @ValidateIf((_, value) => value !== null)
   @IsString()
-  @MaxLength(MAX_AVATAR_URL_LENGTH)
-  avatarUrl?: string | null;
+  @MaxLength(MAX_AVATAR_KEY_LENGTH)
+  avatarKey?: string | null;
 }

@@ -10,12 +10,13 @@
 | Editor state (front) | Zustand                                    | Local, ephemeral editor state, no server coupling  |
 | Styling (front)      | Tailwind v4                                | Utility-first, dark-first tokens                   |
 | Markdown             | raw string + `react-markdown`/`remark-gfm` | Stored as raw markdown; source/split/preview views |
-| Canvas               | `@excalidraw/excalidraw` (planned)         | MIT, no watermark/license cost, JSON serialization |
+| Canvas               | `@excalidraw/excalidraw`                   | MIT, no watermark/license cost, JSON serialization |
 | API style            | REST                                       | Simple CRUD; typed via shared DTOs                 |
 | Backend              | NestJS                                     | Modular, DI, scales with the API surface           |
 | Database             | Postgres                                   | Relational tree + JSONB content                    |
 | ORM                  | Prisma 7 (+ pg adapter)                    | Typed client + migrations; raw recursive CTE       |
 | Auth                 | Passport + JWT (email/password, bcrypt)    | Self-hosted, no lock-in, multi-tenant              |
+| Object storage       | MinIO (dev) / S3-compatible (prod)         | Avatars + canvas assets via presigned PUT/GET      |
 | Shared types         | `packages/shared`                          | One source of truth for API contracts              |
 
 ## Key decisions & trade-offs
@@ -47,6 +48,11 @@
 - **TanStack Query vs Zustand split.** Server data = TanStack Query. Transient
   editor state (cursor, unsaved buffer, tool selection) = Zustand. They don't
   overlap.
+- **Object storage via presigned URLs.** Avatars and canvas images upload
+  directly from the browser to an S3-compatible bucket (MinIO locally). Postgres
+  stores object keys only; the API returns fresh presigned `GET` URLs on read.
+  _Trade-off:_ Excalidraw still needs in-memory `dataURL`s — the frontend
+  hydrates them after fetch.
 
 ## Data flow
 
@@ -65,18 +71,23 @@
   └─────────────────────────┘        │   (typed + raw CTE for tree) │
                                      └──────────────────────────────┘
 
-  Autosave: editor buffer (Zustand) ──debounced──► PATCH /files/:id/content
-            ──► TanStack Query cache update
+  Autosave: editor buffer ──debounced──► PATCH /files/:id/content
+            ──► TanStack Query cache (updatedAt only; editor owns content)
+
+  Assets: browser ──presigned PUT──► MinIO/S3
+          backend signs URLs, stores object keys in Postgres
 ```
 
 ## Backend module boundaries
 
 - `PrismaModule` — single Prisma client provider.
-- `AuthModule` — register/login, JWT strategy + guard, current-user.
+- `StorageModule` — S3-compatible client; presigned PUT/GET, head, delete. No
+  Prisma table — pure infra consumed by `AuthModule` and `FilesModule`.
+- `AuthModule` — register/login, JWT strategy + guard, current-user, avatar upload.
 - `WorkspacesModule` — workspace create/list/switch, membership, `WorkspaceMemberGuard` (`X-Workspace-Id` scoping).
 - `InvitationsModule` — invite/accept/decline via in-app notifications.
 - `FoldersModule` — folder CRUD, move (cycle check), tree read (recursive CTE), workspace-scoped.
-- `FilesModule` — file CRUD, move, per-type content read/update, workspace-scoped.
+- `FilesModule` — file CRUD, move, per-type content read/update, canvas asset upload, workspace-scoped.
 
 ## Frontend structure
 

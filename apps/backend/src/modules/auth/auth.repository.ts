@@ -20,7 +20,7 @@ export class AuthRepository {
 
   updateProfile(
     id: string,
-    data: { name?: string; avatarUrl?: string | null },
+    data: { name?: string; avatarKey?: string | null },
   ): Promise<User> {
     return this.prisma.user.update({ where: { id }, data });
   }

@@ -9,7 +9,9 @@ import { toErrorMessage } from '@/common/utils/error';
 import { modKeyLabel } from '@/common/utils/platform';
 import { useAuth } from '@/features/auth/store/auth.store';
 import { useLogout, useUpdateProfile } from '@/features/auth/hooks/use-auth';
-import { readAvatarDataUrl } from '@/features/auth/utils/avatar';
+import { uploadAvatarFile } from '@/features/auth/api/avatar.api';
+import { createAvatarPreviewUrl } from '@/features/auth/utils/avatar';
+import { queryClient } from '@/common/api/query-client';
 import { MembersSection } from '@/features/workspaces/components/MembersSection';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 import { accents } from '@/features/prefs/constants/accents';
@@ -38,30 +40,50 @@ function SectionTitle({ title, subtitle }: { title: string; subtitle: string }) 
 
 function AccountSection() {
   const user = useAuth((s) => s.user);
+  const setUser = useAuth((s) => s.setUser);
   const updateProfile = useUpdateProfile();
   const fileRef = useRef<HTMLInputElement>(null);
+  const previewUrlRef = useRef<string | null>(null);
   const [draftName, setDraftName] = useState(user?.name ?? '');
-  const [draftAvatarUrl, setDraftAvatarUrl] = useState<string | null>(user?.avatarUrl ?? null);
-  const [avatarTouched, setAvatarTouched] = useState(false);
+  const [draftAvatarPreview, setDraftAvatarPreview] = useState<string | null>(
+    user?.avatarUrl ?? null,
+  );
+  const [draftAvatarFile, setDraftAvatarFile] = useState<File | null>(null);
+  const [avatarCleared, setAvatarCleared] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const revokePreview = () => {
+    if (previewUrlRef.current?.startsWith('blob:')) {
+      URL.revokeObjectURL(previewUrlRef.current);
+    }
+    previewUrlRef.current = null;
+  };
 
   useEffect(() => {
     setDraftName(user?.name ?? '');
-    setDraftAvatarUrl(user?.avatarUrl ?? null);
-    setAvatarTouched(false);
+    revokePreview();
+    setDraftAvatarPreview(user?.avatarUrl ?? null);
+    setDraftAvatarFile(null);
+    setAvatarCleared(false);
     setError(null);
+    if (fileRef.current) fileRef.current.value = '';
   }, [user?.name, user?.avatarUrl]);
+
+  useEffect(() => () => revokePreview(), []);
 
   const savedName = user?.name ?? '';
   const savedAvatarUrl = user?.avatarUrl ?? null;
   const nameDirty = draftName.trim() !== savedName.trim();
-  const avatarDirty = avatarTouched && draftAvatarUrl !== savedAvatarUrl;
+  const avatarDirty =
+    draftAvatarFile !== null || avatarCleared || draftAvatarPreview !== savedAvatarUrl;
   const dirty = nameDirty || avatarDirty;
 
   const reset = () => {
     setDraftName(savedName);
-    setDraftAvatarUrl(savedAvatarUrl);
-    setAvatarTouched(false);
+    revokePreview();
+    setDraftAvatarPreview(savedAvatarUrl);
+    setDraftAvatarFile(null);
+    setAvatarCleared(false);
     setError(null);
     if (fileRef.current) fileRef.current.value = '';
   };
@@ -69,26 +91,40 @@ function AccountSection() {
   const save = async () => {
     if (!dirty) return;
     setError(null);
-    const payload: { name?: string; avatarUrl?: string | null } = {};
-    if (nameDirty) payload.name = draftName.trim();
-    if (avatarDirty) payload.avatarUrl = draftAvatarUrl;
     try {
-      await updateProfile.mutateAsync(payload);
-      setAvatarTouched(false);
+      if (draftAvatarFile) {
+        const updated = await uploadAvatarFile(draftAvatarFile);
+        setUser(updated);
+        queryClient.setQueryData(['auth', 'me'], updated);
+        revokePreview();
+        setDraftAvatarFile(null);
+        setAvatarCleared(false);
+      } else if (avatarCleared) {
+        await updateProfile.mutateAsync({ avatarKey: null });
+        setAvatarCleared(false);
+      }
+
+      if (nameDirty) {
+        await updateProfile.mutateAsync({ name: draftName.trim() });
+      }
+
       toast.success('Profile updated');
     } catch (err) {
       setError(toErrorMessage(err));
     }
   };
 
-  const onAvatarPick = async (file: File | undefined) => {
+  const onAvatarPick = (file: File | undefined) => {
     if (!file) return;
     setError(null);
     if (fileRef.current) fileRef.current.value = '';
     try {
-      const avatarUrl = await readAvatarDataUrl(file);
-      setDraftAvatarUrl(avatarUrl);
-      setAvatarTouched(true);
+      revokePreview();
+      const preview = createAvatarPreviewUrl(file);
+      previewUrlRef.current = preview;
+      setDraftAvatarPreview(preview);
+      setDraftAvatarFile(file);
+      setAvatarCleared(false);
     } catch (err) {
       setError(toErrorMessage(err));
     }
@@ -97,7 +133,7 @@ function AccountSection() {
   const email = user?.email ?? '';
   const plan = user?.plan === 'PAID' ? 'Paid plan' : 'Free plan';
   const previewUser = user
-    ? { ...user, name: draftName || user.name, avatarUrl: draftAvatarUrl }
+    ? { ...user, name: draftName || user.name, avatarUrl: draftAvatarPreview }
     : null;
 
   return (
@@ -124,12 +160,14 @@ function AccountSection() {
           >
             Choose photo
           </button>
-          {(draftAvatarUrl || savedAvatarUrl) && (
+          {(draftAvatarPreview || savedAvatarUrl) && (
             <button
               type="button"
               onClick={() => {
-                setDraftAvatarUrl(null);
-                setAvatarTouched(true);
+                revokePreview();
+                setDraftAvatarPreview(null);
+                setDraftAvatarFile(null);
+                setAvatarCleared(true);
               }}
               disabled={updateProfile.isPending}
               className="cursor-pointer border-none bg-transparent p-0 text-left text-[12px] text-text-muted transition-colors hover:text-text-secondary disabled:opacity-60"

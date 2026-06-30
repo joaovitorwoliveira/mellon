@@ -1,6 +1,7 @@
 import { UnauthorizedException } from '@nestjs/common';
 import type { AuthUser } from '@mellon/shared';
 import type { User } from '@prisma/client';
+import type { StorageService } from '../../../../../storage/storage.service';
 import { toAuthUser } from '../../helpers/to-auth-user.helper';
 import type { UpdateProfileDto } from '../../../dtos/update-profile.dto';
 
@@ -9,9 +10,12 @@ export type UpdateMeDeps = {
     findById: (id: string) => Promise<User | null>;
     updateProfile: (
       id: string,
-      data: { name?: string; avatarUrl?: string | null },
+      data: { name?: string; avatarKey?: string | null },
     ) => Promise<User>;
   };
+  resolveAvatarUrl: (key: string | null) => Promise<string | null>;
+  storage?: Pick<StorageService, 'deleteObject'>;
+  logDeleteFailure?: (key: string, error: unknown) => void;
 };
 
 export async function updateMeUseCase(
@@ -24,10 +28,17 @@ export async function updateMeUseCase(
     throw new UnauthorizedException('User no longer exists');
   }
 
-  const data: { name?: string; avatarUrl?: string | null } = {};
+  const data: { name?: string; avatarKey?: string | null } = {};
   if (input.name !== undefined) data.name = input.name.trim();
-  if (input.avatarUrl !== undefined) data.avatarUrl = input.avatarUrl;
+  if (input.avatarKey !== undefined) data.avatarKey = input.avatarKey;
+
+  if (input.avatarKey === null && existing.avatarKey && deps.storage) {
+    await deps.storage.deleteObject(existing.avatarKey).catch((error) => {
+      deps.logDeleteFailure?.(existing.avatarKey!, error);
+    });
+  }
 
   const user = await deps.repository.updateProfile(userId, data);
-  return toAuthUser(user);
+  const avatarUrl = await deps.resolveAvatarUrl(user.avatarKey);
+  return toAuthUser(user, avatarUrl);
 }

@@ -8,7 +8,7 @@ const userRow: User = {
   email: 'a@b.com',
   passwordHash: 'hashed',
   name: null,
-  avatarUrl: null,
+  avatarKey: null,
   role: 'USER',
   plan: 'FREE',
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -25,6 +25,7 @@ function makeDeps(overrides: Partial<RegisterDeps> = {}): RegisterDeps {
     },
     hashPassword: jest.fn().mockResolvedValue('hashed'),
     signToken: jest.fn().mockReturnValue('jwt-token'),
+    resolveAvatarUrl: jest.fn().mockResolvedValue(null),
     ...overrides,
   };
 }

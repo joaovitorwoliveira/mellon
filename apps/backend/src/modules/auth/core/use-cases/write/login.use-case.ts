@@ -9,6 +9,7 @@ export type LoginDeps = {
   repository: { findByEmail: (email: string) => Promise<User | null> };
   verifyPassword: (plain: string, hash: string) => Promise<boolean>;
   signToken: SignToken;
+  resolveAvatarUrl: (key: string | null) => Promise<string | null>;
 };
 
 const INVALID_CREDENTIALS = 'Invalid email or password';
@@ -31,5 +32,6 @@ export async function loginUseCase(
   }
 
   const accessToken = deps.signToken({ sub: user.id, email: user.email });
-  return { accessToken, user: toAuthUser(user) };
+  const avatarUrl = await deps.resolveAvatarUrl(user.avatarKey);
+  return { accessToken, user: toAuthUser(user, avatarUrl) };
 }

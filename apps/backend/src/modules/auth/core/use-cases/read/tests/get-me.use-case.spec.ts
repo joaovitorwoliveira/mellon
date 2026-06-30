@@ -7,7 +7,7 @@ const userRow: User = {
   email: 'a@b.com',
   passwordHash: 'hashed',
   name: null,
-  avatarUrl: null,
+  avatarKey: 'avatars/user-1/photo.png',
   role: 'USER',
   plan: 'FREE',
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -18,6 +18,9 @@ describe('getMeUseCase', () => {
   it('maps the user to the wire contract without the password hash', async () => {
     const deps: GetMeDeps = {
       repository: { findById: jest.fn().mockResolvedValue(userRow) },
+      resolveAvatarUrl: jest
+        .fn()
+        .mockResolvedValue('https://storage.example/photo.png'),
     };
 
     const result = await getMeUseCase(deps, 'user-1');
@@ -26,7 +29,7 @@ describe('getMeUseCase', () => {
       id: 'user-1',
       email: 'a@b.com',
       name: null,
-      avatarUrl: null,
+      avatarUrl: 'https://storage.example/photo.png',
       role: 'USER',
       plan: 'FREE',
       createdAt: '2026-01-01T00:00:00.000Z',
@@ -38,6 +41,7 @@ describe('getMeUseCase', () => {
   it('rejects when the user no longer exists', async () => {
     const deps: GetMeDeps = {
       repository: { findById: jest.fn().mockResolvedValue(null) },
+      resolveAvatarUrl: jest.fn(),
     };
 
     await expect(getMeUseCase(deps, 'gone')).rejects.toBeInstanceOf(

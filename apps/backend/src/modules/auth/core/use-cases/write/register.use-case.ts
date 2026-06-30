@@ -12,6 +12,7 @@ export type RegisterDeps = {
   };
   hashPassword: (plain: string) => Promise<string>;
   signToken: SignToken;
+  resolveAvatarUrl: (key: string | null) => Promise<string | null>;
 };
 
 export async function registerUseCase(
@@ -29,6 +30,7 @@ export async function registerUseCase(
     passwordHash,
   });
   const accessToken = deps.signToken({ sub: user.id, email: user.email });
+  const avatarUrl = await deps.resolveAvatarUrl(user.avatarKey);
 
-  return { accessToken, user: toAuthUser(user) };
+  return { accessToken, user: toAuthUser(user, avatarUrl) };
 }

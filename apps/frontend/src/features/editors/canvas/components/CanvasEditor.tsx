@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useRef } from 'react';
+import { memo, useCallback, useLayoutEffect, useRef } from 'react';
 import { Excalidraw } from '@excalidraw/excalidraw';
 import type { AppState, BinaryFiles, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
@@ -21,6 +21,7 @@ if (typeof window !== 'undefined') {
 type CanvasEditorProps = {
   fileId: string;
   content: JsonValue;
+  hydratedFiles: BinaryFiles;
   onChange: (
     elements: readonly OrderedExcalidrawElement[],
     appState: AppState,
@@ -43,10 +44,23 @@ function scheduleCanvasBackground(api: ExcalidrawImperativeAPI) {
   });
 }
 
-export default function CanvasEditor({ content, onChange }: CanvasEditorProps) {
+function CanvasEditorInner({ content, hydratedFiles, onChange }: CanvasEditorProps) {
   const theme = useAppPrefs((s) => s.theme);
-  const initialDataRef = useRef(canvasInitialData(content, theme));
+  const initialDataRef = useRef(canvasInitialData(content, theme, hydratedFiles));
   const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+
+  const stableOnChange = useCallback(
+    (
+      elements: readonly OrderedExcalidrawElement[],
+      appState: AppState,
+      files: BinaryFiles,
+    ) => {
+      onChangeRef.current(elements, appState, files);
+    },
+    [],
+  );
 
   useLayoutEffect(() => {
     const api = apiRef.current;
@@ -67,7 +81,7 @@ export default function CanvasEditor({ content, onChange }: CanvasEditorProps) {
       <Excalidraw
         excalidrawAPI={handleApi}
         initialData={initialDataRef.current}
-        onChange={onChange}
+        onChange={stableOnChange}
         theme={theme}
         UIOptions={MELLON_EXCALIDRAW_UI_OPTIONS}
         aiEnabled={false}
@@ -75,3 +89,5 @@ export default function CanvasEditor({ content, onChange }: CanvasEditorProps) {
     </div>
   );
 }
+
+export default memo(CanvasEditorInner);

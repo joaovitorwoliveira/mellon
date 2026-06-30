@@ -5,6 +5,7 @@ import { toAuthUser } from '../../helpers/to-auth-user.helper';
 
 export type GetMeDeps = {
   repository: { findById: (id: string) => Promise<User | null> };
+  resolveAvatarUrl: (key: string | null) => Promise<string | null>;
 };
 
 export async function getMeUseCase(
@@ -15,5 +16,6 @@ export async function getMeUseCase(
   if (!user) {
     throw new UnauthorizedException('User no longer exists');
   }
-  return toAuthUser(user);
+  const avatarUrl = await deps.resolveAvatarUrl(user.avatarKey);
+  return toAuthUser(user, avatarUrl);
 }

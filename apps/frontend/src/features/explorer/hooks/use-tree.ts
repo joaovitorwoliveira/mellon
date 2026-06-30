@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { CreateFileRequest, CreateFolderRequest, JsonValue } from '@mellon/shared';
+import type {
+  CreateFileRequest,
+  CreateFolderRequest,
+  FileWithContentDto,
+  JsonValue,
+} from '@mellon/shared';
 
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 import { toast } from '@/common/store/toast.store';
@@ -190,8 +195,10 @@ export function useUpdateFileContent() {
     mutationFn: ({ id, content }: { id: string; content: JsonValue }) =>
       filesApi.updateFileContent(id, { content }),
     onSuccess: (file) => {
-      qc.setQueryData(fileQueryKey(activeWorkspaceId, file.id), file);
-      qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
+      qc.setQueryData<FileWithContentDto>(
+        fileQueryKey(activeWorkspaceId, file.id),
+        (prev) => (prev ? { ...prev, updatedAt: file.updatedAt } : file),
+      );
     },
   });
 }

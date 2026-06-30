@@ -11,6 +11,7 @@ used solo.
 
 - **Monorepo:** pnpm workspaces + Turborepo.
 - **Backend:** NestJS + Prisma 7 (pg adapter) + Postgres. REST API, JWT auth.
+  S3-compatible object storage (MinIO locally) for avatars and canvas assets.
 - **Frontend:** Vite + React 19 + React Router (SPA), TanStack Query (server
   state), Zustand (UI state), Tailwind v4.
 - **Shared:** `@mellon/shared` holds the TS types that API contracts (backend

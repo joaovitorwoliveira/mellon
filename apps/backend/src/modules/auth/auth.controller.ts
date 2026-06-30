@@ -8,8 +8,16 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import type { AuthResponse, AuthUser } from '@mellon/shared';
+import type {
+  AuthResponse,
+  AuthUser,
+  PresignAvatarUploadResponse,
+} from '@mellon/shared';
 import { AuthService } from './auth.service';
+import {
+  ConfirmAvatarUploadDto,
+  PresignAvatarUploadDto,
+} from './dtos/avatar-upload.dto';
 import { CurrentUser } from './current-user.decorator';
 import { LoginDto } from './dtos/login.dto';
 import { RegisterDto } from './dtos/register.dto';
@@ -45,5 +53,23 @@ export class AuthController {
     @Body() dto: UpdateProfileDto,
   ): Promise<AuthUser> {
     return this.authService.updateMe(user.userId, dto);
+  }
+
+  @Post('me/avatar/presign')
+  @UseGuards(JwtAuthGuard)
+  presignAvatarUpload(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: PresignAvatarUploadDto,
+  ): Promise<PresignAvatarUploadResponse> {
+    return this.authService.presignAvatarUpload(user.userId, dto);
+  }
+
+  @Post('me/avatar/confirm')
+  @UseGuards(JwtAuthGuard)
+  confirmAvatarUpload(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: ConfirmAvatarUploadDto,
+  ): Promise<AuthUser> {
+    return this.authService.confirmAvatarUpload(user.userId, dto);
   }
 }

@@ -8,7 +8,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "predev": "pnpm --filter @mellon/shared build && docker compose up -d db && pnpm --filter backend exec prisma generate",
+    "predev": "pnpm --filter @mellon/shared build && docker compose up -d db minio minio-init && pnpm --filter backend exec prisma generate",
     "dev": "turbo run dev",
     "docker:dev": "docker compose --profile app up --build",
     "docker:down": "docker compose --profile app down",
@@ -17,7 +17,7 @@
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,md}\"",
-    "db:up": "docker compose up -d db",
+    "db:up": "docker compose up -d db minio minio-init",
     "db:down": "docker compose stop db",
     "db:seed": "pnpm --filter backend run seed"
   },

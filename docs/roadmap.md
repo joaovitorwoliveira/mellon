@@ -39,13 +39,10 @@ features) for the patterns all slices follow.
   theme sync; preview typography tied to editor font-size pref; extended `.md-preview`
   styles (lists, task lists, tables, images, code blocks); lazy-loaded preview chunk;
   dev seed `MoCs/moc.md` style reference.
-
-## Slice 13 — Object storage `[ ]` not started
-
-- Replace inline base64 blobs (profile avatars, future attachments) with object
-  storage — MinIO or any S3-compatible bucket.
-- Upload API, stored object keys/URLs on `User.avatarUrl` (and later file assets).
-- _Exit:_ images no longer live in Postgres JSON/text columns.
+- **Slice 13 — Object storage:** MinIO in Docker; `StorageModule` with presigned
+  PUT/GET; avatar upload (`/auth/me/avatar/*`); canvas asset upload
+  (`/files/:id/assets/*`); orphan cleanup on save/delete; frontend hydration +
+  immediate canvas uploads.
 
 ## Slice 14 — Real-time collaboration (spike) `[ ]` not started
 
@@ -83,9 +80,8 @@ features) for the patterns all slices follow.
 
 - **OAuth:** sign in with Google and GitHub (alpha), alongside existing email +
   password register/login.
-- **Account:** email change flow, profile image upload via object storage (depends
-  on Slice 13 or a minimal upload path), display name and plan visibility in
-  settings.
+- **Account:** email change flow, display name and plan visibility in settings
+  (profile image upload shipped in Slice 13).
 - **Session UX:** clear login/register/forgot-password screens; link OAuth
   accounts to existing users where applicable.
 - _Exit:_ users can authenticate with a provider or credentials; profile and

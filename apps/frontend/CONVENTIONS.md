@@ -67,6 +67,8 @@ Vertical slices (e.g. `editors/text/`, `editors/markdown/`) own their own
 - The transport layer: typed `fetch` functions, one per backend operation
   (`getFolders`, `createFolder`, ...). **No React, no hooks, no Query.**
 - Built on `common/api/client.ts` (base URL, auth header, error normalization).
+  Presigned object uploads (avatars, canvas assets) use `fetch` directly against
+  the signed URL returned by the API — bytes never go through `apiClient`.
 - Request/response types come from `@mellon/shared` — never redeclare a contract
   the backend already owns.
 

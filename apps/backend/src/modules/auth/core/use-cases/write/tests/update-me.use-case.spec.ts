@@ -7,7 +7,7 @@ const userRow: User = {
   email: 'a@b.com',
   passwordHash: 'hashed',
   name: 'Gandalf',
-  avatarUrl: null,
+  avatarKey: null,
   role: 'USER',
   plan: 'FREE',
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -15,31 +15,38 @@ const userRow: User = {
 };
 
 describe('updateMeUseCase', () => {
-  it('updates name and avatar', async () => {
+  it('updates name and clears avatar', async () => {
     const updated: User = {
       ...userRow,
       name: 'Mithrandir',
-      avatarUrl: 'data:image/png;base64,abc',
+      avatarKey: null,
       updatedAt: new Date('2026-01-03T00:00:00.000Z'),
     };
+    const deleteObject = jest.fn().mockResolvedValue(undefined);
     const deps: UpdateMeDeps = {
       repository: {
-        findById: jest.fn().mockResolvedValue(userRow),
+        findById: jest.fn().mockResolvedValue({
+          ...userRow,
+          avatarKey: 'avatars/user-1/old.png',
+        }),
         updateProfile: jest.fn().mockResolvedValue(updated),
       },
+      resolveAvatarUrl: jest.fn().mockResolvedValue(null),
+      storage: { deleteObject },
     };
 
     const result = await updateMeUseCase(deps, 'user-1', {
       name: ' Mithrandir ',
-      avatarUrl: 'data:image/png;base64,abc',
+      avatarKey: null,
     });
 
+    expect(deleteObject).toHaveBeenCalledWith('avatars/user-1/old.png');
     expect(deps.repository.updateProfile).toHaveBeenCalledWith('user-1', {
       name: 'Mithrandir',
-      avatarUrl: 'data:image/png;base64,abc',
+      avatarKey: null,
     });
     expect(result.name).toBe('Mithrandir');
-    expect(result.avatarUrl).toBe('data:image/png;base64,abc');
+    expect(result.avatarUrl).toBeNull();
   });
 
   it('rejects when the user no longer exists', async () => {
@@ -48,6 +55,7 @@ describe('updateMeUseCase', () => {
         findById: jest.fn().mockResolvedValue(null),
         updateProfile: jest.fn(),
       },
+      resolveAvatarUrl: jest.fn(),
     };
 
     await expect(

@@ -6,6 +6,9 @@ export type {
   LoginRequest,
   AuthResponse,
   UpdateProfileRequest,
+  PresignAvatarUploadRequest,
+  PresignAvatarUploadResponse,
+  ConfirmAvatarUploadRequest,
 } from './auth/types.js';
 
 export { FILE_TYPES, ALLOWED_FILE_EXTENSIONS, FILE_NAME_HINT } from './files/constants.js';
@@ -14,7 +17,10 @@ export type {
   FileType,
   TextContent,
   MarkdownContent,
+  CanvasFileRef,
+  CanvasFileRefWithUrl,
   CanvasContent,
+  HydratedCanvasContent,
   FileContent,
   FileDto,
   FileWithContentDto,
@@ -22,6 +28,10 @@ export type {
   UpdateFileRequest,
   MoveFileRequest,
   UpdateFileContentRequest,
+  PresignAssetUploadRequest,
+  PresignAssetUploadResponse,
+  ConfirmAssetUploadRequest,
+  ConfirmAssetUploadResponse,
 } from './files/types.js';
 
 export {

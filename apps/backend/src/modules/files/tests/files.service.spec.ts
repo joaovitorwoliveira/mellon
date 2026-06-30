@@ -1,6 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import type { File } from '@prisma/client';
 import type { FoldersService } from '../../folders/folders.service';
+import { StorageService } from '../../../storage/storage.service';
 import { FilesRepository } from '../files.repository';
 import { FilesService } from '../files.service';
 
@@ -21,7 +22,18 @@ function makeService(
   repo: Partial<FilesRepository>,
   folders: Partial<FoldersService> = {},
 ) {
-  return new FilesService(repo as FilesRepository, folders as FoldersService);
+  const storage = {
+    createPresignedGetUrl: jest.fn(),
+    createPresignedPutUrl: jest.fn(),
+    headObject: jest.fn(),
+    deleteObject: jest.fn(),
+    rejectInvalidObject: jest.fn(),
+  } as unknown as StorageService;
+  return new FilesService(
+    repo as FilesRepository,
+    folders as FoldersService,
+    storage,
+  );
 }
 
 describe('FilesService', () => {

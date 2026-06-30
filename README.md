@@ -7,7 +7,7 @@ built, see [AGENTS.md](AGENTS.md) and [docs/](docs/).
 
 - Node `>=22` (see `.nvmrc`)
 - pnpm `9.x` (`corepack enable` to get the pinned version)
-- Docker (for Postgres via `docker compose`) — or a local Postgres `>=14`
+- Docker (for Postgres + MinIO via `docker compose`) — or local Postgres `>=14`
 
 ## Setup
 
@@ -20,7 +20,7 @@ pnpm install
 # 2. Create the backend env file, then edit DATABASE_URL / JWT_SECRET
 cp apps/backend/.env.example apps/backend/.env
 
-# 3. Start Postgres (Docker container `mellon-db` on port 5432)
+# 3. Start Postgres + MinIO (Docker containers on ports 5432 / 9000)
 pnpm db:up
 
 # 4. Generate the Prisma client (required before first build/run)
@@ -34,7 +34,7 @@ pnpm dev
 ```
 
 `pnpm dev` runs via Turbo. Its `predev` hook builds `@mellon/shared` and starts
-the `db` container, so on a normal day steps 3–6 collapse to just `pnpm dev`.
+the `db` and `minio` containers, so on a normal day steps 3–6 collapse to just `pnpm dev`.
 Run the one-time `prisma generate` + `migrate dev` after a fresh clone or
 whenever the schema changes.
 
@@ -52,12 +52,12 @@ Default ports:
 pnpm docker:dev      # build + start full stack (db + backend + frontend) in containers
 pnpm docker:down     # stop the full stack (data volume kept)
 
-pnpm dev             # host dev: turbo + Postgres container only
+pnpm dev             # host dev: turbo + Postgres + MinIO containers
 pnpm build           # build all packages
 pnpm test            # run all test suites
 pnpm typecheck       # typecheck all packages
 pnpm lint            # lint all packages
-pnpm db:up           # Postgres only (for host dev)
+pnpm db:up           # Postgres + MinIO (for host dev)
 pnpm db:down         # stop the Postgres container only
 pnpm db:seed         # run the seed script (against whichever DATABASE_URL is active)
 ```
@@ -73,6 +73,7 @@ pnpm docker:dev
 - Frontend: http://localhost:8080
 - Backend: http://localhost:3000
 - Postgres: `localhost:5432` — user `postgres`, password `postgres`, database `mellon`
+- MinIO: `localhost:9000` (API) / `localhost:9001` (console) — user `minioadmin`
 
 The backend container runs `prisma migrate deploy` on every start, so the schema
 is always up to date. Seeding is manual — Postgres is exposed on `localhost:5432`,

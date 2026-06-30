@@ -6,7 +6,10 @@ codebase stays uniform. The reference implementation is `src/modules/auth`.
 ## Layout
 
 Domain modules live under `src/modules/<name>/`. Shared infrastructure (the
-Prisma client, global config) lives at `src/` root and is not a domain module.
+Prisma client, the object storage client, global config) lives at `src/` root
+and is not a domain module — it has no tables and no domain rules, only
+swappable, env-configured access to something outside the app (`src/prisma/`,
+`src/modules/storage/`).
 
 ```
 src/
@@ -41,6 +44,10 @@ src/
             <name>.helper.spec.ts
   prisma/                       # shared infra — global PrismaModule + PrismaService
 ```
+
+`StorageModule` (`src/modules/storage/`) is infra with no Prisma table: it
+exports `StorageService` for presigned S3 operations. `AuthModule` and
+`FilesModule` import it for avatar and canvas asset uploads.
 
 ## Responsibilities per layer
 

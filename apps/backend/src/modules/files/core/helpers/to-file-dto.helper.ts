@@ -13,9 +13,12 @@ export function toFileDto(file: File): FileDto {
   };
 }
 
-export function toFileWithContentDto(file: File): FileWithContentDto {
+export function toFileWithContentDto(
+  file: File,
+  content?: JsonValue,
+): FileWithContentDto {
   return {
     ...toFileDto(file),
-    content: file.content as JsonValue,
+    content: content ?? (file.content as JsonValue),
   };
 }

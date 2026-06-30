@@ -5,10 +5,22 @@ export type FileType = (typeof FILE_TYPES)[number];
 
 export type TextContent = { text: string };
 export type MarkdownContent = { markdown: string };
+export type CanvasFileRef = {
+  id: string;
+  mimeType: string;
+  key: string;
+};
+
+export type CanvasFileRefWithUrl = CanvasFileRef & { url: string };
+
 export type CanvasContent = {
   elements: JsonValue[];
   appState: JsonValue;
-  files: JsonValue;
+  files: Record<string, CanvasFileRef>;
+};
+
+export type HydratedCanvasContent = Omit<CanvasContent, 'files'> & {
+  files: Record<string, CanvasFileRefWithUrl>;
 };
 
 export type FileContent =
@@ -38,3 +50,29 @@ export type CreateFileRequest = {
 export type UpdateFileRequest = { name?: string; sortOrder?: number };
 export type MoveFileRequest = { folderId: Id | null };
 export type UpdateFileContentRequest = { content: JsonValue };
+
+export type PresignAssetUploadRequest = {
+  contentType: string;
+  contentLength: number;
+  excalidrawFileId: string;
+};
+
+export type PresignAssetUploadResponse = {
+  url: string;
+  key: string;
+  excalidrawFileId: string;
+  expiresInSeconds: number;
+};
+
+export type ConfirmAssetUploadRequest = {
+  key: string;
+  excalidrawFileId: string;
+  mimeType: string;
+};
+
+export type ConfirmAssetUploadResponse = {
+  id: string;
+  mimeType: string;
+  key: string;
+  url: string;
+};

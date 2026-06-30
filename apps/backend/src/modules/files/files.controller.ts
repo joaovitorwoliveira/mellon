@@ -21,6 +21,10 @@ import { WorkspaceMemberGuard } from '../workspaces/guards/workspace-member.guar
 import type { WorkspaceContext } from '../workspaces/types';
 import { CreateFileDto } from './dtos/create-file.dto';
 import { MoveFileDto } from './dtos/move-file.dto';
+import {
+  ConfirmAssetUploadDto,
+  PresignAssetUploadDto,
+} from './dtos/asset-upload.dto';
 import { UpdateFileContentDto } from './dtos/update-file-content.dto';
 import { UpdateFileDto } from './dtos/update-file.dto';
 import { FilesService } from './files.service';
@@ -85,6 +89,24 @@ export class FilesController {
       id,
       dto.content,
     );
+  }
+
+  @Post(':id/assets/presign')
+  presignAssetUpload(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: PresignAssetUploadDto,
+  ) {
+    return this.filesService.presignAssetUpload(workspace.workspaceId, id, dto);
+  }
+
+  @Post(':id/assets/confirm')
+  confirmAssetUpload(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: ConfirmAssetUploadDto,
+  ) {
+    return this.filesService.confirmAssetUpload(workspace.workspaceId, id, dto);
   }
 
   @Delete(':id')
