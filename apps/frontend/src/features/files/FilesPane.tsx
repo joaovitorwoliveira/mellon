@@ -1,9 +1,8 @@
 import { indexById } from '@/features/tree/utils/tree';
 import { useWorkspace } from '@/features/shell/store/workspace.store';
 import { useFile, useTree } from '@/features/tree/hooks/use-tree';
-import { formatRelativeTime } from '@/features/tree/utils/format-relative-time';
 
-import { CanvasView } from './canvas/CanvasView';
+import { CanvasEditorPane } from './components/CanvasEditorPane';
 import { EditorHeader } from './components/EditorHeader';
 import { EmptyState } from './components/EmptyState';
 import { FileEditorPane } from './components/FileEditorPane';
@@ -47,13 +46,12 @@ export function FilesPane() {
             />
           )}
           {fileData && file.type === 'canvas' && (
-            <>
-              <EditorHeader
-                file={file}
-                edited={formatRelativeTime(fileData.updatedAt)}
-              />
-              <CanvasView />
-            </>
+            <CanvasEditorPane
+              file={file}
+              fileId={file.id}
+              content={fileData.content}
+              updatedAt={fileData.updatedAt}
+            />
           )}
         </div>
       )}

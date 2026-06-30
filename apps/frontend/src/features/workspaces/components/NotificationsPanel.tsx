@@ -3,7 +3,6 @@ import {
   useDeclineInvitation,
   useMyInvitations,
 } from '../hooks/use-workspaces';
-import { useActiveWorkspace } from '../store/active-workspace.store';
 
 type NotificationsPanelProps = {
   onClose: () => void;
@@ -13,7 +12,6 @@ export function NotificationsPanel({ onClose }: NotificationsPanelProps) {
   const { data: invitations, isLoading } = useMyInvitations();
   const acceptMutation = useAcceptInvitation();
   const declineMutation = useDeclineInvitation();
-  const setActiveWorkspace = useActiveWorkspace((s) => s.setActiveWorkspace);
 
   const pending = invitations ?? [];
 

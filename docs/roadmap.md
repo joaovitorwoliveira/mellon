@@ -34,11 +34,9 @@ features) for the patterns all slices follow.
   preview). Markdown stored as raw string (`{ markdown }`); preview via
   `react-markdown` + `remark-gfm`. Frontend split into `files`, `tree`, and
   `shell` features.
-
-## Slice 9 — Canvas editor `[ ]` not started
-
-- `canvas` Excalidraw editor + autosave. _(adds `@excalidraw/excalidraw`)_
-- _Exit:_ edit and persist canvas files.
+- **Slice 9 — Canvas editor:** Excalidraw editor (lazy-loaded) with debounced
+  autosave; persists `{ elements, appState, files }` via existing
+  `PATCH /files/:id/content`. _(adds `@excalidraw/excalidraw`)_
 
 ## Slice 10 — Cross-reference `[ ]` not started
 

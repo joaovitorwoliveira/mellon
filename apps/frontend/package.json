@@ -12,6 +12,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@excalidraw/excalidraw": "^0.18.1",
     "@mellon/shared": "workspace:^",
     "@tanstack/react-query": "^5.101.2",
     "react": "^19.2.7",

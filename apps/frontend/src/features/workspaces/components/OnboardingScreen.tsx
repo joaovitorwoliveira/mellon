@@ -21,7 +21,6 @@ export function OnboardingScreen() {
   const declineMutation = useDeclineInvitation();
 
   const pendingInvites = invitations ?? [];
-  const defaultTab = pendingInvites.length > 0 ? 'join' : 'create';
 
   const activeTab = pendingInvites.length > 0 ? tab : 'create';
 
