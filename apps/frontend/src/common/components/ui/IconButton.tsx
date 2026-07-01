@@ -5,6 +5,7 @@ import { Tooltip } from './Tooltip';
 type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   tooltip?: string;
   tooltipSide?: 'top' | 'bottom';
+  children: ReactNode;
 };
 
 export function IconButton({
@@ -28,13 +29,5 @@ export function IconButton({
     <Tooltip label={tooltip} side={tooltipSide}>
       {button}
     </Tooltip>
-  );
-}
-
-export function Kbd({ children }: { children: ReactNode }) {
-  return (
-    <span className="inline-flex min-w-[22px] items-center justify-center rounded-[4px] border border-border-default px-[5px] font-mono text-[10px] text-text-muted">
-      {children}
-    </span>
   );
 }

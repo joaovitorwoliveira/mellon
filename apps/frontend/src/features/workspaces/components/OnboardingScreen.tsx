@@ -3,6 +3,15 @@ import { useState } from 'react';
 import type { InvitationDto } from '@mellon/shared';
 
 import {
+  Badge,
+  Button,
+  Field,
+  FormError,
+  InvitationsSkeleton,
+  SegmentedControl,
+} from '@/common/components/ui';
+
+import {
   useAcceptInvitation,
   useCreateWorkspace,
   useDeclineInvitation,
@@ -51,64 +60,53 @@ export function OnboardingScreen() {
         </div>
 
         {pendingInvites.length > 0 && (
-          <div className="mb-3 flex rounded-[10px] border border-border-subtle bg-bg-surface p-1">
-            <button
-              onClick={() => setTab('create')}
-              className={`flex-1 rounded-[8px] py-1.5 text-[12.5px] font-medium transition-colors ${
-                activeTab === 'create'
-                  ? 'bg-bg-elevated text-text-primary shadow-sm'
-                  : 'text-text-muted hover:text-text-secondary'
-              }`}
-            >
-              Create workspace
-            </button>
-            <button
-              onClick={() => setTab('join')}
-              className={`relative flex-1 rounded-[8px] py-1.5 text-[12.5px] font-medium transition-colors ${
-                activeTab === 'join'
-                  ? 'bg-bg-elevated text-text-primary shadow-sm'
-                  : 'text-text-muted hover:text-text-secondary'
-              }`}
-            >
-              Join workspace
-              <span className="ml-1.5 rounded-full bg-accent px-1.5 py-0.5 text-[10px] font-semibold text-accent-fg">
-                {pendingInvites.length}
-              </span>
-            </button>
-          </div>
+          <SegmentedControl
+            value={activeTab}
+            onChange={setTab}
+            size="md"
+            className="mb-3 flex w-full"
+            options={[
+              { value: 'create', label: 'Create workspace' },
+              {
+                value: 'join',
+                label: (
+                  <>
+                    Join workspace
+                    <Badge variant="count" className="ml-1.5">
+                      {pendingInvites.length}
+                    </Badge>
+                  </>
+                ),
+              },
+            ]}
+          />
         )}
 
         <div className="rounded-[12px] border border-border-subtle bg-bg-surface p-5 shadow-[var(--shadow-md)]">
           {activeTab === 'create' ? (
             <form onSubmit={handleCreate}>
-              <label className="mb-4 block">
-                <span className="mb-1.5 block text-[12px] text-text-secondary">Workspace name</span>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="My team"
-                  required
-                  className="h-9 w-full rounded-[8px] border border-border-default bg-bg-elevated px-3 text-text-primary outline-none transition-colors focus:border-accent-border placeholder:text-text-muted"
-                />
-              </label>
+              <Field
+                label="Workspace name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="My team"
+                required
+                className="mb-4 bg-bg-elevated"
+              />
               {createMutation.error ? (
-                <p className="mb-3 text-[12px] text-rose-400" role="alert">
+                <FormError className="mb-3">
                   {(createMutation.error as Error).message}
-                </p>
+                </FormError>
               ) : null}
-              <button
-                type="submit"
-                disabled={createMutation.isPending}
-                className="flex h-9 w-full items-center justify-center rounded-[8px] bg-accent font-medium text-accent-fg transition-opacity hover:opacity-90 disabled:opacity-60"
-              >
+              <Button type="submit" disabled={createMutation.isPending} className="w-full">
                 {createMutation.isPending ? 'Creating…' : 'Create workspace'}
-              </button>
+              </Button>
             </form>
           ) : (
             <div>
               {loadingInvites ? (
-                <p className="py-4 text-center text-text-muted">Loading invitations…</p>
+                <InvitationsSkeleton />
               ) : pendingInvites.length === 0 ? (
                 <p className="py-4 text-center text-text-muted">No pending invitations.</p>
               ) : (
@@ -125,20 +123,21 @@ export function OnboardingScreen() {
                         <p className="text-[11px] text-text-muted">Invited to join as member</p>
                       </div>
                       <div className="ml-3 flex gap-2">
-                        <button
+                        <Button
+                          variant="secondary"
+                          size="xs"
                           onClick={() => handleDecline(inv)}
                           disabled={declineMutation.isPending}
-                          className="rounded-[6px] border border-border-default px-2.5 py-1 text-[12px] text-text-secondary transition-colors hover:border-border-default hover:text-text-primary"
                         >
                           Decline
-                        </button>
-                        <button
+                        </Button>
+                        <Button
+                          size="xs"
                           onClick={() => handleAccept(inv)}
                           disabled={acceptMutation.isPending}
-                          className="rounded-[6px] bg-accent px-2.5 py-1 text-[12px] font-medium text-accent-fg transition-opacity hover:opacity-90 disabled:opacity-60"
                         >
                           Accept
-                        </button>
+                        </Button>
                       </div>
                     </li>
                   ))}

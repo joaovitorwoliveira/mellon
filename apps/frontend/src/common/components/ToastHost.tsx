@@ -1,5 +1,5 @@
 import { CloseIcon } from '@/common/components/icons';
-import { IconButton } from '@/common/components/ui/primitives';
+import { IconButton } from '@/common/components/ui';
 import { useToastStore } from '@/common/store/toast.store';
 
 export function ToastHost() {

@@ -9,7 +9,7 @@ import type { FileKind, NodeKind } from '@/features/explorer/types/tree.types';
 import { useCreateTreeNode, useTree } from '@/features/explorer/hooks/use-tree';
 import { PlusIcon, SearchIcon, SettingsIcon, SunIcon } from '@/common/components/icons';
 import { useFocusTrap } from '@/common/hooks/use-focus-trap';
-import { Kbd } from '@/common/components/ui/primitives';
+import { Kbd } from '@/common/components/ui';
 import { FileTypeIcon } from '@/features/explorer/components/FileTypeIcon';
 
 type PaletteIcon = 'plus' | 'settings' | 'theme' | NodeKind;

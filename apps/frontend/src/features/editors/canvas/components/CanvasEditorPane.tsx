@@ -4,6 +4,7 @@ import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/ty
 import type { CanvasFileRef, JsonValue } from '@mellon/shared';
 
 import { ConflictBanner } from '@/common/components/ConflictBanner';
+import { CanvasSkeleton } from '@/common/components/ui';
 import { PresenceBanner } from '@/common/components/PresenceBanner';
 import { formatRelativeTime } from '@/features/explorer/utils/format-relative-time';
 import type { FileNode } from '@/features/explorer/types/tree.types';
@@ -161,17 +162,9 @@ export function CanvasEditorPane({
           {hydrateError}
         </div>
       ) : hydratedFiles === null ? (
-        <div className="flex flex-1 items-center justify-center text-[13px] text-text-muted">
-          Loading…
-        </div>
+        <CanvasSkeleton />
       ) : (
-        <Suspense
-          fallback={
-            <div className="flex flex-1 items-center justify-center text-[13px] text-text-muted">
-              Loading…
-            </div>
-          }
-        >
+        <Suspense fallback={<CanvasSkeleton />}>
           <CanvasEditor
             key={fileId}
             fileId={fileId}

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { Outlet } from 'react-router-dom';
 
-import { Skeleton } from '@/common/components/ui/Skeleton';
+import { Skeleton } from '@/common/components/ui';
 
 import { useWorkspaces } from '../hooks/use-workspaces';
 import { useActiveWorkspace } from '../store/active-workspace.store';

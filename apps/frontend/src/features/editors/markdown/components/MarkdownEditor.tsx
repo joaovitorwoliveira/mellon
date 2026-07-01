@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react';
 
+import { MarkdownPreviewSkeleton } from '@/common/components/ui';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 import { EditorSurface } from '../../shared/components/EditorSurface';
@@ -13,17 +14,9 @@ type MarkdownEditorProps = {
   onChange: (value: string) => void;
 };
 
-function MarkdownPreviewFallback() {
-  return (
-    <div className="flex min-h-0 flex-1 items-center justify-center text-[13px] text-text-muted">
-      Loading preview…
-    </div>
-  );
-}
-
 function PreviewPane({ markdown, wide }: { markdown: string; wide?: boolean }) {
   return (
-    <Suspense fallback={<MarkdownPreviewFallback />}>
+    <Suspense fallback={<MarkdownPreviewSkeleton wide={wide} />}>
       <MarkdownPreview markdown={markdown} wide={wide} />
     </Suspense>
   );

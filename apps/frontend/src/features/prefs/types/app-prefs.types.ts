@@ -18,6 +18,7 @@ export type SettingsSection =
   | 'editor'
   | 'about'
   | 'members'
-  | 'roadmap';
+  | 'roadmap'
+  | 'design-system';
 
 export type MarkdownViewMode = 'source' | 'split' | 'preview';

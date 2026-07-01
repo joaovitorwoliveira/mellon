@@ -1,6 +1,7 @@
 import { useAuth } from '@/features/auth/store/auth.store';
 import { userDisplayName } from '@/common/utils/user-display';
 import { MellonLogo } from '@/common/components/MellonLogo';
+import { Button } from '@/common/components/ui';
 import { useCreateTreeNode, useTree } from '@/features/explorer/hooks/use-tree';
 import { allFiles } from '@/features/explorer/utils/tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
@@ -49,15 +50,16 @@ export function EmptyState() {
 
       <div className="mb-10 flex flex-wrap justify-center gap-3">
         {QUICK_ACTIONS.map(({ kind, title, caption, Icon }) => (
-          <button
+          <Button
             key={kind}
+            variant="secondary"
             onClick={() => void createTreeNode(kind)}
-            className="w-[148px] cursor-pointer rounded-[11px] border border-border-subtle bg-bg-surface px-4 py-[18px] text-left transition-colors hover:border-border-default hover:bg-bg-overlay"
+            className="h-auto w-[148px] flex-col items-start rounded-[11px] border-border-subtle bg-bg-surface px-4 py-[18px] text-left hover:border-border-default hover:bg-bg-overlay"
           >
             <Icon size={18} className="mb-3 text-text-secondary" />
             <div className="mb-[3px] text-[13px] font-semibold text-text-primary">{title}</div>
-            <div className="text-[11.5px] leading-snug text-text-muted">{caption}</div>
-          </button>
+            <div className="text-[11.5px] font-normal leading-snug text-text-muted">{caption}</div>
+          </Button>
         ))}
       </div>
 
@@ -67,17 +69,18 @@ export function EmptyState() {
             Recent
           </div>
           {recents.map((node) => (
-            <button
+            <Button
               key={node.id}
+              variant="ghost"
               onClick={() => select(node.id)}
-              className="flex h-[36px] w-full cursor-pointer items-center gap-[10px] rounded-lg border-none bg-transparent px-[10px] transition-colors hover:bg-bg-elevated"
+              className="h-[36px] w-full justify-start gap-[10px] px-[10px]"
             >
               <span className="flex flex-none items-center text-text-muted">
                 <FileTypeIcon type={node.type} />
               </span>
               <span className="flex-1 text-left text-[13px] text-text-secondary">{node.name}</span>
-              <span className="text-[11px] text-text-muted">{node.edited}</span>
-            </button>
+              <span className="text-[11px] font-normal text-text-muted">{node.edited}</span>
+            </Button>
           ))}
         </div>
       )}

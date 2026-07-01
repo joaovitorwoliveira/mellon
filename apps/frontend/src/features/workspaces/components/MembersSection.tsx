@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { MembersSkeleton } from '@/common/components/ui/Skeleton';
+import { Button, Input, MembersSkeleton } from '@/common/components/ui';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
 
@@ -68,21 +68,17 @@ export function MembersSection() {
         <div className="mb-8">
           <div className="mb-3 text-[13px] font-medium">Invite by email</div>
           <form onSubmit={handleInvite} className="flex gap-2">
-            <input
+            <Input
               type="email"
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
               placeholder="colleague@company.com"
               required
-              className="h-9 flex-1 rounded-[8px] border border-border-default bg-bg-surface px-3 text-[13px] text-text-primary outline-none transition-colors focus:border-accent-border placeholder:text-text-muted"
+              className="flex-1"
             />
-            <button
-              type="submit"
-              disabled={inviteMutation.isPending}
-              className="h-9 rounded-[8px] bg-accent px-4 text-[12.5px] font-medium text-accent-fg transition-opacity hover:opacity-90 disabled:opacity-60"
-            >
+            <Button type="submit" disabled={inviteMutation.isPending} className="self-end">
               {inviteMutation.isPending ? 'Sending…' : 'Send invite'}
-            </button>
+            </Button>
           </form>
         </div>
       )}
@@ -116,13 +112,14 @@ export function MembersSection() {
                   </div>
                 </div>
                 {isOwner && !member.isOwner && (
-                  <button
+                  <Button
+                    variant="danger-outline"
+                    size="xs"
                     onClick={() => void handleRemove(member.userId)}
                     disabled={removeMutation.isPending}
-                    className="rounded-[6px] border border-border-default px-2.5 py-1 text-[11.5px] text-text-muted transition-colors hover:border-rose-400 hover:text-rose-400 disabled:opacity-50"
                   >
                     Remove
-                  </button>
+                  </Button>
                 )}
               </div>
             ))}
@@ -140,13 +137,14 @@ export function MembersSection() {
                 className="flex items-center justify-between border-b border-border-subtle bg-bg-surface px-4 py-2.5 last:border-0"
               >
                 <p className="text-[13px] text-text-secondary">{inv.email}</p>
-                <button
+                <Button
+                  variant="danger-outline"
+                  size="xs"
                   onClick={() => void handleRevoke(inv.id)}
                   disabled={revokeMutation.isPending}
-                  className="rounded-[6px] border border-border-default px-2.5 py-1 text-[11.5px] text-text-muted transition-colors hover:border-rose-400 hover:text-rose-400 disabled:opacity-50"
                 >
                   Revoke
-                </button>
+                </Button>
               </div>
             ))}
           </div>

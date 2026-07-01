@@ -1,15 +1,14 @@
 import { useRef, useState } from 'react';
 
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
-import { Tooltip } from '@/common/components/ui/Tooltip';
-import { IconButton } from '@/common/components/ui/primitives';
+import { MoreVerticalIcon } from '@/common/components/icons';
+import { IconButton, MenuItem, Tooltip } from '@/common/components/ui';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
-import { MoreVerticalIcon } from '@/common/components/icons';
+import { useClickOutside } from '@/common/hooks/use-click-outside';
 import { useDeleteNode } from '@/features/explorer/hooks/use-tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import type { FileNode } from '@/features/explorer/types/tree.types';
-import { useClickOutside } from '@/common/hooks/use-click-outside';
 
 type EditorFileMenuProps = {
   file: FileNode;
@@ -57,23 +56,16 @@ export function EditorFileMenu({ file }: EditorFileMenuProps) {
 
         {open && (
           <div className="absolute right-0 top-[calc(100%+4px)] z-50 min-w-[148px] overflow-hidden rounded-[9px] border border-border-default bg-bg-overlay py-1 shadow-[var(--shadow-md)]">
-            <button
-              type="button"
-              onClick={rename}
-              className="flex h-[32px] w-full cursor-pointer items-center border-none bg-transparent px-3 text-left text-[12.5px] text-text-primary transition-colors hover:bg-bg-elevated"
-            >
-              Rename
-            </button>
-            <button
-              type="button"
+            <MenuItem onClick={rename}>Rename</MenuItem>
+            <MenuItem
+              variant="danger"
               onClick={() => {
                 setOpen(false);
                 setDeleteOpen(true);
               }}
-              className="flex h-[32px] w-full cursor-pointer items-center border-none bg-transparent px-3 text-left text-[12.5px] text-rose-400 transition-colors hover:bg-bg-elevated"
             >
               Delete
-            </button>
+            </MenuItem>
           </div>
         )}
       </div>

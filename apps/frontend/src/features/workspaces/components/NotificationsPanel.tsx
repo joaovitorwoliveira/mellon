@@ -1,8 +1,7 @@
 import type { RefObject } from 'react';
 
 import { CloseIcon } from '@/common/components/icons';
-import { Skeleton } from '@/common/components/ui/Skeleton';
-import { IconButton } from '@/common/components/ui/primitives';
+import { Button, IconButton, Skeleton } from '@/common/components/ui';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
 
@@ -84,20 +83,21 @@ export function NotificationsPanel({ panelRef, onClose }: NotificationsPanelProp
                 <p className="text-[11px] text-text-muted">Workspace invitation</p>
               </div>
               <div className="flex gap-1.5">
-                <button
+                <Button
+                  variant="secondary"
+                  size="xs"
                   onClick={() => void handleDecline(inv.id)}
                   disabled={declineMutation.isPending}
-                  className="rounded-[5px] border border-border-default px-2 py-1 text-[11px] text-text-secondary transition-colors hover:text-text-primary disabled:opacity-50"
                 >
                   Decline
-                </button>
-                <button
+                </Button>
+                <Button
+                  size="xs"
                   onClick={() => void handleAccept(inv.id)}
                   disabled={acceptMutation.isPending}
-                  className="rounded-[5px] bg-accent px-2 py-1 text-[11px] font-medium text-accent-fg transition-opacity hover:opacity-90 disabled:opacity-50"
                 >
                   Accept
-                </button>
+                </Button>
               </div>
             </div>
           ))

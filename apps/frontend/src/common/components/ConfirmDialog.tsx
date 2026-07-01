@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 
+import { Button } from '@/common/components/ui';
 import { useFocusTrap } from '@/common/hooks/use-focus-trap';
 
 type ConfirmDialogProps = {
@@ -35,11 +36,6 @@ export function ConfirmDialog({
     return () => window.removeEventListener('keydown', onKey);
   }, [onCancel]);
 
-  const confirmClass =
-    variant === 'danger'
-      ? 'border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20'
-      : 'border border-accent-border bg-accent-subtle text-accent hover:opacity-90';
-
   return (
     <div
       role="presentation"
@@ -62,20 +58,16 @@ export function ConfirmDialog({
         </div>
         <div className="mb-6 text-[13px] leading-relaxed text-text-secondary">{message}</div>
         <div className="flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="h-[34px] cursor-pointer rounded-lg border border-border-default bg-bg-surface px-4 text-[13px] text-text-primary transition-colors hover:bg-bg-elevated"
-          >
+          <Button variant="secondary" size="lg" onClick={onCancel}>
             {cancelLabel}
-          </button>
-          <button
-            type="button"
+          </Button>
+          <Button
+            variant={variant === 'danger' ? 'danger' : 'accent-subtle'}
+            size="lg"
             onClick={onConfirm}
-            className={`h-[34px] cursor-pointer rounded-lg px-4 text-[13px] font-medium transition-colors ${confirmClass}`}
           >
             {confirmLabel}
-          </button>
+          </Button>
         </div>
       </div>
     </div>

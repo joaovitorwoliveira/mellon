@@ -2,8 +2,7 @@ import { indexById } from '@/features/explorer/utils/tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { useFile, useTree } from '@/features/explorer/hooks/use-tree';
 
-import { QueryErrorPane } from '@/common/components/ui/QueryState';
-import { EditorSkeleton } from '@/common/components/ui/Skeleton';
+import { EditorSkeleton, QueryErrorPane } from '@/common/components/ui';
 
 import { CanvasEditorPane } from './canvas/components/CanvasEditorPane';
 import { MarkdownEditorPane } from './markdown/components/MarkdownEditorPane';

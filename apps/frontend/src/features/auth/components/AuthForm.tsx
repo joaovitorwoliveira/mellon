@@ -1,5 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 
+import { Button, Field, FormError } from '@/common/components/ui';
+
 import type { Credentials } from '../types/auth.types';
 
 type AuthFormProps = {
@@ -46,57 +48,27 @@ export function AuthForm({
             type="email"
             value={email}
             autoComplete="email"
-            onChange={setEmail}
+            onChange={(e) => setEmail(e.target.value)}
+            className="mb-3 bg-bg-elevated"
           />
           <Field
             label="Password"
             type="password"
             value={password}
             autoComplete="current-password"
-            onChange={setPassword}
+            onChange={(e) => setPassword(e.target.value)}
+            className="bg-bg-elevated"
           />
 
-          {errorMessage ? (
-            <p className="mt-3 text-[12px] text-rose-400" role="alert">
-              {errorMessage}
-            </p>
-          ) : null}
+          {errorMessage ? <FormError className="mt-3">{errorMessage}</FormError> : null}
 
-          <button
-            type="submit"
-            disabled={pending}
-            className="mt-4 flex h-9 w-full items-center justify-center rounded-[8px] border-none bg-accent font-medium text-accent-fg transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-          >
+          <Button type="submit" disabled={pending} className="mt-4 w-full">
             {pending ? 'Please wait…' : submitLabel}
-          </button>
+          </Button>
         </form>
 
         <p className="mt-4 text-center text-text-muted">{footer}</p>
       </div>
     </div>
-  );
-}
-
-type FieldProps = {
-  label: string;
-  type: string;
-  value: string;
-  autoComplete: string;
-  onChange: (value: string) => void;
-};
-
-function Field({ label, type, value, autoComplete, onChange }: FieldProps) {
-  return (
-    <label className="mb-3 block">
-      <span className="mb-1.5 block text-[12px] text-text-secondary">{label}</span>
-      <input
-        type={type}
-        value={value}
-        autoComplete={autoComplete}
-        required
-        onChange={(e) => onChange(e.target.value)}
-        className="h-9 w-full rounded-[8px] border border-border-default bg-bg-elevated px-3 text-text-primary outline-none transition-colors focus:border-accent-border"
-      />
-    </label>
   );
 }
