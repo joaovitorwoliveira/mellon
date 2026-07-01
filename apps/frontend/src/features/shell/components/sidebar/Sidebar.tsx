@@ -11,6 +11,7 @@ import { NotificationsPanel } from '@/features/workspaces/components/Notificatio
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 import { useOverlays } from '@/features/shell/store/overlays.store';
+import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
 import { FileTree } from '@/features/explorer/components/FileTree';
 import { BellIcon, MoonIcon, SearchIcon, SettingsIcon, SunIcon } from '@/common/components/icons';
 import { Tooltip } from '@/common/components/ui/Tooltip';
@@ -102,7 +103,7 @@ function SearchBox() {
 function SidebarFooter() {
   const theme = useAppPrefs((s) => s.theme);
   const toggleTheme = useAppPrefs((s) => s.toggleTheme);
-  const openSettings = useOverlays((s) => s.openSettings);
+  const openSettings = useSettingsNavigation().openSettings;
   const user = useAuth((s) => s.user);
   const [bellOpen, setBellOpen] = useState(false);
   const { data: myInvitations } = useMyInvitations();
@@ -148,7 +149,7 @@ function SidebarFooter() {
         )}
       </div>
       <IconButton
-        onClick={openSettings}
+        onClick={() => openSettings()}
         className="h-[28px] w-[28px]"
         aria-label="Settings"
         tooltip={`Settings (${mod},)`}

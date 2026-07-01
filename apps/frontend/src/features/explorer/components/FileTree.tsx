@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 
 import { FILE_NAME_HINT, fileNameStemEnd, isAllowedFileName } from '@mellon/shared';
 
@@ -15,6 +16,7 @@ import type { DragSource } from '../utils/tree-move';
 import { canDrop, resolveDropParent } from '../utils/tree-move';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { useOverlays } from '@/features/shell/store/overlays.store';
+import { isSettingsPath } from '@/common/utils/settings-path';
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import { QueryError } from '@/common/components/ui/QueryState';
 import { TreeSkeleton } from '@/common/components/ui/Skeleton';
@@ -224,8 +226,9 @@ export function FileTree() {
   const currentUserId = useAuth((s) => s.user?.id);
   const expanded = useNavigation((s) => s.expanded);
   const selected = useNavigation((s) => s.selected);
+  const location = useLocation();
   const paletteOpen = useOverlays((s) => s.paletteOpen);
-  const settingsOpen = useOverlays((s) => s.settingsOpen);
+  const settingsOpen = isSettingsPath(location.pathname);
   const toggleExpanded = useNavigation((s) => s.toggleExpanded);
   const select = useNavigation((s) => s.select);
   const pendingRename = useNavigation((s) => s.pendingRename);

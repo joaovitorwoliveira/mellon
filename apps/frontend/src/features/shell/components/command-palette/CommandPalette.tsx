@@ -4,6 +4,7 @@ import { allFiles } from '@/features/explorer/utils/tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 import { useOverlays } from '@/features/shell/store/overlays.store';
+import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
 import type { FileKind, NodeKind } from '@/features/explorer/types/tree.types';
 import { useCreateTreeNode, useTree } from '@/features/explorer/hooks/use-tree';
 import { PlusIcon, SearchIcon, SettingsIcon, SunIcon } from '@/common/components/icons';
@@ -33,7 +34,7 @@ export function CommandPalette() {
   const close = useOverlays((s) => s.closePalette);
   const select = useNavigation((s) => s.select);
   const createTreeNode = useCreateTreeNode();
-  const openSettings = useOverlays((s) => s.openSettings);
+  const { openSettings } = useSettingsNavigation();
   const toggleTheme = useAppPrefs((s) => s.toggleTheme);
 
   const create: PaletteItem[] = (

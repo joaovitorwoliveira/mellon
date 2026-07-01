@@ -49,6 +49,24 @@ the template — add a folder when its first file exists.
 Vertical slices (e.g. `editors/text/`, `editors/markdown/`) own their own
 `components/`, `hooks/`, and `utils/` when the code is specific to that slice.
 
+## Routing
+
+Routes are declared in `app/App.tsx`. Auth gates wrap protected segments;
+`WorkspaceGate` resolves the active workspace before rendering the shell.
+
+| Path | Screen |
+| ---- | ------ |
+| `/login`, `/register` | Auth (public-only when signed out) |
+| `/workspace` | Workspace home — tree + editors |
+| `/workspace/settings/:section` | Settings (account, appearance, keyboard, …) |
+
+Settings is **URL-driven**, not Zustand overlay state: the active section
+comes from the path (`common/utils/settings-path.ts`); navigation helpers live
+in `shell/hooks/use-settings-navigation.ts`. The command palette remains a
+transient overlay in `overlays.store`. Bare `/workspace/settings` redirects to
+`/workspace/settings/account`; unknown subpaths under `/workspace/*` fall back
+to `/workspace`.
+
 ## Responsibilities per layer
 
 ### Feature entry (`<Name>.tsx`)
@@ -112,8 +130,10 @@ export function useFolders() {
 
 ### Store (`store/`)
 
-- Zustand, for **client/UI state only** — selection, expanded nodes, open
-  overlays, editor prefs. Server data lives in the Query cache, not the store.
+- Zustand, for **client/UI state only** — selection, expanded nodes, transient
+  overlays (e.g. command palette), editor prefs. Settings open/section state
+  lives in the URL, not the store. Server data lives in the Query cache, not
+  the store.
 - `persist` only the slice worth surviving a reload (prefs, navigation), never
   server data or transient overlays (`mellon-prefs`, `mellon-navigation` stores).
 

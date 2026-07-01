@@ -46,4 +46,5 @@ export const about = {
   version: 'v0.1.0 · June 2026',
   description:
     'A quiet personal workspace for developers. Organize knowledge in folders, iterate on text, markdown, and a visual canvas — calm, focused, out of your way.',
+  authorLinkedInUrl: 'https://www.linkedin.com/in/joaovitorwoliveira/',
 };

@@ -139,3 +139,10 @@ apps/frontend/src/
 Feature and layer responsibilities: see
 [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md). Build order:
 see [roadmap.md](roadmap.md).
+
+### SPA routes
+
+Public: `/login`, `/register`. Authenticated users render `AppShell` at
+`/workspace` (tree + editors) or `/workspace/settings/:section` (fullscreen
+settings). Path helpers live in `common/utils/settings-path.ts`; the router
+catch-all under `/workspace/*` rejects unknown subpaths.

@@ -1,11 +1,12 @@
 # Mellon — Agent Guide
 
-Mellon is a personal knowledge workspace: a single user organizes their own
-files in an infinitely nestable folder tree. File types are `.md` (markdown),
-`.txt` (plain text), and `canvas` (visual board). Files live inside a
-**workspace** (the tenant that owns the tree); a workspace can have members and
-pending invitations, so the model is multi-tenant even though the product is
-used solo.
+Mellon is a knowledge workspace where teams organize files in an infinitely
+nestable folder tree. File types are `.md` (markdown), `.txt` (plain text),
+and `canvas` (visual board). Files live inside a **workspace** (the tenant
+that owns the tree); a workspace has members and pending invitations, and
+members collaborate in real time — file mutations and presence broadcast live
+over WebSocket (`RealtimeModule`), with optimistic locking and conflict
+resolution on concurrent edits.
 
 ## Stack
 

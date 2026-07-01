@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Navigate, useLocation } from 'react-router-dom';
 
 import { queryClient } from '@/common/api/query-client';
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
@@ -23,8 +24,13 @@ import {
   MIN_EDITOR_SIZE,
   useAppPrefs,
 } from '@/features/prefs/store/app-prefs.store';
-import type { AccentKey, Theme } from '@/features/prefs/types/app-prefs.types';
-import { useOverlays } from '@/features/shell/store/overlays.store';
+import type { AccentKey, SettingsSection, Theme } from '@/features/prefs/types/app-prefs.types';
+import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
+import {
+  isBareSettingsPath,
+  settingsPath,
+  settingsSectionFromPath,
+} from '@/common/utils/settings-path';
 import { MembersSection } from '@/features/workspaces/components/MembersSection';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
@@ -497,15 +503,21 @@ function AboutSection() {
       <div className="max-w-[380px] text-[13.5px] leading-relaxed text-text-secondary">
         {about.description}
       </div>
+      <a
+        href={about.authorLinkedInUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="mt-4 text-[12px] text-text-muted hover:text-text-secondary"
+      >
+        Made by João Vitor Oliveira
+      </a>
     </div>
   );
 }
 
 export function Settings() {
-  const open = useOverlays((s) => s.settingsOpen);
-  const section = useOverlays((s) => s.settingsSection);
-  const setSection = useOverlays((s) => s.setSettingsSection);
-  const close = useOverlays((s) => s.closeSettings);
+  const location = useLocation();
+  const { closeSettings, setSection } = useSettingsNavigation();
   const activeWorkspace = useActiveWorkspace((s) => s.activeWorkspace);
   const logout = useLogout();
   const [logoutOpen, setLogoutOpen] = useState(false);
@@ -517,13 +529,19 @@ export function Settings() {
     { key: 'roadmap' as const, label: 'Roadmap' },
   ];
 
+  const rawSection = settingsSectionFromPath(location.pathname);
+  const validKeys = nav.map((item) => item.key);
+  const section: SettingsSection =
+    rawSection && validKeys.includes(rawSection) ? rawSection : 'account';
+  const shouldRedirect = rawSection !== section || isBareSettingsPath(location.pathname);
+
   const sectionIndex = nav.findIndex((item) => item.key === section);
   const activeIndex = sectionIndex >= 0 ? sectionIndex : 0;
 
   useEffect(() => {
-    if (!open) return;
+    if (shouldRedirect) return;
     navButtonRefs.current[activeIndex]?.focus();
-  }, [open]);
+  }, [activeIndex, shouldRedirect]);
 
   const focusNavItem = (index: number) => {
     const item = nav[index];
@@ -553,7 +571,9 @@ export function Settings() {
     if (next !== activeIndex) focusNavItem(next);
   };
 
-  if (!open) return null;
+  if (shouldRedirect) {
+    return <Navigate to={settingsPath(section)} replace />;
+  }
 
   return (
     <>
@@ -561,7 +581,7 @@ export function Settings() {
         <div className="grid h-[52px] flex-none grid-cols-[1fr_auto_1fr] items-center border-b border-border-subtle px-5">
           <button
             type="button"
-            onClick={close}
+            onClick={closeSettings}
             className="flex cursor-pointer items-center gap-1.5 justify-self-start rounded-[7px] border-none bg-transparent py-1 pl-0 pr-2 text-[13px] font-medium text-text-secondary transition-colors hover:text-text-primary"
           >
             <ChevronLeftIcon size={16} />
@@ -571,7 +591,7 @@ export function Settings() {
           <Tooltip label="Close">
             <button
               type="button"
-              onClick={close}
+              onClick={closeSettings}
               aria-label="Close"
               className="flex h-[30px] cursor-pointer items-center gap-[7px] justify-self-end rounded-[7px] border-none bg-transparent py-0 pl-2 pr-[10px] text-[12px] text-text-muted transition-colors hover:bg-bg-elevated"
             >
@@ -641,7 +661,7 @@ export function Settings() {
           onCancel={() => setLogoutOpen(false)}
           onConfirm={() => {
             setLogoutOpen(false);
-            close();
+            closeSettings();
             logout();
           }}
         />

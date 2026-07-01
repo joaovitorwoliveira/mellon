@@ -24,7 +24,7 @@ function App() {
             </Route>
             <Route element={<ProtectedRoute />}>
               <Route element={<WorkspaceGate />}>
-                <Route path="/workspace" element={<AppShell />} />
+                <Route path="/workspace/*" element={<AppShell />} />
               </Route>
             </Route>
             <Route path="*" element={<Navigate to="/workspace" replace />} />
