@@ -197,7 +197,7 @@ export function useUpdateFileContent() {
     onSuccess: (file) => {
       qc.setQueryData<FileWithContentDto>(
         fileQueryKey(activeWorkspaceId, file.id),
-        (prev) => (prev ? { ...prev, updatedAt: file.updatedAt } : file),
+        (prev) => (prev ? { ...prev, updatedAt: file.updatedAt, content: file.content } : file),
       );
     },
   });
