@@ -7,19 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 16 — Import & export (spike) `[ ]` not started
-
-- Spike drag-and-drop import: drop `.txt` / `.md` from the desktop onto the tree
-  (or editor) → create the file in the workspace with correct type and content,
-  open in the right editor.
-- Spike export path: download workspace files in a sensible format (single file,
-  folder zip, etc.).
-- **Canvas:** decide explicitly — likely out of scope for desktop drop (Excalidraw
-  JSON is not a normal file extension); document alternatives if ever supported.
-- _Exit:_ written proposal for import/export UX, API needs, and canvas boundaries;
-  enough clarity to implement or defer.
-- Check some lib to implement flowchartview on .md preview
-
 ## Slice 17 — TanStack hotkeys & router `[ ]` not started
 
 - Spike **TanStack Hotkeys** (`@tanstack/react-hotkeys`) for keyboard shortcuts —
@@ -98,3 +85,5 @@ features) for the patterns all slices follow.
       Live co-editing deferred.
 - [x] **Slice 15 — Frontend design system:** token-based primitives extracted and
       documented (`DESIGN.md`), with an admin-only live catalog in Settings.
+- [x] **Slice 16 — Import & export:** tree DnD import (md/txt/excalidraw, OS folders);
+      single-file + folder ZIP export, Chromium drag-out, Mermaid preview.

@@ -6,6 +6,7 @@ import { IconButton, MenuItem, Tooltip } from '@/common/components/ui';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
 import { useClickOutside } from '@/common/hooks/use-click-outside';
+import { useExportFile } from '@/features/explorer/hooks/use-export';
 import { useDeleteNode } from '@/features/explorer/hooks/use-tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import type { FileNode } from '@/features/explorer/types/tree.types';
@@ -19,6 +20,7 @@ export function EditorFileMenu({ file }: EditorFileMenuProps) {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const deleteNode = useDeleteNode();
+  const exportFile = useExportFile();
   const select = useNavigation((s) => s.select);
   const setPendingRename = useNavigation((s) => s.setPendingRename);
 
@@ -57,6 +59,14 @@ export function EditorFileMenu({ file }: EditorFileMenuProps) {
         {open && (
           <div className="absolute right-0 top-[calc(100%+4px)] z-50 min-w-[148px] overflow-hidden rounded-[9px] border border-border-default bg-bg-overlay py-1 shadow-[var(--shadow-md)]">
             <MenuItem onClick={rename}>Rename</MenuItem>
+            <MenuItem
+              onClick={() => {
+                setOpen(false);
+                void exportFile(file.id, file.name, file.type);
+              }}
+            >
+              Download
+            </MenuItem>
             <MenuItem
               variant="danger"
               onClick={() => {

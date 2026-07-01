@@ -1,15 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'react-router-dom';
+import type { FileWithContentDto } from '@mellon/shared';
 
 import { FILE_NAME_HINT, fileNameStemEnd, isAllowedFileName } from '@mellon/shared';
 
 import {
+  fileQueryKey,
   useCreateTreeNode,
   useDeleteNode,
   useMoveNode,
   useRenameNode,
   useTree,
 } from '@/features/explorer/hooks/use-tree';
+import { useImportFiles } from '@/features/explorer/hooks/use-import-files';
+import { collectImportableFilesFromDrop } from '@/features/explorer/utils/import-files';
+import { downloadUrlData } from '@/features/explorer/utils/export-files';
+import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 import type { FlatRow } from '../utils/tree';
 import { flatten } from '../utils/tree';
 import type { DragSource } from '../utils/tree-move';
@@ -25,6 +32,7 @@ import { ChevronRightIcon, FileMdIcon, FolderIcon, TrashIcon } from '@/common/co
 import { useAuth } from '@/features/auth/store/auth.store';
 import { usePresenceStore } from '@/features/realtime/store/presence.store';
 import { FileTypeIcon } from './FileTypeIcon';
+import { TreeRowMenu } from './TreeRowMenu';
 
 const INDENT_BASE = 10;
 const INDENT_STEP = 15;
@@ -50,6 +58,7 @@ type TreeRowProps = {
   onDragOver: (e: React.DragEvent) => void;
   onDragLeave: () => void;
   onDrop: (e: React.DragEvent) => void;
+  onContextMenu: (e: React.MouseEvent) => void;
   editInvalid?: boolean;
   hasViewers?: boolean;
 };
@@ -72,6 +81,7 @@ function TreeRow({
   onDragOver,
   onDragLeave,
   onDrop,
+  onContextMenu,
   editInvalid = false,
   hasViewers = false,
 }: TreeRowProps) {
@@ -110,6 +120,7 @@ function TreeRow({
       onDragOver={onDragOver}
       onDragLeave={onDragLeave}
       onDrop={onDrop}
+      onContextMenu={onContextMenu}
       onClick={onSelect}
       style={{ paddingLeft: INDENT_BASE + row.depth * INDENT_STEP }}
       className={`group relative flex h-[30px] cursor-pointer items-center gap-[6px] rounded-[6px] pr-2 ${
@@ -206,6 +217,10 @@ function TreeRow({
   );
 }
 
+function isFileDrag(e: React.DragEvent): boolean {
+  return e.dataTransfer.types.includes('Files');
+}
+
 function parseDragSource(e: React.DragEvent): DragSource | null {
   const raw = e.dataTransfer.getData(DRAG_MIME);
   if (!raw) return null;
@@ -219,6 +234,8 @@ function parseDragSource(e: React.DragEvent): DragSource | null {
 }
 
 export function FileTree() {
+  const qc = useQueryClient();
+  const { activeWorkspaceId } = useActiveWorkspace();
   const { data: tree = [], isLoading, isError, refetch } = useTree();
   const presenceByFileId = usePresenceStore((s) => s.byFileId);
   const currentUserId = useAuth((s) => s.user?.id);
@@ -235,10 +252,16 @@ export function FileTree() {
   const renameNode = useRenameNode();
   const deleteNode = useDeleteNode();
   const moveNode = useMoveNode();
+  const importFiles = useImportFiles();
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<FlatRow | null>(null);
+  const [contextMenu, setContextMenu] = useState<{
+    row: FlatRow;
+    x: number;
+    y: number;
+  } | null>(null);
   const [dragSource, setDragSource] = useState<DragSource | null>(null);
   const [dropTarget, setDropTarget] = useState<{
     rowId: string | 'root';
@@ -295,11 +318,29 @@ export function FileTree() {
     e.dataTransfer.setData(DRAG_MIME, JSON.stringify(source));
     e.dataTransfer.effectAllowed = 'move';
     setDragSource(source);
+
+    if (!row.isFolder && (row.type === 'md' || row.type === 'txt')) {
+      const cached = qc.getQueryData<FileWithContentDto>(
+        fileQueryKey(activeWorkspaceId, row.id),
+      );
+      if (cached) {
+        const url = downloadUrlData(row.name, row.type, cached.content);
+        if (url) e.dataTransfer.setData('DownloadURL', url);
+      }
+    }
   };
 
   const handleDragOverRow = (row: FlatRow) => (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
+
+    if (isFileDrag(e)) {
+      const parentId = resolveDropParent(tree, row);
+      e.dataTransfer.dropEffect = 'copy';
+      setDropTarget({ rowId: row.id, parentId, valid: true });
+      return;
+    }
+
     const source = dragSource ?? parseDragSource(e);
     if (!source) return;
     const parentId = resolveDropParent(tree, row);
@@ -310,6 +351,13 @@ export function FileTree() {
 
   const handleDragOverRoot = (e: React.DragEvent) => {
     e.preventDefault();
+
+    if (isFileDrag(e)) {
+      e.dataTransfer.dropEffect = 'copy';
+      setDropTarget({ rowId: 'root', parentId: null, valid: true });
+      return;
+    }
+
     const source = dragSource ?? parseDragSource(e);
     if (!source) return;
     const valid = canDrop(tree, source, null);
@@ -320,6 +368,14 @@ export function FileTree() {
   const handleDrop = (parentId: string | null) => async (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
+
+    if (isFileDrag(e)) {
+      clearDrag();
+      const entries = await collectImportableFilesFromDrop(e.dataTransfer);
+      await importFiles(entries, parentId);
+      return;
+    }
+
     const source = dragSource ?? parseDragSource(e);
     clearDrag();
     if (!source || !canDrop(tree, source, parentId)) return;
@@ -384,9 +440,9 @@ export function FileTree() {
     <>
       <div
         className="min-h-0 flex-1 overflow-y-auto px-2 pb-3"
-        onDragOver={dragSource ? handleDragOverRoot : undefined}
+        onDragOver={handleDragOverRoot}
         onDragLeave={() => setDropTarget(null)}
-        onDrop={dragSource ? (e) => void handleDrop(null)(e) : undefined}
+        onDrop={(e) => void handleDrop(null)(e)}
       >
         <div
           className={`flex items-center justify-between rounded-[6px] px-2 py-[6px] pl-[10px] transition-colors ${
@@ -462,6 +518,10 @@ export function FileTree() {
               onDragOver={handleDragOverRow(row)}
               onDragLeave={() => setDropTarget(null)}
               onDrop={(e) => void handleDrop(resolveDropParent(tree, row))(e)}
+              onContextMenu={(e) => {
+                e.preventDefault();
+                setContextMenu({ row, x: e.clientX, y: e.clientY });
+              }}
               hasViewers={
                 !row.isFolder &&
                 (presenceByFileId.get(row.id)?.some((v) => v.userId !== currentUserId) ??
@@ -471,6 +531,15 @@ export function FileTree() {
           );
         })}
       </div>
+
+      {contextMenu && (
+        <TreeRowMenu
+          row={contextMenu.row}
+          position={{ x: contextMenu.x, y: contextMenu.y }}
+          onClose={() => setContextMenu(null)}
+          onRename={() => startEdit(contextMenu.row)}
+        />
+      )}
 
       {deleteTarget && (
         <ConfirmDialog

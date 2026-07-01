@@ -2,6 +2,8 @@ import type { ComponentPropsWithoutRef } from 'react';
 import type { ExtraProps } from 'react-markdown';
 import ShikiHighlighter, { isInlineCode } from 'react-shiki';
 
+import { MermaidDiagram } from './MermaidDiagram';
+
 const SHIKI_THEME = {
   light: 'github-light',
   dark: 'github-dark',
@@ -21,6 +23,10 @@ export function CodeBlock({ className, children, node, ...props }: CodeBlockProp
         {children}
       </code>
     );
+  }
+
+  if (language === 'mermaid') {
+    return <MermaidDiagram code={code} />;
   }
 
   return (
