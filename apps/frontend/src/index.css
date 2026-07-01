@@ -88,7 +88,7 @@ button:focus:not(:focus-visible),
 
 .md-preview h1 {
   margin: 0 0 18px;
-  font-size: 1.724em;
+  font-size: 1.83em;
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -97,7 +97,7 @@ button:focus:not(:focus-visible),
 
 .md-preview h2 {
   margin: 34px 0 12px;
-  font-size: 1.034em;
+  font-size: 1.1em;
   font-weight: 600;
   letter-spacing: -0.01em;
   color: var(--text-primary);
@@ -108,7 +108,7 @@ button:focus:not(:focus-visible),
 .md-preview h5,
 .md-preview h6 {
   margin: 24px 0 10px;
-  font-size: 0.966em;
+  font-size: 1.03em;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -174,7 +174,7 @@ button:focus:not(:focus-visible),
 
 .md-preview code {
   font-family: var(--font-mono);
-  font-size: 0.9em;
+  font-size: 0.95em;
   padding: 0.1em 0.35em;
   border-radius: 4px;
   background: var(--bg-surface);
@@ -196,7 +196,7 @@ button:focus:not(:focus-visible),
   padding: 0;
   border: none;
   background: transparent;
-  font-size: 0.862em;
+  font-size: 0.91em;
   line-height: 1.6;
   font-family: var(--font-mono);
 }
@@ -236,7 +236,7 @@ button:focus:not(:focus-visible),
   width: 100%;
   margin: 0 0 18px;
   border-collapse: collapse;
-  font-size: 0.897em;
+  font-size: 0.95em;
 }
 
 .md-preview th,

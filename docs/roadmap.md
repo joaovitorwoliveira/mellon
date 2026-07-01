@@ -7,51 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Completed `[x]`
-
-- **Slice 0 — Foundation:** pnpm + Turborepo monorepo, NestJS/Vite/`packages/shared`
-  scaffolds, specs in `/docs`.
-- **Slice 1 — Backend data core:** Prisma schema (`User`, `Folder`, `File` +
-  `FileType`), global `PrismaModule` (pg adapter), `GET /health`.
-- **Slice 2 — Auth:** register/login (bcrypt 12), JWT strategy + guard,
-  `GET /auth/me`. Established the backend module pattern (`auth` = reference).
-- **Slice 3 — Folder API:** CRUD, move with cycle check, tree + breadcrumb
-  (recursive CTE), owner-scoped, under `/folders/*`.
-- **Slice 4 — File API:** CRUD, move, per-type content read/update, debounced
-  autosave (`PATCH /files/:id/content`), under `/files/*`.
-- **Slice 5 — Frontend shell:** routing, layout, auth screens, REST client,
-  TanStack Query, Zustand; frontend feature pattern established.
-- **Slice 6 — Workspaces & membership:** multi-tenant workspaces, `X-Workspace-Id`,
-  invites/onboarding, idempotent dev seed.
-- **Slice 7 — Tree UI:** API-backed tree; create/rename/delete; `.md`/`.txt`/
-  `.canvas` types with inline validation.
-- **Slice 8 — Text & Markdown editors:** autosave `.txt`/`.md` editors; markdown
-  source / split / preview (`react-markdown` + `remark-gfm`).
-- **Slice 9 — Canvas editor:** Excalidraw (lazy-loaded) with debounced autosave
-  (`{ elements, appState, files }`).
-- **Slice 10 — Settings & shell polish:** settings save bars, command palette
-  (⌘K), global shortcuts, canvas theme sync, `PATCH /auth/me`.
-- **Slice 11 — Frontend polish:** skeletons, query retry banners, minimal toasts,
-  save status in editors, focus traps, arrow-key tree nav, sidebar DnD, tooltips,
-  editor file menu (rename/delete).
-- **Slice 12 — Text & Markdown refinement:** markdown preview component overrides
-  (`react-markdown` + `remark-gfm`); Shiki syntax highlighting (`react-shiki`) with
-  theme sync; preview typography tied to editor font-size pref; extended `.md-preview`
-  styles (lists, task lists, tables, images, code blocks); lazy-loaded preview chunk;
-  dev seed `MoCs/moc.md` style reference.
-- **Slice 13 — Object storage:** MinIO in Docker; `StorageModule` with presigned
-  PUT/GET; avatar upload (`/auth/me/avatar/*`); canvas asset upload
-  (`/files/:id/assets/*`); orphan cleanup on save/delete; frontend hydration +
-  immediate canvas uploads.
-- **Slice 14 — Real-time collaboration:** spiked, then implemented as
-  passive sync + optimistic locking — `RealtimeModule` (socket.io gateway,
-  JWT-authenticated, workspace rooms) broadcasts file/folder mutations;
-  `.txt`/`.md`/canvas apply remote changes when the editor isn't dirty;
-  `contentVersion` + `409` conflict banner (reload or keep-mine) replace
-  silent overwrites; basic presence (who else has a file open) in the editor
-  and the tree. Live co-editing (Yjs, Excalidraw native collab) deferred —
-  not needed once overwrites and stale views were fixed.
-
 ## Slice 15 — Frontend design system & component library `[ ]` not started
 
 - **Component standardization:** replace ad-hoc UI primitives across the app with
@@ -60,11 +15,16 @@ features) for the patterns all slices follow.
   following a single design language (tokens, spacing, typography, states).
 - **Design spec:** document variants, sizes, disabled/loading/error states, and
   usage rules so new features reach for the library instead of one-off markup.
+- **Loading & skeleton audit:** audit every screen and editor (tree, settings,
+  `.txt`/`.md`/canvas, etc.) and replace stray loading text or spinners with
+  consistent skeleton placeholders — canvas currently shows a plain "loading"
+  message where a skeleton is expected.
 - **Admin-only Design System tab:** add a new section in Settings, visible only to
   admins, that renders a live visual catalog of every component and variant — a
   single place to review changes and catch regressions before they spread.
-- _Exit:_ core primitives extracted and documented; admin catalog in Settings
-  shows the full component set; remaining screens can migrate incrementally.
+- _Exit:_ core primitives extracted and documented; loading states consistent
+  app-wide; admin catalog in Settings shows the full component set; remaining
+  screens can migrate incrementally.
 
 ## Slice 16 — Import & export (spike) `[ ]` not started
 
@@ -118,3 +78,40 @@ features) for the patterns all slices follow.
   copyright notice, satisfying MIT's notice-inclusion requirement.
 - _Exit:_ app ready to publish; this slice absorbs any other pre-launch items
   as they come up.
+
+---
+
+## Completed
+
+- [x] **Slice 0 — Foundation:** pnpm + Turborepo monorepo, NestJS/Vite/`packages/shared`
+      scaffolds, specs in `/docs`.
+- [x] **Slice 1 — Backend data core:** Prisma schema (`User`, `Folder`, `File` +
+      `FileType`), global `PrismaModule` (pg adapter), `GET /health`.
+- [x] **Slice 2 — Auth:** register/login (bcrypt 12), JWT strategy + guard,
+      `GET /auth/me`. Established the backend module pattern (`auth` = reference).
+- [x] **Slice 3 — Folder API:** CRUD, move with cycle check, tree + breadcrumb
+      (recursive CTE), owner-scoped, under `/folders/*`.
+- [x] **Slice 4 — File API:** CRUD, move, per-type content read/update, debounced
+      autosave (`PATCH /files/:id/content`), under `/files/*`.
+- [x] **Slice 5 — Frontend shell:** routing, layout, auth screens, REST client,
+      TanStack Query, Zustand; frontend feature pattern established.
+- [x] **Slice 6 — Workspaces & membership:** multi-tenant workspaces, `X-Workspace-Id`,
+      invites/onboarding, idempotent dev seed.
+- [x] **Slice 7 — Tree UI:** API-backed tree; create/rename/delete; `.md`/`.txt`/
+      `.canvas` types with inline validation.
+- [x] **Slice 8 — Text & Markdown editors:** autosave `.txt`/`.md` editors; markdown
+      source / split / preview (`react-markdown` + `remark-gfm`).
+- [x] **Slice 9 — Canvas editor:** Excalidraw (lazy-loaded) with debounced autosave
+      (`{ elements, appState, files }`).
+- [x] **Slice 10 — Settings & shell polish:** settings save bars, command palette
+      (⌘K), global shortcuts, canvas theme sync, `PATCH /auth/me`.
+- [x] **Slice 11 — Frontend polish:** skeletons, query retry banners, minimal toasts,
+      save status in editors, focus traps, arrow-key tree nav, sidebar DnD, tooltips,
+      editor file menu (rename/delete).
+- [x] **Slice 12 — Text & Markdown refinement:** Shiki highlighting, preview
+      typography/styles, lazy preview chunk, dev seed style reference.
+- [x] **Slice 13 — Object storage:** MinIO + presigned PUT/GET; avatar and canvas
+      asset uploads; orphan cleanup; frontend hydration.
+- [x] **Slice 14 — Real-time collaboration:** passive sync + optimistic locking via
+      socket.io; remote apply when editor clean; `409` conflict banner; basic presence.
+      Live co-editing deferred.

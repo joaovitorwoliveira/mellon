@@ -64,19 +64,25 @@ pnpm db:seed         # run the seed script (against whichever DATABASE_URL is ac
 
 ## Run the whole stack in Docker
 
-One command to start, one to stop:
+One command to start, one to stop. This is a hot-reload dev mode — `apps/backend`,
+`apps/frontend`, and `packages/shared` are bind-mounted into their containers, so
+code edits apply instantly (Nest recompiles + restarts, Vite HMRs) with no rebuild:
 
 ```bash
 pnpm docker:dev
 ```
 
-- Frontend: http://localhost:8080
+- Frontend: http://localhost:5173
 - Backend: http://localhost:3000
 - Postgres: `localhost:5432` — user `postgres`, password `postgres`, database `mellon`
 - MinIO: `localhost:9000` (API) / `localhost:9001` (console) — user `minioadmin`
 
 The backend container runs `prisma migrate deploy` on every start, so the schema
-is always up to date. Seeding is manual — Postgres is exposed on `localhost:5432`,
+is always up to date after a container restart — a new migration doesn't need a
+rebuild, just `docker compose restart backend`. A rebuild (`pnpm docker:dev` again)
+is only needed after adding a new dependency or editing a `Dockerfile*`.
+
+Seeding is manual — Postgres is exposed on `localhost:5432`,
 so from the host (with `apps/backend/.env` pointed at it, as in `.env.example`) run:
 
 ```bash
@@ -91,6 +97,10 @@ pnpm docker:down
 ```
 
 Stops db, backend, and frontend together. Data stays in the `mellon-db-data` volume.
+
+To build and run the production images instead (nginx-served static frontend,
+compiled backend, no hot reload — useful before an actual deploy), skip the dev
+override: `docker compose --profile app up --build` / `docker compose --profile app down`.
 
 Per-app run details: [apps/backend/README.md](apps/backend/README.md),
 [apps/frontend/README.md](apps/frontend/README.md).

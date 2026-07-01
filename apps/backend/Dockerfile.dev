@@ -1,0 +1,13 @@
+# Backend dev image — hot-reload via docker-compose.dev.yml bind mounts.
+# No `nest build`: the container runs `nest start --watch` against live source.
+FROM node:22-alpine AS dev
+RUN corepack enable
+WORKDIR /repo
+
+COPY . .
+ARG DATABASE_URL=postgresql://postgres:postgres@localhost:5432/mellon?schema=public
+RUN DATABASE_URL="${DATABASE_URL}" pnpm install --frozen-lockfile \
+  && pnpm --filter @mellon/shared build \
+  && pnpm --filter backend exec prisma generate
+
+EXPOSE 3000

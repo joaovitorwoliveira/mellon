@@ -1,7 +1,9 @@
 # Mellon — local + handoff Docker setup.
 #
 #   docker compose up -d db minio        # Postgres + MinIO (used by `pnpm dev` on the host)
-#   docker compose --profile app up --build   # full app in containers (db + backend + frontend)
+#   pnpm docker:dev                       # full app in containers, hot-reload dev mode
+#                                          # (applies docker-compose.dev.yml on top of this file)
+#   docker compose --profile app up --build   # full app in containers, production build
 #
 # The `app` profile services are off by default so the fast host dev loop stays default.
 
