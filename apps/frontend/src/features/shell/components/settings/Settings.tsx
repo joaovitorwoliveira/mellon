@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 
-import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import { ChevronLeftIcon, CloseIcon } from '@/common/components/icons';
 import { Button, Kbd, NavItem, Tooltip } from '@/common/components/ui';
 import {
@@ -9,11 +8,11 @@ import {
   settingsPath,
   settingsSectionFromPath,
 } from '@/common/utils/settings-path';
-import { useLogout } from '@/features/auth/hooks/use-auth';
 import { useAuth } from '@/features/auth/store/auth.store';
 import { settingsNav } from '@/features/prefs/constants/settings';
 import type { SettingsSection } from '@/features/prefs/types/app-prefs.types';
 import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
+import { SidebarFooter } from '@/features/shell/components/sidebar/components';
 import { MembersSection } from '@/features/workspaces/components/MembersSection';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
@@ -32,8 +31,6 @@ export function Settings() {
   const { closeSettings, setSection } = useSettingsNavigation();
   const activeWorkspace = useActiveWorkspace((s) => s.activeWorkspace);
   const user = useAuth((s) => s.user);
-  const logout = useLogout();
-  const [logoutOpen, setLogoutOpen] = useState(false);
   const navButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const isAdmin = user?.role === 'ADMIN';
@@ -118,8 +115,12 @@ export function Settings() {
         </div>
 
         <div className="flex min-h-0 flex-1">
-          <div className="flex w-[212px] flex-none flex-col border-r border-border-subtle p-3 pt-[18px]">
-            <nav aria-label="Settings sections" className="min-h-0 flex-1" onKeyDown={onNavKeyDown}>
+          <div className="flex w-[264px] flex-none flex-col border-r border-border-subtle bg-bg-surface">
+            <nav
+              aria-label="Settings sections"
+              className="min-h-0 flex-1 overflow-y-auto p-3 pt-[18px]"
+              onKeyDown={onNavKeyDown}
+            >
               {nav.map((n, index) => (
                 <NavItem
                   key={n.key}
@@ -134,9 +135,7 @@ export function Settings() {
                 </NavItem>
               ))}
             </nav>
-            <NavItem onClick={() => setLogoutOpen(true)} className="mt-2">
-              Log out
-            </NavItem>
+            <SidebarFooter />
           </div>
 
           <div className="min-w-0 flex-1 overflow-y-auto">
@@ -155,22 +154,6 @@ export function Settings() {
           </div>
         </div>
       </div>
-
-      {logoutOpen && (
-        <ConfirmDialog
-          title="Log out?"
-          message="You'll need to sign in again to access your workspace."
-          confirmLabel="Log out"
-          cancelLabel="Cancel"
-          variant="default"
-          onCancel={() => setLogoutOpen(false)}
-          onConfirm={() => {
-            setLogoutOpen(false);
-            closeSettings();
-            logout();
-          }}
-        />
-      )}
     </>
   );
 }
