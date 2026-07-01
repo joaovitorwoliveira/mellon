@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 
 import { queryClient } from '@/common/api/query-client';
 import { Button, Input, Label, ReadOnlyField } from '@/common/components/ui';
+import { UserAvatar } from '@/common/components/UserAvatar';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
 import { userDisplayName } from '@/common/utils/user-display';
-import { UserAvatar } from '@/common/components/UserAvatar';
 import { uploadAvatarFile } from '@/features/auth/api/avatar.api';
 import { useUpdateProfile } from '@/features/auth/hooks/use-auth';
 import { useAuth } from '@/features/auth/store/auth.store';
@@ -176,9 +176,7 @@ export function AccountSection() {
               {user?.plan === 'PAID' ? 'Full access' : 'Basic access'}
             </div>
           </div>
-          {user?.plan === 'FREE' && (
-            <Button size="sm">Upgrade</Button>
-          )}
+          {user?.plan === 'FREE' && <Button size="sm">Upgrade</Button>}
         </div>
       </div>
       <SettingsSaveBar

@@ -24,7 +24,7 @@ export function SettingsSaveBar({
         <Button variant="secondary" size="lg" onClick={onReset} disabled={!dirty || saving}>
           Reset
         </Button>
-        <Button size="lg" onClick={onSave} disabled={!dirty || saving}>
+        <Button size="lg" variant="accent-subtle" onClick={onSave} disabled={!dirty || saving}>
           {saving ? 'Saving…' : 'Save changes'}
         </Button>
       </div>

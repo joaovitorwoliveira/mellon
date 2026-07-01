@@ -1,14 +1,48 @@
+import type { ComponentType } from 'react';
+
+import {
+  InfoIcon,
+  KeyboardIcon,
+  LayoutGridIcon,
+  RouteIcon,
+  PaletteIcon,
+  PenLineIcon,
+  UserIcon,
+  UsersIcon,
+} from '@/common/components/icons';
 import { modKeyLabel } from '@/common/utils/platform';
 
 import type { SettingsSection } from '../types/app-prefs.types';
 
-export const settingsNav: { key: SettingsSection; label: string }[] = [
-  { key: 'account', label: 'Account' },
-  { key: 'appearance', label: 'Appearance' },
-  { key: 'keyboard', label: 'Keyboard' },
-  { key: 'editor', label: 'Editor' },
-  { key: 'about', label: 'About' },
+export type SettingsNavItem = {
+  key: SettingsSection;
+  label: string;
+  icon: ComponentType<{ size?: number }>;
+};
+
+export const settingsNav: SettingsNavItem[] = [
+  { key: 'account', label: 'Account', icon: UserIcon },
+  { key: 'appearance', label: 'Appearance', icon: PaletteIcon },
+  { key: 'keyboard', label: 'Keyboard', icon: KeyboardIcon },
+  { key: 'editor', label: 'Editor', icon: PenLineIcon },
+  { key: 'about', label: 'About', icon: InfoIcon },
 ];
+
+export function getSettingsNav(options: {
+  hasWorkspace: boolean;
+  isAdmin: boolean;
+}): SettingsNavItem[] {
+  return [
+    ...settingsNav,
+    ...(options.hasWorkspace
+      ? [{ key: 'members' as const, label: 'Members', icon: UsersIcon }]
+      : []),
+    { key: 'roadmap', label: 'Roadmap', icon: RouteIcon },
+    ...(options.isAdmin
+      ? [{ key: 'design-system' as const, label: 'Design system', icon: LayoutGridIcon }]
+      : []),
+  ];
+}
 
 export type ShortcutEntry = { keys: string[]; label: string };
 

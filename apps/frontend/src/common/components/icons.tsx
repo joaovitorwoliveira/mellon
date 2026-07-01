@@ -167,3 +167,66 @@ export const EyeIcon = (p: IconProps) => (
     <circle cx="12" cy="12" r="2.5" />
   </Icon>
 );
+
+export const UserIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+    <circle cx="12" cy="7" r="4" />
+  </Icon>
+);
+
+export const PaletteIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <path d="M12 22a1 1 0 0 1 0-20 10 10 0 0 1 10 10 1 1 0 0 1-1 1h-6.8a1 1 0 0 0-.8.4l-1.9 2.533a1 1 0 0 1-.8.4H12Z" />
+    <circle cx="7" cy="7" r="1" />
+    <circle cx="12" cy="7" r="1" />
+    <circle cx="17" cy="7" r="1" />
+  </Icon>
+);
+
+export const KeyboardIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <rect x="2" y="4" width="20" height="16" rx="2" />
+    <path d="M6 8h.001M10 8h.001M14 8h.001M18 8h.001M8 12h.001M12 12h.001M16 12h.001M7.5 15h9" />
+  </Icon>
+);
+
+export const PenLineIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <path d="M12 20h9" />
+    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+  </Icon>
+);
+
+export const InfoIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <circle cx="12" cy="12" r="10" />
+    <path d="M12 16v-4M12 8h.01" />
+  </Icon>
+);
+
+export const UsersIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+    <circle cx="9" cy="7" r="4" />
+    <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+  </Icon>
+);
+
+export const RouteIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <circle cx="6" cy="19" r="3" />
+    <path d="M9 19h8.5a2.5 2.5 0 0 0 0-5h-11a2.5 2.5 0 0 1 0-5H18" />
+    <circle cx="18" cy="5" r="3" />
+  </Icon>
+);
+
+export const LayoutGridIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <rect x="3" y="3" width="7" height="7" rx="1" />
+    <rect x="14" y="3" width="7" height="7" rx="1" />
+    <rect x="14" y="14" width="7" height="7" rx="1" />
+    <rect x="3" y="14" width="7" height="7" rx="1" />
+  </Icon>
+);

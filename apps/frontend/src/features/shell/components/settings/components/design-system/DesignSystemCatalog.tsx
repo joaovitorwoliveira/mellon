@@ -137,8 +137,10 @@ export function DesignSystemCatalog() {
 
       <CatalogBlock name="NavItem" description="Settings sidebar navigation item.">
         <div className="w-[212px] rounded-[9px] border border-border-subtle bg-bg-base p-2">
-          <NavItem active>Active section</NavItem>
-          <NavItem>Inactive section</NavItem>
+          <NavItem active icon={<SettingsIcon size={15} />}>
+            Active section
+          </NavItem>
+          <NavItem icon={<SettingsIcon size={15} />}>Inactive section</NavItem>
         </div>
       </CatalogBlock>
 

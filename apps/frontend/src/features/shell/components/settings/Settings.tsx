@@ -9,7 +9,7 @@ import {
   settingsSectionFromPath,
 } from '@/common/utils/settings-path';
 import { useAuth } from '@/features/auth/store/auth.store';
-import { settingsNav } from '@/features/prefs/constants/settings';
+import { getSettingsNav } from '@/features/prefs/constants/settings';
 import type { SettingsSection } from '@/features/prefs/types/app-prefs.types';
 import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
 import { SidebarFooter } from '@/features/shell/components/sidebar/components';
@@ -35,12 +35,10 @@ export function Settings() {
 
   const isAdmin = user?.role === 'ADMIN';
 
-  const nav = [
-    ...settingsNav,
-    ...(activeWorkspace ? [{ key: 'members' as const, label: 'Members' }] : []),
-    { key: 'roadmap' as const, label: 'Roadmap' },
-    ...(isAdmin ? [{ key: 'design-system' as const, label: 'Design system' }] : []),
-  ];
+  const nav = getSettingsNav({
+    hasWorkspace: Boolean(activeWorkspace),
+    isAdmin,
+  });
 
   const rawSection = settingsSectionFromPath(location.pathname);
   const validKeys = nav.map((item) => item.key);
@@ -121,19 +119,23 @@ export function Settings() {
               className="min-h-0 flex-1 overflow-y-auto p-3 pt-[18px]"
               onKeyDown={onNavKeyDown}
             >
-              {nav.map((n, index) => (
-                <NavItem
-                  key={n.key}
-                  ref={(el) => {
-                    navButtonRefs.current[index] = el;
-                  }}
-                  active={section === n.key}
-                  onClick={() => setSection(n.key)}
-                  aria-current={section === n.key ? 'page' : undefined}
-                >
-                  {n.label}
-                </NavItem>
-              ))}
+              {nav.map((n, index) => {
+                const Icon = n.icon;
+                return (
+                  <NavItem
+                    key={n.key}
+                    ref={(el) => {
+                      navButtonRefs.current[index] = el;
+                    }}
+                    active={section === n.key}
+                    icon={<Icon size={15} />}
+                    onClick={() => setSection(n.key)}
+                    aria-current={section === n.key ? 'page' : undefined}
+                  >
+                    {n.label}
+                  </NavItem>
+                );
+              })}
             </nav>
             <SidebarFooter />
           </div>
