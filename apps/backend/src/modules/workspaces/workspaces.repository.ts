@@ -6,6 +6,7 @@ import type {
   WorkspaceRole,
 } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { applyWorkspaceStarterKit } from './core/starter-kit/apply-workspace-starter-kit';
 import type { WorkspaceRepositoryContract } from './types';
 
 type MemberWithUser = WorkspaceMember & {
@@ -32,6 +33,10 @@ export class WorkspacesRepository implements WorkspaceRepositoryContract {
           userId: input.ownerId,
           role: 'OWNER',
         },
+      });
+      await applyWorkspaceStarterKit(tx, {
+        workspaceId: workspace.id,
+        createdById: input.ownerId,
       });
       return workspace;
     });

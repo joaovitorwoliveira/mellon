@@ -116,6 +116,7 @@ export class AuthService {
         oauthSecret: this.oauthSecret,
         github: this.githubConfig,
         repository: this.repository,
+        storage: this.storage,
         signToken: this.signToken,
         logError: (message, error) =>
           this.logger.error(

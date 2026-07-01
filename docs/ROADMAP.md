@@ -7,22 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 19 — Workspace starter kit & seed `[ ]` not started
-
-- **Starter content on workspace create:** when a user creates a workspace, seed
-  a small folder tree (e.g. `My project/`) with pre-filled files — not a frontend
-  tutorial overlay, but onboarding written *inside* the docs: a `.md` intro, a
-  `.txt` quick-capture example, and a `.canvas` board showing how canvases work.
-- **Shared template module:** one source of truth for folder/file names and
-  content, reused by `create-workspace` and the dev seed so local demo data and
-  new-user workspaces stay aligned.
-- **Dev seed refresh:** rework `prisma/seed.ts` around that template — realistic
-  tree for contributors (multi-user, invites, varied file types) without
-  duplicating inline content blobs.
-- _Exit:_ new workspaces open with a non-empty tree; `pnpm db:seed` produces a
-  coherent demo workspace; starter copy is easy to tweak in one place.
-  _(Plan doc — folder naming, file copy, canvas payload — to refine before build.)_
-
 ## Slice 20 — Supabase database `[ ]` not started
 
 - Move Postgres off local Docker to Supabase; keep Prisma 7 + pg adapter — only
@@ -37,7 +21,23 @@ features) for the patterns all slices follow.
   app runs end-to-end against Supabase dev; prod branch ready for deploy.
   _(Details — pooler vs direct, seed strategy, CI — to refine in a plan doc.)_
 
-## Slice 21 — Security review + bug fixes `[ ]` not started
+## Slice 21 — Block doc editor `[ ]` not started
+
+- **New file type:** a Notion-style doc — structured blocks (headings, paragraphs,
+  to-dos, lists) edited in a single WYSIWYG surface instead of raw markdown source
+  or a separate preview pane.
+- **Keyboard-first authoring:** slash commands and shortcuts for block types
+  (H1–H3, checklist, bullet/numbered list, quote, code, etc.); content stored as
+  a typed JSON document in `File.content`, with export/import to `.md` considered
+  later.
+- **Research + spike first:** evaluate editor libs (e.g. Tiptap, BlockNote, Lexical,
+  Plate) against Mellon constraints — autosave, realtime sync, theme tokens,
+  bundle size — before locking schema and API.
+- _Exit:_ users can create, edit, and reopen block docs in the tree alongside
+  `.md`, `.txt`, and `.canvas`; autosave and workspace scoping match existing
+  file types. _(Plan doc — `FileType` name, content schema, lib choice — before build.)_
+
+## Slice 22 — Security review + bug fixes `[ ]` not started
 
 - Frontend: token/session handling during requests; nothing sensitive leaking via
   network errors, storage, or client state.
@@ -102,3 +102,5 @@ commits for detail instead of growing the summary here.
       Router not worth it for 6 routes); built an in-house `useShortcut` hook + registry.
 - [x] **Slice 18 — Auth & account:** GitHub OAuth + Brevo mail (email change, forgot/set
       password); workspace roles (`OWNER`/`MEMBER`/`GUEST`), role management, leave workspace.
+- [x] **Slice 19 — Workspace starter kit & seed:** `myprojects/` starter tree on workspace
+      create; shared template in `workspaces/core/starter-kit`; multi-user dev seed refresh.

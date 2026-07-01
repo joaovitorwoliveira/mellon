@@ -60,7 +60,12 @@ pnpm lint            # lint all packages
 pnpm db:up           # Postgres + MinIO (for host dev)
 pnpm db:down         # stop the Postgres container only
 pnpm db:seed         # run the seed script (against whichever DATABASE_URL is active)
+pnpm db:reset        # wipe DB, re-apply migrations, run seed (no prompt)
+pnpm dbcd            # alias for db:reset — fresh DB + demo data in one shot
 ```
+
+Prisma lives under `apps/backend/prisma/` — run reset/seed from the repo root
+with the `pnpm` scripts above, not bare `npx prisma …` at the monorepo root.
 
 ## Run the whole stack in Docker
 
@@ -83,14 +88,11 @@ rebuild, just `docker compose restart backend`. A rebuild (`pnpm docker:dev` aga
 is only needed after adding a new dependency or editing a `Dockerfile*`.
 
 Seeding is manual — Postgres is exposed on `localhost:5432`,
-so from the host (with `apps/backend/.env` pointed at it, as in `.env.example`) run:
+so from the host (with `apps/backend/.env` pointed at it, as in `.env.example`) run
+`pnpm db:seed` or `pnpm dbcd` for a full wipe + fresh demo data.
 
-```bash
-pnpm db:seed                                          # seed demo data
-pnpm --filter backend exec prisma migrate reset       # wipe + re-migrate + re-seed
-```
-
-Login with `admin@mellon.dev` / `admin1234` or `demo@mellon.dev` / `demo1234`.
+Login with `admin@mellon.dev` / `admin1234`, `demo@mellon.dev` / `demo1234`, or
+`alex@mellon.dev` / `alex1234`.
 
 ```bash
 pnpm docker:down

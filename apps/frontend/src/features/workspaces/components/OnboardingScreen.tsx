@@ -10,6 +10,8 @@ import {
   InvitationsSkeleton,
   SegmentedControl,
 } from '@/common/components/ui';
+import { MellonLogo } from '@/common/components/MellonLogo';
+import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 import {
   useAcceptInvitation,
@@ -21,6 +23,7 @@ import { useActiveWorkspace } from '../store/active-workspace.store';
 
 export function OnboardingScreen() {
   const setActiveWorkspace = useActiveWorkspace((s) => s.setActiveWorkspace);
+  const theme = useAppPrefs((s) => s.theme);
   const [name, setName] = useState('');
   const [tab, setTab] = useState<'create' | 'join'>('create');
 
@@ -52,15 +55,15 @@ export function OnboardingScreen() {
     <div className="flex h-screen w-full items-center justify-center bg-bg-base px-4 font-sans text-[13px] text-text-primary">
       <div className="w-full max-w-[400px]">
         <div className="mb-6 text-center">
-          <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-[12px] border border-border-default bg-bg-elevated">
-            <div className="h-4 w-4 rounded-[4px] bg-accent" />
+          <div className="mb-3 inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-[12px] border border-border-default bg-bg-elevated">
+            <MellonLogo size={40} theme={theme} />
           </div>
           <h1 className="text-[18px] font-semibold">Welcome to Mellon</h1>
           <p className="mt-1 text-text-muted">Get started by creating or joining a workspace</p>
         </div>
 
         {pendingInvites.length > 0 && (
-          <SegmentedControl
+          <SegmentedControl<'create' | 'join'>
             value={activeTab}
             onChange={setTab}
             size="md"

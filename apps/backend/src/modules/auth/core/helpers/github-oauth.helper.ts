@@ -1,3 +1,5 @@
+import { validateUpload } from '../../../../storage/core/helpers/mime-allowlist.helper';
+
 export type GitHubOAuthConfig = {
   clientId: string;
   clientSecret: string;
@@ -8,12 +10,19 @@ export type GitHubProfile = {
   providerAccountId: string;
   email: string;
   name: string | null;
+  avatarUrl: string | null;
+};
+
+export type GitHubAvatar = {
+  body: Uint8Array;
+  contentType: string;
 };
 
 type GitHubUserResponse = {
   id: number;
   login: string;
   name: string | null;
+  avatar_url: string | null;
 };
 
 type GitHubEmailResponse = {
@@ -110,5 +119,29 @@ export async function fetchGitHubProfile(
     providerAccountId: String(user.id),
     email: verifiedEmail.toLowerCase(),
     name: user.name ?? user.login,
+    avatarUrl: user.avatar_url,
   };
+}
+
+export async function downloadGitHubAvatar(
+  avatarUrl: string,
+): Promise<GitHubAvatar> {
+  const response = await fetch(avatarUrl);
+  if (!response.ok) {
+    throw new Error(`GitHub avatar fetch failed: HTTP ${response.status}`);
+  }
+
+  const contentType = response.headers
+    .get('content-type')
+    ?.split(';')[0]
+    ?.trim()
+    .toLowerCase();
+  if (!contentType) {
+    throw new Error('GitHub avatar response has no content type');
+  }
+
+  const body = new Uint8Array(await response.arrayBuffer());
+  validateUpload('AVATAR', contentType, body.byteLength);
+
+  return { body, contentType };
 }

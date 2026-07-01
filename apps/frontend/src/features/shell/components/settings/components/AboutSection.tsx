@@ -7,8 +7,8 @@ export function AboutSection() {
 
   return (
     <div className="flex flex-col items-start">
-      <div className="mb-[18px] flex h-[42px] w-[42px] items-center justify-center rounded-[11px] border border-border-default bg-bg-elevated">
-        <MellonLogo size={22} theme={theme} />
+      <div className="mb-[18px] flex h-[42px] w-[42px] items-center justify-center overflow-hidden rounded-[11px] border border-border-default bg-bg-elevated">
+        <MellonLogo size={42} theme={theme} />
       </div>
       <div className="text-[18px] font-semibold tracking-[-0.01em]">{about.name}</div>
       <div className="my-[6px] mb-[18px] font-mono text-[12px] text-text-muted">

@@ -1,6 +1,7 @@
 import type { OAuthProvider, User } from '@prisma/client';
 import type { SignToken } from '../../../types';
 import {
+  downloadGitHubAvatar,
   exchangeGitHubCode,
   fetchGitHubProfile,
   type GitHubOAuthConfig,
@@ -26,6 +27,17 @@ export type OAuthGitHubCallbackDeps = {
       email: string;
       name: string | null;
     }) => Promise<User>;
+    updateProfile: (
+      id: string,
+      data: { avatarKey?: string | null },
+    ) => Promise<User>;
+  };
+  storage: {
+    putObject: (input: {
+      key: string;
+      body: Uint8Array;
+      contentType: string;
+    }) => Promise<void>;
   };
   signToken: SignToken;
   logError: (message: string, error?: unknown) => void;
@@ -90,10 +102,45 @@ export async function oauthGitHubCallbackUseCase(
       });
     }
 
+    if (!user.avatarKey && profile.avatarUrl) {
+      await importGitHubAvatar(deps, user.id, profile.avatarUrl);
+    }
+
     const token = deps.signToken({ sub: user.id, email: user.email });
     return { ok: true, accessToken: token };
   } catch (error) {
     deps.logError('GitHub OAuth callback failed', error);
     return { ok: false };
+  }
+}
+
+const AVATAR_EXTENSION_BY_MIME: Record<string, string> = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/webp': 'webp',
+};
+
+async function importGitHubAvatar(
+  deps: OAuthGitHubCallbackDeps,
+  userId: string,
+  avatarUrl: string,
+): Promise<void> {
+  try {
+    const avatar = await downloadGitHubAvatar(avatarUrl);
+    const extension = AVATAR_EXTENSION_BY_MIME[avatar.contentType];
+    if (!extension) {
+      throw new Error(`Unexpected avatar content type: ${avatar.contentType}`);
+    }
+
+    const key = `avatars/${userId}/github-${Date.now()}.${extension}`;
+    await deps.storage.putObject({
+      key,
+      body: avatar.body,
+      contentType: avatar.contentType,
+    });
+    await deps.repository.updateProfile(userId, { avatarKey: key });
+  } catch (error) {
+    deps.logError('GitHub avatar import failed', error);
   }
 }

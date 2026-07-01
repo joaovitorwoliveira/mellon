@@ -58,6 +58,21 @@ export class StorageService {
     return { url, expiresInSeconds: PUT_EXPIRES_SECONDS };
   }
 
+  async putObject(input: {
+    key: string;
+    body: Uint8Array;
+    contentType: string;
+  }): Promise<void> {
+    await this.s3.send(
+      new PutObjectCommand({
+        Bucket: this.bucket,
+        Key: input.key,
+        Body: input.body,
+        ContentType: input.contentType,
+      }),
+    );
+  }
+
   async headObject(key: string): Promise<ObjectHead | null> {
     try {
       const result = await this.s3.send(

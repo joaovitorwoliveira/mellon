@@ -37,8 +37,8 @@ export function EmptyState() {
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center p-10 text-center">
-      <div className="mb-[22px] flex h-[56px] w-[56px] items-center justify-center rounded-[14px] border border-border-subtle bg-bg-surface">
-        <MellonLogo size={32} theme={theme} />
+      <div className="mb-[22px] flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-[14px] border border-border-subtle bg-bg-surface">
+        <MellonLogo size={56} theme={theme} />
       </div>
       <div className="mb-2 text-[19px] font-semibold tracking-[-0.02em]">
         Welcome back, {displayName}

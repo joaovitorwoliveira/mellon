@@ -37,7 +37,7 @@ export function WorkspaceSwitcher() {
           className="h-auto flex-1 justify-start gap-[10px] p-1"
         >
           <div className="flex h-[26px] w-[26px] flex-none items-center justify-center overflow-hidden rounded-[7px] border border-border-default bg-bg-elevated">
-            <MellonLogo size={18} theme={theme} />
+            <MellonLogo theme={theme} />
           </div>
           <div className="min-w-0 text-left">
             <div className="text-[13px] font-semibold leading-tight tracking-[-0.01em] text-text-primary">
@@ -66,7 +66,7 @@ export function WorkspaceSwitcher() {
               }`}
             >
               <div className="flex h-5 w-5 flex-none items-center justify-center overflow-hidden rounded-[5px] border border-border-default bg-bg-elevated">
-                <MellonLogo size={14} theme={theme} />
+                <MellonLogo size={20} theme={theme} />
               </div>
               <span className="truncate">{ws.name}</span>
               <span className="ml-auto text-[11px] text-text-muted">
