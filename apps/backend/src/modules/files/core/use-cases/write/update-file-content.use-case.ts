@@ -80,21 +80,25 @@ export async function updateFileContentUseCase(
     throw toConflict(latest ?? file);
   }
 
+  const shouldHydrate = updated.type === 'CANVAS' && deps.storage;
+  const hydratedContent = shouldHydrate
+    ? await hydrateCanvasContent(updated.content as JsonValue, (key) =>
+        deps.storage!.createPresignedGetUrl(key),
+      )
+    : (updated.content as JsonValue);
+
   deps.emitEvent?.({
     type: 'file.content.updated',
     workspaceId: input.workspaceId,
     fileId: input.id,
-    content: updated.content as JsonValue,
+    content: hydratedContent,
     updatedAt: updated.updatedAt.toISOString(),
     contentVersion: updated.contentVersion,
     actorUserId: input.actorUserId,
   });
 
-  if (updated.type === 'CANVAS' && deps.storage) {
-    const hydrated = await hydrateCanvasContent(updated.content as JsonValue, (key) =>
-      deps.storage!.createPresignedGetUrl(key),
-    );
-    return toFileWithContentDto(updated, hydrated);
+  if (shouldHydrate) {
+    return toFileWithContentDto(updated, hydratedContent);
   }
 
   return toFileWithContentDto(updated);

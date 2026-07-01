@@ -76,6 +76,14 @@ function CanvasEditorInner({
   }, [theme]);
 
   useEffect(() => {
+    const api = apiRef.current;
+    if (!api) return;
+    const files = Object.values(hydratedFiles);
+    if (files.length === 0) return;
+    api.addFiles(files);
+  }, [hydratedFiles]);
+
+  useEffect(() => {
     if (isDirty) return;
     const contentKey = JSON.stringify(content);
     if (contentKey === contentKeyRef.current) return;
@@ -87,7 +95,6 @@ function CanvasEditorInner({
     const parsed = canvasContentFromJson(content);
     api.updateScene({
       elements: parsed.elements as unknown as readonly OrderedExcalidrawElement[],
-      appState: parsed.appState as unknown as AppState,
     });
     scheduleCanvasBackground(api);
   }, [content, isDirty]);

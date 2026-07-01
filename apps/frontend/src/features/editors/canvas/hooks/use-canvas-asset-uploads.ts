@@ -36,8 +36,15 @@ export function useCanvasAssetUploads(
 
   const trackFiles = useCallback(
     (files: BinaryFiles) => {
+      const persistedRefs = seedUploadRefsFromContent(initialContentRef.current);
+
       for (const [excalidrawFileId, fileData] of Object.entries(files)) {
         if (uploadMapRef.current.has(excalidrawFileId)) continue;
+        const persisted = persistedRefs[excalidrawFileId];
+        if (persisted) {
+          uploadMapRef.current.set(excalidrawFileId, { status: 'done', ref: persisted });
+          continue;
+        }
 
         uploadMapRef.current.set(excalidrawFileId, { status: 'uploading' });
 
@@ -70,7 +77,7 @@ export function useCanvasAssetUploads(
   );
 
   const getResolvedFileRefs = useCallback((): Record<string, CanvasFileRef> => {
-    const result: Record<string, CanvasFileRef> = {};
+    const result = seedUploadRefsFromContent(initialContentRef.current);
     for (const [id, entry] of uploadMapRef.current) {
       if (entry.status === 'done' && entry.ref) {
         result[id] = entry.ref;

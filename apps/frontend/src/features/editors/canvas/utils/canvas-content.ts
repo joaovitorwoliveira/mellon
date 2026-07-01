@@ -124,6 +124,12 @@ export function cleanAppState(appState: AppState): JsonValue {
     viewBackgroundColor: _viewBackgroundColor,
     theme: _theme,
     croppingElementId: _croppingElementId,
+    scrollX: _scrollX,
+    scrollY: _scrollY,
+    zoom: _zoom,
+    selectedElementIds: _selectedElementIds,
+    selectedGroupIds: _selectedGroupIds,
+    editingGroupId: _editingGroupId,
     ...rest
   } = appState;
   return JSON.parse(JSON.stringify(rest)) as JsonValue;
