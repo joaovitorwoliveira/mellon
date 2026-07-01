@@ -1,9 +1,10 @@
-import type { Id, InvitationStatus } from '../common/types.js';
+import type { Id, InvitationStatus, WorkspaceRole } from '../common/types.js';
 
 export type WorkspaceDto = {
   id: Id;
   name: string;
   ownerId: Id;
+  role: WorkspaceRole;
   isOwner: boolean;
   createdAt: string;
   updatedAt: string;
@@ -13,6 +14,7 @@ export type WorkspaceMemberDto = {
   id: Id;
   userId: Id;
   email: string;
+  role: WorkspaceRole;
   isOwner: boolean;
   joinedAt: string;
 };
@@ -23,6 +25,7 @@ export type InvitationDto = {
   workspaceName: string;
   email: string;
   status: InvitationStatus;
+  role: WorkspaceRole;
   invitedById: Id;
   respondedAt: string | null;
   createdAt: string;
@@ -30,4 +33,5 @@ export type InvitationDto = {
 
 export type CreateWorkspaceRequest = { name: string };
 export type UpdateWorkspaceRequest = { name: string };
-export type InviteMemberRequest = { email: string };
+export type InviteMemberRequest = { email: string; role?: WorkspaceRole };
+export type UpdateMemberRoleRequest = { role: WorkspaceRole };

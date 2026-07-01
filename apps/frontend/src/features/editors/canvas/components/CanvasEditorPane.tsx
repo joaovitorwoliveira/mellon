@@ -13,6 +13,8 @@ import {
   useFilePresenceEmitter,
 } from '@/features/realtime/hooks/use-file-presence';
 
+import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
+
 import { EditorHeader } from '../../shared/components/EditorHeader';
 import { useAutosaveCanvas } from '../hooks/use-autosave-canvas';
 import { useCanvasAssetUploads } from '../hooks/use-canvas-asset-uploads';
@@ -44,6 +46,7 @@ export function CanvasEditorPane({
   const initialContentRef = useRef(content);
   initialContentRef.current = content;
   const viewers = useFilePresence(fileId);
+  const canEdit = useWorkspaceCanEdit();
 
   useFilePresenceEmitter(fileId);
 
@@ -54,6 +57,7 @@ export function CanvasEditorPane({
     content: remoteContent,
     contentVersion,
     getResolvedFileRefs: () => getResolvedFileRefsRef.current(),
+    enabled: canEdit,
   });
 
   const uploads = useCanvasAssetUploads(fileId, remoteContent, autosave.queueSave);
@@ -172,6 +176,7 @@ export function CanvasEditorPane({
             hydratedFiles={hydratedFiles}
             isDirty={autosave.isDirty}
             onChange={handleChange}
+            viewModeEnabled={!canEdit}
           />
         </Suspense>
       )}

@@ -1,11 +1,18 @@
 import { Injectable } from '@nestjs/common';
-import type { Invitation, Workspace, WorkspaceMember } from '@prisma/client';
+import type {
+  Invitation,
+  Workspace,
+  WorkspaceMember,
+  WorkspaceRole,
+} from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import type { WorkspaceRepositoryContract } from './types';
 
 type MemberWithUser = WorkspaceMember & {
   user: { id: string; email: string };
 };
+
+type WorkspaceWithMemberRole = Workspace & { memberRole: WorkspaceRole };
 
 @Injectable()
 export class WorkspacesRepository implements WorkspaceRepositoryContract {
@@ -20,7 +27,11 @@ export class WorkspacesRepository implements WorkspaceRepositoryContract {
         data: { name: input.name, ownerId: input.ownerId },
       });
       await tx.workspaceMember.create({
-        data: { workspaceId: workspace.id, userId: input.ownerId },
+        data: {
+          workspaceId: workspace.id,
+          userId: input.ownerId,
+          role: 'OWNER',
+        },
       });
       return workspace;
     });
@@ -30,10 +41,27 @@ export class WorkspacesRepository implements WorkspaceRepositoryContract {
     return this.prisma.workspace.findUnique({ where: { id } });
   }
 
-  findAllByUserId(userId: string): Promise<Workspace[]> {
-    return this.prisma.workspace.findMany({
+  async findAllByUserId(userId: string): Promise<WorkspaceWithMemberRole[]> {
+    const rows = await this.prisma.workspace.findMany({
       where: { members: { some: { userId } } },
+      include: {
+        members: {
+          where: { userId },
+          select: { role: true },
+          take: 1,
+        },
+      },
       orderBy: { createdAt: 'asc' },
+    });
+
+    return rows.map(({ members, ...workspace }) => {
+      const membership = members[0];
+      if (!membership) {
+        throw new Error(
+          `Workspace ${workspace.id} matched membership filter for user ${userId} but returned no membership row`,
+        );
+      }
+      return { ...workspace, memberRole: membership.role };
     });
   }
 
@@ -56,22 +84,37 @@ export class WorkspacesRepository implements WorkspaceRepositoryContract {
   findMembership(
     workspaceId: string,
     userId: string,
-  ): Promise<{ id: string } | null> {
+  ): Promise<{ id: string; role: WorkspaceRole } | null> {
     return this.prisma.workspaceMember.findUnique({
       where: { workspaceId_userId: { workspaceId, userId } },
-      select: { id: true },
+      select: { id: true, role: true },
     });
   }
 
-  async addMember(workspaceId: string, userId: string): Promise<void> {
+  async addMember(
+    workspaceId: string,
+    userId: string,
+    role: WorkspaceRole = 'MEMBER',
+  ): Promise<void> {
     await this.prisma.workspaceMember.create({
-      data: { workspaceId, userId },
+      data: { workspaceId, userId, role },
     });
   }
 
   async removeMember(workspaceId: string, userId: string): Promise<void> {
     await this.prisma.workspaceMember.delete({
       where: { workspaceId_userId: { workspaceId, userId } },
+    });
+  }
+
+  async updateMemberRole(
+    workspaceId: string,
+    userId: string,
+    role: WorkspaceRole,
+  ): Promise<void> {
+    await this.prisma.workspaceMember.update({
+      where: { workspaceId_userId: { workspaceId, userId } },
+      data: { role },
     });
   }
 

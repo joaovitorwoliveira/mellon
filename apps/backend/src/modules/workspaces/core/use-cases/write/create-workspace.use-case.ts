@@ -16,5 +16,5 @@ export async function createWorkspaceUseCase(
     name: input.name,
     ownerId: input.ownerId,
   });
-  return toWorkspaceDto(workspace, input.ownerId);
+  return toWorkspaceDto(workspace, 'OWNER');
 }

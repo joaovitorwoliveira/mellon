@@ -7,6 +7,7 @@ describe('toAuthUser', () => {
       id: 'user-1',
       email: 'a@b.com',
       passwordHash: 'secret',
+      emailVerifiedAt: null,
       name: null,
       avatarKey: 'avatars/user-1/photo.png',
       role: 'USER',
@@ -22,6 +23,8 @@ describe('toAuthUser', () => {
       avatarUrl: 'https://storage.example/photo.png',
       role: 'USER',
       plan: 'FREE',
+      hasPassword: true,
+      oauthProviders: [],
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-02T00:00:00.000Z',
     });

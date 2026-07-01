@@ -16,6 +16,7 @@ type UseAutosaveContentOptions = {
   contentVersion: number;
   read: (content: JsonValue) => string;
   build: (value: string) => JsonValue;
+  enabled?: boolean;
 };
 
 export function useAutosaveContent({
@@ -24,6 +25,7 @@ export function useAutosaveContent({
   contentVersion,
   read,
   build,
+  enabled = true,
 }: UseAutosaveContentOptions) {
   const updateContent = useUpdateFileContent();
   const contentKey = JSON.stringify(content);
@@ -40,8 +42,8 @@ export function useAutosaveContent({
   dirtyRef.current = dirty;
 
   useEffect(
-    () => dirtyRegistry.register(fileId, () => dirtyRef.current),
-    [fileId],
+    () => (enabled ? dirtyRegistry.register(fileId, () => dirtyRef.current) : undefined),
+    [enabled, fileId],
   );
 
   useEffect(() => {
@@ -55,6 +57,7 @@ export function useAutosaveContent({
 
   const persist = useCallback(
     (next: string, expectedContentVersion: number) => {
+      if (!enabled) return;
       if (next === lastSavedRef.current) {
         setDirty(false);
         return;
@@ -76,7 +79,7 @@ export function useAutosaveContent({
         },
       );
     },
-    [build, fileId, updateContent],
+    [build, enabled, fileId, updateContent],
   );
 
   const flushSave = useDebouncedCallback((next: string) => {
@@ -91,9 +94,10 @@ export function useAutosaveContent({
     persist(next, contentVersionRef.current);
   }, [flushSave, persist]);
 
-  useEffect(() => forceSaveRegistry.register(saveNow), [saveNow]);
+  useEffect(() => (enabled ? forceSaveRegistry.register(saveNow) : undefined), [enabled, saveNow]);
 
   const onChange = (next: string) => {
+    if (!enabled) return;
     setValue(next);
     setDirty(next !== lastSavedRef.current);
     flushSave(next);

@@ -28,6 +28,7 @@ type CanvasEditorProps = {
     appState: AppState,
     files: BinaryFiles,
   ) => void;
+  viewModeEnabled?: boolean;
 };
 
 function applyCanvasBackground(api: ExcalidrawImperativeAPI) {
@@ -50,6 +51,7 @@ function CanvasEditorInner({
   hydratedFiles,
   isDirty,
   onChange,
+  viewModeEnabled,
 }: CanvasEditorProps) {
   const theme = useAppPrefs((s) => s.theme);
   const initialDataRef = useRef(canvasInitialData(content, theme, hydratedFiles));
@@ -109,6 +111,7 @@ function CanvasEditorInner({
         theme={theme}
         UIOptions={MELLON_EXCALIDRAW_UI_OPTIONS}
         aiEnabled={false}
+        viewModeEnabled={viewModeEnabled}
       />
     </div>
   );

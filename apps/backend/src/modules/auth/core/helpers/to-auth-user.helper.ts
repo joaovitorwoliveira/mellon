@@ -1,7 +1,11 @@
-import type { AuthUser } from '@mellon/shared';
+import type { AuthUser, OAuthProvider } from '@mellon/shared';
 import type { User } from '@prisma/client';
 
-export function toAuthUser(user: User, avatarUrl: string | null): AuthUser {
+export function toAuthUser(
+  user: User,
+  avatarUrl: string | null,
+  oauthProviders: OAuthProvider[] = [],
+): AuthUser {
   return {
     id: user.id,
     email: user.email,
@@ -9,6 +13,8 @@ export function toAuthUser(user: User, avatarUrl: string | null): AuthUser {
     avatarUrl,
     role: user.role,
     plan: user.plan,
+    hasPassword: user.passwordHash !== null,
+    oauthProviders,
     createdAt: user.createdAt.toISOString(),
     updatedAt: user.updatedAt.toISOString(),
   };

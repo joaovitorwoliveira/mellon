@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   CreateWorkspaceRequest,
   InviteMemberRequest,
+  WorkspaceRole,
 } from '@mellon/shared';
 import { invitationsApi, workspacesApi } from '../api/workspaces.api';
 
@@ -66,6 +67,28 @@ export function useRemoveMember(workspaceId: string) {
   return useMutation({
     mutationFn: (userId: string) =>
       workspacesApi.removeMember(workspaceId, userId),
+    onSuccess: () =>
+      qc.invalidateQueries({
+        queryKey: ['workspaces', workspaceId, 'members'],
+      }),
+  });
+}
+
+export function useLeaveWorkspace() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (workspaceId: string) => workspacesApi.leave(workspaceId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: WORKSPACES_KEY }),
+  });
+}
+
+export function useUpdateMemberRole(workspaceId: string) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { userId: string; role: WorkspaceRole }) =>
+      workspacesApi.updateMemberRole(workspaceId, input.userId, {
+        role: input.role,
+      }),
     onSuccess: () =>
       qc.invalidateQueries({
         queryKey: ['workspaces', workspaceId, 'members'],

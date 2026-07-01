@@ -24,6 +24,7 @@ type UseAutosaveCanvasOptions = {
   contentVersion: number;
   onSaved?: () => void;
   getResolvedFileRefs: () => Record<string, CanvasFileRef>;
+  enabled?: boolean;
 };
 
 export function useAutosaveCanvas({
@@ -32,6 +33,7 @@ export function useAutosaveCanvas({
   contentVersion,
   onSaved,
   getResolvedFileRefs,
+  enabled = true,
 }: UseAutosaveCanvasOptions) {
   const updateContent = useUpdateFileContent();
   const persistedSnapshotKey = canvasPersistedSnapshotKey(content);
@@ -56,8 +58,8 @@ export function useAutosaveCanvas({
   dirtyRef.current = dirty;
 
   useEffect(
-    () => dirtyRegistry.register(fileId, () => dirtyRef.current),
-    [fileId],
+    () => (enabled ? dirtyRegistry.register(fileId, () => dirtyRef.current) : undefined),
+    [enabled, fileId],
   );
 
   useEffect(() => {
@@ -73,6 +75,7 @@ export function useAutosaveCanvas({
 
   const persist = useCallback(
     (payload: JsonValue, dirtyKey: string, expectedContentVersion: number) => {
+      if (!enabled) return;
       updateContent.mutate(
         { id: fileId, content: payload, expectedContentVersion },
         {
@@ -90,7 +93,7 @@ export function useAutosaveCanvas({
         },
       );
     },
-    [fileId, onSaved, updateContent],
+    [enabled, fileId, onSaved, updateContent],
   );
 
   const flushSave = useDebouncedCallback((payload: JsonValue, dirtyKey: string) => {
@@ -105,14 +108,18 @@ export function useAutosaveCanvas({
     persist(latest.payload, latest.dirtyKey, contentVersionRef.current);
   }, [flushSave, persist]);
 
-  useEffect(() => forceSaveRegistry.register(saveNow), [saveNow]);
+  useEffect(
+    () => (enabled ? forceSaveRegistry.register(saveNow) : undefined),
+    [enabled, saveNow],
+  );
 
   const queueSave = useCallback(() => {
+    if (!enabled) return;
     const latest = latestRef.current;
     if (!latest || latest.dirtyKey === lastSavedKeyRef.current) return;
     setDirty(true);
     flushSave(latest.payload, latest.dirtyKey);
-  }, [flushSave]);
+  }, [enabled, flushSave]);
 
   const onChange = useCallback(
     (
@@ -120,6 +127,7 @@ export function useAutosaveCanvas({
       appState: AppState,
       _files: BinaryFiles,
     ) => {
+      if (!enabled) return;
       const fileRefs = getResolvedFileRefsRef.current();
       const dirtyKey = canvasDirtyKey(elements, fileRefs);
       const payload = canvasContentPayload(elements, appState, fileRefs);
@@ -130,7 +138,7 @@ export function useAutosaveCanvas({
       setDirty(true);
       flushSave(payload, dirtyKey);
     },
-    [flushSave],
+    [enabled, flushSave],
   );
 
   const resolveConflict = useCallback(

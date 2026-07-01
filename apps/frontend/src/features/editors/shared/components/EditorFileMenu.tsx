@@ -10,6 +10,7 @@ import { useExportFile } from '@/features/explorer/hooks/use-export';
 import { useDeleteNode } from '@/features/explorer/hooks/use-tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import type { FileNode } from '@/features/explorer/types/tree.types';
+import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 
 type EditorFileMenuProps = {
   file: FileNode;
@@ -23,6 +24,7 @@ export function EditorFileMenu({ file }: EditorFileMenuProps) {
   const exportFile = useExportFile();
   const select = useNavigation((s) => s.select);
   const setPendingRename = useNavigation((s) => s.setPendingRename);
+  const canEdit = useWorkspaceCanEdit();
 
   useClickOutside([menuRef], () => setOpen(false), open);
 
@@ -58,7 +60,7 @@ export function EditorFileMenu({ file }: EditorFileMenuProps) {
 
         {open && (
           <div className="absolute right-0 top-[calc(100%+4px)] z-50 min-w-[148px] overflow-hidden rounded-[9px] border border-border-default bg-bg-overlay py-1 shadow-[var(--shadow-md)]">
-            <MenuItem onClick={rename}>Rename</MenuItem>
+            {canEdit && <MenuItem onClick={rename}>Rename</MenuItem>}
             <MenuItem
               onClick={() => {
                 setOpen(false);
@@ -67,15 +69,17 @@ export function EditorFileMenu({ file }: EditorFileMenuProps) {
             >
               Download
             </MenuItem>
-            <MenuItem
-              variant="danger"
-              onClick={() => {
-                setOpen(false);
-                setDeleteOpen(true);
-              }}
-            >
-              Delete
-            </MenuItem>
+            {canEdit && (
+              <MenuItem
+                variant="danger"
+                onClick={() => {
+                  setOpen(false);
+                  setDeleteOpen(true);
+                }}
+              >
+                Delete
+              </MenuItem>
+            )}
           </div>
         )}
       </div>

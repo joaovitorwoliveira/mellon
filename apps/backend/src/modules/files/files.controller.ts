@@ -18,6 +18,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { SocketId } from '../auth/socket-id.decorator';
 import type { AuthenticatedUser } from '../auth/types';
 import { CurrentWorkspace } from '../workspaces/decorators/current-workspace.decorator';
+import { RequireWorkspaceWriteGuard } from '../workspaces/guards/require-workspace-write.guard';
 import { WorkspaceMemberGuard } from '../workspaces/guards/workspace-member.guard';
 import type { WorkspaceContext } from '../workspaces/types';
 import { CreateFileDto } from './dtos/create-file.dto';
@@ -36,6 +37,7 @@ export class FilesController {
   constructor(private readonly filesService: FilesService) {}
 
   @Post()
+  @UseGuards(RequireWorkspaceWriteGuard)
   create(
     @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
@@ -68,6 +70,7 @@ export class FilesController {
   }
 
   @Patch(':id')
+  @UseGuards(RequireWorkspaceWriteGuard)
   update(
     @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
@@ -85,6 +88,7 @@ export class FilesController {
   }
 
   @Patch(':id/move')
+  @UseGuards(RequireWorkspaceWriteGuard)
   move(
     @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
@@ -102,6 +106,7 @@ export class FilesController {
   }
 
   @Patch(':id/content')
+  @UseGuards(RequireWorkspaceWriteGuard)
   updateContent(
     @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
@@ -120,6 +125,7 @@ export class FilesController {
   }
 
   @Post(':id/assets/presign')
+  @UseGuards(RequireWorkspaceWriteGuard)
   presignAssetUpload(
     @CurrentWorkspace() workspace: WorkspaceContext,
     @Param('id', ParseUUIDPipe) id: string,
@@ -129,6 +135,7 @@ export class FilesController {
   }
 
   @Post(':id/assets/confirm')
+  @UseGuards(RequireWorkspaceWriteGuard)
   confirmAssetUpload(
     @CurrentWorkspace() workspace: WorkspaceContext,
     @Param('id', ParseUUIDPipe) id: string,
@@ -139,6 +146,7 @@ export class FilesController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(RequireWorkspaceWriteGuard)
   remove(
     @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,

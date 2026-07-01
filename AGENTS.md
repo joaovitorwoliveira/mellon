@@ -3,15 +3,18 @@
 Mellon is a knowledge workspace where teams organize files in an infinitely
 nestable folder tree. File types are `.md` (markdown), `.txt` (plain text),
 and `canvas` (visual board). Files live inside a **workspace** (the tenant
-that owns the tree); a workspace has members and pending invitations, and
-members collaborate in real time — file mutations and presence broadcast live
+that owns the tree); a workspace has role-scoped members (`OWNER` / `MEMBER` /
+`GUEST` — guests are read-only) and pending invitations, and members
+collaborate in real time — file mutations and presence broadcast live
 over WebSocket (`RealtimeModule`), with optimistic locking and conflict
 resolution on concurrent edits.
 
 ## Stack
 
 - **Monorepo:** pnpm workspaces + Turborepo.
-- **Backend:** NestJS + Prisma 7 (pg adapter) + Postgres. REST API, JWT auth.
+- **Backend:** NestJS + Prisma 7 (pg adapter) + Postgres. REST API, JWT auth
+  (email/password and GitHub OAuth), Brevo transactional email for
+  verification and password flows.
   S3-compatible object storage (MinIO locally) for avatars and canvas assets.
   A `socket.io` gateway (`RealtimeModule`) broadcasts workspace mutation
   events and file presence over WebSocket, authenticated with the same JWT.

@@ -13,12 +13,14 @@ export class InvitationsRepository implements InvitationRepositoryContract {
     workspaceId: string;
     email: string;
     invitedById: string;
+    role: import('@prisma/client').WorkspaceRole;
   }): Promise<Invitation> {
     return this.prisma.invitation.create({
       data: {
         workspaceId: input.workspaceId,
         email: input.email.toLowerCase(),
         invitedById: input.invitedById,
+        role: input.role,
       },
     });
   }

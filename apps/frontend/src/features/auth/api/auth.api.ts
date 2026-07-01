@@ -1,12 +1,19 @@
 import type {
   AuthResponse,
   AuthUser,
+  ConfirmEmailChangeRequest,
+  ForgotPasswordRequest,
   LoginRequest,
   RegisterRequest,
+  RequestEmailChangeRequest,
+  ResetPasswordRequest,
+  SetPasswordRequest,
   UpdateProfileRequest,
 } from '@mellon/shared';
 
-import { apiClient } from '@/common/api/client';
+import { apiClient, API_BASE_URL } from '@/common/api/client';
+
+export { API_BASE_URL };
 
 export function login(input: LoginRequest): Promise<AuthResponse> {
   return apiClient.post<AuthResponse>('/auth/login', input);
@@ -22,4 +29,28 @@ export function getMe(): Promise<AuthUser> {
 
 export function updateProfile(input: UpdateProfileRequest): Promise<AuthUser> {
   return apiClient.patch<AuthUser>('/auth/me', input);
+}
+
+export function requestEmailChange(input: RequestEmailChangeRequest): Promise<void> {
+  return apiClient.post<void>('/auth/me/email-change', input);
+}
+
+export function confirmEmailChange(input: ConfirmEmailChangeRequest): Promise<AuthUser> {
+  return apiClient.post<AuthUser>('/auth/email-change/confirm', input);
+}
+
+export function forgotPassword(input: ForgotPasswordRequest): Promise<void> {
+  return apiClient.post<void>('/auth/forgot-password', input);
+}
+
+export function resetPassword(input: ResetPasswordRequest): Promise<void> {
+  return apiClient.post<void>('/auth/reset-password', input);
+}
+
+export function setPassword(input: SetPasswordRequest): Promise<AuthUser> {
+  return apiClient.post<AuthUser>('/auth/me/password', input);
+}
+
+export function startGitHubOAuth(): void {
+  window.location.href = `${API_BASE_URL}/auth/github`;
 }

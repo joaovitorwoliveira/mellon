@@ -7,20 +7,37 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 18 — Auth & account `[ ]` not started
+## Slice 19 — Workspace starter kit & seed `[ ]` not started
 
-- **OAuth:** sign in with Google and GitHub (alpha), alongside existing email +
-  password register/login.
-- **Account:** email change flow, display name and plan visibility in settings
-  (profile image upload shipped in Slice 13).
-- **Session UX:** clear login/register/forgot-password screens; link OAuth
-  accounts to existing users where applicable.
-- _Exit:_ users can authenticate with a provider or credentials; profile and
-  email management match what settings already promises.
-- Rethink the workspace select by the user (where the user can select the workspaces of he is part of and where he can change it)
-- Maybe add some "GUEST" role to a workspace for a user to see the files but not able to edit anything
+- **Starter content on workspace create:** when a user creates a workspace, seed
+  a small folder tree (e.g. `My project/`) with pre-filled files — not a frontend
+  tutorial overlay, but onboarding written *inside* the docs: a `.md` intro, a
+  `.txt` quick-capture example, and a `.canvas` board showing how canvases work.
+- **Shared template module:** one source of truth for folder/file names and
+  content, reused by `create-workspace` and the dev seed so local demo data and
+  new-user workspaces stay aligned.
+- **Dev seed refresh:** rework `prisma/seed.ts` around that template — realistic
+  tree for contributors (multi-user, invites, varied file types) without
+  duplicating inline content blobs.
+- _Exit:_ new workspaces open with a non-empty tree; `pnpm db:seed` produces a
+  coherent demo workspace; starter copy is easy to tweak in one place.
+  _(Plan doc — folder naming, file copy, canvas payload — to refine before build.)_
 
-## Slice 19 — Security review `[ ]` not started
+## Slice 20 — Supabase database `[ ]` not started
+
+- Move Postgres off local Docker to Supabase; keep Prisma 7 + pg adapter — only
+  the connection target and env wiring change.
+- Supabase **branching:** a **dev** branch for day-to-day work and a **prod**
+  branch for the deployed app — easier to inspect data and run migrations than
+  juggling a local container for a staging environment.
+- Document `DATABASE_URL` (and any pooler URL) per environment; update
+  `.env.example`, README, and local setup so new contributors can point at dev
+  without Docker Postgres.
+- _Exit:_ dev and prod branches provisioned, Prisma migrations applied on both,
+  app runs end-to-end against Supabase dev; prod branch ready for deploy.
+  _(Details — pooler vs direct, seed strategy, CI — to refine in a plan doc.)_
+
+## Slice 21 — Security review + bug fixes `[ ]` not started
 
 - Frontend: token/session handling during requests; nothing sensitive leaking via
   network errors, storage, or client state.
@@ -83,3 +100,5 @@ commits for detail instead of growing the summary here.
       single-file + folder ZIP export, Chromium drag-out, Mermaid preview.
 - [x] **Slice 17 — TanStack hotkeys & router:** rejected both libs (Hotkeys is alpha;
       Router not worth it for 6 routes); built an in-house `useShortcut` hook + registry.
+- [x] **Slice 18 — Auth & account:** GitHub OAuth + Brevo mail (email change, forgot/set
+      password); workspace roles (`OWNER`/`MEMBER`/`GUEST`), role management, leave workspace.

@@ -1,5 +1,5 @@
-import { ConflictException } from '@nestjs/common';
-import type { InvitationDto } from '@mellon/shared';
+import { BadRequestException, ConflictException } from '@nestjs/common';
+import type { InvitationDto, WorkspaceRole } from '@mellon/shared';
 import type { InvitationRepositoryContract } from '../../../types';
 import { toInvitationDtoPlain } from '../../helpers/to-invitation-dto.helper';
 
@@ -20,6 +20,7 @@ export type InviteMemberInput = {
   workspaceId: string;
   email: string;
   invitedById: string;
+  role?: WorkspaceRole;
 };
 
 export async function inviteMemberUseCase(
@@ -27,6 +28,11 @@ export async function inviteMemberUseCase(
   input: InviteMemberInput,
 ): Promise<InvitationDto> {
   const normalizedEmail = input.email.toLowerCase();
+  const role = input.role ?? 'MEMBER';
+
+  if (role === 'OWNER') {
+    throw new BadRequestException('Cannot invite users as workspace owner');
+  }
 
   const existing = await deps.repository.findPendingByWorkspaceAndEmail(
     input.workspaceId,
@@ -52,6 +58,7 @@ export async function inviteMemberUseCase(
     workspaceId: input.workspaceId,
     email: normalizedEmail,
     invitedById: input.invitedById,
+    role,
   });
 
   const workspaceName = await deps.getWorkspaceName(input.workspaceId);

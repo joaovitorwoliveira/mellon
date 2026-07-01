@@ -1,13 +1,17 @@
 import { useState } from 'react';
+import type { WorkspaceRole } from '@mellon/shared';
 
 import { Button, Input, MembersSkeleton } from '@/common/components/ui';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
+import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
+import { workspaceRoleLabel } from '@/features/workspaces/utils/workspace-role-label';
 
 import {
   useInviteMember,
   useRemoveMember,
   useRevokeInvitation,
+  useUpdateMemberRole,
   useWorkspaceInvitations,
   useWorkspaceMembers,
 } from '../hooks/use-workspaces';
@@ -15,22 +19,28 @@ import { useActiveWorkspace } from '../store/active-workspace.store';
 
 export function MembersSection() {
   const activeWorkspace = useActiveWorkspace((s) => s.activeWorkspace);
+  const canEdit = useWorkspaceCanEdit();
   const [inviteEmail, setInviteEmail] = useState('');
+  const [inviteRole, setInviteRole] = useState<WorkspaceRole>('MEMBER');
 
   const workspaceId = activeWorkspace?.id ?? '';
-  const isOwner = activeWorkspace?.isOwner ?? false;
+  const canManage = (activeWorkspace?.isOwner ?? false) && canEdit;
 
   const { data: members, isLoading: loadingMembers } = useWorkspaceMembers(workspaceId);
   const { data: invitations, isLoading: loadingInvitations } = useWorkspaceInvitations(workspaceId);
   const removeMutation = useRemoveMember(workspaceId);
   const inviteMutation = useInviteMember(workspaceId);
   const revokeMutation = useRevokeInvitation(workspaceId);
+  const updateRoleMutation = useUpdateMemberRole(workspaceId);
 
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!inviteEmail.trim()) return;
     try {
-      await inviteMutation.mutateAsync({ email: inviteEmail.trim() });
+      await inviteMutation.mutateAsync({
+        email: inviteEmail.trim(),
+        role: inviteRole,
+      });
       setInviteEmail('');
       toast.success('Invitation sent');
     } catch (err) {
@@ -43,6 +53,15 @@ export function MembersSection() {
       await removeMutation.mutateAsync(userId);
     } catch (err) {
       toast.error(toErrorMessage(err) ?? 'Could not remove member.');
+    }
+  };
+
+  const handleRoleChange = async (userId: string, role: WorkspaceRole) => {
+    try {
+      await updateRoleMutation.mutateAsync({ userId, role });
+      toast.success('Role updated');
+    } catch (err) {
+      toast.error(toErrorMessage(err) ?? 'Could not update role.');
     }
   };
 
@@ -63,26 +82,46 @@ export function MembersSection() {
         Manage who has access to <strong>{activeWorkspace?.name}</strong>.
       </div>
 
-      {isOwner && (
+      {canManage && (
         <div className="mb-8">
           <div className="mb-3 text-[13px] font-medium">Invite by email</div>
-          <form onSubmit={handleInvite} className="flex gap-2">
-            <Input
-              type="email"
-              value={inviteEmail}
-              onChange={(e) => setInviteEmail(e.target.value)}
-              placeholder="colleague@company.com"
-              required
-              className="flex-1"
-            />
-            <Button
-              type="submit"
-              variant="accent-subtle"
-              disabled={inviteMutation.isPending}
-              className="self-end"
-            >
-              {inviteMutation.isPending ? 'Sending…' : 'Send invite'}
-            </Button>
+          <form onSubmit={handleInvite} className="flex flex-col gap-3">
+            <div className="flex gap-2">
+              <Input
+                type="email"
+                value={inviteEmail}
+                onChange={(e) => setInviteEmail(e.target.value)}
+                placeholder="colleague@company.com"
+                required
+                className="flex-1"
+              />
+              <Button
+                type="submit"
+                variant="accent-subtle"
+                disabled={inviteMutation.isPending}
+                className="self-end"
+              >
+                {inviteMutation.isPending ? 'Sending…' : 'Send invite'}
+              </Button>
+            </div>
+            <div className="flex gap-2">
+              {(['MEMBER', 'GUEST'] as const).map((role) => (
+                <Button
+                  key={role}
+                  type="button"
+                  size="sm"
+                  variant={inviteRole === role ? 'secondary' : 'ghost'}
+                  onClick={() => setInviteRole(role)}
+                >
+                  {workspaceRoleLabel(role)}
+                </Button>
+              ))}
+            </div>
+            <p className="text-[11px] text-text-muted">
+              {inviteRole === 'GUEST'
+                ? 'Guests can view files but cannot edit the workspace.'
+                : 'Members can create and edit files in this workspace.'}
+            </p>
           </form>
         </div>
       )}
@@ -110,18 +149,39 @@ export function MembersSection() {
                   </div>
                   <div>
                     <p className="text-[13px] text-text-primary">{member.email}</p>
-                    {member.isOwner && <p className="text-[11px] text-text-muted">Owner</p>}
+                    <p className="text-[11px] text-text-muted">
+                      {workspaceRoleLabel(member.role)}
+                    </p>
                   </div>
                 </div>
-                {isOwner && !member.isOwner && (
-                  <Button
-                    variant="danger-outline"
-                    size="xs"
-                    onClick={() => void handleRemove(member.userId)}
-                    disabled={removeMutation.isPending}
-                  >
-                    Remove
-                  </Button>
+                {canManage && !member.isOwner && (
+                  <div className="flex items-center gap-2">
+                    <div className="flex overflow-hidden rounded-[7px] border border-border-default">
+                      {(['MEMBER', 'GUEST'] as const).map((role) => (
+                        <button
+                          key={role}
+                          type="button"
+                          disabled={updateRoleMutation.isPending || member.role === role}
+                          onClick={() => void handleRoleChange(member.userId, role)}
+                          className={`cursor-pointer border-none px-2.5 py-1 text-[11px] font-medium transition-colors disabled:cursor-default ${
+                            member.role === role
+                              ? 'bg-bg-elevated text-text-primary'
+                              : 'bg-transparent text-text-muted hover:text-text-secondary'
+                          }`}
+                        >
+                          {workspaceRoleLabel(role)}
+                        </button>
+                      ))}
+                    </div>
+                    <Button
+                      variant="danger-outline"
+                      size="xs"
+                      onClick={() => void handleRemove(member.userId)}
+                      disabled={removeMutation.isPending}
+                    >
+                      Remove
+                    </Button>
+                  </div>
                 )}
               </div>
             ))}
@@ -129,7 +189,7 @@ export function MembersSection() {
         )}
       </div>
 
-      {isOwner && !loadingInvitations && pendingInvitations.length > 0 && (
+      {canManage && !loadingInvitations && pendingInvitations.length > 0 && (
         <div>
           <div className="mb-3 text-[13px] font-medium">Pending invitations</div>
           <div className="overflow-hidden rounded-[10px] border border-border-subtle">
@@ -138,7 +198,10 @@ export function MembersSection() {
                 key={inv.id}
                 className="flex items-center justify-between border-b border-border-subtle bg-bg-surface px-4 py-2.5 last:border-0"
               >
-                <p className="text-[13px] text-text-secondary">{inv.email}</p>
+                <div>
+                  <p className="text-[13px] text-text-secondary">{inv.email}</p>
+                  <p className="text-[11px] text-text-muted">{workspaceRoleLabel(inv.role)}</p>
+                </div>
                 <Button
                   variant="danger-outline"
                   size="xs"

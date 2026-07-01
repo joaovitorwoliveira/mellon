@@ -11,5 +11,5 @@ export async function listWorkspacesUseCase(
   userId: string,
 ): Promise<WorkspaceDto[]> {
   const workspaces = await deps.repository.findAllByUserId(userId);
-  return workspaces.map((w) => toWorkspaceDto(w, userId));
+  return workspaces.map((w) => toWorkspaceDto(w, w.memberRole));
 }

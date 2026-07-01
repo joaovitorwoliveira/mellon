@@ -9,6 +9,8 @@ import {
   useFilePresenceEmitter,
 } from '@/features/realtime/hooks/use-file-presence';
 
+import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
+
 import { useAutosaveContent } from '../../shared/hooks/use-autosave-content';
 import { EditorHeader } from '../../shared/components/EditorHeader';
 import { countLines, countWords } from '../../shared/utils/editor-metrics';
@@ -33,12 +35,14 @@ export function MarkdownEditorPane({
   const viewers = useFilePresence(fileId);
   useFilePresenceEmitter(fileId);
 
+  const canEdit = useWorkspaceCanEdit();
   const autosave = useAutosaveContent({
     fileId,
     content,
     contentVersion,
     read: markdownFromContent,
     build: markdownContentPayload,
+    enabled: canEdit,
   });
 
   const saveStatus = autosave.conflict
@@ -68,7 +72,7 @@ export function MarkdownEditorPane({
           onKeepMine={() => autosave.resolveConflict('keepMine')}
         />
       )}
-      <MarkdownEditor value={autosave.value} onChange={autosave.onChange} />
+      <MarkdownEditor value={autosave.value} onChange={autosave.onChange} readOnly={!canEdit} />
     </>
   );
 }

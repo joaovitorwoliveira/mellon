@@ -19,7 +19,10 @@ export class CanvasAssetCleanupJob {
       repository: this.repository,
       storage: this.storage,
       logDeleteFailure: (key, error) => {
-        this.logger.warn(`Failed to delete orphaned canvas asset ${key}`, error);
+        this.logger.warn(
+          `Failed to delete orphaned canvas asset ${key}`,
+          error,
+        );
       },
     });
 

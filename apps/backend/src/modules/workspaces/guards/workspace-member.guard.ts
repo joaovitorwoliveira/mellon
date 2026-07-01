@@ -40,6 +40,7 @@ export class WorkspaceMemberGuard implements CanActivate {
     if (isSystemAdmin) {
       (req as Request & { workspace: WorkspaceContext }).workspace = {
         workspaceId,
+        role: null,
         isOwner: false,
         isSystemAdmin: true,
       };
@@ -63,7 +64,8 @@ export class WorkspaceMemberGuard implements CanActivate {
 
     (req as Request & { workspace: WorkspaceContext }).workspace = {
       workspaceId,
-      isOwner: workspace.ownerId === user.userId,
+      role: membership.role,
+      isOwner: membership.role === 'OWNER',
       isSystemAdmin: false,
     };
 

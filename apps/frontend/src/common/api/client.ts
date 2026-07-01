@@ -3,7 +3,7 @@ import { getActiveWorkspaceId } from '@/features/workspaces/utils/active-workspa
 import { getSocketId } from '@/features/realtime/api/realtime-client';
 
 const DEFAULT_API_URL = 'http://localhost:3000';
-const API_BASE_URL = import.meta.env.VITE_API_URL ?? DEFAULT_API_URL;
+export const API_BASE_URL = import.meta.env.VITE_API_URL ?? DEFAULT_API_URL;
 const NO_CONTENT = 204;
 
 export class ApiError extends Error {

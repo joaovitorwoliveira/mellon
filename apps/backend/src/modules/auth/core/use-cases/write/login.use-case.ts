@@ -13,6 +13,7 @@ export type LoginDeps = {
 };
 
 const INVALID_CREDENTIALS = 'Invalid email or password';
+const GITHUB_ONLY_LOGIN = 'This account uses GitHub sign-in';
 
 export async function loginUseCase(
   deps: LoginDeps,
@@ -21,6 +22,10 @@ export async function loginUseCase(
   const user = await deps.repository.findByEmail(input.email);
   if (!user) {
     throw new UnauthorizedException(INVALID_CREDENTIALS);
+  }
+
+  if (!user.passwordHash) {
+    throw new UnauthorizedException(GITHUB_ONLY_LOGIN);
   }
 
   const passwordMatches = await deps.verifyPassword(

@@ -7,7 +7,11 @@ import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
 import { userDisplayName } from '@/common/utils/user-display';
 import { uploadAvatarFile } from '@/features/auth/api/avatar.api';
-import { useUpdateProfile } from '@/features/auth/hooks/use-auth';
+import {
+  useRequestEmailChange,
+  useSetPassword,
+  useUpdateProfile,
+} from '@/features/auth/hooks/use-auth';
 import { useAuth } from '@/features/auth/store/auth.store';
 import { createAvatarPreviewUrl } from '@/features/auth/utils/avatar';
 
@@ -18,6 +22,8 @@ export function AccountSection() {
   const user = useAuth((s) => s.user);
   const setUser = useAuth((s) => s.setUser);
   const updateProfile = useUpdateProfile();
+  const requestEmailChange = useRequestEmailChange();
+  const setPassword = useSetPassword();
   const fileRef = useRef<HTMLInputElement>(null);
   const previewUrlRef = useRef<string | null>(null);
   const [draftName, setDraftName] = useState(user?.name ?? '');
@@ -27,6 +33,13 @@ export function AccountSection() {
   const [draftAvatarFile, setDraftAvatarFile] = useState<File | null>(null);
   const [avatarCleared, setAvatarCleared] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [emailFormOpen, setEmailFormOpen] = useState(false);
+  const [newEmail, setNewEmail] = useState('');
+  const [emailCurrentPassword, setEmailCurrentPassword] = useState('');
+  const [emailSentTo, setEmailSentTo] = useState<string | null>(null);
+  const [passwordCurrent, setPasswordCurrent] = useState('');
+  const [passwordNew, setPasswordNew] = useState('');
+  const [passwordError, setPasswordError] = useState<string | null>(null);
 
   const revokePreview = () => {
     if (previewUrlRef.current?.startsWith('blob:')) {
@@ -106,11 +119,43 @@ export function AccountSection() {
     }
   };
 
+  const submitEmailChange = async () => {
+    try {
+      await requestEmailChange.mutateAsync({
+        newEmail,
+        currentPassword: user?.hasPassword ? emailCurrentPassword : undefined,
+      });
+      setEmailSentTo(newEmail);
+      setEmailFormOpen(false);
+      setNewEmail('');
+      setEmailCurrentPassword('');
+      toast.success('Verification link sent');
+    } catch (err) {
+      toast.error(toErrorMessage(err) ?? 'Could not request email change');
+    }
+  };
+
+  const submitPassword = async () => {
+    setPasswordError(null);
+    try {
+      await setPassword.mutateAsync({
+        currentPassword: user?.hasPassword ? passwordCurrent : undefined,
+        newPassword: passwordNew,
+      });
+      setPasswordCurrent('');
+      setPasswordNew('');
+      toast.success(user?.hasPassword ? 'Password updated' : 'Password set');
+    } catch (err) {
+      setPasswordError(toErrorMessage(err) ?? 'Could not update password');
+    }
+  };
+
   const email = user?.email ?? '';
   const plan = user?.plan === 'PAID' ? 'Paid plan' : 'Free plan';
   const previewUser = user
     ? { ...user, name: draftName || user.name, avatarUrl: draftAvatarPreview }
     : null;
+  const githubLinked = user?.oauthProviders.includes('GITHUB') ?? false;
 
   return (
     <>
@@ -167,7 +212,86 @@ export function AccountSection() {
         </div>
         <div>
           <Label>Email</Label>
-          <ReadOnlyField title="Email changes are not available yet">{email}</ReadOnlyField>
+          {emailSentTo ? (
+            <ReadOnlyField title="Verification sent">
+              Check {emailSentTo} for a confirmation link.
+            </ReadOnlyField>
+          ) : emailFormOpen ? (
+            <div className="space-y-3 rounded-[10px] border border-border-subtle bg-bg-surface p-4">
+              <Input
+                type="email"
+                value={newEmail}
+                onChange={(e) => setNewEmail(e.target.value)}
+                placeholder="new@email.com"
+              />
+              {user?.hasPassword && (
+                <Input
+                  type="password"
+                  value={emailCurrentPassword}
+                  onChange={(e) => setEmailCurrentPassword(e.target.value)}
+                  placeholder="Current password"
+                />
+              )}
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  onClick={() => void submitEmailChange()}
+                  disabled={requestEmailChange.isPending}
+                >
+                  Send verification link
+                </Button>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setEmailFormOpen(false)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-center justify-between gap-3">
+              <ReadOnlyField title="Email">{email}</ReadOnlyField>
+              <Button size="sm" variant="secondary" onClick={() => setEmailFormOpen(true)}>
+                Change email
+              </Button>
+            </div>
+          )}
+        </div>
+        <div>
+          <Label>{user?.hasPassword ? 'Password' : 'Set a password'}</Label>
+          <div className="space-y-3 rounded-[10px] border border-border-subtle bg-bg-surface p-4">
+            {user?.hasPassword && (
+              <Input
+                type="password"
+                value={passwordCurrent}
+                onChange={(e) => setPasswordCurrent(e.target.value)}
+                placeholder="Current password"
+              />
+            )}
+            <Input
+              type="password"
+              value={passwordNew}
+              onChange={(e) => setPasswordNew(e.target.value)}
+              placeholder={user?.hasPassword ? 'New password' : 'Password'}
+            />
+            {passwordError ? (
+              <p className="text-[12px] text-red-400">{passwordError}</p>
+            ) : null}
+            <Button
+              size="sm"
+              onClick={() => void submitPassword()}
+              disabled={setPassword.isPending || passwordNew.length < 8}
+            >
+              {user?.hasPassword ? 'Update password' : 'Set password'}
+            </Button>
+          </div>
+        </div>
+        <div>
+          <Label>Connected accounts</Label>
+          <ReadOnlyField title="GitHub">
+            {githubLinked ? 'Connected' : 'Not connected — sign in with GitHub to link'}
+          </ReadOnlyField>
         </div>
         <div className="flex items-center justify-between rounded-[10px] border border-border-subtle bg-bg-surface p-4">
           <div>

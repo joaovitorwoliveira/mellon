@@ -1,6 +1,7 @@
 import type { ComponentType } from 'react';
 
 import {
+  BriefcaseIcon,
   InfoIcon,
   KeyboardIcon,
   LayoutGridIcon,
@@ -21,27 +22,52 @@ export type SettingsNavItem = {
   icon: ComponentType<{ size?: number }>;
 };
 
-export const settingsNav: SettingsNavItem[] = [
-  { key: 'account', label: 'Account', icon: UserIcon },
-  { key: 'appearance', label: 'Appearance', icon: PaletteIcon },
-  { key: 'keyboard', label: 'Keyboard', icon: KeyboardIcon },
-  { key: 'editor', label: 'Editor', icon: PenLineIcon },
-  { key: 'about', label: 'About', icon: InfoIcon },
-];
+export type SettingsNavGroup = {
+  title: string;
+  items: SettingsNavItem[];
+};
 
-export function getSettingsNav(options: {
+export function getSettingsNavGroups(options: {
   hasWorkspace: boolean;
   isAdmin: boolean;
-}): SettingsNavItem[] {
+}): SettingsNavGroup[] {
   return [
-    ...settingsNav,
+    {
+      title: 'Account',
+      items: [
+        { key: 'account', label: 'Account', icon: UserIcon },
+        { key: 'appearance', label: 'Appearance', icon: PaletteIcon },
+        { key: 'keyboard', label: 'Keyboard', icon: KeyboardIcon },
+        { key: 'editor', label: 'Editor', icon: PenLineIcon },
+      ],
+    },
     ...(options.hasWorkspace
-      ? [{ key: 'members' as const, label: 'Members', icon: UsersIcon }]
+      ? [
+          {
+            title: 'Workspace',
+            items: [
+              { key: 'workspace' as const, label: 'Workspace', icon: BriefcaseIcon },
+              { key: 'members' as const, label: 'Members', icon: UsersIcon },
+            ],
+          },
+        ]
       : []),
-    { key: 'roadmap', label: 'Roadmap', icon: RouteIcon },
-    ...(options.isAdmin
-      ? [{ key: 'design-system' as const, label: 'Design system', icon: LayoutGridIcon }]
-      : []),
+    {
+      title: 'App',
+      items: [
+        { key: 'about' as const, label: 'About', icon: InfoIcon },
+        { key: 'roadmap' as const, label: 'Roadmap', icon: RouteIcon },
+        ...(options.isAdmin
+          ? [
+              {
+                key: 'design-system' as const,
+                label: 'Design system',
+                icon: LayoutGridIcon,
+              },
+            ]
+          : []),
+      ],
+    },
   ];
 }
 

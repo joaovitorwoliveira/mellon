@@ -17,6 +17,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { SocketId } from '../auth/socket-id.decorator';
 import type { AuthenticatedUser } from '../auth/types';
 import { CurrentWorkspace } from '../workspaces/decorators/current-workspace.decorator';
+import { RequireWorkspaceWriteGuard } from '../workspaces/guards/require-workspace-write.guard';
 import { WorkspaceMemberGuard } from '../workspaces/guards/workspace-member.guard';
 import type { WorkspaceContext } from '../workspaces/types';
 import { CreateFolderDto } from './dtos/create-folder.dto';
@@ -30,6 +31,7 @@ export class FoldersController {
   constructor(private readonly foldersService: FoldersService) {}
 
   @Post()
+  @UseGuards(RequireWorkspaceWriteGuard)
   create(
     @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
@@ -74,6 +76,7 @@ export class FoldersController {
   }
 
   @Patch(':id')
+  @UseGuards(RequireWorkspaceWriteGuard)
   update(
     @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
@@ -91,6 +94,7 @@ export class FoldersController {
   }
 
   @Patch(':id/move')
+  @UseGuards(RequireWorkspaceWriteGuard)
   move(
     @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
@@ -109,6 +113,7 @@ export class FoldersController {
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(RequireWorkspaceWriteGuard)
   remove(
     @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,

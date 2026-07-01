@@ -1,15 +1,33 @@
+import { useEffect } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 
 import { queryClient } from '@/common/api/query-client';
 import { ToastHost } from '@/common/components/ToastHost';
+import { toast } from '@/common/store/toast.store';
 import { LoginScreen } from '@/features/auth/components/login/LoginScreen';
 import { ProtectedRoute } from '@/features/auth/components/routes/ProtectedRoute';
 import { PublicOnlyRoute } from '@/features/auth/components/routes/PublicOnlyRoute';
 import { RegisterScreen } from '@/features/auth/components/register/RegisterScreen';
+import { AuthCallbackScreen } from '@/features/auth/components/callback/AuthCallbackScreen';
+import { ForgotPasswordScreen } from '@/features/auth/components/forgot-password/ForgotPasswordScreen';
+import { ResetPasswordScreen } from '@/features/auth/components/reset-password/ResetPasswordScreen';
+import { VerifyEmailChangeScreen } from '@/features/auth/components/verify-email-change/VerifyEmailChangeScreen';
 import { RealtimeProvider } from '@/features/realtime/RealtimeProvider';
 import { AppShell } from '@/features/shell/AppShell';
 import { WorkspaceGate } from '@/features/workspaces/components/WorkspaceGate';
+
+function LoginWithOAuthError() {
+  const [params] = useSearchParams();
+
+  useEffect(() => {
+    if (params.get('error') === 'oauth_failed') {
+      toast.error('GitHub sign-in failed. Try again or use email.');
+    }
+  }, [params]);
+
+  return <LoginScreen />;
+}
 
 function App() {
   return (
@@ -19,9 +37,13 @@ function App() {
         <RealtimeProvider>
           <Routes>
             <Route element={<PublicOnlyRoute />}>
-              <Route path="/login" element={<LoginScreen />} />
+              <Route path="/login" element={<LoginWithOAuthError />} />
               <Route path="/register" element={<RegisterScreen />} />
+              <Route path="/forgot-password" element={<ForgotPasswordScreen />} />
+              <Route path="/reset-password" element={<ResetPasswordScreen />} />
+              <Route path="/auth/callback" element={<AuthCallbackScreen />} />
             </Route>
+            <Route path="/verify-email-change" element={<VerifyEmailChangeScreen />} />
             <Route element={<ProtectedRoute />}>
               <Route element={<WorkspaceGate />}>
                 <Route path="/workspace/*" element={<AppShell />} />

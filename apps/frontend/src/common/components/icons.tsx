@@ -230,3 +230,10 @@ export const LayoutGridIcon = (p: IconProps) => (
     <rect x="3" y="14" width="7" height="7" rx="1" />
   </Icon>
 );
+
+export const BriefcaseIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+    <rect x="2" y="6" width="20" height="14" rx="2" />
+  </Icon>
+);

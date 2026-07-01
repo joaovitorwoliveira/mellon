@@ -16,9 +16,10 @@ type TreeRowMenuProps = {
   position: { x: number; y: number };
   onClose: () => void;
   onRename: () => void;
+  canEdit: boolean;
 };
 
-export function TreeRowMenu({ row, position, onClose, onRename }: TreeRowMenuProps) {
+export function TreeRowMenu({ row, position, onClose, onRename, canEdit }: TreeRowMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const deleteNode = useDeleteNode();
@@ -56,26 +57,30 @@ export function TreeRowMenu({ row, position, onClose, onRename }: TreeRowMenuPro
         style={{ left: position.x, top: position.y }}
         className="fixed z-50 min-w-[168px] overflow-hidden rounded-[9px] border border-border-default bg-bg-overlay py-1 shadow-[var(--shadow-md)]"
       >
-        <MenuItem
-          onClick={() => {
-            onRename();
-            onClose();
-          }}
-        >
-          Rename
-        </MenuItem>
+        {canEdit && (
+          <MenuItem
+            onClick={() => {
+              onRename();
+              onClose();
+            }}
+          >
+            Rename
+          </MenuItem>
+        )}
         <MenuItem onClick={download}>
           {row.isFolder ? 'Download as ZIP' : 'Download'}
         </MenuItem>
-        <MenuItem
-          variant="danger"
-          onClick={() => {
-            onClose();
-            setDeleteOpen(true);
-          }}
-        >
-          Delete
-        </MenuItem>
+        {canEdit && (
+          <MenuItem
+            variant="danger"
+            onClick={() => {
+              onClose();
+              setDeleteOpen(true);
+            }}
+          >
+            Delete
+          </MenuItem>
+        )}
       </div>
 
       {deleteOpen && (

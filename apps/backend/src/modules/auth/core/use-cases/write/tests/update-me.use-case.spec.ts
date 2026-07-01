@@ -6,6 +6,7 @@ const userRow: User = {
   id: 'user-1',
   email: 'a@b.com',
   passwordHash: 'hashed',
+  emailVerifiedAt: null,
   name: 'Gandalf',
   avatarKey: null,
   role: 'USER',

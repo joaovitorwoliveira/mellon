@@ -32,7 +32,7 @@ export class InvitationsService {
         findMembership: (wsId, userId) =>
           this.workspacesService.findMembership(wsId, userId),
       },
-      { workspaceId, email: dto.email, invitedById },
+      { workspaceId, email: dto.email, invitedById, role: dto.role },
     );
   }
 
@@ -70,8 +70,8 @@ export class InvitationsService {
         repository: this.repository,
         findMembership: (wsId, userId) =>
           this.workspacesService.findMembership(wsId, userId),
-        addWorkspaceMember: (wsId, userId) =>
-          this.workspacesService.addMember(wsId, userId),
+        addWorkspaceMember: (wsId, userId, role) =>
+          this.workspacesService.addMember(wsId, userId, role),
       },
       { invitationId, callerId, callerEmail },
     );

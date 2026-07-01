@@ -1,4 +1,4 @@
-export type { Id, JsonValue, UserRole, UserPlan, InvitationStatus } from './common/types.js';
+export type { Id, JsonValue, UserRole, UserPlan, InvitationStatus, OAuthProvider, VerificationTokenPurpose, WorkspaceRole } from './common/types.js';
 
 export type {
   AuthUser,
@@ -6,6 +6,11 @@ export type {
   LoginRequest,
   AuthResponse,
   UpdateProfileRequest,
+  RequestEmailChangeRequest,
+  ConfirmEmailChangeRequest,
+  ForgotPasswordRequest,
+  ResetPasswordRequest,
+  SetPasswordRequest,
   PresignAvatarUploadRequest,
   PresignAvatarUploadResponse,
   ConfirmAvatarUploadRequest,
@@ -65,4 +70,5 @@ export type {
   CreateWorkspaceRequest,
   UpdateWorkspaceRequest,
   InviteMemberRequest,
+  UpdateMemberRoleRequest,
 } from './workspaces/types.js';

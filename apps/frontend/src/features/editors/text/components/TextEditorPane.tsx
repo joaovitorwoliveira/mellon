@@ -9,6 +9,8 @@ import {
   useFilePresenceEmitter,
 } from '@/features/realtime/hooks/use-file-presence';
 
+import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
+
 import { useAutosaveContent } from '../../shared/hooks/use-autosave-content';
 import { EditorHeader } from '../../shared/components/EditorHeader';
 import { countLines } from '../../shared/utils/editor-metrics';
@@ -33,12 +35,14 @@ export function TextEditorPane({
   const viewers = useFilePresence(fileId);
   useFilePresenceEmitter(fileId);
 
+  const canEdit = useWorkspaceCanEdit();
   const autosave = useAutosaveContent({
     fileId,
     content,
     contentVersion,
     read: textFromContent,
     build: textContentPayload,
+    enabled: canEdit,
   });
 
   const saveStatus = autosave.conflict
@@ -67,7 +71,7 @@ export function TextEditorPane({
           onKeepMine={() => autosave.resolveConflict('keepMine')}
         />
       )}
-      <TextEditor value={autosave.value} onChange={autosave.onChange} />
+      <TextEditor value={autosave.value} onChange={autosave.onChange} readOnly={!canEdit} />
     </>
   );
 }

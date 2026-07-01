@@ -16,6 +16,7 @@ import {
 import { useImportFiles } from '@/features/explorer/hooks/use-import-files';
 import { collectImportableFilesFromDrop } from '@/features/explorer/utils/import-files';
 import { downloadUrlData } from '@/features/explorer/utils/export-files';
+import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 import type { FlatRow } from '../utils/tree';
 import { flatten } from '../utils/tree';
@@ -63,6 +64,7 @@ type TreeRowProps = {
   onContextMenu: (e: React.MouseEvent) => void;
   editInvalid?: boolean;
   hasViewers?: boolean;
+  canEdit?: boolean;
 };
 
 function TreeRow({
@@ -86,6 +88,7 @@ function TreeRow({
   onContextMenu,
   editInvalid = false,
   hasViewers = false,
+  canEdit = true,
 }: TreeRowProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const nameStrong = isSelected || row.isFolder;
@@ -116,7 +119,7 @@ function TreeRow({
 
   return (
     <div
-      draggable={!isEditing}
+      draggable={!isEditing && canEdit}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       onDragOver={onDragOver}
@@ -201,18 +204,20 @@ function TreeRow({
               aria-label="Someone is viewing this file"
             />
           )}
-          <IconButton
-            onClick={(e) => {
-              e.stopPropagation();
-              onDelete();
-            }}
-            className="h-[22px] w-[22px] flex-none text-text-muted opacity-0 transition-opacity hover:text-red-400 group-hover:opacity-100"
-            aria-label="Delete"
-            tooltip="Delete"
-            tooltipSide="bottom"
-          >
-            <TrashIcon size={12} />
-          </IconButton>
+          {canEdit && (
+            <IconButton
+              onClick={(e) => {
+                e.stopPropagation();
+                onDelete();
+              }}
+              className="h-[22px] w-[22px] flex-none text-text-muted opacity-0 transition-opacity hover:text-red-400 group-hover:opacity-100"
+              aria-label="Delete"
+              tooltip="Delete"
+              tooltipSide="bottom"
+            >
+              <TrashIcon size={12} />
+            </IconButton>
+          )}
         </>
       )}
     </div>
@@ -255,6 +260,7 @@ export function FileTree() {
   const deleteNode = useDeleteNode();
   const moveNode = useMoveNode();
   const importFiles = useImportFiles();
+  const canEdit = useWorkspaceCanEdit();
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
@@ -316,6 +322,10 @@ export function FileTree() {
   };
 
   const handleDragStart = (row: FlatRow) => (e: React.DragEvent) => {
+    if (!canEdit) {
+      e.preventDefault();
+      return;
+    }
     const source = { id: row.id, isFolder: row.isFolder };
     e.dataTransfer.setData(DRAG_MIME, JSON.stringify(source));
     e.dataTransfer.effectAllowed = 'move';
@@ -402,7 +412,8 @@ export function FileTree() {
     setPendingRename(null);
   }, [pendingRename, rows, select, setPendingRename]);
 
-  const treeShortcutsEnabled = !paletteOpen && !settingsOpen && !editingId && !deleteTarget;
+  const treeShortcutsEnabled =
+    canEdit && !paletteOpen && !settingsOpen && !editingId && !deleteTarget;
 
   const moveSelection = (e: KeyboardEvent) => {
     if (rows.length === 0) return;
@@ -454,24 +465,28 @@ export function FileTree() {
             Files
           </span>
           <div className="flex items-center gap-0.5">
-            <IconButton
-              onClick={() => void createTreeNode('md')}
-              className="h-[22px] w-[22px]"
-              aria-label="New file"
-              tooltip="New file"
-              tooltipSide="bottom"
-            >
-              <FileMdIcon size={13} />
-            </IconButton>
-            <IconButton
-              onClick={() => void createTreeNode('folder')}
-              className="h-[22px] w-[22px]"
-              aria-label="New folder"
-              tooltip="New folder"
-              tooltipSide="bottom"
-            >
-              <FolderIcon size={13} />
-            </IconButton>
+            {canEdit && (
+              <>
+                <IconButton
+                  onClick={() => void createTreeNode('md')}
+                  className="h-[22px] w-[22px]"
+                  aria-label="New file"
+                  tooltip="New file"
+                  tooltipSide="bottom"
+                >
+                  <FileMdIcon size={13} />
+                </IconButton>
+                <IconButton
+                  onClick={() => void createTreeNode('folder')}
+                  className="h-[22px] w-[22px]"
+                  aria-label="New folder"
+                  tooltip="New folder"
+                  tooltipSide="bottom"
+                >
+                  <FolderIcon size={13} />
+                </IconButton>
+              </>
+            )}
           </div>
         </div>
 
@@ -528,6 +543,7 @@ export function FileTree() {
                 (presenceByFileId.get(row.id)?.some((v) => v.userId !== currentUserId) ??
                   false)
               }
+              canEdit={canEdit}
             />
           );
         })}
@@ -539,6 +555,7 @@ export function FileTree() {
           position={{ x: contextMenu.x, y: contextMenu.y }}
           onClose={() => setContextMenu(null)}
           onRename={() => startEdit(contextMenu.row)}
+          canEdit={canEdit}
         />
       )}
 

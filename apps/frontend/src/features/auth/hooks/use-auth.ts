@@ -1,9 +1,22 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import type { UpdateProfileRequest } from '@mellon/shared';
+import type {
+  ConfirmEmailChangeRequest,
+  RequestEmailChangeRequest,
+  SetPasswordRequest,
+  UpdateProfileRequest,
+} from '@mellon/shared';
 
 import { queryClient } from '@/common/api/query-client';
-import { getMe, login, register, updateProfile } from '../api/auth.api';
+import {
+  confirmEmailChange,
+  getMe,
+  login,
+  register,
+  requestEmailChange,
+  setPassword,
+  updateProfile,
+} from '../api/auth.api';
 import { selectIsAuthenticated, useAuth } from '../store/auth.store';
 
 const CURRENT_USER_KEY = ['auth', 'me'] as const;
@@ -37,6 +50,36 @@ export function useUpdateProfile() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: UpdateProfileRequest) => updateProfile(input),
+    onSuccess: (user) => {
+      setUser(user);
+      qc.setQueryData(CURRENT_USER_KEY, user);
+    },
+  });
+}
+
+export function useRequestEmailChange() {
+  return useMutation({
+    mutationFn: (input: RequestEmailChangeRequest) => requestEmailChange(input),
+  });
+}
+
+export function useConfirmEmailChange() {
+  const setUser = useAuth((s) => s.setUser);
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: ConfirmEmailChangeRequest) => confirmEmailChange(input),
+    onSuccess: (user) => {
+      setUser(user);
+      qc.setQueryData(CURRENT_USER_KEY, user);
+    },
+  });
+}
+
+export function useSetPassword() {
+  const setUser = useAuth((s) => s.setUser);
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: SetPasswordRequest) => setPassword(input),
     onSuccess: (user) => {
       setUser(user);
       qc.setQueryData(CURRENT_USER_KEY, user);

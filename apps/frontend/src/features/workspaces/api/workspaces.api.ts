@@ -2,6 +2,7 @@ import type {
   CreateWorkspaceRequest,
   InvitationDto,
   InviteMemberRequest,
+  UpdateMemberRoleRequest,
   UpdateWorkspaceRequest,
   WorkspaceDto,
   WorkspaceMemberDto,
@@ -21,6 +22,14 @@ export const workspacesApi = {
     apiClient.get<WorkspaceMemberDto[]>(`/workspaces/${id}/members`),
   removeMember: (workspaceId: string, userId: string) =>
     apiClient.delete<void>(`/workspaces/${workspaceId}/members/${userId}`),
+  leave: (workspaceId: string) =>
+    apiClient.delete<void>(`/workspaces/${workspaceId}/members/me`),
+  updateMemberRole: (
+    workspaceId: string,
+    userId: string,
+    body: UpdateMemberRoleRequest,
+  ) =>
+    apiClient.patch<void>(`/workspaces/${workspaceId}/members/${userId}`, body),
 
   invite: (workspaceId: string, body: InviteMemberRequest) =>
     apiClient.post<InvitationDto>(`/workspaces/${workspaceId}/invitations`, body),

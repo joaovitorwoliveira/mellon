@@ -31,8 +31,34 @@ cp .env.example .env
 | `S3_ACCESS_KEY`  | yes*     | —       | MinIO/AWS access key                          |
 | `S3_SECRET_KEY`  | yes*     | —       | MinIO/AWS secret key                          |
 | `S3_FORCE_PATH_STYLE` | no  | `true`  | `true` for MinIO; `false` for AWS S3          |
+| `FRONTEND_URL`   | yes      | —       | SPA origin for OAuth redirects and email links (`http://localhost:5173`) |
+| `GITHUB_CLIENT_ID` | yes    | —       | GitHub OAuth App client ID                    |
+| `GITHUB_CLIENT_SECRET` | yes | —      | GitHub OAuth App client secret                |
+| `GITHUB_CALLBACK_URL` | no  | `http://localhost:{PORT}/auth/github/callback` | Override when not on localhost |
+| `BREVO_API_KEY`  | yes      | —       | Brevo transactional email API key             |
+| `MAIL_FROM_EMAIL` | yes     | —       | Sender address (must be a verified Brevo sender) |
+| `MAIL_FROM_NAME` | yes      | —       | Sender display name                           |
 
 \* Required for avatar and canvas asset uploads. Copy from `.env.example`.
+
+### GitHub OAuth setup
+
+GitHub → Settings → Developer settings → OAuth Apps → New OAuth App:
+
+- Homepage URL: `http://localhost:5173`
+- Authorization callback URL: `http://localhost:3000/auth/github/callback`
+
+Copy the client ID and a generated client secret into `.env` as
+`GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`.
+
+### Brevo (transactional email) setup
+
+Create a free account at [brevo.com](https://www.brevo.com), verify a sender
+email address (Settings → Senders — no custom domain needed), then generate an
+API key (Settings → SMTP & API → API keys) into `BREVO_API_KEY`. Set
+`MAIL_FROM_EMAIL` to the verified sender and `MAIL_FROM_NAME` to the display
+name. The free tier allows 300 emails/day. In non-production, generated links
+(email change, password reset) are also logged at debug level.
 
 Both the Prisma CLI (via `prisma.config.ts`, which loads `dotenv`) and the
 running app read `DATABASE_URL` from this `.env`.

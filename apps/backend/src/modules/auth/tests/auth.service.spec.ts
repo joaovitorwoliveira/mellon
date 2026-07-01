@@ -1,6 +1,8 @@
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import type { User } from '@prisma/client';
+import { MailService } from '../../../mail/mail.service';
 import { StorageService } from '../../../storage/storage.service';
 import { AuthRepository } from '../auth.repository';
 import { AuthService } from '../auth.service';
@@ -10,6 +12,7 @@ describe('AuthService', () => {
     id: 'user-1',
     email: 'a@b.com',
     passwordHash: '$2b$12$abcdefghijklmnopqrstuv',
+    emailVerifiedAt: null,
     name: null,
     avatarKey: null,
     role: 'USER',
@@ -29,7 +32,22 @@ describe('AuthService', () => {
       deleteObject: jest.fn(),
       rejectInvalidObject: jest.fn(),
     } as unknown as StorageService;
-    return new AuthService(repo as AuthRepository, jwt, storage);
+    const mail = {
+      send: jest.fn(),
+    } as unknown as MailService;
+    const config = {
+      get: jest.fn((key: string) => {
+        const values: Record<string, string> = {
+          FRONTEND_URL: 'http://localhost:5173',
+          JWT_SECRET: 'test-secret',
+          GITHUB_CLIENT_ID: 'github-id',
+          GITHUB_CLIENT_SECRET: 'github-secret',
+          PORT: '3000',
+        };
+        return values[key];
+      }),
+    } as unknown as ConfigService;
+    return new AuthService(repo as AuthRepository, jwt, storage, mail, config);
   }
 
   it('register delegates to the register use-case', async () => {

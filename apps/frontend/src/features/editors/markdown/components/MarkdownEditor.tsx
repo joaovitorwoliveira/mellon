@@ -12,6 +12,7 @@ const MarkdownPreview = lazy(() =>
 type MarkdownEditorProps = {
   value: string;
   onChange: (value: string) => void;
+  readOnly?: boolean;
 };
 
 function PreviewPane({ markdown, wide }: { markdown: string; wide?: boolean }) {
@@ -22,7 +23,7 @@ function PreviewPane({ markdown, wide }: { markdown: string; wide?: boolean }) {
   );
 }
 
-export function MarkdownEditor({ value, onChange }: MarkdownEditorProps) {
+export function MarkdownEditor({ value, onChange, readOnly }: MarkdownEditorProps) {
   const viewMode = useAppPrefs((s) => s.mdViewMode);
 
   if (viewMode === 'preview') {
@@ -37,6 +38,7 @@ export function MarkdownEditor({ value, onChange }: MarkdownEditorProps) {
             value={value}
             onChange={onChange}
             placeholder="# Start writing in markdown…"
+            readOnly={readOnly}
           />
         </div>
         <PreviewPane markdown={value} />
@@ -50,6 +52,7 @@ export function MarkdownEditor({ value, onChange }: MarkdownEditorProps) {
         value={value}
         onChange={onChange}
         placeholder="# Start writing in markdown…"
+        readOnly={readOnly}
       />
     </div>
   );

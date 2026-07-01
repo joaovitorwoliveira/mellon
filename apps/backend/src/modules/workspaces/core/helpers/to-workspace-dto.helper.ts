@@ -1,4 +1,8 @@
-import type { WorkspaceDto, WorkspaceMemberDto } from '@mellon/shared';
+import type {
+  WorkspaceDto,
+  WorkspaceMemberDto,
+  WorkspaceRole,
+} from '@mellon/shared';
 import type { Workspace, WorkspaceMember } from '@prisma/client';
 
 type MemberWithUser = WorkspaceMember & {
@@ -7,13 +11,14 @@ type MemberWithUser = WorkspaceMember & {
 
 export function toWorkspaceDto(
   workspace: Workspace,
-  callerId: string,
+  callerRole: WorkspaceRole,
 ): WorkspaceDto {
   return {
     id: workspace.id,
     name: workspace.name,
     ownerId: workspace.ownerId,
-    isOwner: workspace.ownerId === callerId,
+    role: callerRole,
+    isOwner: callerRole === 'OWNER',
     createdAt: workspace.createdAt.toISOString(),
     updatedAt: workspace.updatedAt.toISOString(),
   };
@@ -27,6 +32,7 @@ export function toWorkspaceMemberDto(
     id: member.id,
     userId: member.userId,
     email: member.user.email,
+    role: member.role,
     isOwner: member.userId === ownerId,
     joinedAt: member.createdAt.toISOString(),
   };

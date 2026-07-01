@@ -29,8 +29,8 @@ src/
       query-client.ts
     utils/                      # framework-agnostic utils (pure fns)
   features/
-    auth/                       # login, register, session
-    workspaces/                 # tenant, members, invitations
+    auth/                       # login, register, session, OAuth callback, password/email flows
+    workspaces/                 # tenant, members, roles, invitations
     explorer/                   # folder/file tree navigation + CRUD
     editors/                    # file content editors
       shared/                   # cross-type editor chrome (EditorHeader, …)

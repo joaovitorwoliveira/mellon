@@ -6,10 +6,10 @@ codebase stays uniform. The reference implementation is `src/modules/auth`.
 ## Layout
 
 Domain modules live under `src/modules/<name>/`. Shared infrastructure (the
-Prisma client, the object storage client, global config) lives at `src/` root
-and is not a domain module — it has no tables and no domain rules, only
-swappable, env-configured access to something outside the app (`src/prisma/`,
-`src/modules/storage/`).
+Prisma client, the object storage client, the mail client, global config)
+lives at `src/` root and is not a domain module — it has no tables and no
+domain rules, only swappable, env-configured access to something outside the
+app (`src/prisma/`, `src/storage/`, `src/mail/`).
 
 ```
 src/
@@ -45,9 +45,14 @@ src/
   prisma/                       # shared infra — global PrismaModule + PrismaService
 ```
 
-`StorageModule` (`src/modules/storage/`) is infra with no Prisma table: it
+`StorageModule` (`src/storage/`) is infra with no Prisma table: it
 exports `StorageService` for presigned S3 operations. `AuthModule` and
 `FilesModule` import it for avatar and canvas asset uploads.
+
+`MailModule` (`src/mail/`) is the same kind of infra: it exports `MailService`
+with a provider-agnostic `send({ to, subject, html, text })` contract backed by
+a Brevo adapter (`core/adapters/`). `AuthModule` imports it for email change
+verification and password reset flows.
 
 `RealtimeModule` (`src/modules/realtime/`) is the same kind of infra module:
 no Prisma table, just a `socket.io` gateway (JWT-authenticated handshake,
@@ -199,8 +204,9 @@ API surface grows.
    mutates it.
 4. **Shared cross-cutting pieces are exported deliberately.** Guards, decorators,
    and contract types meant for reuse (`JwtAuthGuard`, `AuthenticatedUser`,
-   `WorkspaceMemberGuard`) are the intended seams — import them from the module
-   that exports them, not by deep-pathing into private files.
+   `WorkspaceMemberGuard`, `RequireWorkspaceWriteGuard`) are the intended
+   seams — import them from the module that exports them, not by deep-pathing
+   into private files.
 5. **No circular module dependencies.** If A and B each need the other, the
    shared concept belongs in a third module both depend on, or as a contract in
    `@mellon/shared`. Nest will surface the cycle at boot — treat it as a design

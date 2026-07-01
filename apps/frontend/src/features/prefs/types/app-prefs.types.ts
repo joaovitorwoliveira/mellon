@@ -17,6 +17,7 @@ export type SettingsSection =
   | 'keyboard'
   | 'editor'
   | 'about'
+  | 'workspace'
   | 'members'
   | 'roadmap'
   | 'design-system';

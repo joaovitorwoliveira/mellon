@@ -1,4 +1,4 @@
-import type { Id, UserPlan, UserRole } from '../common/types.js';
+import type { Id, OAuthProvider, UserPlan, UserRole } from '../common/types.js';
 
 export type AuthUser = {
   id: Id;
@@ -7,6 +7,8 @@ export type AuthUser = {
   avatarUrl: string | null;
   role: UserRole;
   plan: UserPlan;
+  hasPassword: boolean;
+  oauthProviders: OAuthProvider[];
   createdAt: string;
   updatedAt: string;
 };
@@ -17,6 +19,25 @@ export type AuthResponse = { accessToken: string; user: AuthUser };
 export type UpdateProfileRequest = {
   name?: string;
   avatarKey?: string | null;
+};
+
+export type RequestEmailChangeRequest = {
+  newEmail: string;
+  currentPassword?: string;
+};
+
+export type ConfirmEmailChangeRequest = { token: string };
+
+export type ForgotPasswordRequest = { email: string };
+
+export type ResetPasswordRequest = {
+  token: string;
+  newPassword: string;
+};
+
+export type SetPasswordRequest = {
+  currentPassword?: string;
+  newPassword: string;
 };
 
 export type PresignAvatarUploadRequest = {

@@ -15,7 +15,7 @@
 | Backend              | NestJS                                     | Modular, DI, scales with the API surface           |
 | Database             | Postgres                                   | Relational tree + JSONB content                    |
 | ORM                  | Prisma 7 (+ pg adapter)                    | Typed client + migrations; raw recursive CTE       |
-| Auth                 | Passport + JWT (email/password, bcrypt)    | Self-hosted, no lock-in, multi-tenant              |
+| Auth                 | Passport + JWT; GitHub OAuth; Brevo mail | Self-hosted credentials + OAuth; transactional email for verification flows |
 | Object storage       | MinIO (dev) / S3-compatible (prod)         | Avatars + canvas assets via presigned PUT/GET      |
 | Realtime             | `socket.io` / `socket.io-client`           | Workspace mutation broadcast + presence, JWT-authed handshake |
 | Shared types         | `packages/shared`                          | One source of truth for API contracts              |
@@ -109,8 +109,9 @@
 - `PrismaModule` — single Prisma client provider.
 - `StorageModule` — S3-compatible client; presigned PUT/GET, head, delete. No
   Prisma table — pure infra consumed by `AuthModule` and `FilesModule`.
-- `AuthModule` — register/login, JWT strategy + guard, current-user, avatar upload.
-- `WorkspacesModule` — workspace create/list/switch, membership, `WorkspaceMemberGuard` (`X-Workspace-Id` scoping).
+- `MailModule` — Brevo transactional email (`send` contract); used by `AuthModule` for verification and password flows.
+- `AuthModule` — register/login, GitHub OAuth (`/auth/github`), JWT strategy + guard, email change, forgot/set password, verification tokens, avatar upload.
+- `WorkspacesModule` — workspace create/list/switch, membership with `OWNER` / `MEMBER` / `GUEST` roles, `WorkspaceMemberGuard` + `RequireWorkspaceWriteGuard` (`X-Workspace-Id` scoping).
 - `InvitationsModule` — invite/accept/decline via in-app notifications.
 - `FoldersModule` — folder CRUD, move (cycle check), tree read (recursive CTE), workspace-scoped.
 - `FilesModule` — file CRUD, move, per-type content read/update, canvas asset upload, workspace-scoped.
@@ -142,7 +143,7 @@ see [ROADMAP.md](ROADMAP.md).
 
 ### SPA routes
 
-Public: `/login`, `/register`. Authenticated users render `AppShell` at
+Public: `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/callback`, `/verify-email-change`. Authenticated users render `AppShell` at
 `/workspace` (tree + editors) or `/workspace/settings/:section` (fullscreen
 settings). Path helpers live in `common/utils/settings-path.ts`; the router
 catch-all under `/workspace/*` rejects unknown subpaths.

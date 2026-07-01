@@ -20,6 +20,7 @@ import { RequireOwnerGuard } from './guards/require-owner.guard';
 import { WorkspaceMemberGuard } from './guards/workspace-member.guard';
 import type { WorkspaceContext } from './types';
 import { CreateWorkspaceDto } from './dtos/create-workspace.dto';
+import { UpdateMemberRoleDto } from './dtos/update-member-role.dto';
 import { UpdateWorkspaceDto } from './dtos/update-workspace.dto';
 import { WorkspacesService } from './workspaces.service';
 
@@ -76,6 +77,16 @@ export class WorkspacesController {
     return this.workspacesService.listMembers(workspace.workspaceId);
   }
 
+  @Delete(':id/members/me')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(JwtAuthGuard, WorkspaceMemberGuard)
+  leave(
+    @CurrentUser() user: AuthenticatedUser,
+    @CurrentWorkspace() workspace: WorkspaceContext,
+  ): Promise<void> {
+    return this.workspacesService.leave(workspace.workspaceId, user.userId);
+  }
+
   @Delete(':id/members/:userId')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseGuards(JwtAuthGuard, WorkspaceMemberGuard, RequireOwnerGuard)
@@ -84,5 +95,20 @@ export class WorkspacesController {
     @Param('userId', ParseUUIDPipe) userId: string,
   ): Promise<void> {
     return this.workspacesService.removeMember(workspace.workspaceId, userId);
+  }
+
+  @Patch(':id/members/:userId')
+  @UseGuards(JwtAuthGuard, WorkspaceMemberGuard, RequireOwnerGuard)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  updateMemberRole(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('userId', ParseUUIDPipe) userId: string,
+    @Body() dto: UpdateMemberRoleDto,
+  ): Promise<void> {
+    return this.workspacesService.updateMemberRole(
+      workspace.workspaceId,
+      userId,
+      dto.role,
+    );
   }
 }

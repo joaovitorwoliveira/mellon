@@ -9,11 +9,12 @@ import {
   settingsSectionFromPath,
 } from '@/common/utils/settings-path';
 import { useAuth } from '@/features/auth/store/auth.store';
-import { getSettingsNav } from '@/features/prefs/constants/settings';
+import { getSettingsNavGroups } from '@/features/prefs/constants/settings';
 import type { SettingsSection } from '@/features/prefs/types/app-prefs.types';
 import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
 import { SidebarFooter } from '@/features/shell/components/sidebar/components';
 import { MembersSection } from '@/features/workspaces/components/MembersSection';
+import { WorkspaceSection } from '@/features/workspaces/components/WorkspaceSection';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
 import {
@@ -35,10 +36,11 @@ export function Settings() {
 
   const isAdmin = user?.role === 'ADMIN';
 
-  const nav = getSettingsNav({
+  const navGroups = getSettingsNavGroups({
     hasWorkspace: Boolean(activeWorkspace),
     isAdmin,
   });
+  const nav = navGroups.flatMap((group) => group.items);
 
   const rawSection = settingsSectionFromPath(location.pathname);
   const validKeys = nav.map((item) => item.key);
@@ -119,23 +121,31 @@ export function Settings() {
               className="min-h-0 flex-1 overflow-y-auto p-3 pt-[18px]"
               onKeyDown={onNavKeyDown}
             >
-              {nav.map((n, index) => {
-                const Icon = n.icon;
-                return (
-                  <NavItem
-                    key={n.key}
-                    ref={(el) => {
-                      navButtonRefs.current[index] = el;
-                    }}
-                    active={section === n.key}
-                    icon={<Icon size={15} />}
-                    onClick={() => setSection(n.key)}
-                    aria-current={section === n.key ? 'page' : undefined}
-                  >
-                    {n.label}
-                  </NavItem>
-                );
-              })}
+              {navGroups.map((group, groupIndex) => (
+                <div key={group.title} className={groupIndex > 0 ? 'mt-5' : undefined}>
+                  <div className="px-2 pb-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-text-muted">
+                    {group.title}
+                  </div>
+                  {group.items.map((n) => {
+                    const index = nav.findIndex((item) => item.key === n.key);
+                    const Icon = n.icon;
+                    return (
+                      <NavItem
+                        key={n.key}
+                        ref={(el) => {
+                          navButtonRefs.current[index] = el;
+                        }}
+                        active={section === n.key}
+                        icon={<Icon size={15} />}
+                        onClick={() => setSection(n.key)}
+                        aria-current={section === n.key ? 'page' : undefined}
+                      >
+                        {n.label}
+                      </NavItem>
+                    );
+                  })}
+                </div>
+              ))}
             </nav>
             <SidebarFooter />
           </div>
@@ -149,6 +159,7 @@ export function Settings() {
               {section === 'keyboard' && <KeyboardSection />}
               {section === 'editor' && <EditorSection />}
               {section === 'about' && <AboutSection />}
+              {section === 'workspace' && <WorkspaceSection />}
               {section === 'members' && <MembersSection />}
               {section === 'roadmap' && <RoadmapSection />}
               {section === 'design-system' && <DesignSystemSection />}

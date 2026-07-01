@@ -7,6 +7,7 @@ import type { FoldersService } from '../folders.service';
 const user: AuthenticatedUser = { userId: 'user-1', email: 'a@b.com' };
 const workspace: WorkspaceContext = {
   workspaceId: 'workspace-1',
+  role: 'OWNER',
   isOwner: true,
   isSystemAdmin: false,
 };

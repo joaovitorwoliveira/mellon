@@ -13,7 +13,11 @@ export type AcceptInvitationDeps = {
     workspaceId: string,
     userId: string,
   ) => Promise<{ id: string } | null>;
-  addWorkspaceMember: (workspaceId: string, userId: string) => Promise<void>;
+  addWorkspaceMember: (
+    workspaceId: string,
+    userId: string,
+    role: import('@prisma/client').WorkspaceRole,
+  ) => Promise<void>;
 };
 
 export type AcceptInvitationInput = {
@@ -44,7 +48,11 @@ export async function acceptInvitationUseCase(
     input.callerId,
   );
   if (!existing) {
-    await deps.addWorkspaceMember(invitation.workspaceId, input.callerId);
+    await deps.addWorkspaceMember(
+      invitation.workspaceId,
+      input.callerId,
+      invitation.role,
+    );
   }
 
   const updated = await deps.repository.updateStatus(
