@@ -1,6 +1,7 @@
 import {
   DeleteObjectCommand,
   HeadObjectCommand,
+  ListObjectsV2Command,
   PutObjectCommand,
   type S3Client,
 } from '@aws-sdk/client-s3';
@@ -9,7 +10,12 @@ import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { validateUpload } from './core/helpers/mime-allowlist.helper';
 import { S3_CLIENT, S3_PRESIGN_CLIENT } from './storage.tokens';
-import type { ObjectHead, PresignedUpload, UploadScope } from './types';
+import type {
+  ObjectHead,
+  PresignedUpload,
+  StoredObject,
+  UploadScope,
+} from './types';
 
 const PUT_EXPIRES_SECONDS = 300;
 const GET_EXPIRES_SECONDS = 3600;
@@ -88,6 +94,30 @@ export class StorageService {
     await this.s3.send(
       new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),
     );
+  }
+
+  async listObjects(prefix: string): Promise<StoredObject[]> {
+    const objects: StoredObject[] = [];
+    let continuationToken: string | undefined;
+
+    do {
+      const result = await this.s3.send(
+        new ListObjectsV2Command({
+          Bucket: this.bucket,
+          Prefix: prefix,
+          ContinuationToken: continuationToken,
+        }),
+      );
+      for (const object of result.Contents ?? []) {
+        if (!object.Key || !object.LastModified) continue;
+        objects.push({ key: object.Key, lastModified: object.LastModified });
+      }
+      continuationToken = result.IsTruncated
+        ? result.NextContinuationToken
+        : undefined;
+    } while (continuationToken);
+
+    return objects;
   }
 
   async rejectInvalidObject(

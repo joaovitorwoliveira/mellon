@@ -22,6 +22,8 @@ export function buildAvatarKey(userId: string, contentType: string): string {
   return `avatars/${userId}/${randomUUID()}.${ext}`;
 }
 
+export const CANVAS_ASSET_PREFIX = 'workspaces/';
+
 export function buildCanvasAssetKey(
   workspaceId: string,
   mellonFileId: string,
@@ -29,5 +31,5 @@ export function buildCanvasAssetKey(
   contentType: string,
 ): string {
   const ext = extensionFromContentType(contentType);
-  return `workspaces/${workspaceId}/files/${mellonFileId}/${excalidrawFileId}-${randomUUID()}.${ext}`;
+  return `${CANVAS_ASSET_PREFIX}${workspaceId}/files/${mellonFileId}/${excalidrawFileId}-${randomUUID()}.${ext}`;
 }

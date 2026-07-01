@@ -21,10 +21,10 @@ function MarkdownPreviewFallback() {
   );
 }
 
-function PreviewPane({ markdown }: { markdown: string }) {
+function PreviewPane({ markdown, wide }: { markdown: string; wide?: boolean }) {
   return (
     <Suspense fallback={<MarkdownPreviewFallback />}>
-      <MarkdownPreview markdown={markdown} />
+      <MarkdownPreview markdown={markdown} wide={wide} />
     </Suspense>
   );
 }
@@ -33,7 +33,7 @@ export function MarkdownEditor({ value, onChange }: MarkdownEditorProps) {
   const viewMode = useAppPrefs((s) => s.mdViewMode);
 
   if (viewMode === 'preview') {
-    return <PreviewPane markdown={value} />;
+    return <PreviewPane markdown={value} wide />;
   }
 
   if (viewMode === 'split') {

@@ -72,4 +72,11 @@ export class FilesRepository implements FileRepositoryContract {
   async delete(id: string): Promise<void> {
     await this.prisma.file.delete({ where: { id } });
   }
+
+  findAllCanvasContents(): Promise<{ content: JsonValue }[]> {
+    return this.prisma.file.findMany({
+      where: { type: 'CANVAS' },
+      select: { content: true },
+    }) as Promise<{ content: JsonValue }[]>;
+  }
 }

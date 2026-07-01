@@ -25,4 +25,5 @@ export type FileRepositoryContract = {
     expectedContentVersion: number,
   ): Promise<File | null>;
   delete(id: string): Promise<void>;
+  findAllCanvasContents(): Promise<{ content: JsonValue }[]>;
 };

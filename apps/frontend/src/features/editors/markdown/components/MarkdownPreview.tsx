@@ -8,15 +8,16 @@ import { markdownPreviewComponents } from './markdown-preview-components';
 
 type MarkdownPreviewProps = {
   markdown: string;
+  wide?: boolean;
 };
 
-export function MarkdownPreview({ markdown }: MarkdownPreviewProps) {
+export function MarkdownPreview({ markdown, wide = false }: MarkdownPreviewProps) {
   const editorSize = useAppPrefs((s) => s.editorSize);
 
   return (
     <div className="md-preview min-h-0 flex-1 overflow-y-auto">
       <div
-        className="mx-auto max-w-[680px] px-8 pb-24 pt-[44px]"
+        className={`mx-auto px-8 pb-24 pt-[44px] ${wide ? 'max-w-[980px]' : 'max-w-[680px]'}`}
         style={{ fontSize: `${markdownPreviewFontSize(editorSize)}px` }}
       >
         {markdown.trim() ? (

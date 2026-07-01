@@ -155,21 +155,20 @@ button:focus:not(:focus-visible),
 }
 
 .md-preview li:has(> input[type='checkbox']) {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
+  position: relative;
   list-style: none;
-  padding-left: 0;
+  padding-left: 1.5rem;
 }
 
 .md-preview li::marker {
   color: var(--text-muted);
 }
 
-.md-preview input[type='checkbox'] {
-  margin-top: 0.35em;
+.md-preview li > input[type='checkbox'] {
+  position: absolute;
+  left: 0;
+  top: 0.3em;
   accent-color: var(--accent);
-  flex-shrink: 0;
 }
 
 .md-preview code {

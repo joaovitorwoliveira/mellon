@@ -1,19 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
 
+import { queryClient } from '@/common/api/query-client';
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
+import { ChevronLeftIcon, CloseIcon } from '@/common/components/icons';
 import { MellonLogo } from '@/common/components/MellonLogo';
+import { Kbd } from '@/common/components/ui/primitives';
+import { Tooltip } from '@/common/components/ui/Tooltip';
 import { UserAvatar } from '@/common/components/UserAvatar';
-import { userDisplayName } from '@/common/utils/user-display';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
 import { modKeyLabel } from '@/common/utils/platform';
-import { useAuth } from '@/features/auth/store/auth.store';
-import { useLogout, useUpdateProfile } from '@/features/auth/hooks/use-auth';
+import { userDisplayName } from '@/common/utils/user-display';
 import { uploadAvatarFile } from '@/features/auth/api/avatar.api';
+import { useLogout, useUpdateProfile } from '@/features/auth/hooks/use-auth';
+import { useAuth } from '@/features/auth/store/auth.store';
 import { createAvatarPreviewUrl } from '@/features/auth/utils/avatar';
-import { queryClient } from '@/common/api/query-client';
-import { MembersSection } from '@/features/workspaces/components/MembersSection';
-import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
+import { LINE_HEIGHT_RATIO } from '@/features/editors/shared/utils/editor-metrics';
 import { accents } from '@/features/prefs/constants/accents';
 import { about, getShortcutGroups, settingsNav } from '@/features/prefs/constants/settings';
 import {
@@ -21,14 +23,13 @@ import {
   MIN_EDITOR_SIZE,
   useAppPrefs,
 } from '@/features/prefs/store/app-prefs.store';
-import { useOverlays } from '@/features/shell/store/overlays.store';
 import type { AccentKey, Theme } from '@/features/prefs/types/app-prefs.types';
-import { SettingsSaveBar } from './SettingsSaveBar';
+import { useOverlays } from '@/features/shell/store/overlays.store';
+import { MembersSection } from '@/features/workspaces/components/MembersSection';
+import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
+
 import { RoadmapSection } from './RoadmapSection';
-import { ChevronLeftIcon, CloseIcon } from '@/common/components/icons';
-import { Kbd } from '@/common/components/ui/primitives';
-import { Tooltip } from '@/common/components/ui/Tooltip';
-import { LINE_HEIGHT_RATIO } from '@/features/editors/shared/utils/editor-metrics';
+import { SettingsSaveBar } from './SettingsSaveBar';
 
 function SectionTitle({ title, subtitle }: { title: string; subtitle: string }) {
   return (
@@ -139,10 +140,7 @@ function AccountSection() {
 
   return (
     <>
-      <SectionTitle
-        title="Account"
-        subtitle="Update your profile, then save when you're ready."
-      />
+      <SectionTitle title="Account" subtitle="Update your profile, then save when you're ready." />
       <div className="mb-[30px] flex items-center gap-4">
         <UserAvatar user={previewUser} size={56} />
         <div className="flex flex-col gap-2">
@@ -417,10 +415,7 @@ function EditorSection() {
 
   return (
     <>
-      <SectionTitle
-        title="Editor"
-        subtitle="Adjust how text reads while you write, then save."
-      />
+      <SectionTitle title="Editor" subtitle="Adjust how text reads while you write, then save." />
       <div className="flex max-w-[420px] flex-col gap-[26px]">
         <div className="flex items-center justify-between">
           <div>
@@ -476,7 +471,9 @@ function EditorSection() {
           >
             The quick brown fox jumps over the lazy dog.
             <br />
-            <span className="text-text-muted">function hello() {'{'} return &apos;world&apos;; {'}'}</span>
+            <span className="text-text-muted">
+              function hello() {'{'} return &apos;world&apos;; {'}'}
+            </span>
           </div>
         </div>
       </div>
@@ -536,12 +533,7 @@ export function Settings() {
   };
 
   const onNavKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (
-      e.key !== 'ArrowDown' &&
-      e.key !== 'ArrowUp' &&
-      e.key !== 'Home' &&
-      e.key !== 'End'
-    ) {
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp' && e.key !== 'Home' && e.key !== 'End') {
       return;
     }
 
@@ -591,11 +583,7 @@ export function Settings() {
 
         <div className="flex min-h-0 flex-1">
           <div className="flex w-[212px] flex-none flex-col border-r border-border-subtle p-3 pt-[18px]">
-            <nav
-              aria-label="Settings sections"
-              className="min-h-0 flex-1"
-              onKeyDown={onNavKeyDown}
-            >
+            <nav aria-label="Settings sections" className="min-h-0 flex-1" onKeyDown={onNavKeyDown}>
               {nav.map((n, index) => {
                 const active = section === n.key;
                 return (
@@ -628,7 +616,9 @@ export function Settings() {
           </div>
 
           <div className="min-w-0 flex-1 overflow-y-auto">
-            <div className="mx-auto max-w-[620px] px-10 pb-20 pt-10">
+            <div
+              className={`mx-auto px-10 pb-20 pt-10 ${section === 'roadmap' ? 'max-w-[920px]' : 'max-w-[620px]'}`}
+            >
               {section === 'account' && <AccountSection />}
               {section === 'appearance' && <AppearanceSection />}
               {section === 'keyboard' && <KeyboardSection />}

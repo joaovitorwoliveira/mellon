@@ -1,9 +1,9 @@
+import roadmapMarkdown from '@docs/roadmap.md?raw';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
 import { markdownPreviewComponents } from '@/features/editors/markdown/components/markdown-preview-components';
 import { ROADMAP_PREVIEW_FONT_SIZE } from '@/features/editors/shared/utils/editor-metrics';
-import roadmapMarkdown from '@docs/roadmap.md?raw';
 
 export function RoadmapSection() {
   return (

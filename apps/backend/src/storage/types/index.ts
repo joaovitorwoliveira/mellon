@@ -9,3 +9,8 @@ export type ObjectHead = {
   contentType: string;
   contentLength: number;
 };
+
+export type StoredObject = {
+  key: string;
+  lastModified: Date;
+};
