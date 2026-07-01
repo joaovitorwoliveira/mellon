@@ -12,8 +12,7 @@ import { WorkspacesService } from '../workspaces.service';
 import type { WorkspaceContext } from '../types';
 
 const WORKSPACE_ID_HEADER = 'x-workspace-id';
-const UUID_REGEX =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 @Injectable()
 export class WorkspaceMemberGuard implements CanActivate {
@@ -53,10 +52,7 @@ export class WorkspaceMemberGuard implements CanActivate {
       throw new ForbiddenException('Workspace not found or access denied');
     }
 
-    const membership = await this.workspacesService.findMembership(
-      workspaceId,
-      user.userId,
-    );
+    const membership = await this.workspacesService.findMembership(workspaceId, user.userId);
 
     if (!membership) {
       throw new ForbiddenException('You are not a member of this workspace');

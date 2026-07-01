@@ -1,9 +1,4 @@
-import {
-  CanActivate,
-  ExecutionContext,
-  ForbiddenException,
-  Injectable,
-} from '@nestjs/common';
+import { CanActivate, ExecutionContext, ForbiddenException, Injectable } from '@nestjs/common';
 import type { Request } from 'express';
 import type { WorkspaceContext } from '../types';
 
@@ -11,8 +6,7 @@ import type { WorkspaceContext } from '../types';
 export class RequireOwnerGuard implements CanActivate {
   canActivate(ctx: ExecutionContext): boolean {
     const req = ctx.switchToHttp().getRequest<Request>();
-    const workspace = (req as Request & { workspace?: WorkspaceContext })
-      .workspace;
+    const workspace = (req as Request & { workspace?: WorkspaceContext }).workspace;
 
     if (!workspace) {
       throw new ForbiddenException('Workspace context is missing');
@@ -22,8 +16,6 @@ export class RequireOwnerGuard implements CanActivate {
       return true;
     }
 
-    throw new ForbiddenException(
-      'Only workspace owners can perform this action',
-    );
+    throw new ForbiddenException('Only workspace owners can perform this action');
   }
 }

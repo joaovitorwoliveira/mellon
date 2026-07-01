@@ -1,9 +1,11 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+
 import type { PresignAssetUploadResponse } from '@mellon/shared';
+
 import { buildCanvasAssetKey } from '../../../../../storage/core/helpers/object-key.helper';
 import type { StorageService } from '../../../../../storage/storage.service';
-import type { FileRepositoryContract } from '../../../types';
 import type { PresignAssetUploadDto } from '../../../dtos/asset-upload.dto';
+import type { FileRepositoryContract } from '../../../types';
 
 export type PresignAssetUploadDeps = {
   repository: Pick<FileRepositoryContract, 'findById'>;
@@ -21,10 +23,7 @@ export async function presignAssetUploadUseCase(
   deps: PresignAssetUploadDeps,
   input: PresignAssetUploadInput,
 ): Promise<PresignAssetUploadResponse> {
-  const file = await deps.repository.findById(
-    input.workspaceId,
-    input.mellonFileId,
-  );
+  const file = await deps.repository.findById(input.workspaceId, input.mellonFileId);
   if (!file) {
     throw new NotFoundException('File not found');
   }

@@ -1,6 +1,8 @@
 import { ConflictException } from '@nestjs/common';
-import type { AuthResponse } from '@mellon/shared';
 import type { User } from '@prisma/client';
+
+import type { AuthResponse } from '@mellon/shared';
+
 import type { RegisterDto } from '../../../dtos/register.dto';
 import type { SignToken } from '../../../types';
 import { toAuthUser } from '../../helpers/to-auth-user.helper';

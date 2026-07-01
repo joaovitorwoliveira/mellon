@@ -1,17 +1,16 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+
 import type { ConfirmAssetUploadResponse } from '@mellon/shared';
+
 import type { StorageService } from '../../../../../storage/storage.service';
-import type { FileRepositoryContract } from '../../../types';
 import type { ConfirmAssetUploadDto } from '../../../dtos/asset-upload.dto';
+import type { FileRepositoryContract } from '../../../types';
 
 export type ConfirmAssetUploadDeps = {
   repository: Pick<FileRepositoryContract, 'findById'>;
   storage: Pick<
     StorageService,
-    | 'headObject'
-    | 'deleteObject'
-    | 'rejectInvalidObject'
-    | 'createPresignedGetUrl'
+    'headObject' | 'deleteObject' | 'rejectInvalidObject' | 'createPresignedGetUrl'
   >;
 };
 
@@ -25,10 +24,7 @@ export async function confirmAssetUploadUseCase(
   deps: ConfirmAssetUploadDeps,
   input: ConfirmAssetUploadInput,
 ): Promise<ConfirmAssetUploadResponse> {
-  const file = await deps.repository.findById(
-    input.workspaceId,
-    input.mellonFileId,
-  );
+  const file = await deps.repository.findById(input.workspaceId, input.mellonFileId);
   if (!file) {
     throw new NotFoundException('File not found');
   }

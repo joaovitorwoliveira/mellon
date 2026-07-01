@@ -25,10 +25,7 @@ export function verifyOAuthState(secret: string, state: string): boolean {
 
   const sigBuffer = Buffer.from(signature);
   const expectedBuffer = Buffer.from(expected);
-  if (
-    sigBuffer.length !== expectedBuffer.length ||
-    !timingSafeEqual(sigBuffer, expectedBuffer)
-  ) {
+  if (sigBuffer.length !== expectedBuffer.length || !timingSafeEqual(sigBuffer, expectedBuffer)) {
     return false;
   }
 

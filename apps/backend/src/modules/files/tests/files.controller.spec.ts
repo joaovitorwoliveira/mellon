@@ -1,4 +1,5 @@
 import type { FileWithContentDto } from '@mellon/shared';
+
 import type { AuthenticatedUser } from '../../auth/types';
 import type { WorkspaceContext } from '../../workspaces/types';
 import { FilesController } from '../files.controller';
@@ -34,12 +35,7 @@ describe('FilesController', () => {
     const dto = { name: 'note.txt', type: 'TEXT' as const };
 
     await expect(controller.create(user, workspace, dto)).resolves.toBe(file);
-    expect(create).toHaveBeenCalledWith(
-      'workspace-1',
-      'user-1',
-      dto,
-      undefined,
-    );
+    expect(create).toHaveBeenCalledWith('workspace-1', 'user-1', dto, undefined);
   });
 
   it('list forwards the optional folder filter', async () => {
@@ -79,11 +75,6 @@ describe('FilesController', () => {
     const controller = makeController({ remove });
 
     await controller.remove(user, workspace, 'file-1');
-    expect(remove).toHaveBeenCalledWith(
-      'workspace-1',
-      'file-1',
-      'user-1',
-      undefined,
-    );
+    expect(remove).toHaveBeenCalledWith('workspace-1', 'file-1', 'user-1', undefined);
   });
 });

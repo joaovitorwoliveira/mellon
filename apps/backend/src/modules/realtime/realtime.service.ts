@@ -10,18 +10,11 @@ export class RealtimeService {
     this.server = server;
   }
 
-  emitToWorkspace(
-    workspaceId: string,
-    event: WorkspaceEvent,
-    excludeSocketId?: string,
-  ): void {
+  emitToWorkspace(workspaceId: string, event: WorkspaceEvent, excludeSocketId?: string): void {
     if (!this.server) return;
     const room = `workspace:${workspaceId}`;
     if (excludeSocketId) {
-      this.server
-        .to(room)
-        .except(excludeSocketId)
-        .emit('workspace:event', event);
+      this.server.to(room).except(excludeSocketId).emit('workspace:event', event);
       return;
     }
     this.server.to(room).emit('workspace:event', event);
@@ -31,10 +24,7 @@ export class RealtimeService {
     if (!this.server) return;
     const room = `workspace:${update.workspaceId}`;
     if (excludeSocketId) {
-      this.server
-        .to(room)
-        .except(excludeSocketId)
-        .emit('presence:update', update);
+      this.server.to(room).except(excludeSocketId).emit('presence:update', update);
       return;
     }
     this.server.to(room).emit('presence:update', update);

@@ -1,10 +1,12 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
+
 import type {
   FileContentConflict,
   FileWithContentDto,
   JsonValue,
   WorkspaceEvent,
 } from '@mellon/shared';
+
 import type { StorageService } from '../../../../../storage/storage.service';
 import type { FileRepositoryContract } from '../../../types';
 import {
@@ -89,9 +91,8 @@ export async function updateFileContentUseCase(
   });
 
   if (updated.type === 'CANVAS' && deps.storage) {
-    const hydrated = await hydrateCanvasContent(
-      updated.content as JsonValue,
-      (key) => deps.storage!.createPresignedGetUrl(key),
+    const hydrated = await hydrateCanvasContent(updated.content as JsonValue, (key) =>
+      deps.storage!.createPresignedGetUrl(key),
     );
     return toFileWithContentDto(updated, hydrated);
   }

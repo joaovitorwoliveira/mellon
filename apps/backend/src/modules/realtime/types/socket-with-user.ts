@@ -1,4 +1,5 @@
 import type { DefaultEventsMap, Socket } from 'socket.io';
+
 import type { AuthenticatedUser } from '../../auth/types';
 
 export type SocketData = {

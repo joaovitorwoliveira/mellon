@@ -1,9 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type {
-  CreateWorkspaceRequest,
-  InviteMemberRequest,
-  WorkspaceRole,
-} from '@mellon/shared';
+
+import type { CreateWorkspaceRequest, InviteMemberRequest, WorkspaceRole } from '@mellon/shared';
+
 import { invitationsApi, workspacesApi } from '../api/workspaces.api';
 
 export const WORKSPACES_KEY = ['workspaces'] as const;
@@ -53,8 +51,7 @@ export function useDeclineInvitation() {
 export function useInviteMember(workspaceId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: InviteMemberRequest) =>
-      workspacesApi.invite(workspaceId, body),
+    mutationFn: (body: InviteMemberRequest) => workspacesApi.invite(workspaceId, body),
     onSuccess: () =>
       qc.invalidateQueries({
         queryKey: ['workspaces', workspaceId, 'invitations'],
@@ -65,8 +62,7 @@ export function useInviteMember(workspaceId: string) {
 export function useRemoveMember(workspaceId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (userId: string) =>
-      workspacesApi.removeMember(workspaceId, userId),
+    mutationFn: (userId: string) => workspacesApi.removeMember(workspaceId, userId),
     onSuccess: () =>
       qc.invalidateQueries({
         queryKey: ['workspaces', workspaceId, 'members'],
@@ -113,8 +109,7 @@ export function useWorkspaceInvitations(workspaceId: string) {
 export function useRevokeInvitation(workspaceId: string) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (invId: string) =>
-      workspacesApi.revokeInvitation(workspaceId, invId),
+    mutationFn: (invId: string) => workspacesApi.revokeInvitation(workspaceId, invId),
     onSuccess: () =>
       qc.invalidateQueries({
         queryKey: ['workspaces', workspaceId, 'invitations'],

@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode } from 'react';
 
-import { FieldLabel } from './Label';
 import { Input } from './Input';
+import { FieldLabel } from './Label';
 
 type FieldProps = InputHTMLAttributes<HTMLInputElement> & {
   label: string;

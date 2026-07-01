@@ -1,8 +1,6 @@
 import type { Prisma } from '@prisma/client';
-import {
-  STARTER_KIT_FILES,
-  STARTER_KIT_FOLDER_NAME,
-} from './workspace-starter-kit.template';
+
+import { STARTER_KIT_FILES, STARTER_KIT_FOLDER_NAME } from './workspace-starter-kit.template';
 
 export type ApplyWorkspaceStarterKitInput = {
   workspaceId: string;

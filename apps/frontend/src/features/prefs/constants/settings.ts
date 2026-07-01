@@ -5,9 +5,9 @@ import {
   InfoIcon,
   KeyboardIcon,
   LayoutGridIcon,
-  RouteIcon,
   PaletteIcon,
   PenLineIcon,
+  RouteIcon,
   UserIcon,
   UsersIcon,
 } from '@/common/components/icons';

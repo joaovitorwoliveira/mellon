@@ -54,7 +54,10 @@ export function MembersSkeleton() {
   return (
     <div className="flex flex-col gap-3" aria-hidden="true">
       {Array.from({ length: 3 }, (_, i) => (
-        <div key={i} className="flex items-center gap-3 rounded-[10px] border border-border-subtle bg-bg-surface px-4 py-2.5">
+        <div
+          key={i}
+          className="flex items-center gap-3 rounded-[10px] border border-border-subtle bg-bg-surface px-4 py-2.5"
+        >
           <Skeleton className="h-7 w-7 shrink-0 rounded-full" />
           <Skeleton className="h-[13px] flex-1" />
         </div>

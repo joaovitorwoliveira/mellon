@@ -1,5 +1,6 @@
 import { UnauthorizedException } from '@nestjs/common';
 import type { VerificationToken } from '@prisma/client';
+
 import { hashToken } from '../../helpers/verification-token.helper';
 
 export type ResetPasswordDeps = {

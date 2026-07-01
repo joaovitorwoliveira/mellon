@@ -1,4 +1,7 @@
-import { canvasRect, canvasText } from '../../src/modules/workspaces/core/starter-kit/canvas-elements.helper';
+import {
+  canvasRect,
+  canvasText,
+} from '../../src/modules/workspaces/core/starter-kit/canvas-elements.helper';
 
 export const DEV_HQ_WELCOME_MARKDOWN = `# Mellon HQ
 

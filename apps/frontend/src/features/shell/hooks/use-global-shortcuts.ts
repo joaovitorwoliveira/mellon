@@ -15,11 +15,9 @@ export function useGlobalShortcuts() {
     capture: true,
   });
 
-  useShortcut(
-    SHORTCUTS.commandPalette.binding,
-    () => useOverlays.getState().togglePalette(),
-    { capture: true },
-  );
+  useShortcut(SHORTCUTS.commandPalette.binding, () => useOverlays.getState().togglePalette(), {
+    capture: true,
+  });
 
   useShortcut(
     SHORTCUTS.openSettings.binding,

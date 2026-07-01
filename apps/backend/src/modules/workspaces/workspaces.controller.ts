@@ -71,9 +71,7 @@ export class WorkspacesController {
 
   @Get(':id/members')
   @UseGuards(JwtAuthGuard, WorkspaceMemberGuard)
-  listMembers(
-    @CurrentWorkspace() workspace: WorkspaceContext,
-  ): Promise<WorkspaceMemberDto[]> {
+  listMembers(@CurrentWorkspace() workspace: WorkspaceContext): Promise<WorkspaceMemberDto[]> {
     return this.workspacesService.listMembers(workspace.workspaceId);
   }
 
@@ -105,10 +103,6 @@ export class WorkspacesController {
     @Param('userId', ParseUUIDPipe) userId: string,
     @Body() dto: UpdateMemberRoleDto,
   ): Promise<void> {
-    return this.workspacesService.updateMemberRole(
-      workspace.workspaceId,
-      userId,
-      dto.role,
-    );
+    return this.workspacesService.updateMemberRole(workspace.workspaceId, userId, dto.role);
   }
 }

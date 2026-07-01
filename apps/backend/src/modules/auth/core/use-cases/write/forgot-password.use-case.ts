@@ -1,11 +1,11 @@
+import { oauthOnlyPasswordReset } from '../../../../../mail/core/templates/oauth-only-password-reset.template';
+import { passwordReset } from '../../../../../mail/core/templates/password-reset.template';
+import type { MailMessage } from '../../../../../mail/types';
 import {
   createRawToken,
   hashToken,
   verificationTokenExpiresAt,
 } from '../../helpers/verification-token.helper';
-import { oauthOnlyPasswordReset } from '../../../../../mail/core/templates/oauth-only-password-reset.template';
-import { passwordReset } from '../../../../../mail/core/templates/password-reset.template';
-import type { MailMessage } from '../../../../../mail/types';
 
 export type ForgotPasswordDeps = {
   repository: {

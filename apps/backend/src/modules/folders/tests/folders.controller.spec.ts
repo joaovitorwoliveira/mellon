@@ -1,4 +1,5 @@
 import type { FolderDto } from '@mellon/shared';
+
 import type { AuthenticatedUser } from '../../auth/types';
 import type { WorkspaceContext } from '../../workspaces/types';
 import { FoldersController } from '../folders.controller';
@@ -31,12 +32,7 @@ describe('FoldersController', () => {
     const dto = { name: 'Docs' };
 
     await expect(controller.create(user, workspace, dto)).resolves.toBe(folder);
-    expect(create).toHaveBeenCalledWith(
-      'workspace-1',
-      'user-1',
-      dto,
-      undefined,
-    );
+    expect(create).toHaveBeenCalledWith('workspace-1', 'user-1', dto, undefined);
   });
 
   it('list passes the workspace id', async () => {
@@ -53,13 +49,7 @@ describe('FoldersController', () => {
     const dto = { parentId: 'target' };
 
     await controller.move(user, workspace, 'folder-1', dto);
-    expect(move).toHaveBeenCalledWith(
-      'workspace-1',
-      'folder-1',
-      'user-1',
-      dto,
-      undefined,
-    );
+    expect(move).toHaveBeenCalledWith('workspace-1', 'folder-1', 'user-1', dto, undefined);
   });
 
   it('remove delegates to the service', async () => {
@@ -67,11 +57,6 @@ describe('FoldersController', () => {
     const controller = makeController({ remove });
 
     await controller.remove(user, workspace, 'folder-1');
-    expect(remove).toHaveBeenCalledWith(
-      'workspace-1',
-      'folder-1',
-      'user-1',
-      undefined,
-    );
+    expect(remove).toHaveBeenCalledWith('workspace-1', 'folder-1', 'user-1', undefined);
   });
 });

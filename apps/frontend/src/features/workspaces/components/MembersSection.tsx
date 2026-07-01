@@ -1,4 +1,5 @@
 import { useState } from 'react';
+
 import type { WorkspaceRole } from '@mellon/shared';
 
 import { Button, Input, MembersSkeleton } from '@/common/components/ui';
@@ -149,9 +150,7 @@ export function MembersSection() {
                   </div>
                   <div>
                     <p className="text-[13px] text-text-primary">{member.email}</p>
-                    <p className="text-[11px] text-text-muted">
-                      {workspaceRoleLabel(member.role)}
-                    </p>
+                    <p className="text-[11px] text-text-muted">{workspaceRoleLabel(member.role)}</p>
                   </div>
                 </div>
                 {canManage && !member.isOwner && (

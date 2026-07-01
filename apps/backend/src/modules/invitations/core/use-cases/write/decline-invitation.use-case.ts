@@ -1,9 +1,7 @@
-import {
-  ConflictException,
-  ForbiddenException,
-  NotFoundException,
-} from '@nestjs/common';
+import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
+
 import type { InvitationDto } from '@mellon/shared';
+
 import type { InvitationRepositoryContract } from '../../../types';
 import { toInvitationDto } from '../../helpers/to-invitation-dto.helper';
 
@@ -28,13 +26,8 @@ export async function declineInvitationUseCase(
     throw new ForbiddenException('This invitation is not for your account');
   }
   if (invitation.status !== 'PENDING') {
-    throw new ConflictException(
-      `Invitation is no longer pending (status: ${invitation.status})`,
-    );
+    throw new ConflictException(`Invitation is no longer pending (status: ${invitation.status})`);
   }
-  const updated = await deps.repository.updateStatus(
-    input.invitationId,
-    'DECLINED',
-  );
+  const updated = await deps.repository.updateStatus(input.invitationId, 'DECLINED');
   return toInvitationDto({ ...updated, workspace: invitation.workspace });
 }

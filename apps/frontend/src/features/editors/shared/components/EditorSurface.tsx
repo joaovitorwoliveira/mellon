@@ -1,11 +1,8 @@
 import { useRef } from 'react';
 
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
-import {
-  countLines,
-  editorLineHeight,
-  LINE_HEIGHT_RATIO,
-} from '../utils/editor-metrics';
+
+import { countLines, editorLineHeight, LINE_HEIGHT_RATIO } from '../utils/editor-metrics';
 
 type EditorSurfaceProps = {
   value: string;
@@ -48,11 +45,7 @@ export function EditorSurface({ value, onChange, placeholder, readOnly }: Editor
         }}
       >
         {Array.from({ length: lines }, (_, index) => (
-          <div
-            key={index + 1}
-            className="tabular-nums"
-            style={{ height: `${lineHeight}px` }}
-          >
+          <div key={index + 1} className="tabular-nums" style={{ height: `${lineHeight}px` }}>
             {index + 1}
           </div>
         ))}

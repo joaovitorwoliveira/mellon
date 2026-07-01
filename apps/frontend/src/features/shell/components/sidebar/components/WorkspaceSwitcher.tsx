@@ -6,8 +6,8 @@ import { useClickOutside } from '@/common/hooks/use-click-outside';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 import { useCreateWorkspace, useWorkspaces } from '@/features/workspaces/hooks/use-workspaces';
-import { workspaceRoleLabel } from '@/features/workspaces/utils/workspace-role-label';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
+import { workspaceRoleLabel } from '@/features/workspaces/utils/workspace-role-label';
 
 export function WorkspaceSwitcher() {
   const goHome = useNavigation((s) => s.goHome);

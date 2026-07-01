@@ -1,18 +1,12 @@
 import type { CanvasFileRef, JsonValue } from '@mellon/shared';
 
-export function extractCanvasFileRefs(
-  content: JsonValue,
-): Record<string, CanvasFileRef> {
+export function extractCanvasFileRefs(content: JsonValue): Record<string, CanvasFileRef> {
   if (!content || typeof content !== 'object' || Array.isArray(content)) {
     return {};
   }
 
   const record = content as Record<string, unknown>;
-  if (
-    !record.files ||
-    typeof record.files !== 'object' ||
-    Array.isArray(record.files)
-  ) {
+  if (!record.files || typeof record.files !== 'object' || Array.isArray(record.files)) {
     return {};
   }
 

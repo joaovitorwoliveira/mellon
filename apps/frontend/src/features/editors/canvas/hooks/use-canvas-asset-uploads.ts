@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef } from 'react';
 import type { BinaryFileData, BinaryFiles } from '@excalidraw/excalidraw/types';
+import { useCallback, useEffect, useRef } from 'react';
+
 import type { CanvasFileRef, JsonValue } from '@mellon/shared';
 
 import { uploadCanvasAsset } from '../api/assets.api';

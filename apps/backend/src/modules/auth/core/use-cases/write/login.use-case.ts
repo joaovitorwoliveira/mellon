@@ -1,6 +1,8 @@
 import { UnauthorizedException } from '@nestjs/common';
-import type { AuthResponse } from '@mellon/shared';
 import type { User } from '@prisma/client';
+
+import type { AuthResponse } from '@mellon/shared';
+
 import type { LoginDto } from '../../../dtos/login.dto';
 import type { SignToken } from '../../../types';
 import { toAuthUser } from '../../helpers/to-auth-user.helper';
@@ -15,10 +17,7 @@ export type LoginDeps = {
 const INVALID_CREDENTIALS = 'Invalid email or password';
 const GITHUB_ONLY_LOGIN = 'This account uses GitHub sign-in';
 
-export async function loginUseCase(
-  deps: LoginDeps,
-  input: LoginDto,
-): Promise<AuthResponse> {
+export async function loginUseCase(deps: LoginDeps, input: LoginDto): Promise<AuthResponse> {
   const user = await deps.repository.findByEmail(input.email);
   if (!user) {
     throw new UnauthorizedException(INVALID_CREDENTIALS);
@@ -28,10 +27,7 @@ export async function loginUseCase(
     throw new UnauthorizedException(GITHUB_ONLY_LOGIN);
   }
 
-  const passwordMatches = await deps.verifyPassword(
-    input.password,
-    user.passwordHash,
-  );
+  const passwordMatches = await deps.verifyPassword(input.password, user.passwordHash);
   if (!passwordMatches) {
     throw new UnauthorizedException(INVALID_CREDENTIALS);
   }

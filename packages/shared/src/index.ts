@@ -1,4 +1,13 @@
-export type { Id, JsonValue, UserRole, UserPlan, InvitationStatus, OAuthProvider, VerificationTokenPurpose, WorkspaceRole } from './common/types.js';
+export type {
+  Id,
+  JsonValue,
+  UserRole,
+  UserPlan,
+  InvitationStatus,
+  OAuthProvider,
+  VerificationTokenPurpose,
+  WorkspaceRole,
+} from './common/types.js';
 
 export type {
   AuthUser,
@@ -57,11 +66,7 @@ export type {
   MoveFolderRequest,
 } from './folders/types.js';
 
-export type {
-  WorkspaceEvent,
-  FilePresenceEntry,
-  FilePresenceUpdate,
-} from './realtime/types.js';
+export type { WorkspaceEvent, FilePresenceEntry, FilePresenceUpdate } from './realtime/types.js';
 
 export type {
   WorkspaceDto,

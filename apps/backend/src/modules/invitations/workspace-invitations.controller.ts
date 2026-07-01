@@ -32,18 +32,12 @@ export class WorkspaceInvitationsController {
     @CurrentWorkspace() workspace: WorkspaceContext,
     @Body() dto: InviteMemberDto,
   ): Promise<InvitationDto> {
-    return this.invitationsService.invite(
-      workspace.workspaceId,
-      user.userId,
-      dto,
-    );
+    return this.invitationsService.invite(workspace.workspaceId, user.userId, dto);
   }
 
   @Get()
   @UseGuards(JwtAuthGuard, WorkspaceMemberGuard, RequireOwnerGuard)
-  list(
-    @CurrentWorkspace() workspace: WorkspaceContext,
-  ): Promise<InvitationDto[]> {
+  list(@CurrentWorkspace() workspace: WorkspaceContext): Promise<InvitationDto[]> {
     return this.invitationsService.listByWorkspace(workspace.workspaceId);
   }
 

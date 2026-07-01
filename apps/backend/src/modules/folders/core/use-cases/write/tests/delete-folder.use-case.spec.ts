@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import type { Folder } from '@prisma/client';
+
 import { deleteFolderUseCase } from '../delete-folder.use-case';
 
 const folder: Folder = {

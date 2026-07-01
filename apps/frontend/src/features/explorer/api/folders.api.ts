@@ -1,4 +1,9 @@
-import type { CreateFolderRequest, FolderDto, MoveFolderRequest, UpdateFolderRequest } from '@mellon/shared';
+import type {
+  CreateFolderRequest,
+  FolderDto,
+  MoveFolderRequest,
+  UpdateFolderRequest,
+} from '@mellon/shared';
 
 import { apiClient } from '@/common/api/client';
 

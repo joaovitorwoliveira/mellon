@@ -1,4 +1,5 @@
 import { ConfigService } from '@nestjs/config';
+
 import { MailService } from '../mail.service';
 
 const fetchMock = jest.fn();
@@ -30,9 +31,7 @@ describe('MailService', () => {
       get: jest.fn(() => undefined),
     } as unknown as ConfigService;
 
-    expect(() => new MailService(config)).toThrow(
-      'BREVO_API_KEY is not configured',
-    );
+    expect(() => new MailService(config)).toThrow('BREVO_API_KEY is not configured');
   });
 
   it('sends mail through the Brevo API', async () => {

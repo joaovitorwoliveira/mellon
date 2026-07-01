@@ -1,16 +1,13 @@
-import {
-  BadRequestException,
-  ConflictException,
-  UnauthorizedException,
-} from '@nestjs/common';
+import { BadRequestException, ConflictException, UnauthorizedException } from '@nestjs/common';
 import type { User } from '@prisma/client';
+
+import { emailChangeVerification } from '../../../../../mail/core/templates/email-change-verification.template';
+import type { MailMessage } from '../../../../../mail/types';
 import {
   createRawToken,
   hashToken,
   verificationTokenExpiresAt,
 } from '../../helpers/verification-token.helper';
-import { emailChangeVerification } from '../../../../../mail/core/templates/email-change-verification.template';
-import type { MailMessage } from '../../../../../mail/types';
 
 export type RequestEmailChangeDeps = {
   repository: {
@@ -46,9 +43,7 @@ export async function requestEmailChangeUseCase(
 
   const newEmail = input.newEmail.toLowerCase();
   if (newEmail === user.email) {
-    throw new BadRequestException(
-      'New email must differ from the current email',
-    );
+    throw new BadRequestException('New email must differ from the current email');
   }
 
   const taken = await deps.repository.findByEmail(newEmail);
@@ -60,10 +55,7 @@ export async function requestEmailChangeUseCase(
     if (!input.currentPassword) {
       throw new BadRequestException('Current password is required');
     }
-    const valid = await deps.verifyPassword(
-      input.currentPassword,
-      user.passwordHash,
-    );
+    const valid = await deps.verifyPassword(input.currentPassword, user.passwordHash);
     if (!valid) {
       throw new UnauthorizedException('Current password is incorrect');
     }

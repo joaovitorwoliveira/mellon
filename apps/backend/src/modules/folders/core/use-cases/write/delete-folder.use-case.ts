@@ -1,4 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
+
 import type { WorkspaceEvent } from '@mellon/shared';
 
 import type { FolderRepositoryContract } from '../../../types';

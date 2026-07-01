@@ -1,9 +1,11 @@
 import 'dotenv/config';
+
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import bcrypt from 'bcrypt';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, WorkspaceRole } from '@prisma/client';
+import bcrypt from 'bcrypt';
+
 import { applyWorkspaceStarterKit } from '../src/modules/workspaces/core/starter-kit/apply-workspace-starter-kit';
 import {
   buildArchitectureCanvasContent,
@@ -73,12 +75,7 @@ async function seedFile(
   });
 }
 
-async function upsertWorkspace(
-  prisma: PrismaClient,
-  id: string,
-  name: string,
-  ownerId: string,
-) {
+async function upsertWorkspace(prisma: PrismaClient, id: string, name: string, ownerId: string) {
   return prisma.workspace.upsert({
     where: { id },
     update: { name, ownerId },
@@ -250,20 +247,10 @@ async function main() {
     },
   });
 
-  const hq = await upsertWorkspace(
-    prisma,
-    WORKSPACES.hq.id,
-    WORKSPACES.hq.name,
-    admin.id,
-  );
+  const hq = await upsertWorkspace(prisma, WORKSPACES.hq.id, WORKSPACES.hq.name, admin.id);
   await seedHqWorkspace(prisma, hq.id, admin.id, demo.id, alex.id);
 
-  const acme = await upsertWorkspace(
-    prisma,
-    WORKSPACES.acme.id,
-    WORKSPACES.acme.name,
-    demo.id,
-  );
+  const acme = await upsertWorkspace(prisma, WORKSPACES.acme.id, WORKSPACES.acme.name, demo.id);
   await seedStarterWorkspace(prisma, acme.id, demo.id, admin.id);
 
   const sideLab = await upsertWorkspace(

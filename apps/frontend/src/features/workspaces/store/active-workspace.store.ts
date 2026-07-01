@@ -1,5 +1,7 @@
 import { create } from 'zustand';
+
 import type { WorkspaceDto } from '@mellon/shared';
+
 import {
   clearActiveWorkspaceId,
   getActiveWorkspaceId,

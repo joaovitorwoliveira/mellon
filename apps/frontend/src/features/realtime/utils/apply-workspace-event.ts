@@ -1,5 +1,6 @@
-import type { WorkspaceEvent } from '@mellon/shared';
 import type { QueryClient } from '@tanstack/react-query';
+
+import type { WorkspaceEvent } from '@mellon/shared';
 
 import { dirtyRegistry } from '@/common/utils/dirty-registry';
 import { fileQueryKey, treeQueryKey } from '@/features/explorer/hooks/use-tree';

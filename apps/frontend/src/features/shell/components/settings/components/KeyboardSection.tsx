@@ -1,6 +1,6 @@
 import { Kbd } from '@/common/components/ui';
-import { getShortcutGroups } from '@/features/prefs/constants/settings';
 import { modKeyLabel } from '@/common/utils/platform';
+import { getShortcutGroups } from '@/features/prefs/constants/settings';
 
 import { SectionTitle } from './SectionTitle';
 

@@ -1,6 +1,6 @@
-import type { MarkdownViewMode } from '@/features/prefs/types/app-prefs.types';
 import { ColumnsIcon, EyeIcon, SourceViewIcon } from '@/common/components/icons';
 import { Tooltip } from '@/common/components/ui';
+import type { MarkdownViewMode } from '@/features/prefs/types/app-prefs.types';
 
 const MODES: {
   mode: MarkdownViewMode;

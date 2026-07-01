@@ -16,10 +16,7 @@ import { AuthRepository } from '../auth/auth.repository';
 import type { AuthenticatedUser, JwtPayload } from '../auth/types';
 import { WorkspacesService } from '../workspaces/workspaces.service';
 import { RealtimeService } from './realtime.service';
-import type {
-  PresenceSocketEntry,
-  SocketWithUser,
-} from './types/socket-with-user';
+import type { PresenceSocketEntry, SocketWithUser } from './types/socket-with-user';
 
 type FilePresencePayload = { fileId: string };
 type WorkspaceJoinPayload = { workspaceId: string };
@@ -30,9 +27,7 @@ type WorkspaceJoinPayload = { workspaceId: string };
     credentials: true,
   },
 })
-export class RealtimeGateway
-  implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
-{
+export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
   private readonly presenceByWorkspace = new Map<
     string,
     Map<string, Map<string, PresenceSocketEntry>>
@@ -156,16 +151,11 @@ export class RealtimeGateway
     }
   }
 
-  private addPresence(
-    client: SocketWithUser,
-    workspaceId: string,
-    fileId: string,
-  ): void {
+  private addPresence(client: SocketWithUser, workspaceId: string, fileId: string): void {
     const workspaceMap =
       this.presenceByWorkspace.get(workspaceId) ??
       new Map<string, Map<string, PresenceSocketEntry>>();
-    const fileMap =
-      workspaceMap.get(fileId) ?? new Map<string, PresenceSocketEntry>();
+    const fileMap = workspaceMap.get(fileId) ?? new Map<string, PresenceSocketEntry>();
     fileMap.set(client.id, {
       socketId: client.id,
       userId: client.data.user.userId,
@@ -176,11 +166,7 @@ export class RealtimeGateway
     this.broadcastPresence(workspaceId, fileId);
   }
 
-  private removePresence(
-    client: SocketWithUser,
-    workspaceId: string,
-    fileId: string,
-  ): void {
+  private removePresence(client: SocketWithUser, workspaceId: string, fileId: string): void {
     const workspaceMap = this.presenceByWorkspace.get(workspaceId);
     if (!workspaceMap) return;
     const fileMap = workspaceMap.get(fileId);
@@ -201,10 +187,7 @@ export class RealtimeGateway
     this.realtimeService.emitPresence(update);
   }
 
-  private collectViewers(
-    workspaceId: string,
-    fileId: string,
-  ): FilePresenceEntry[] {
+  private collectViewers(workspaceId: string, fileId: string): FilePresenceEntry[] {
     const workspaceMap = this.presenceByWorkspace.get(workspaceId);
     const fileMap = workspaceMap?.get(fileId);
     if (!fileMap) return [];

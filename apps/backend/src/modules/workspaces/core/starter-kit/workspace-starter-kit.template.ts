@@ -37,12 +37,7 @@ export function buildStarterKitCanvasContent() {
       canvasText('starter-label-idea', 100, 168, 'Drag shapes'),
       canvasRect('starter-box-plan', 300, 140, 160, 80),
       canvasText('starter-label-plan', 330, 168, 'Connect ideas'),
-      canvasText(
-        'starter-hint',
-        80,
-        260,
-        'Scroll to zoom · Space + drag to pan',
-      ),
+      canvasText('starter-hint', 80, 260, 'Scroll to zoom · Space + drag to pan'),
     ],
     appState: { viewBackgroundColor: '#ffffff' },
     files: {},

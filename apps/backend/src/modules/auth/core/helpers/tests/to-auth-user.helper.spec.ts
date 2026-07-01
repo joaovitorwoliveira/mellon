@@ -1,4 +1,5 @@
 import type { User } from '@prisma/client';
+
 import { toAuthUser } from '../to-auth-user.helper';
 
 describe('toAuthUser', () => {

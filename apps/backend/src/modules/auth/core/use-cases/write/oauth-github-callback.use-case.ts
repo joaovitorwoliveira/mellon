@@ -1,4 +1,5 @@
 import type { OAuthProvider, User } from '@prisma/client';
+
 import type { SignToken } from '../../../types';
 import {
   downloadGitHubAvatar,
@@ -23,21 +24,11 @@ export type OAuthGitHubCallbackDeps = {
       provider: OAuthProvider;
       providerAccountId: string;
     }) => Promise<void>;
-    createOAuthUser: (input: {
-      email: string;
-      name: string | null;
-    }) => Promise<User>;
-    updateProfile: (
-      id: string,
-      data: { avatarKey?: string | null },
-    ) => Promise<User>;
+    createOAuthUser: (input: { email: string; name: string | null }) => Promise<User>;
+    updateProfile: (id: string, data: { avatarKey?: string | null }) => Promise<User>;
   };
   storage: {
-    putObject: (input: {
-      key: string;
-      body: Uint8Array;
-      contentType: string;
-    }) => Promise<void>;
+    putObject: (input: { key: string; body: Uint8Array; contentType: string }) => Promise<void>;
   };
   signToken: SignToken;
   logError: (message: string, error?: unknown) => void;
@@ -49,8 +40,7 @@ export type OAuthGitHubCallbackInput = {
   cookieState?: string;
 };
 
-export type OAuthGitHubCallbackResult =
-  { ok: true; accessToken: string } | { ok: false };
+export type OAuthGitHubCallbackResult = { ok: true; accessToken: string } | { ok: false };
 
 export async function oauthGitHubCallbackUseCase(
   deps: OAuthGitHubCallbackDeps,

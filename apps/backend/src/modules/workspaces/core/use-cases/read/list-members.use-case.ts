@@ -1,5 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
+
 import type { WorkspaceMemberDto } from '@mellon/shared';
+
 import type { WorkspaceRepositoryContract } from '../../../types';
 import { toWorkspaceMemberDto } from '../../helpers/to-workspace-dto.helper';
 

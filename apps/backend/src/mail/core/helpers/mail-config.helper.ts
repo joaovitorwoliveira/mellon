@@ -1,4 +1,5 @@
 import type { ConfigService } from '@nestjs/config';
+
 import type { MailConfig } from '../../types';
 
 function requireString(config: ConfigService, key: string): string {

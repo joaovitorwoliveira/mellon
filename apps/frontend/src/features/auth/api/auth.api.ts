@@ -11,7 +11,7 @@ import type {
   UpdateProfileRequest,
 } from '@mellon/shared';
 
-import { apiClient, API_BASE_URL } from '@/common/api/client';
+import { API_BASE_URL, apiClient } from '@/common/api/client';
 
 export { API_BASE_URL };
 

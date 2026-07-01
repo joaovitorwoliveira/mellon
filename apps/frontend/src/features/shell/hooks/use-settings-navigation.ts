@@ -1,8 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 
-import type { SettingsSection } from '@/features/prefs/types/app-prefs.types';
-
 import { settingsPath, WORKSPACE_PATH } from '@/common/utils/settings-path';
+import type { SettingsSection } from '@/features/prefs/types/app-prefs.types';
 
 export function useSettingsNavigation() {
   const navigate = useNavigate();

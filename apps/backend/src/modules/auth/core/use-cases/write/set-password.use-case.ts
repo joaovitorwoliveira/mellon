@@ -1,6 +1,8 @@
 import { BadRequestException, UnauthorizedException } from '@nestjs/common';
-import type { AuthUser } from '@mellon/shared';
 import type { OAuthProvider, User } from '@prisma/client';
+
+import type { AuthUser } from '@mellon/shared';
+
 import { toAuthUser } from '../../helpers/to-auth-user.helper';
 
 export type SetPasswordDeps = {
@@ -33,20 +35,14 @@ export async function setPasswordUseCase(
     if (!input.currentPassword) {
       throw new BadRequestException('Current password is required');
     }
-    const valid = await deps.verifyPassword(
-      input.currentPassword,
-      user.passwordHash,
-    );
+    const valid = await deps.verifyPassword(input.currentPassword, user.passwordHash);
     if (!valid) {
       throw new UnauthorizedException('Current password is incorrect');
     }
   }
 
   const passwordHash = await deps.hashPassword(input.newPassword);
-  const updated = await deps.repository.updatePasswordHash(
-    input.userId,
-    passwordHash,
-  );
+  const updated = await deps.repository.updatePasswordHash(input.userId, passwordHash);
   const [avatarUrl, oauthProviders] = await Promise.all([
     deps.resolveAvatarUrl(updated.avatarKey),
     deps.repository.findOAuthProvidersByUserId(updated.id),

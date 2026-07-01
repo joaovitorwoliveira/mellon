@@ -1,11 +1,9 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+
 import type { WorkspaceRepositoryContract } from '../../../types';
 
 export type RemoveMemberDeps = {
-  repository: Pick<
-    WorkspaceRepositoryContract,
-    'findById' | 'findMembers' | 'removeMember'
-  >;
+  repository: Pick<WorkspaceRepositoryContract, 'findById' | 'findMembers' | 'removeMember'>;
 };
 
 export type RemoveMemberInput = {

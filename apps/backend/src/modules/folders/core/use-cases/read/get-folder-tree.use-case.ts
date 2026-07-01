@@ -1,5 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
+
 import type { FolderTreeNode } from '@mellon/shared';
+
 import type { FolderRepositoryContract } from '../../../types';
 import { buildFolderTree } from '../../helpers/build-folder-tree.helper';
 
@@ -17,9 +19,6 @@ export async function getFolderTreeUseCase(
   if (!root) {
     throw new NotFoundException('Folder not found');
   }
-  const rows = await deps.repository.findSubtree(
-    input.workspaceId,
-    input.rootId,
-  );
+  const rows = await deps.repository.findSubtree(input.workspaceId, input.rootId);
   return buildFolderTree(rows, input.rootId);
 }

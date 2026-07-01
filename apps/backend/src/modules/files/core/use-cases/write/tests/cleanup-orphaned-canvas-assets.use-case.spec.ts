@@ -37,9 +37,7 @@ describe('cleanupOrphanedCanvasAssetsUseCase', () => {
     });
 
     expect(deleteObject).toHaveBeenCalledTimes(1);
-    expect(deleteObject).toHaveBeenCalledWith(
-      'workspaces/w1/files/f1/orphan-old.png',
-    );
+    expect(deleteObject).toHaveBeenCalledWith('workspaces/w1/files/f1/orphan-old.png');
     expect(result).toEqual({ deletedCount: 1 });
   });
 

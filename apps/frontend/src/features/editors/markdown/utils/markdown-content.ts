@@ -14,7 +14,12 @@ export function markdownContentPayload(markdown: string): JsonValue {
 function legacyProseMirrorToMarkdown(node: JsonValue | undefined): string {
   if (!node || typeof node !== 'object' || Array.isArray(node)) return '';
 
-  const pm = node as { type?: string; text?: string; content?: JsonValue[]; attrs?: { level?: number } };
+  const pm = node as {
+    type?: string;
+    text?: string;
+    content?: JsonValue[];
+    attrs?: { level?: number };
+  };
   if (pm.type === 'text' && typeof pm.text === 'string') return pm.text;
 
   const inner = (pm.content ?? []).map(legacyProseMirrorToMarkdown).join('');
@@ -25,7 +30,9 @@ function legacyProseMirrorToMarkdown(node: JsonValue | undefined): string {
   }
   if (pm.type === 'paragraph') return `${inner}\n\n`;
   if (pm.type === 'bulletList') {
-    const items = (pm.content ?? []).map(legacyProseMirrorToMarkdown).map((line) => `- ${line.trim()}`);
+    const items = (pm.content ?? [])
+      .map(legacyProseMirrorToMarkdown)
+      .map((line) => `- ${line.trim()}`);
     return `${items.join('\n')}\n\n`;
   }
   if (pm.type === 'listItem') return inner;

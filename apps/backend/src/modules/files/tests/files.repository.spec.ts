@@ -9,10 +9,7 @@ type FileDelegate = {
   delete: jest.Mock;
 };
 
-function makeRepo(
-  file: Partial<FileDelegate>,
-  queryRaw: jest.Mock = jest.fn(),
-) {
+function makeRepo(file: Partial<FileDelegate>, queryRaw: jest.Mock = jest.fn()) {
   return new FilesRepository({
     file,
     $queryRaw: queryRaw,

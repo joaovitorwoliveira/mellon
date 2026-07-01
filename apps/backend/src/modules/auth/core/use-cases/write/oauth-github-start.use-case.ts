@@ -1,8 +1,5 @@
+import { buildGitHubAuthorizeUrl, type GitHubOAuthConfig } from '../../helpers/github-oauth.helper';
 import { createOAuthState } from '../../helpers/oauth-state.helper';
-import {
-  buildGitHubAuthorizeUrl,
-  type GitHubOAuthConfig,
-} from '../../helpers/github-oauth.helper';
 
 export type OAuthGitHubStartDeps = {
   oauthSecret: string;
@@ -14,9 +11,7 @@ export type OAuthGitHubStartResult = {
   authorizeUrl: string;
 };
 
-export function oauthGitHubStartUseCase(
-  deps: OAuthGitHubStartDeps,
-): OAuthGitHubStartResult {
+export function oauthGitHubStartUseCase(deps: OAuthGitHubStartDeps): OAuthGitHubStartResult {
   const state = createOAuthState(deps.oauthSecret);
   return {
     state,

@@ -1,5 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
+
 import type { JsonValue, WorkspaceEvent } from '@mellon/shared';
+
 import type { StorageService } from '../../../../../storage/storage.service';
 import type { FileRepositoryContract } from '../../../types';
 import { extractCanvasFileRefs } from '../../helpers/canvas-storage.helper';

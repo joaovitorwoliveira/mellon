@@ -47,24 +47,15 @@ export class FoldersService {
   }
 
   getFolder(workspaceId: string, id: string): Promise<FolderDto> {
-    return getFolderUseCase(
-      { repository: this.repository },
-      { workspaceId, id },
-    );
+    return getFolderUseCase({ repository: this.repository }, { workspaceId, id });
   }
 
   getTree(workspaceId: string, rootId: string): Promise<FolderTreeNode> {
-    return getFolderTreeUseCase(
-      { repository: this.repository },
-      { workspaceId, rootId },
-    );
+    return getFolderTreeUseCase({ repository: this.repository }, { workspaceId, rootId });
   }
 
   getBreadcrumb(workspaceId: string, id: string): Promise<FolderDto[]> {
-    return getFolderBreadcrumbUseCase(
-      { repository: this.repository },
-      { workspaceId, id },
-    );
+    return getFolderBreadcrumbUseCase({ repository: this.repository }, { workspaceId, id });
   }
 
   update(

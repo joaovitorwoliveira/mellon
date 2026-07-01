@@ -19,8 +19,7 @@ export const useNavigation = create<NavigationState>()(
       selected: null,
       pendingRename: null,
 
-      toggleExpanded: (id) =>
-        set((s) => ({ expanded: { ...s.expanded, [id]: !s.expanded[id] } })),
+      toggleExpanded: (id) => set((s) => ({ expanded: { ...s.expanded, [id]: !s.expanded[id] } })),
       expandFolders: (ids) =>
         set((s) => {
           const expanded = { ...s.expanded };

@@ -1,5 +1,6 @@
 import { UnauthorizedException } from '@nestjs/common';
 import type { User } from '@prisma/client';
+
 import type { LoginDto } from '../../../../dtos/login.dto';
 import { loginUseCase, type LoginDeps } from '../login.use-case';
 
@@ -46,9 +47,7 @@ describe('loginUseCase', () => {
       verifyPassword,
     });
 
-    await expect(loginUseCase(deps, input)).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
+    await expect(loginUseCase(deps, input)).rejects.toBeInstanceOf(UnauthorizedException);
     expect(verifyPassword).not.toHaveBeenCalled();
   });
 
@@ -57,8 +56,6 @@ describe('loginUseCase', () => {
       verifyPassword: jest.fn().mockResolvedValue(false),
     });
 
-    await expect(loginUseCase(deps, input)).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
+    await expect(loginUseCase(deps, input)).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });

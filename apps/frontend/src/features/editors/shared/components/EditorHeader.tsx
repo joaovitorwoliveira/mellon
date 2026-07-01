@@ -1,8 +1,8 @@
+import { ChevronRightIcon } from '@/common/components/icons';
+import { useTree } from '@/features/explorer/hooks/use-tree';
+import type { FileNode } from '@/features/explorer/types/tree.types';
 import { breadcrumb } from '@/features/explorer/utils/tree';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
-import type { FileNode } from '@/features/explorer/types/tree.types';
-import { useTree } from '@/features/explorer/hooks/use-tree';
-import { ChevronRightIcon } from '@/common/components/icons';
 
 import { MarkdownViewModeToggle } from '../../markdown/components/MarkdownViewModeToggle';
 import { EditorFileMenu } from './EditorFileMenu';

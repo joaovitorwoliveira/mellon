@@ -1,8 +1,8 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
-import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 import { markdownPreviewFontSize } from '@/features/editors/shared/utils/editor-metrics';
+import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 import { markdownPreviewComponents } from './markdown-preview-components';
 

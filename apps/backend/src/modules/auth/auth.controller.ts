@@ -11,18 +11,11 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
-import type {
-  AuthResponse,
-  AuthUser,
-  PresignAvatarUploadResponse,
-} from '@mellon/shared';
+import type { AuthResponse, AuthUser, PresignAvatarUploadResponse } from '@mellon/shared';
 import type { Request, Response } from 'express';
 import { Throttle } from '@nestjs/throttler';
 import { AuthService } from './auth.service';
-import {
-  ConfirmAvatarUploadDto,
-  PresignAvatarUploadDto,
-} from './dtos/avatar-upload.dto';
+import { ConfirmAvatarUploadDto, PresignAvatarUploadDto } from './dtos/avatar-upload.dto';
 import { ConfirmEmailChangeDto } from './dtos/confirm-email-change.dto';
 import { CurrentUser } from './current-user.decorator';
 import { ForgotPasswordDto } from './dtos/forgot-password.dto';
@@ -82,10 +75,7 @@ export class AuthController {
       return;
     }
 
-    res.redirect(
-      302,
-      this.authService.oauthSuccessRedirectUrl(result.accessToken),
-    );
+    res.redirect(302, this.authService.oauthSuccessRedirectUrl(result.accessToken));
   }
 
   @Get('me')

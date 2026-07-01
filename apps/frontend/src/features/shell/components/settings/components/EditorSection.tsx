@@ -80,11 +80,7 @@ export function EditorSection() {
               JetBrains Mono in code blocks
             </div>
           </div>
-          <Toggle
-            checked={draftMono}
-            onChange={setDraftMono}
-            aria-label="Monospace for code"
-          />
+          <Toggle checked={draftMono} onChange={setDraftMono} aria-label="Monospace for code" />
         </div>
         <div className="rounded-[11px] border border-border-subtle bg-bg-surface p-5">
           <div className="mb-3 text-[12px] font-medium text-text-muted">Preview</div>

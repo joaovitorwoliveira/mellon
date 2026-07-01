@@ -1,4 +1,5 @@
 import { NotFoundException } from '@nestjs/common';
+
 import type { WorkspaceRepositoryContract } from '../../../types';
 
 export type DeleteWorkspaceDeps = {

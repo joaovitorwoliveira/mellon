@@ -1,6 +1,6 @@
+import type { TreeNode } from '../types/tree.types';
 import type { FlatRow } from './tree';
 import { findParentFolderId } from './tree';
-import type { TreeNode } from '../types/tree.types';
 
 export type DragSource = { id: string; isFolder: boolean };
 
@@ -29,11 +29,7 @@ export function resolveDropParent(tree: TreeNode[], targetRow: FlatRow | null): 
   return findParentFolderId(tree, targetRow.id);
 }
 
-export function canDrop(
-  tree: TreeNode[],
-  source: DragSource,
-  parentId: string | null,
-): boolean {
+export function canDrop(tree: TreeNode[], source: DragSource, parentId: string | null): boolean {
   const currentParent = nodeParentId(tree, source.id);
   if (currentParent === parentId) return false;
   if (source.isFolder && wouldCreateFolderCycle(tree, source.id, parentId)) return false;

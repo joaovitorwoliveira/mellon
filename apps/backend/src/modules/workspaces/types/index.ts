@@ -1,9 +1,4 @@
-import type {
-  Invitation,
-  Workspace,
-  WorkspaceMember,
-  WorkspaceRole,
-} from '@prisma/client';
+import type { Invitation, Workspace, WorkspaceMember, WorkspaceRole } from '@prisma/client';
 
 export type WorkspaceContext = {
   workspaceId: string;
@@ -29,19 +24,8 @@ export type WorkspaceRepositoryContract = {
     workspaceId: string,
     userId: string,
   ): Promise<{ id: string; role: WorkspaceRole } | null>;
-  addMember(
-    workspaceId: string,
-    userId: string,
-    role?: WorkspaceRole,
-  ): Promise<void>;
+  addMember(workspaceId: string, userId: string, role?: WorkspaceRole): Promise<void>;
   removeMember(workspaceId: string, userId: string): Promise<void>;
-  updateMemberRole(
-    workspaceId: string,
-    userId: string,
-    role: WorkspaceRole,
-  ): Promise<void>;
-  findPendingInvitationByEmail(
-    workspaceId: string,
-    email: string,
-  ): Promise<Invitation | null>;
+  updateMemberRole(workspaceId: string, userId: string, role: WorkspaceRole): Promise<void>;
+  findPendingInvitationByEmail(workspaceId: string, email: string): Promise<Invitation | null>;
 };

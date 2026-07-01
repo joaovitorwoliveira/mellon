@@ -1,19 +1,15 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
+
 import type { InvitationDto, WorkspaceRole } from '@mellon/shared';
+
 import type { InvitationRepositoryContract } from '../../../types';
 import { toInvitationDtoPlain } from '../../helpers/to-invitation-dto.helper';
 
 export type InviteMemberDeps = {
-  repository: Pick<
-    InvitationRepositoryContract,
-    'findPendingByWorkspaceAndEmail' | 'create'
-  >;
+  repository: Pick<InvitationRepositoryContract, 'findPendingByWorkspaceAndEmail' | 'create'>;
   getWorkspaceName: (workspaceId: string) => Promise<string>;
   findUserIdByEmail: (email: string) => Promise<string | null>;
-  findMembership: (
-    workspaceId: string,
-    userId: string,
-  ) => Promise<{ id: string } | null>;
+  findMembership: (workspaceId: string, userId: string) => Promise<{ id: string } | null>;
 };
 
 export type InviteMemberInput = {
@@ -39,18 +35,14 @@ export async function inviteMemberUseCase(
     normalizedEmail,
   );
   if (existing) {
-    throw new ConflictException(
-      'A pending invitation for this email already exists',
-    );
+    throw new ConflictException('A pending invitation for this email already exists');
   }
 
   const userId = await deps.findUserIdByEmail(normalizedEmail);
   if (userId) {
     const membership = await deps.findMembership(input.workspaceId, userId);
     if (membership) {
-      throw new ConflictException(
-        'This user is already a member of this workspace',
-      );
+      throw new ConflictException('This user is already a member of this workspace');
     }
   }
 

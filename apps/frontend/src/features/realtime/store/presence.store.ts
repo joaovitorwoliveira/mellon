@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+
 import type { FilePresenceEntry } from '@mellon/shared';
 
 export const EMPTY_VIEWERS: FilePresenceEntry[] = [];

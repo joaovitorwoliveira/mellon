@@ -1,11 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
-import type {
-  AuthResponse,
-  AuthUser,
-  PresignAvatarUploadResponse,
-} from '@mellon/shared';
+import type { AuthResponse, AuthUser, PresignAvatarUploadResponse } from '@mellon/shared';
 import { MailService } from '../../mail/mail.service';
 import { StorageService } from '../../storage/storage.service';
 import { AuthRepository } from './auth.repository';
@@ -14,10 +10,7 @@ import {
   readGitHubOAuthConfig,
   readOAuthSecret,
 } from './core/helpers/auth-config.helper';
-import {
-  hashPassword,
-  verifyPassword,
-} from './core/helpers/hash-password.helper';
+import { hashPassword, verifyPassword } from './core/helpers/hash-password.helper';
 import { getMeUseCase } from './core/use-cases/read/get-me.use-case';
 import { confirmAvatarUploadUseCase } from './core/use-cases/write/confirm-avatar-upload.use-case';
 import { confirmEmailChangeUseCase } from './core/use-cases/write/confirm-email-change.use-case';
@@ -65,12 +58,9 @@ export class AuthService {
     this.githubConfig = readGitHubOAuthConfig(config);
   }
 
-  private readonly signToken = (payload: JwtPayload): string =>
-    this.jwtService.sign(payload);
+  private readonly signToken = (payload: JwtPayload): string => this.jwtService.sign(payload);
 
-  private readonly resolveAvatarUrl = (
-    key: string | null,
-  ): Promise<string | null> =>
+  private readonly resolveAvatarUrl = (key: string | null): Promise<string | null> =>
     key ? this.storage.createPresignedGetUrl(key) : Promise.resolve(null);
 
   private readonly logDeleteFailure = (key: string, error: unknown): void => {
@@ -108,9 +98,7 @@ export class AuthService {
     });
   }
 
-  handleGitHubCallback(
-    input: OAuthGitHubCallbackInput,
-  ): Promise<OAuthGitHubCallbackResult> {
+  handleGitHubCallback(input: OAuthGitHubCallbackInput): Promise<OAuthGitHubCallbackResult> {
     return oauthGitHubCallbackUseCase(
       {
         oauthSecret: this.oauthSecret,
@@ -119,10 +107,7 @@ export class AuthService {
         storage: this.storage,
         signToken: this.signToken,
         logError: (message, error) =>
-          this.logger.error(
-            message,
-            error instanceof Error ? error.stack : error,
-          ),
+          this.logger.error(message, error instanceof Error ? error.stack : error),
       },
       input,
     );
@@ -156,10 +141,7 @@ export class AuthService {
     );
   }
 
-  requestEmailChange(
-    userId: string,
-    dto: RequestEmailChangeDto,
-  ): Promise<void> {
+  requestEmailChange(userId: string, dto: RequestEmailChangeDto): Promise<void> {
     return requestEmailChangeUseCase(
       {
         repository: this.repository,
@@ -229,10 +211,7 @@ export class AuthService {
     return presignAvatarUploadUseCase({ storage: this.storage }, userId, dto);
   }
 
-  confirmAvatarUpload(
-    userId: string,
-    dto: ConfirmAvatarUploadDto,
-  ): Promise<AuthUser> {
+  confirmAvatarUpload(userId: string, dto: ConfirmAvatarUploadDto): Promise<AuthUser> {
     return confirmAvatarUploadUseCase(
       {
         repository: this.repository,

@@ -80,10 +80,7 @@ export function findParentFolderId(tree: TreeNode[], nodeId: string): string | n
   return parent;
 }
 
-export function resolveCreateParentId(
-  tree: TreeNode[],
-  selectedId: string | null,
-): string | null {
+export function resolveCreateParentId(tree: TreeNode[], selectedId: string | null): string | null {
   if (!selectedId) return null;
   const node = indexById(tree)[selectedId];
   if (!node) return null;

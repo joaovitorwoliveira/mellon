@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import type { File } from '@prisma/client';
+
 import { updateFileUseCase } from '../update-file.use-case';
 
 const file: File = {
@@ -19,9 +20,7 @@ const file: File = {
 describe('updateFileUseCase', () => {
   it('updates name and sortOrder of an owned file', async () => {
     const findById = jest.fn().mockResolvedValue(file);
-    const update = jest
-      .fn()
-      .mockResolvedValue({ ...file, name: 'renamed.txt', sortOrder: 2 });
+    const update = jest.fn().mockResolvedValue({ ...file, name: 'renamed.txt', sortOrder: 2 });
 
     const result = await updateFileUseCase(
       { repository: { findById, update } },
@@ -44,9 +43,7 @@ describe('updateFileUseCase', () => {
 
   it('updates type when the extension changes', async () => {
     const findById = jest.fn().mockResolvedValue(file);
-    const update = jest
-      .fn()
-      .mockResolvedValue({ ...file, name: 'note.md', type: 'MARKDOWN' });
+    const update = jest.fn().mockResolvedValue({ ...file, name: 'note.md', type: 'MARKDOWN' });
 
     await updateFileUseCase(
       { repository: { findById, update } },

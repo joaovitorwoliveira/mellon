@@ -1,4 +1,5 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
+
 import type { InvitationRepositoryContract } from '../../../types';
 
 export type RevokeInvitationDeps = {
@@ -19,9 +20,7 @@ export async function revokeInvitationUseCase(
     throw new NotFoundException('Invitation not found');
   }
   if (invitation.status !== 'PENDING') {
-    throw new ConflictException(
-      `Invitation is no longer pending (status: ${invitation.status})`,
-    );
+    throw new ConflictException(`Invitation is no longer pending (status: ${invitation.status})`);
   }
   await deps.repository.updateStatus(input.invitationId, 'REVOKED');
 }

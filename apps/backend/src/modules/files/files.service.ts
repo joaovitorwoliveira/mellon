@@ -42,10 +42,8 @@ export class FilesService {
     this.logger.warn(`Failed to delete object ${key}`, error);
   };
 
-  private readonly getFolder = (
-    workspaceId: string,
-    id: string,
-  ): Promise<FolderDto> => this.foldersService.getFolder(workspaceId, id);
+  private readonly getFolder = (workspaceId: string, id: string): Promise<FolderDto> =>
+    this.foldersService.getFolder(workspaceId, id);
 
   private readonly emitEvent =
     (workspaceId: string, excludeSocketId?: string) =>
@@ -70,10 +68,7 @@ export class FilesService {
   }
 
   list(workspaceId: string, folderId?: string): Promise<FileDto[]> {
-    return listFilesUseCase(
-      { repository: this.repository },
-      { workspaceId, folderId },
-    );
+    return listFilesUseCase({ repository: this.repository }, { workspaceId, folderId });
   }
 
   getFile(workspaceId: string, id: string): Promise<FileWithContentDto> {

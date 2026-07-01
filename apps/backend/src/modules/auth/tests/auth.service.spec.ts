@@ -2,6 +2,7 @@ import { ConflictException, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import type { User } from '@prisma/client';
+
 import { MailService } from '../../../mail/mail.service';
 import { StorageService } from '../../../storage/storage.service';
 import { AuthRepository } from '../auth.repository';
@@ -80,8 +81,6 @@ describe('AuthService', () => {
       findById: jest.fn().mockResolvedValue(null),
     });
 
-    await expect(service.getMe('gone')).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
+    await expect(service.getMe('gone')).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });

@@ -11,20 +11,14 @@ export function presignAssetUpload(
   mellonFileId: string,
   input: PresignAssetUploadRequest,
 ): Promise<PresignAssetUploadResponse> {
-  return apiClient.post<PresignAssetUploadResponse>(
-    `/files/${mellonFileId}/assets/presign`,
-    input,
-  );
+  return apiClient.post<PresignAssetUploadResponse>(`/files/${mellonFileId}/assets/presign`, input);
 }
 
 export function confirmAssetUpload(
   mellonFileId: string,
   input: ConfirmAssetUploadRequest,
 ): Promise<ConfirmAssetUploadResponse> {
-  return apiClient.post<ConfirmAssetUploadResponse>(
-    `/files/${mellonFileId}/assets/confirm`,
-    input,
-  );
+  return apiClient.post<ConfirmAssetUploadResponse>(`/files/${mellonFileId}/assets/confirm`, input);
 }
 
 export async function uploadCanvasAsset(

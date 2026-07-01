@@ -1,4 +1,5 @@
 import type { File } from '@prisma/client';
+
 import { toFileDto, toFileWithContentDto } from '../to-file-dto.helper';
 
 const file: File = {

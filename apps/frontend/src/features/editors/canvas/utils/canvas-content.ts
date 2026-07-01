@@ -1,11 +1,7 @@
-import type { AppState, BinaryFiles, BinaryFileData } from '@excalidraw/excalidraw/types';
 import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
-import type {
-  CanvasContent,
-  CanvasFileRef,
-  CanvasFileRefWithUrl,
-  JsonValue,
-} from '@mellon/shared';
+import type { AppState, BinaryFileData, BinaryFiles } from '@excalidraw/excalidraw/types';
+
+import type { CanvasContent, CanvasFileRef, CanvasFileRefWithUrl, JsonValue } from '@mellon/shared';
 
 import { mellonCanvasDefaults } from './canvas-excalidraw-config';
 
@@ -145,16 +141,14 @@ export function canvasContentPayload(
   };
 }
 
-export function extractHydratedCanvasFiles(content: JsonValue): Record<string, CanvasFileRefWithUrl> {
+export function extractHydratedCanvasFiles(
+  content: JsonValue,
+): Record<string, CanvasFileRefWithUrl> {
   if (!content || typeof content !== 'object' || Array.isArray(content)) {
     return {};
   }
   const record = content as Record<string, unknown>;
-  if (
-    !record.files ||
-    typeof record.files !== 'object' ||
-    Array.isArray(record.files)
-  ) {
+  if (!record.files || typeof record.files !== 'object' || Array.isArray(record.files)) {
     return {};
   }
 
@@ -173,8 +167,6 @@ export function canvasPersistedSnapshotKey(content: JsonValue): string {
   return JSON.stringify({ elements, appState, files });
 }
 
-export function seedUploadRefsFromContent(
-  content: JsonValue,
-): Record<string, CanvasFileRef> {
+export function seedUploadRefsFromContent(content: JsonValue): Record<string, CanvasFileRef> {
   return canvasContentFromJson(content).files;
 }

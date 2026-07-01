@@ -1,18 +1,18 @@
 import { useCallback, useEffect, useRef } from 'react';
 
-import { allFiles } from '@/features/explorer/utils/tree';
-import { useNavigation } from '@/features/explorer/store/navigation.store';
-import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
-import { useOverlays } from '@/features/shell/store/overlays.store';
-import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
-import type { FileKind, NodeKind } from '@/features/explorer/types/tree.types';
-import { useCreateTreeNode, useTree } from '@/features/explorer/hooks/use-tree';
 import { PlusIcon, SearchIcon, SettingsIcon, SunIcon } from '@/common/components/icons';
+import { Kbd } from '@/common/components/ui';
 import { useFocusTrap } from '@/common/hooks/use-focus-trap';
 import { useShortcut } from '@/common/hooks/use-shortcut';
 import { SHORTCUTS } from '@/common/utils/shortcuts';
-import { Kbd } from '@/common/components/ui';
 import { FileTypeIcon } from '@/features/explorer/components/FileTypeIcon';
+import { useCreateTreeNode, useTree } from '@/features/explorer/hooks/use-tree';
+import { useNavigation } from '@/features/explorer/store/navigation.store';
+import type { FileKind, NodeKind } from '@/features/explorer/types/tree.types';
+import { allFiles } from '@/features/explorer/utils/tree';
+import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
+import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
+import { useOverlays } from '@/features/shell/store/overlays.store';
 
 type PaletteIcon = 'plus' | 'settings' | 'theme' | NodeKind;
 type PaletteItem = { label: string; hint?: string; icon: PaletteIcon; run: () => void };

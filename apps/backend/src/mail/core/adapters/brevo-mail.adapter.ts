@@ -7,10 +7,7 @@ type BrevoErrorResponse = {
   code?: string;
 };
 
-export async function sendViaBrevo(
-  config: MailConfig,
-  message: MailMessage,
-): Promise<void> {
+export async function sendViaBrevo(config: MailConfig, message: MailMessage): Promise<void> {
   const response = await fetch(BREVO_SEND_URL, {
     method: 'POST',
     headers: {

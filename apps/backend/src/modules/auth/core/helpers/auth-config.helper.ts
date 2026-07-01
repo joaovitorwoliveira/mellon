@@ -1,4 +1,5 @@
 import type { ConfigService } from '@nestjs/config';
+
 import type { GitHubOAuthConfig } from './github-oauth.helper';
 
 function requireString(config: ConfigService, key: string): string {
@@ -9,13 +10,10 @@ function requireString(config: ConfigService, key: string): string {
   return value;
 }
 
-export function readGitHubOAuthConfig(
-  config: ConfigService,
-): GitHubOAuthConfig {
+export function readGitHubOAuthConfig(config: ConfigService): GitHubOAuthConfig {
   const port = config.get<string>('PORT', '3000');
   const callbackUrl =
-    config.get<string>('GITHUB_CALLBACK_URL') ??
-    `http://localhost:${port}/auth/github/callback`;
+    config.get<string>('GITHUB_CALLBACK_URL') ?? `http://localhost:${port}/auth/github/callback`;
 
   return {
     clientId: requireString(config, 'GITHUB_CLIENT_ID'),

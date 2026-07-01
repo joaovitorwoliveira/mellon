@@ -1,5 +1,6 @@
-import type { AuthUser, OAuthProvider } from '@mellon/shared';
 import type { User } from '@prisma/client';
+
+import type { AuthUser, OAuthProvider } from '@mellon/shared';
 
 export function toAuthUser(
   user: User,

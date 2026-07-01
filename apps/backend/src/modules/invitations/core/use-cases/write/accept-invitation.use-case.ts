@@ -1,18 +1,13 @@
-import {
-  ConflictException,
-  ForbiddenException,
-  NotFoundException,
-} from '@nestjs/common';
+import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
+
 import type { InvitationDto } from '@mellon/shared';
+
 import type { InvitationRepositoryContract } from '../../../types';
 import { toInvitationDto } from '../../helpers/to-invitation-dto.helper';
 
 export type AcceptInvitationDeps = {
   repository: Pick<InvitationRepositoryContract, 'findById' | 'updateStatus'>;
-  findMembership: (
-    workspaceId: string,
-    userId: string,
-  ) => Promise<{ id: string } | null>;
+  findMembership: (workspaceId: string, userId: string) => Promise<{ id: string } | null>;
   addWorkspaceMember: (
     workspaceId: string,
     userId: string,
@@ -38,26 +33,14 @@ export async function acceptInvitationUseCase(
     throw new ForbiddenException('This invitation is not for your account');
   }
   if (invitation.status !== 'PENDING') {
-    throw new ConflictException(
-      `Invitation is no longer pending (status: ${invitation.status})`,
-    );
+    throw new ConflictException(`Invitation is no longer pending (status: ${invitation.status})`);
   }
 
-  const existing = await deps.findMembership(
-    invitation.workspaceId,
-    input.callerId,
-  );
+  const existing = await deps.findMembership(invitation.workspaceId, input.callerId);
   if (!existing) {
-    await deps.addWorkspaceMember(
-      invitation.workspaceId,
-      input.callerId,
-      invitation.role,
-    );
+    await deps.addWorkspaceMember(invitation.workspaceId, input.callerId, invitation.role);
   }
 
-  const updated = await deps.repository.updateStatus(
-    input.invitationId,
-    'ACCEPTED',
-  );
+  const updated = await deps.repository.updateStatus(input.invitationId, 'ACCEPTED');
   return toInvitationDto({ ...updated, workspace: invitation.workspace });
 }

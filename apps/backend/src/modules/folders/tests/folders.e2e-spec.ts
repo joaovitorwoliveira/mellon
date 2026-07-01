@@ -1,8 +1,10 @@
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
-import type { AuthResponse, FolderDto, FolderTreeNode } from '@mellon/shared';
 import request from 'supertest';
 import type { App } from 'supertest/types';
+
+import type { AuthResponse, FolderDto, FolderTreeNode } from '@mellon/shared';
+
 import { AppModule } from '../../../app.module';
 import { PrismaService } from '../../../prisma/prisma.service';
 
@@ -81,10 +83,7 @@ describe('Folders (e2e)', () => {
       .get(`/folders/${childId}/breadcrumb`)
       .set(auth())
       .expect(200);
-    expect((crumb.body as FolderDto[]).map((f) => f.name)).toEqual([
-      'root',
-      'child',
-    ]);
+    expect((crumb.body as FolderDto[]).map((f) => f.name)).toEqual(['root', 'child']);
   });
 
   it('rejects a move that would create a cycle', async () => {
@@ -124,14 +123,8 @@ describe('Folders (e2e)', () => {
       .expect(201);
     const childId = (child.body as FolderDto).id;
 
-    await request(app.getHttpServer())
-      .delete(`/folders/${parentId}`)
-      .set(auth())
-      .expect(204);
+    await request(app.getHttpServer()).delete(`/folders/${parentId}`).set(auth()).expect(204);
 
-    await request(app.getHttpServer())
-      .get(`/folders/${childId}`)
-      .set(auth())
-      .expect(404);
+    await request(app.getHttpServer()).get(`/folders/${childId}`).set(auth()).expect(404);
   });
 });

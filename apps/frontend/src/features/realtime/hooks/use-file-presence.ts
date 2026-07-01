@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+
 import type { FilePresenceEntry } from '@mellon/shared';
 
 import { useAuth } from '@/features/auth/store/auth.store';
@@ -16,9 +17,7 @@ export function useFilePresenceEmitter(fileId: string | null): void {
 
 export function useFilePresence(fileId: string | null): FilePresenceEntry[] {
   const userId = useAuth((s) => s.user?.id);
-  const viewers = usePresenceStore((s) =>
-    fileId ? s.byFileId.get(fileId) : undefined,
-  );
+  const viewers = usePresenceStore((s) => (fileId ? s.byFileId.get(fileId) : undefined));
 
   return useMemo(() => {
     const list = viewers ?? EMPTY_VIEWERS;

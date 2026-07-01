@@ -1,12 +1,10 @@
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
-import type {
-  AuthResponse,
-  FileWithContentDto,
-  FolderDto,
-} from '@mellon/shared';
 import request from 'supertest';
 import type { App } from 'supertest/types';
+
+import type { AuthResponse, FileWithContentDto, FolderDto } from '@mellon/shared';
+
 import { AppModule } from '../../../app.module';
 import { PrismaService } from '../../../prisma/prisma.service';
 
@@ -77,10 +75,7 @@ describe('Files (e2e)', () => {
       .send({ content: { text: 'persisted' } })
       .expect(200);
 
-    const reloaded = await request(app.getHttpServer())
-      .get(`/files/${id}`)
-      .set(auth())
-      .expect(200);
+    const reloaded = await request(app.getHttpServer()).get(`/files/${id}`).set(auth()).expect(200);
     expect((reloaded.body as FileWithContentDto).content).toEqual({
       text: 'persisted',
     });
@@ -111,9 +106,7 @@ describe('Files (e2e)', () => {
       .get(`/files?folderId=${folderId}`)
       .set(auth())
       .expect(200);
-    expect((listed.body as FileWithContentDto[]).map((f) => f.id)).toContain(
-      fileId,
-    );
+    expect((listed.body as FileWithContentDto[]).map((f) => f.id)).toContain(fileId);
   });
 
   it('rejects creating a file in a folder owned by nobody', async () => {
@@ -136,14 +129,8 @@ describe('Files (e2e)', () => {
       .expect(201);
     const id = (created.body as FileWithContentDto).id;
 
-    await request(app.getHttpServer())
-      .delete(`/files/${id}`)
-      .set(auth())
-      .expect(204);
+    await request(app.getHttpServer()).delete(`/files/${id}`).set(auth()).expect(204);
 
-    await request(app.getHttpServer())
-      .get(`/files/${id}`)
-      .set(auth())
-      .expect(404);
+    await request(app.getHttpServer()).get(`/files/${id}`).set(auth()).expect(404);
   });
 });

@@ -1,6 +1,4 @@
-export function parseCookies(
-  header: string | undefined,
-): Record<string, string> {
+export function parseCookies(header: string | undefined): Record<string, string> {
   if (!header) {
     return {};
   }

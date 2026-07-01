@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { toast } from '@/common/store/toast.store';
+
 import { getMe } from '../../api/auth.api';
 import { useAuth } from '../../store/auth.store';
 import { setAuthToken } from '../../utils/auth-token';

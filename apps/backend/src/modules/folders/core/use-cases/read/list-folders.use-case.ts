@@ -1,4 +1,5 @@
 import type { FolderDto } from '@mellon/shared';
+
 import type { FolderRepositoryContract } from '../../../types';
 import { toFolderDto } from '../../helpers/to-folder-dto.helper';
 

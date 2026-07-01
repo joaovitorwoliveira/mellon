@@ -2,17 +2,16 @@ import type { JsonValue } from '@mellon/shared';
 
 import { ConflictBanner } from '@/common/components/ConflictBanner';
 import { PresenceBanner } from '@/common/components/PresenceBanner';
-import { formatRelativeTime } from '@/features/explorer/utils/format-relative-time';
 import type { FileNode } from '@/features/explorer/types/tree.types';
+import { formatRelativeTime } from '@/features/explorer/utils/format-relative-time';
 import {
   useFilePresence,
   useFilePresenceEmitter,
 } from '@/features/realtime/hooks/use-file-presence';
-
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 
-import { useAutosaveContent } from '../../shared/hooks/use-autosave-content';
 import { EditorHeader } from '../../shared/components/EditorHeader';
+import { useAutosaveContent } from '../../shared/hooks/use-autosave-content';
 import { countLines } from '../../shared/utils/editor-metrics';
 import { textContentPayload, textFromContent } from '../utils/text-content';
 import { TextEditor } from './TextEditor';

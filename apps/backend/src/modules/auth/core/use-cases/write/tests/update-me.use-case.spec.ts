@@ -1,5 +1,6 @@
 import { UnauthorizedException } from '@nestjs/common';
 import type { User } from '@prisma/client';
+
 import { updateMeUseCase, type UpdateMeDeps } from '../update-me.use-case';
 
 const userRow: User = {
@@ -59,8 +60,8 @@ describe('updateMeUseCase', () => {
       resolveAvatarUrl: jest.fn(),
     };
 
-    await expect(
-      updateMeUseCase(deps, 'gone', { name: 'Test' }),
-    ).rejects.toBeInstanceOf(UnauthorizedException);
+    await expect(updateMeUseCase(deps, 'gone', { name: 'Test' })).rejects.toBeInstanceOf(
+      UnauthorizedException,
+    );
   });
 });

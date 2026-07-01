@@ -1,12 +1,5 @@
 import type { UpdateFolderRequest } from '@mellon/shared';
-import {
-  IsInt,
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  MaxLength,
-  Min,
-} from 'class-validator';
+import { IsInt, IsNotEmpty, IsOptional, IsString, MaxLength, Min } from 'class-validator';
 
 const MAX_NAME_LENGTH = 255;
 

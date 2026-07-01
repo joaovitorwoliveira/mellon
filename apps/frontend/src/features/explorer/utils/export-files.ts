@@ -1,7 +1,12 @@
 import { strToU8, zip } from 'fflate';
+
 import type { JsonValue } from '@mellon/shared';
 
-import { canvasContentFromJson, extractHydratedCanvasFiles, hydrateCanvasFiles } from '@/features/editors/canvas/utils/canvas-content';
+import {
+  canvasContentFromJson,
+  extractHydratedCanvasFiles,
+  hydrateCanvasFiles,
+} from '@/features/editors/canvas/utils/canvas-content';
 import { markdownFromContent } from '@/features/editors/markdown/utils/markdown-content';
 import { textFromContent } from '@/features/editors/text/utils/text-content';
 import type { FileKind, TreeNode } from '@/features/explorer/types/tree.types';
@@ -111,9 +116,7 @@ async function mapWithConcurrency<T, R>(
     }
   };
 
-  await Promise.all(
-    Array.from({ length: Math.min(concurrency, items.length) }, () => worker()),
-  );
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, () => worker()));
   return results;
 }
 

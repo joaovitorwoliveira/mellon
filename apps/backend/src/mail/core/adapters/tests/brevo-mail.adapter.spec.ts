@@ -24,23 +24,20 @@ describe('sendViaBrevo', () => {
       text: 'Text',
     });
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      'https://api.brevo.com/v3/smtp/email',
-      {
-        method: 'POST',
-        headers: {
-          'api-key': 'brevo-key',
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify({
-          sender: { name: 'Mellon', email: 'hello@example.com' },
-          to: [{ email: 'user@example.com' }],
-          subject: 'Subject',
-          htmlContent: '<p>HTML</p>',
-          textContent: 'Text',
-        }),
+    expect(fetchMock).toHaveBeenCalledWith('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': 'brevo-key',
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
       },
-    );
+      body: JSON.stringify({
+        sender: { name: 'Mellon', email: 'hello@example.com' },
+        to: [{ email: 'user@example.com' }],
+        subject: 'Subject',
+        htmlContent: '<p>HTML</p>',
+        textContent: 'Text',
+      }),
+    });
   });
 });

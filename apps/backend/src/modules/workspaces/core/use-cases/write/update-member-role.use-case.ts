@@ -1,12 +1,10 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { WorkspaceRole } from '@prisma/client';
+
 import type { WorkspaceRepositoryContract } from '../../../types';
 
 export type UpdateMemberRoleDeps = {
-  repository: Pick<
-    WorkspaceRepositoryContract,
-    'findById' | 'findMembership' | 'updateMemberRole'
-  >;
+  repository: Pick<WorkspaceRepositoryContract, 'findById' | 'findMembership' | 'updateMemberRole'>;
 };
 
 export type UpdateMemberRoleInput = {
@@ -27,20 +25,11 @@ export async function updateMemberRoleUseCase(
     throw new NotFoundException('Workspace not found');
   }
   if (workspace.ownerId === input.targetUserId) {
-    throw new BadRequestException(
-      "The workspace owner's role cannot be changed",
-    );
+    throw new BadRequestException("The workspace owner's role cannot be changed");
   }
-  const membership = await deps.repository.findMembership(
-    input.workspaceId,
-    input.targetUserId,
-  );
+  const membership = await deps.repository.findMembership(input.workspaceId, input.targetUserId);
   if (!membership) {
     throw new NotFoundException('Member not found');
   }
-  await deps.repository.updateMemberRole(
-    input.workspaceId,
-    input.targetUserId,
-    input.role,
-  );
+  await deps.repository.updateMemberRole(input.workspaceId, input.targetUserId, input.role);
 }

@@ -1,8 +1,10 @@
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
-import type { AuthResponse, AuthUser } from '@mellon/shared';
 import request from 'supertest';
 import type { App } from 'supertest/types';
+
+import type { AuthResponse, AuthUser } from '@mellon/shared';
+
 import { AppModule } from '../../../app.module';
 import { PrismaService } from '../../../prisma/prisma.service';
 
@@ -47,10 +49,7 @@ describe('Auth (e2e)', () => {
   });
 
   it('rejects a duplicate registration with 409', async () => {
-    await request(app.getHttpServer())
-      .post('/auth/register')
-      .send({ email, password })
-      .expect(409);
+    await request(app.getHttpServer()).post('/auth/register').send({ email, password }).expect(409);
   });
 
   it('rejects an invalid email with 400', async () => {

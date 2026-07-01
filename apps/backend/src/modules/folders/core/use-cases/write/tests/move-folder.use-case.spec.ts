@@ -1,5 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { Folder } from '@prisma/client';
+
 import { moveFolderUseCase } from '../move-folder.use-case';
 
 const row = (id: string, parentId: string | null = null): Folder => ({
@@ -34,13 +35,8 @@ describe('moveFolderUseCase', () => {
   });
 
   it('moves under a valid target that is not a descendant', async () => {
-    const findById = jest
-      .fn()
-      .mockResolvedValueOnce(row('a'))
-      .mockResolvedValueOnce(row('target'));
-    const findSubtree = jest
-      .fn()
-      .mockResolvedValue([row('a'), row('a-child', 'a')]);
+    const findById = jest.fn().mockResolvedValueOnce(row('a')).mockResolvedValueOnce(row('target'));
+    const findSubtree = jest.fn().mockResolvedValue([row('a'), row('a-child', 'a')]);
     const updateParent = jest.fn().mockResolvedValue(row('a', 'target'));
 
     await moveFolderUseCase(
@@ -84,9 +80,7 @@ describe('moveFolderUseCase', () => {
       .fn()
       .mockResolvedValueOnce(row('a'))
       .mockResolvedValueOnce(row('a-child', 'a'));
-    const findSubtree = jest
-      .fn()
-      .mockResolvedValue([row('a'), row('a-child', 'a')]);
+    const findSubtree = jest.fn().mockResolvedValue([row('a'), row('a-child', 'a')]);
     const updateParent = jest.fn();
 
     await expect(
@@ -104,10 +98,7 @@ describe('moveFolderUseCase', () => {
   });
 
   it('rejects when the target folder is missing', async () => {
-    const findById = jest
-      .fn()
-      .mockResolvedValueOnce(row('a'))
-      .mockResolvedValueOnce(null);
+    const findById = jest.fn().mockResolvedValueOnce(row('a')).mockResolvedValueOnce(null);
 
     await expect(
       moveFolderUseCase(

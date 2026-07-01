@@ -1,5 +1,6 @@
 import { UnauthorizedException } from '@nestjs/common';
 import type { User } from '@prisma/client';
+
 import { getMeUseCase, type GetMeDeps } from '../get-me.use-case';
 
 const userRow: User = {
@@ -22,9 +23,7 @@ describe('getMeUseCase', () => {
         findById: jest.fn().mockResolvedValue(userRow),
         findOAuthProvidersByUserId: jest.fn().mockResolvedValue(['GITHUB']),
       },
-      resolveAvatarUrl: jest
-        .fn()
-        .mockResolvedValue('https://storage.example/photo.png'),
+      resolveAvatarUrl: jest.fn().mockResolvedValue('https://storage.example/photo.png'),
     };
 
     const result = await getMeUseCase(deps, 'user-1');
@@ -53,8 +52,6 @@ describe('getMeUseCase', () => {
       resolveAvatarUrl: jest.fn(),
     };
 
-    await expect(getMeUseCase(deps, 'gone')).rejects.toBeInstanceOf(
-      UnauthorizedException,
-    );
+    await expect(getMeUseCase(deps, 'gone')).rejects.toBeInstanceOf(UnauthorizedException);
   });
 });

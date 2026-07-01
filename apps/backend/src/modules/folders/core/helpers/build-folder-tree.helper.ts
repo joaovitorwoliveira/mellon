@@ -1,11 +1,10 @@
-import type { FolderTreeNode } from '@mellon/shared';
 import type { Folder } from '@prisma/client';
+
+import type { FolderTreeNode } from '@mellon/shared';
+
 import { toFolderDto } from './to-folder-dto.helper';
 
-export function buildFolderTree(
-  rows: Folder[],
-  rootId: string,
-): FolderTreeNode {
+export function buildFolderTree(rows: Folder[], rootId: string): FolderTreeNode {
   const nodesById = new Map<string, FolderTreeNode>();
   for (const row of rows) {
     nodesById.set(row.id, { ...toFolderDto(row), children: [] });
@@ -32,9 +31,7 @@ export function buildFolderTree(
 }
 
 function sortChildren(node: FolderTreeNode): void {
-  node.children.sort(
-    (a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name),
-  );
+  node.children.sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
   for (const child of node.children) {
     sortChildren(child);
   }

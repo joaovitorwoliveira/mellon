@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
 import type {
   CreateFileRequest,
   CreateFolderRequest,
@@ -8,19 +9,17 @@ import type {
 } from '@mellon/shared';
 
 import { ApiError } from '@/common/api/client';
-import { FileConflictError } from '@/features/explorer/utils/file-conflict-error';
-
-import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
-import type { FileKind } from '@/features/explorer/types/tree.types';
-import { resolveCreateParentId, folderPathIds } from '@/features/explorer/utils/tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
+import type { FileKind } from '@/features/explorer/types/tree.types';
+import { FileConflictError } from '@/features/explorer/utils/file-conflict-error';
+import { folderPathIds, resolveCreateParentId } from '@/features/explorer/utils/tree';
+import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
 import * as filesApi from '../api/files.api';
 import * as foldersApi from '../api/folders.api';
-import { buildTree } from '../utils/build-tree';
-import { defaultNameFor, kindToFileType } from '../utils/build-tree';
+import { buildTree, defaultNameFor, kindToFileType } from '../utils/build-tree';
 
 export function treeQueryKey(workspaceId: string | null) {
   return ['tree', workspaceId] as const;
@@ -31,10 +30,7 @@ export function fileQueryKey(workspaceId: string | null, fileId: string | null) 
 }
 
 async function fetchTree() {
-  const [folders, files] = await Promise.all([
-    foldersApi.listFolders(),
-    filesApi.listFiles(),
-  ]);
+  const [folders, files] = await Promise.all([foldersApi.listFolders(), filesApi.listFiles()]);
   return buildTree(folders, files);
 }
 
@@ -92,8 +88,7 @@ export function useCreateTreeNode() {
 
   return async (kind: FileKind | 'folder', folderId?: string | null) => {
     try {
-      const parent =
-        folderId !== undefined ? folderId : resolveCreateParentId(tree, selected);
+      const parent = folderId !== undefined ? folderId : resolveCreateParentId(tree, selected);
 
       if (parent) expandFolders(folderPathIds(tree, parent));
 
@@ -126,15 +121,7 @@ export function useRenameNode() {
   const { activeWorkspaceId } = useActiveWorkspace();
 
   return useMutation({
-    mutationFn: async ({
-      id,
-      isFolder,
-      name,
-    }: {
-      id: string;
-      isFolder: boolean;
-      name: string;
-    }) => {
+    mutationFn: async ({ id, isFolder, name }: { id: string; isFolder: boolean; name: string }) => {
       if (isFolder) return foldersApi.updateFolder(id, { name });
       return filesApi.updateFile(id, { name });
     },
@@ -215,17 +202,15 @@ export function useUpdateFileContent() {
       }
     },
     onSuccess: (file) => {
-      qc.setQueryData<FileWithContentDto>(
-        fileQueryKey(activeWorkspaceId, file.id),
-        (prev) =>
-          prev
-            ? {
-                ...prev,
-                updatedAt: file.updatedAt,
-                content: file.content,
-                contentVersion: file.contentVersion,
-              }
-            : file,
+      qc.setQueryData<FileWithContentDto>(fileQueryKey(activeWorkspaceId, file.id), (prev) =>
+        prev
+          ? {
+              ...prev,
+              updatedAt: file.updatedAt,
+              content: file.content,
+              contentVersion: file.contentVersion,
+            }
+          : file,
       );
     },
   });

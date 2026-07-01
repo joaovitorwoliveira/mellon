@@ -1,9 +1,11 @@
 import { UnauthorizedException } from '@nestjs/common';
-import type { AuthUser } from '@mellon/shared';
 import type { User } from '@prisma/client';
+
+import type { AuthUser } from '@mellon/shared';
+
 import type { StorageService } from '../../../../../storage/storage.service';
-import { toAuthUser } from '../../helpers/to-auth-user.helper';
 import type { UpdateProfileDto } from '../../../dtos/update-profile.dto';
+import { toAuthUser } from '../../helpers/to-auth-user.helper';
 
 export type UpdateMeDeps = {
   repository: {

@@ -11,10 +11,7 @@ export type FolderRepositoryContract = {
     name: string;
     parentId: string | null;
   }): Promise<Folder>;
-  update(
-    id: string,
-    data: { name?: string; sortOrder?: number },
-  ): Promise<Folder>;
+  update(id: string, data: { name?: string; sortOrder?: number }): Promise<Folder>;
   updateParent(id: string, parentId: string | null): Promise<Folder>;
   delete(id: string): Promise<void>;
   findSubtree(workspaceId: string, rootId: string): Promise<Folder[]>;

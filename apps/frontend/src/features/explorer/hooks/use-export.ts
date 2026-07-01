@@ -1,6 +1,8 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
+import { toast } from '@/common/store/toast.store';
+import { toErrorMessage } from '@/common/utils/error';
 import {
   canvasContentFromJson,
   extractHydratedCanvasFiles,
@@ -9,8 +11,6 @@ import {
 import { markdownFromContent } from '@/features/editors/markdown/utils/markdown-content';
 import { textFromContent } from '@/features/editors/text/utils/text-content';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
-import { toast } from '@/common/store/toast.store';
-import { toErrorMessage } from '@/common/utils/error';
 
 import * as filesApi from '../api/files.api';
 import type { FileKind } from '../types/tree.types';

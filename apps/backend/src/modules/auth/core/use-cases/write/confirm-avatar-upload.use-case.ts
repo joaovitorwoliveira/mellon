@@ -1,24 +1,20 @@
 import { BadRequestException } from '@nestjs/common';
-import type { AuthUser } from '@mellon/shared';
 import type { User } from '@prisma/client';
+
+import type { AuthUser } from '@mellon/shared';
+
 import type { StorageService } from '../../../../../storage/storage.service';
-import { toAuthUser } from '../../helpers/to-auth-user.helper';
 import type { ConfirmAvatarUploadDto } from '../../../dtos/avatar-upload.dto';
+import { toAuthUser } from '../../helpers/to-auth-user.helper';
 
 export type ConfirmAvatarUploadDeps = {
   repository: {
     findById: (id: string) => Promise<User | null>;
-    updateProfile: (
-      id: string,
-      data: { avatarKey?: string | null },
-    ) => Promise<User>;
+    updateProfile: (id: string, data: { avatarKey?: string | null }) => Promise<User>;
   };
   storage: Pick<
     StorageService,
-    | 'headObject'
-    | 'deleteObject'
-    | 'rejectInvalidObject'
-    | 'createPresignedGetUrl'
+    'headObject' | 'deleteObject' | 'rejectInvalidObject' | 'createPresignedGetUrl'
   >;
   logDeleteFailure?: (key: string, error: unknown) => void;
 };

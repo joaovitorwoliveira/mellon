@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { Button } from '@/common/components/ui';
+
 import { startGitHubOAuth } from '../api/auth.api';
 
 type AuthOAuthSectionProps = {

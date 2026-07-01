@@ -1,5 +1,6 @@
-import type { FileDto, FileWithContentDto, JsonValue } from '@mellon/shared';
 import type { File } from '@prisma/client';
+
+import type { FileDto, FileWithContentDto, JsonValue } from '@mellon/shared';
 
 export function toFileDto(file: File): FileDto {
   return {
@@ -14,10 +15,7 @@ export function toFileDto(file: File): FileDto {
   };
 }
 
-export function toFileWithContentDto(
-  file: File,
-  content?: JsonValue,
-): FileWithContentDto {
+export function toFileWithContentDto(file: File, content?: JsonValue): FileWithContentDto {
   return {
     ...toFileDto(file),
     content: content ?? (file.content as JsonValue),

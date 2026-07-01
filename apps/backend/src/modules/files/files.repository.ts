@@ -42,10 +42,7 @@ export class FilesRepository implements FileRepositoryContract {
     });
   }
 
-  update(
-    id: string,
-    data: { name?: string; sortOrder?: number; type?: FileType },
-  ): Promise<File> {
+  update(id: string, data: { name?: string; sortOrder?: number; type?: FileType }): Promise<File> {
     return this.prisma.file.update({ where: { id }, data });
   }
 

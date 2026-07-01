@@ -1,12 +1,14 @@
 import { useCallback } from 'react';
+
 import type { CanvasFileRef, JsonValue } from '@mellon/shared';
 
+import { toast } from '@/common/store/toast.store';
+import { toErrorMessage } from '@/common/utils/error';
 import { uploadCanvasAsset } from '@/features/editors/canvas/api/assets.api';
 import { markdownContentPayload } from '@/features/editors/markdown/utils/markdown-content';
 import { textContentPayload } from '@/features/editors/text/utils/text-content';
-import { toast } from '@/common/store/toast.store';
-import { toErrorMessage } from '@/common/utils/error';
 
+import { useNavigation } from '../store/navigation.store';
 import { kindToFileType } from '../utils/build-tree';
 import type { ImportDropEntry } from '../utils/import-files';
 import {
@@ -18,7 +20,6 @@ import {
   siblingFileNames,
 } from '../utils/import-files';
 import { folderPathIds } from '../utils/tree';
-import { useNavigation } from '../store/navigation.store';
 import { useCreateFile, useCreateFolder, useTree, useUpdateFileContent } from './use-tree';
 
 async function dataUrlToBlob(dataUrl: string): Promise<Blob> {
@@ -170,9 +171,7 @@ export function useImportFiles() {
       }
 
       if (successCount > 0) {
-        toast.success(
-          successCount === 1 ? 'File imported.' : `${successCount} files imported.`,
-        );
+        toast.success(successCount === 1 ? 'File imported.' : `${successCount} files imported.`);
         if (folderId) expandFolders(folderPathIds(tree, folderId));
         if (lastImportedId) select(lastImportedId);
       }

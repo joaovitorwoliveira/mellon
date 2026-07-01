@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import type { Folder } from '@prisma/client';
+
 import { updateFolderUseCase } from '../update-folder.use-case';
 
 const folder: Folder = {
@@ -16,9 +17,7 @@ const folder: Folder = {
 describe('updateFolderUseCase', () => {
   it('updates name and sortOrder of an owned folder', async () => {
     const findById = jest.fn().mockResolvedValue(folder);
-    const update = jest
-      .fn()
-      .mockResolvedValue({ ...folder, name: 'Renamed', sortOrder: 3 });
+    const update = jest.fn().mockResolvedValue({ ...folder, name: 'Renamed', sortOrder: 3 });
 
     const result = await updateFolderUseCase(
       { repository: { findById, update } },

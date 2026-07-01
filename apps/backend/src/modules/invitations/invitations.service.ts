@@ -19,18 +19,13 @@ export class InvitationsService {
     private readonly authService: AuthService,
   ) {}
 
-  invite(
-    workspaceId: string,
-    invitedById: string,
-    dto: InviteMemberDto,
-  ): Promise<InvitationDto> {
+  invite(workspaceId: string, invitedById: string, dto: InviteMemberDto): Promise<InvitationDto> {
     return inviteMemberUseCase(
       {
         repository: this.repository,
         getWorkspaceName: (id) => this.workspacesService.getName(id),
         findUserIdByEmail: (email) => this.authService.findUserIdByEmail(email),
-        findMembership: (wsId, userId) =>
-          this.workspacesService.findMembership(wsId, userId),
+        findMembership: (wsId, userId) => this.workspacesService.findMembership(wsId, userId),
       },
       { workspaceId, email: dto.email, invitedById, role: dto.role },
     );
@@ -47,29 +42,18 @@ export class InvitationsService {
   }
 
   revoke(invitationId: string, workspaceId: string): Promise<void> {
-    return revokeInvitationUseCase(
-      { repository: this.repository },
-      { invitationId, workspaceId },
-    );
+    return revokeInvitationUseCase({ repository: this.repository }, { invitationId, workspaceId });
   }
 
   listMine(callerEmail: string): Promise<InvitationDto[]> {
-    return listMyInvitationsUseCase(
-      { repository: this.repository },
-      callerEmail,
-    );
+    return listMyInvitationsUseCase({ repository: this.repository }, callerEmail);
   }
 
-  accept(
-    invitationId: string,
-    callerId: string,
-    callerEmail: string,
-  ): Promise<InvitationDto> {
+  accept(invitationId: string, callerId: string, callerEmail: string): Promise<InvitationDto> {
     return acceptInvitationUseCase(
       {
         repository: this.repository,
-        findMembership: (wsId, userId) =>
-          this.workspacesService.findMembership(wsId, userId),
+        findMembership: (wsId, userId) => this.workspacesService.findMembership(wsId, userId),
         addWorkspaceMember: (wsId, userId, role) =>
           this.workspacesService.addMember(wsId, userId, role),
       },
@@ -78,9 +62,6 @@ export class InvitationsService {
   }
 
   decline(invitationId: string, callerEmail: string): Promise<InvitationDto> {
-    return declineInvitationUseCase(
-      { repository: this.repository },
-      { invitationId, callerEmail },
-    );
+    return declineInvitationUseCase({ repository: this.repository }, { invitationId, callerEmail });
   }
 }

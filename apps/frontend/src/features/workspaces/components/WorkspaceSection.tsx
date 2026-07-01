@@ -41,8 +41,7 @@ export function WorkspaceSection() {
     <>
       <div className="mb-1 text-[18px] font-semibold tracking-[-0.01em]">Workspace</div>
       <div className="mb-[30px] text-[13px] text-text-secondary">
-        See which workspace you are in, switch between workspaces, and manage
-        your membership.
+        See which workspace you are in, switch between workspaces, and manage your membership.
       </div>
 
       <div className="mb-8">
@@ -81,8 +80,8 @@ export function WorkspaceSection() {
           <div className="flex items-start justify-between gap-4 rounded-[10px] border border-border-subtle bg-bg-surface px-4 py-3">
             <div className="min-w-0 flex-1 text-[13px] text-text-secondary">
               You are a {workspaceRoleLabel(activeWorkspace.role).toLowerCase()} of{' '}
-              <strong className="text-text-primary">{activeWorkspace.name}</strong>. Leaving
-              removes your access until you are invited again.
+              <strong className="text-text-primary">{activeWorkspace.name}</strong>. Leaving removes
+              your access until you are invited again.
             </div>
             <Button
               size="sm"

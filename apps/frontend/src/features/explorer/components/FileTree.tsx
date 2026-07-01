@@ -1,10 +1,20 @@
-import { useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import type { FileWithContentDto } from '@mellon/shared';
 
+import type { FileWithContentDto } from '@mellon/shared';
 import { FILE_NAME_HINT, fileNameStemEnd, isAllowedFileName } from '@mellon/shared';
 
+import { ConfirmDialog } from '@/common/components/ConfirmDialog';
+import { ChevronRightIcon, FileMdIcon, FolderIcon, TrashIcon } from '@/common/components/icons';
+import { IconButton, QueryError, TreeSkeleton } from '@/common/components/ui';
+import { useShortcut } from '@/common/hooks/use-shortcut';
+import { toast } from '@/common/store/toast.store';
+import { toErrorMessage } from '@/common/utils/error';
+import { isSettingsPath } from '@/common/utils/settings-path';
+import { SHORTCUTS } from '@/common/utils/shortcuts';
+import { useAuth } from '@/features/auth/store/auth.store';
+import { useImportFiles } from '@/features/explorer/hooks/use-import-files';
 import {
   fileQueryKey,
   useCreateTreeNode,
@@ -13,27 +23,18 @@ import {
   useRenameNode,
   useTree,
 } from '@/features/explorer/hooks/use-tree';
-import { useImportFiles } from '@/features/explorer/hooks/use-import-files';
-import { collectImportableFilesFromDrop } from '@/features/explorer/utils/import-files';
+import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { downloadUrlData } from '@/features/explorer/utils/export-files';
+import { collectImportableFilesFromDrop } from '@/features/explorer/utils/import-files';
+import { usePresenceStore } from '@/features/realtime/store/presence.store';
+import { useOverlays } from '@/features/shell/store/overlays.store';
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
+
 import type { FlatRow } from '../utils/tree';
 import { flatten } from '../utils/tree';
 import type { DragSource } from '../utils/tree-move';
 import { canDrop, resolveDropParent } from '../utils/tree-move';
-import { useNavigation } from '@/features/explorer/store/navigation.store';
-import { useOverlays } from '@/features/shell/store/overlays.store';
-import { isSettingsPath } from '@/common/utils/settings-path';
-import { ConfirmDialog } from '@/common/components/ConfirmDialog';
-import { IconButton, QueryError, TreeSkeleton } from '@/common/components/ui';
-import { toast } from '@/common/store/toast.store';
-import { toErrorMessage } from '@/common/utils/error';
-import { useShortcut } from '@/common/hooks/use-shortcut';
-import { SHORTCUTS } from '@/common/utils/shortcuts';
-import { ChevronRightIcon, FileMdIcon, FolderIcon, TrashIcon } from '@/common/components/icons';
-import { useAuth } from '@/features/auth/store/auth.store';
-import { usePresenceStore } from '@/features/realtime/store/presence.store';
 import { FileTypeIcon } from './FileTypeIcon';
 import { TreeRowMenu } from './TreeRowMenu';
 
@@ -332,9 +333,7 @@ export function FileTree() {
     setDragSource(source);
 
     if (!row.isFolder && (row.type === 'md' || row.type === 'txt')) {
-      const cached = qc.getQueryData<FileWithContentDto>(
-        fileQueryKey(activeWorkspaceId, row.id),
-      );
+      const cached = qc.getQueryData<FileWithContentDto>(fileQueryKey(activeWorkspaceId, row.id));
       if (cached) {
         const url = downloadUrlData(row.name, row.type, cached.content);
         if (url) e.dataTransfer.setData('DownloadURL', url);
@@ -492,9 +491,7 @@ export function FileTree() {
 
         {isLoading && <TreeSkeleton />}
 
-        {isError && (
-          <QueryError message="Could not load files." onRetry={() => void refetch()} />
-        )}
+        {isError && <QueryError message="Could not load files." onRetry={() => void refetch()} />}
 
         {!isLoading && !isError && rows.length === 0 && (
           <div className="px-3 py-4 text-[12px] text-text-muted">No files yet.</div>
@@ -504,7 +501,10 @@ export function FileTree() {
           const isSelected = selected === row.id;
           const isEditing = editingId === row.id;
           const editInvalid =
-            isEditing && !row.isFolder && editName.trim() !== '' && !isAllowedFileName(editName.trim());
+            isEditing &&
+            !row.isFolder &&
+            editName.trim() !== '' &&
+            !isAllowedFileName(editName.trim());
           const isDragging = dragSource?.id === row.id;
           let dropHighlight: DropHighlight = null;
           if (dropTarget?.rowId === row.id) {
@@ -540,8 +540,7 @@ export function FileTree() {
               }}
               hasViewers={
                 !row.isFolder &&
-                (presenceByFileId.get(row.id)?.some((v) => v.userId !== currentUserId) ??
-                  false)
+                (presenceByFileId.get(row.id)?.some((v) => v.userId !== currentUserId) ?? false)
               }
               canEdit={canEdit}
             />

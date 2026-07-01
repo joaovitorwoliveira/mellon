@@ -1,10 +1,4 @@
-export function canvasText(
-  id: string,
-  x: number,
-  y: number,
-  text: string,
-  fontSize = 20,
-) {
+export function canvasText(id: string, x: number, y: number, text: string, fontSize = 20) {
   return {
     type: 'text',
     version: 1,

@@ -1,9 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
-import type {
-  CreateFolderRequest,
-  FolderDto,
-  WorkspaceEvent,
-} from '@mellon/shared';
+
+import type { CreateFolderRequest, FolderDto, WorkspaceEvent } from '@mellon/shared';
+
 import type { FolderRepositoryContract } from '../../../types';
 import { toFolderDto } from '../../helpers/to-folder-dto.helper';
 

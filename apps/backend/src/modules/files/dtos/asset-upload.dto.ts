@@ -1,7 +1,4 @@
-import type {
-  ConfirmAssetUploadRequest,
-  PresignAssetUploadRequest,
-} from '@mellon/shared';
+import type { ConfirmAssetUploadRequest, PresignAssetUploadRequest } from '@mellon/shared';
 import { IsInt, IsString, Max, Min } from 'class-validator';
 
 import { CANVAS_FILE_MAX_BYTES } from '../../../storage/core/helpers/mime-allowlist.helper';

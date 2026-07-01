@@ -1,4 +1,5 @@
 import type { PresignAvatarUploadResponse } from '@mellon/shared';
+
 import { buildAvatarKey } from '../../../../../storage/core/helpers/object-key.helper';
 import type { StorageService } from '../../../../../storage/storage.service';
 import type { PresignAvatarUploadDto } from '../../../dtos/avatar-upload.dto';

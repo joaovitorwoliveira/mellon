@@ -1,5 +1,6 @@
-import type { FileType, JsonValue } from '@mellon/shared';
 import type { File } from '@prisma/client';
+
+import type { FileType, JsonValue } from '@mellon/shared';
 
 export type FileRecord = File;
 
@@ -14,10 +15,7 @@ export type FileRepositoryContract = {
     folderId: string | null;
     content: JsonValue;
   }): Promise<File>;
-  update(
-    id: string,
-    data: { name?: string; sortOrder?: number; type?: FileType },
-  ): Promise<File>;
+  update(id: string, data: { name?: string; sortOrder?: number; type?: FileType }): Promise<File>;
   updateFolder(id: string, folderId: string | null): Promise<File>;
   updateContent(
     id: string,

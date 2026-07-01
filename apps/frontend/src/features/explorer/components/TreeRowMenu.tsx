@@ -67,9 +67,7 @@ export function TreeRowMenu({ row, position, onClose, onRename, canEdit }: TreeR
             Rename
           </MenuItem>
         )}
-        <MenuItem onClick={download}>
-          {row.isFolder ? 'Download as ZIP' : 'Download'}
-        </MenuItem>
+        <MenuItem onClick={download}>{row.isFolder ? 'Download as ZIP' : 'Download'}</MenuItem>
         {canEdit && (
           <MenuItem
             variant="danger"

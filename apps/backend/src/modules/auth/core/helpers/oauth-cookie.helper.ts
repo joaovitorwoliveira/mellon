@@ -5,9 +5,7 @@ import {
   OAUTH_STATE_MAX_AGE_SECONDS,
 } from './oauth-state.helper';
 
-export function readOAuthStateCookie(
-  cookieHeader: string | undefined,
-): string | undefined {
+export function readOAuthStateCookie(cookieHeader: string | undefined): string | undefined {
   return parseCookies(cookieHeader)[OAUTH_STATE_COOKIE];
 }
 

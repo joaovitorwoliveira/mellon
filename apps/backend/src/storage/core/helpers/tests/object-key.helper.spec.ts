@@ -16,14 +16,7 @@ describe('object-key.helper', () => {
   });
 
   it('builds canvas asset keys under the workspace/file namespace', () => {
-    const key = buildCanvasAssetKey(
-      'workspace-1',
-      'file-1',
-      'excalidraw-1',
-      'image/webp',
-    );
-    expect(key).toMatch(
-      /^workspaces\/workspace-1\/files\/file-1\/excalidraw-1-[0-9a-f-]+\.webp$/,
-    );
+    const key = buildCanvasAssetKey('workspace-1', 'file-1', 'excalidraw-1', 'image/webp');
+    expect(key).toMatch(/^workspaces\/workspace-1\/files\/file-1\/excalidraw-1-[0-9a-f-]+\.webp$/);
   });
 });

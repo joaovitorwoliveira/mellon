@@ -1,4 +1,5 @@
 import type { InvitationDto } from '@mellon/shared';
+
 import type { InvitationRepositoryContract } from '../../../types';
 import { toInvitationDto } from '../../helpers/to-invitation-dto.helper';
 

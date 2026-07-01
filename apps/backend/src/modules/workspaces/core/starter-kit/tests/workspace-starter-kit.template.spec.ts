@@ -1,8 +1,8 @@
 import {
+  buildStarterKitCanvasContent,
   STARTER_KIT_FILES,
   STARTER_KIT_FOLDER_NAME,
   STARTER_KIT_WELCOME_MARKDOWN,
-  buildStarterKitCanvasContent,
 } from '../workspace-starter-kit.template';
 
 describe('workspace starter kit template', () => {

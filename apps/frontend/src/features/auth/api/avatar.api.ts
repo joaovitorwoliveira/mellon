@@ -13,9 +13,7 @@ export function presignAvatarUpload(
   return apiClient.post<PresignAvatarUploadResponse>('/auth/me/avatar/presign', input);
 }
 
-export function confirmAvatarUpload(
-  input: ConfirmAvatarUploadRequest,
-): Promise<AuthUser> {
+export function confirmAvatarUpload(input: ConfirmAvatarUploadRequest): Promise<AuthUser> {
   return apiClient.post<AuthUser>('/auth/me/avatar/confirm', input);
 }
 

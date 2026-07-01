@@ -1,4 +1,5 @@
 import type { WorkspaceDto } from '@mellon/shared';
+
 import type { WorkspaceRepositoryContract } from '../../../types';
 import { toWorkspaceDto } from '../../helpers/to-workspace-dto.helper';
 

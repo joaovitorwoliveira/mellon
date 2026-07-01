@@ -32,10 +32,7 @@ export class InvitationsRepository implements InvitationRepositoryContract {
     });
   }
 
-  findPendingByWorkspaceAndEmail(
-    workspaceId: string,
-    email: string,
-  ): Promise<Invitation | null> {
+  findPendingByWorkspaceAndEmail(workspaceId: string, email: string): Promise<Invitation | null> {
     return this.prisma.invitation.findFirst({
       where: { workspaceId, email: email.toLowerCase(), status: 'PENDING' },
     });
@@ -56,12 +53,8 @@ export class InvitationsRepository implements InvitationRepositoryContract {
     });
   }
 
-  updateStatus(
-    id: string,
-    status: 'ACCEPTED' | 'DECLINED' | 'REVOKED',
-  ): Promise<Invitation> {
-    const respondedAt =
-      status === 'ACCEPTED' || status === 'DECLINED' ? new Date() : null;
+  updateStatus(id: string, status: 'ACCEPTED' | 'DECLINED' | 'REVOKED'): Promise<Invitation> {
+    const respondedAt = status === 'ACCEPTED' || status === 'DECLINED' ? new Date() : null;
     return this.prisma.invitation.update({
       where: { id },
       data: { status, ...(respondedAt ? { respondedAt } : {}) },

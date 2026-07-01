@@ -124,9 +124,7 @@ export type ImportDropEntry = {
   relativePath: string;
 };
 
-function readAllDirectoryEntries(
-  reader: FileSystemDirectoryReader,
-): Promise<FileSystemEntry[]> {
+function readAllDirectoryEntries(reader: FileSystemDirectoryReader): Promise<FileSystemEntry[]> {
   return new Promise((resolve, reject) => {
     const entries: FileSystemEntry[] = [];
     const readBatch = () => {
@@ -149,10 +147,7 @@ function fileFromEntry(entry: FileSystemFileEntry): Promise<File> {
   });
 }
 
-async function traverseEntry(
-  entry: FileSystemEntry,
-  prefix: string,
-): Promise<ImportDropEntry[]> {
+async function traverseEntry(entry: FileSystemEntry, prefix: string): Promise<ImportDropEntry[]> {
   if (entry.isFile) {
     const file = await fileFromEntry(entry as FileSystemFileEntry);
     if (!isImportableFile(file)) return [];
@@ -165,9 +160,7 @@ async function traverseEntry(
   const dir = entry as FileSystemDirectoryEntry;
   const children = await readAllDirectoryEntries(dir.createReader());
   const nestedPrefix = prefix ? `${prefix}${entry.name}/` : `${entry.name}/`;
-  const nested = await Promise.all(
-    children.map((child) => traverseEntry(child, nestedPrefix)),
-  );
+  const nested = await Promise.all(children.map((child) => traverseEntry(child, nestedPrefix)));
   return nested.flat();
 }
 

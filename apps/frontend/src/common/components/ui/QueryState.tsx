@@ -5,10 +5,7 @@ type QueryErrorProps = {
   onRetry: () => void;
 };
 
-export function QueryError({
-  message = 'Something went wrong.',
-  onRetry,
-}: QueryErrorProps) {
+export function QueryError({ message = 'Something went wrong.', onRetry }: QueryErrorProps) {
   return (
     <div className="flex flex-col items-start gap-2 px-3 py-4">
       <p className="text-[12px] text-text-secondary">{message}</p>

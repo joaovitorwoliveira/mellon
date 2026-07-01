@@ -240,11 +240,7 @@ export function AccountSection() {
                 >
                   Send verification link
                 </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setEmailFormOpen(false)}
-                >
+                <Button size="sm" variant="ghost" onClick={() => setEmailFormOpen(false)}>
                   Cancel
                 </Button>
               </div>
@@ -275,9 +271,7 @@ export function AccountSection() {
               onChange={(e) => setPasswordNew(e.target.value)}
               placeholder={user?.hasPassword ? 'New password' : 'Password'}
             />
-            {passwordError ? (
-              <p className="text-[12px] text-red-400">{passwordError}</p>
-            ) : null}
+            {passwordError ? <p className="text-[12px] text-red-400">{passwordError}</p> : null}
             <Button
               size="sm"
               onClick={() => void submitPassword()}

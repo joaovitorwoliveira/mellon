@@ -23,10 +23,7 @@ import { WorkspaceMemberGuard } from '../workspaces/guards/workspace-member.guar
 import type { WorkspaceContext } from '../workspaces/types';
 import { CreateFileDto } from './dtos/create-file.dto';
 import { MoveFileDto } from './dtos/move-file.dto';
-import {
-  ConfirmAssetUploadDto,
-  PresignAssetUploadDto,
-} from './dtos/asset-upload.dto';
+import { ConfirmAssetUploadDto, PresignAssetUploadDto } from './dtos/asset-upload.dto';
 import { UpdateFileContentDto } from './dtos/update-file-content.dto';
 import { UpdateFileDto } from './dtos/update-file.dto';
 import { FilesService } from './files.service';
@@ -44,12 +41,7 @@ export class FilesController {
     @Body() dto: CreateFileDto,
     @SocketId() socketId?: string,
   ): Promise<FileWithContentDto> {
-    return this.filesService.create(
-      workspace.workspaceId,
-      user.userId,
-      dto,
-      socketId,
-    );
+    return this.filesService.create(workspace.workspaceId, user.userId, dto, socketId);
   }
 
   @Get()
@@ -78,13 +70,7 @@ export class FilesController {
     @Body() dto: UpdateFileDto,
     @SocketId() socketId?: string,
   ): Promise<FileWithContentDto> {
-    return this.filesService.update(
-      workspace.workspaceId,
-      id,
-      user.userId,
-      dto,
-      socketId,
-    );
+    return this.filesService.update(workspace.workspaceId, id, user.userId, dto, socketId);
   }
 
   @Patch(':id/move')
@@ -96,13 +82,7 @@ export class FilesController {
     @Body() dto: MoveFileDto,
     @SocketId() socketId?: string,
   ): Promise<FileWithContentDto> {
-    return this.filesService.move(
-      workspace.workspaceId,
-      id,
-      user.userId,
-      dto,
-      socketId,
-    );
+    return this.filesService.move(workspace.workspaceId, id, user.userId, dto, socketId);
   }
 
   @Patch(':id/content')
@@ -153,11 +133,6 @@ export class FilesController {
     @Param('id', ParseUUIDPipe) id: string,
     @SocketId() socketId?: string,
   ): Promise<void> {
-    return this.filesService.remove(
-      workspace.workspaceId,
-      id,
-      user.userId,
-      socketId,
-    );
+    return this.filesService.remove(workspace.workspaceId, id, user.userId, socketId);
   }
 }

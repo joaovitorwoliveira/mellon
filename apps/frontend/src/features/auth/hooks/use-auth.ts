@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+
 import type {
   ConfirmEmailChangeRequest,
   RequestEmailChangeRequest,
@@ -8,6 +9,7 @@ import type {
 } from '@mellon/shared';
 
 import { queryClient } from '@/common/api/query-client';
+
 import {
   confirmEmailChange,
   getMe,

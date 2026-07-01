@@ -2,9 +2,9 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import { toErrorMessage } from '@/common/utils/error';
 
-import { AuthOAuthSection } from '../AuthOAuthSection';
 import { useLogin } from '../../hooks/use-auth';
 import { AuthForm } from '../AuthForm';
+import { AuthOAuthSection } from '../AuthOAuthSection';
 
 export function LoginScreen() {
   const navigate = useNavigate();

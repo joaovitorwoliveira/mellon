@@ -1,4 +1,5 @@
 import type { Folder } from '@prisma/client';
+
 import { listFoldersUseCase } from '../list-folders.use-case';
 
 const row = (id: string): Folder => ({
@@ -14,14 +15,9 @@ const row = (id: string): Folder => ({
 
 describe('listFoldersUseCase', () => {
   it('maps every owned folder to its DTO', async () => {
-    const findManyByWorkspace = jest
-      .fn()
-      .mockResolvedValue([row('a'), row('b')]);
+    const findManyByWorkspace = jest.fn().mockResolvedValue([row('a'), row('b')]);
 
-    const result = await listFoldersUseCase(
-      { repository: { findManyByWorkspace } },
-      'workspace-1',
-    );
+    const result = await listFoldersUseCase({ repository: { findManyByWorkspace } }, 'workspace-1');
 
     expect(findManyByWorkspace).toHaveBeenCalledWith('workspace-1');
     expect(result.map((f) => f.id)).toEqual(['a', 'b']);

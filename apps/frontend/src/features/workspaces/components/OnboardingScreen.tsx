@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import type { InvitationDto } from '@mellon/shared';
 
+import { MellonLogo } from '@/common/components/MellonLogo';
 import {
   Badge,
   Button,
@@ -10,7 +11,6 @@ import {
   InvitationsSkeleton,
   SegmentedControl,
 } from '@/common/components/ui';
-import { MellonLogo } from '@/common/components/MellonLogo';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 import {
@@ -98,9 +98,7 @@ export function OnboardingScreen() {
                 className="mb-4 bg-bg-elevated"
               />
               {createMutation.error ? (
-                <FormError className="mb-3">
-                  {(createMutation.error as Error).message}
-                </FormError>
+                <FormError className="mb-3">{(createMutation.error as Error).message}</FormError>
               ) : null}
               <Button type="submit" disabled={createMutation.isPending} className="w-full">
                 {createMutation.isPending ? 'Creating…' : 'Create workspace'}

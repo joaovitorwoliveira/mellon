@@ -11,8 +11,8 @@ import {
 import { useAuth } from '@/features/auth/store/auth.store';
 import { getSettingsNavGroups } from '@/features/prefs/constants/settings';
 import type { SettingsSection } from '@/features/prefs/types/app-prefs.types';
-import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
 import { SidebarFooter } from '@/features/shell/components/sidebar/components';
+import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
 import { MembersSection } from '@/features/workspaces/components/MembersSection';
 import { WorkspaceSection } from '@/features/workspaces/components/WorkspaceSection';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';

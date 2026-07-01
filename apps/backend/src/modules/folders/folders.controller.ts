@@ -38,12 +38,7 @@ export class FoldersController {
     @Body() dto: CreateFolderDto,
     @SocketId() socketId?: string,
   ): Promise<FolderDto> {
-    return this.foldersService.create(
-      workspace.workspaceId,
-      user.userId,
-      dto,
-      socketId,
-    );
+    return this.foldersService.create(workspace.workspaceId, user.userId, dto, socketId);
   }
 
   @Get()
@@ -84,13 +79,7 @@ export class FoldersController {
     @Body() dto: UpdateFolderDto,
     @SocketId() socketId?: string,
   ): Promise<FolderDto> {
-    return this.foldersService.update(
-      workspace.workspaceId,
-      id,
-      user.userId,
-      dto,
-      socketId,
-    );
+    return this.foldersService.update(workspace.workspaceId, id, user.userId, dto, socketId);
   }
 
   @Patch(':id/move')
@@ -102,13 +91,7 @@ export class FoldersController {
     @Body() dto: MoveFolderDto,
     @SocketId() socketId?: string,
   ): Promise<FolderDto> {
-    return this.foldersService.move(
-      workspace.workspaceId,
-      id,
-      user.userId,
-      dto,
-      socketId,
-    );
+    return this.foldersService.move(workspace.workspaceId, id, user.userId, dto, socketId);
   }
 
   @Delete(':id')
@@ -120,11 +103,6 @@ export class FoldersController {
     @Param('id', ParseUUIDPipe) id: string,
     @SocketId() socketId?: string,
   ): Promise<void> {
-    return this.foldersService.remove(
-      workspace.workspaceId,
-      id,
-      user.userId,
-      socketId,
-    );
+    return this.foldersService.remove(workspace.workspaceId, id, user.userId, socketId);
   }
 }

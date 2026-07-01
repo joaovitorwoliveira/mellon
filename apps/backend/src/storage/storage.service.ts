@@ -10,12 +10,7 @@ import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { validateUpload } from './core/helpers/mime-allowlist.helper';
 import { S3_CLIENT, S3_PRESIGN_CLIENT } from './storage.tokens';
-import type {
-  ObjectHead,
-  PresignedUpload,
-  StoredObject,
-  UploadScope,
-} from './types';
+import type { ObjectHead, PresignedUpload, StoredObject, UploadScope } from './types';
 
 const PUT_EXPIRES_SECONDS = 300;
 const GET_EXPIRES_SECONDS = 3600;
@@ -58,11 +53,7 @@ export class StorageService {
     return { url, expiresInSeconds: PUT_EXPIRES_SECONDS };
   }
 
-  async putObject(input: {
-    key: string;
-    body: Uint8Array;
-    contentType: string;
-  }): Promise<void> {
+  async putObject(input: { key: string; body: Uint8Array; contentType: string }): Promise<void> {
     await this.s3.send(
       new PutObjectCommand({
         Bucket: this.bucket,
@@ -75,9 +66,7 @@ export class StorageService {
 
   async headObject(key: string): Promise<ObjectHead | null> {
     try {
-      const result = await this.s3.send(
-        new HeadObjectCommand({ Bucket: this.bucket, Key: key }),
-      );
+      const result = await this.s3.send(new HeadObjectCommand({ Bucket: this.bucket, Key: key }));
       if (!result.ContentType || result.ContentLength === undefined) {
         return null;
       }
@@ -106,9 +95,7 @@ export class StorageService {
   }
 
   async deleteObject(key: string): Promise<void> {
-    await this.s3.send(
-      new DeleteObjectCommand({ Bucket: this.bucket, Key: key }),
-    );
+    await this.s3.send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }));
   }
 
   async listObjects(prefix: string): Promise<StoredObject[]> {
@@ -127,9 +114,7 @@ export class StorageService {
         if (!object.Key || !object.LastModified) continue;
         objects.push({ key: object.Key, lastModified: object.LastModified });
       }
-      continuationToken = result.IsTruncated
-        ? result.NextContinuationToken
-        : undefined;
+      continuationToken = result.IsTruncated ? result.NextContinuationToken : undefined;
     } while (continuationToken);
 
     return objects;

@@ -1,7 +1,8 @@
-import { BadRequestException } from '@nestjs/common';
 import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
+import { BadRequestException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+
 import { StorageService } from '../storage.service';
 
 jest.mock('@aws-sdk/s3-request-presigner', () => ({
@@ -9,9 +10,7 @@ jest.mock('@aws-sdk/s3-request-presigner', () => ({
 }));
 
 describe('StorageService', () => {
-  const getSignedUrlMock = getSignedUrl as jest.MockedFunction<
-    typeof getSignedUrl
-  >;
+  const getSignedUrlMock = getSignedUrl as jest.MockedFunction<typeof getSignedUrl>;
 
   function makeService() {
     const s3 = {

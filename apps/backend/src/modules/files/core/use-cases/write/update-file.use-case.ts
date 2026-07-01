@@ -1,13 +1,15 @@
 import { NotFoundException } from '@nestjs/common';
+
 import type {
   FileType,
   FileWithContentDto,
   UpdateFileRequest,
   WorkspaceEvent,
 } from '@mellon/shared';
+
 import type { FileRepositoryContract } from '../../../types';
-import { requireFileNameWithType } from '../../helpers/validate-file-name.helper';
 import { toFileWithContentDto } from '../../helpers/to-file-dto.helper';
+import { requireFileNameWithType } from '../../helpers/validate-file-name.helper';
 
 export type UpdateFileDeps = {
   repository: Pick<FileRepositoryContract, 'findById' | 'update'>;

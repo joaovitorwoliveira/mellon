@@ -1,7 +1,4 @@
-import type {
-  ConfirmAvatarUploadRequest,
-  PresignAvatarUploadRequest,
-} from '@mellon/shared';
+import type { ConfirmAvatarUploadRequest, PresignAvatarUploadRequest } from '@mellon/shared';
 import { IsInt, IsString, Max, Min } from 'class-validator';
 
 import { AVATAR_MAX_BYTES } from '../../../storage/core/helpers/mime-allowlist.helper';

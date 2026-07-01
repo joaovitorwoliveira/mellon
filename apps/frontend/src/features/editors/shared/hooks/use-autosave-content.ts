@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+
 import type { FileContentConflict, JsonValue } from '@mellon/shared';
 
 import { dirtyRegistry } from '@/common/utils/dirty-registry';
 import { forceSaveRegistry } from '@/common/utils/force-save';
-import { FileConflictError } from '@/features/explorer/utils/file-conflict-error';
 import { useUpdateFileContent } from '@/features/explorer/hooks/use-tree';
+import { FileConflictError } from '@/features/explorer/utils/file-conflict-error';
 
 import { useDebouncedCallback } from './use-debounced-callback';
 

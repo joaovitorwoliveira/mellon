@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import type { Folder } from '@prisma/client';
+
 import { getFolderBreadcrumbUseCase } from '../get-folder-breadcrumb.use-case';
 
 const row = (id: string, parentId: string | null): Folder => ({
@@ -18,11 +19,7 @@ describe('getFolderBreadcrumbUseCase', () => {
     const findById = jest.fn().mockResolvedValue(row('leaf', 'mid'));
     const findBreadcrumb = jest
       .fn()
-      .mockResolvedValue([
-        row('root', null),
-        row('mid', 'root'),
-        row('leaf', 'mid'),
-      ]);
+      .mockResolvedValue([row('root', null), row('mid', 'root'), row('leaf', 'mid')]);
 
     const chain = await getFolderBreadcrumbUseCase(
       { repository: { findById, findBreadcrumb } },

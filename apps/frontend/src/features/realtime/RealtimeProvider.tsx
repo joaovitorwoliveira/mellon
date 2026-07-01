@@ -1,7 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 
-import { useAuth } from '@/features/auth/store/auth.store';
-import { selectIsAuthenticated } from '@/features/auth/store/auth.store';
+import { selectIsAuthenticated, useAuth } from '@/features/auth/store/auth.store';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
 import {

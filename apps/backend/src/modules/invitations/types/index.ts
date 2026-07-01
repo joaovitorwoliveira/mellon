@@ -8,16 +8,8 @@ export type InvitationRepositoryContract = {
     role: WorkspaceRole;
   }): Promise<Invitation>;
   findById(id: string): Promise<(Invitation & { workspace: Workspace }) | null>;
-  findPendingByWorkspaceAndEmail(
-    workspaceId: string,
-    email: string,
-  ): Promise<Invitation | null>;
+  findPendingByWorkspaceAndEmail(workspaceId: string, email: string): Promise<Invitation | null>;
   findAllByWorkspace(workspaceId: string): Promise<Invitation[]>;
-  findPendingByEmail(
-    email: string,
-  ): Promise<(Invitation & { workspace: Workspace })[]>;
-  updateStatus(
-    id: string,
-    status: 'ACCEPTED' | 'DECLINED' | 'REVOKED',
-  ): Promise<Invitation>;
+  findPendingByEmail(email: string): Promise<(Invitation & { workspace: Workspace })[]>;
+  updateStatus(id: string, status: 'ACCEPTED' | 'DECLINED' | 'REVOKED'): Promise<Invitation>;
 };

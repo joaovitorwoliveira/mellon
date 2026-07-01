@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import type { Folder } from '@prisma/client';
+
 import { createFolderUseCase } from '../create-folder.use-case';
 
 const created: Folder = {
@@ -35,9 +36,7 @@ describe('createFolderUseCase', () => {
 
   it('verifies the parent exists before creating a nested folder', async () => {
     const findById = jest.fn().mockResolvedValue({ ...created, id: 'parent' });
-    const create = jest
-      .fn()
-      .mockResolvedValue({ ...created, parentId: 'parent' });
+    const create = jest.fn().mockResolvedValue({ ...created, parentId: 'parent' });
 
     await createFolderUseCase(
       { repository: { findById, create } },

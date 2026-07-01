@@ -1,5 +1,6 @@
-import type { FolderDto } from '@mellon/shared';
 import type { Folder } from '@prisma/client';
+
+import type { FolderDto } from '@mellon/shared';
 
 export function toFolderDto(folder: Folder): FolderDto {
   return {

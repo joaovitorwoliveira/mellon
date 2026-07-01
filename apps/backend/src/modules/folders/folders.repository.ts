@@ -27,10 +27,7 @@ export class FoldersRepository implements FolderRepositoryContract {
     return this.prisma.folder.create({ data: input });
   }
 
-  update(
-    id: string,
-    data: { name?: string; sortOrder?: number },
-  ): Promise<Folder> {
+  update(id: string, data: { name?: string; sortOrder?: number }): Promise<Folder> {
     return this.prisma.folder.update({ where: { id }, data });
   }
 

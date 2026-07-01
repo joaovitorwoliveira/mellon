@@ -1,17 +1,17 @@
-import { useEffect } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useSearchParams } from 'react-router-dom';
 
 import { queryClient } from '@/common/api/query-client';
 import { ToastHost } from '@/common/components/ToastHost';
 import { toast } from '@/common/store/toast.store';
-import { LoginScreen } from '@/features/auth/components/login/LoginScreen';
-import { ProtectedRoute } from '@/features/auth/components/routes/ProtectedRoute';
-import { PublicOnlyRoute } from '@/features/auth/components/routes/PublicOnlyRoute';
-import { RegisterScreen } from '@/features/auth/components/register/RegisterScreen';
 import { AuthCallbackScreen } from '@/features/auth/components/callback/AuthCallbackScreen';
 import { ForgotPasswordScreen } from '@/features/auth/components/forgot-password/ForgotPasswordScreen';
+import { LoginScreen } from '@/features/auth/components/login/LoginScreen';
+import { RegisterScreen } from '@/features/auth/components/register/RegisterScreen';
 import { ResetPasswordScreen } from '@/features/auth/components/reset-password/ResetPasswordScreen';
+import { ProtectedRoute } from '@/features/auth/components/routes/ProtectedRoute';
+import { PublicOnlyRoute } from '@/features/auth/components/routes/PublicOnlyRoute';
 import { VerifyEmailChangeScreen } from '@/features/auth/components/verify-email-change/VerifyEmailChangeScreen';
 import { RealtimeProvider } from '@/features/realtime/RealtimeProvider';
 import { AppShell } from '@/features/shell/AppShell';

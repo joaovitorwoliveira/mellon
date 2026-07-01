@@ -1,10 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type {
-  Invitation,
-  Workspace,
-  WorkspaceMember,
-  WorkspaceRole,
-} from '@prisma/client';
+import type { Invitation, Workspace, WorkspaceMember, WorkspaceRole } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { applyWorkspaceStarterKit } from './core/starter-kit/apply-workspace-starter-kit';
 import type { WorkspaceRepositoryContract } from './types';
@@ -19,10 +14,7 @@ type WorkspaceWithMemberRole = Workspace & { memberRole: WorkspaceRole };
 export class WorkspacesRepository implements WorkspaceRepositoryContract {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createWithOwner(input: {
-    name: string;
-    ownerId: string;
-  }): Promise<Workspace> {
+  async createWithOwner(input: { name: string; ownerId: string }): Promise<Workspace> {
     return this.prisma.$transaction(async (tx) => {
       const workspace = await tx.workspace.create({
         data: { name: input.name, ownerId: input.ownerId },
@@ -112,21 +104,14 @@ export class WorkspacesRepository implements WorkspaceRepositoryContract {
     });
   }
 
-  async updateMemberRole(
-    workspaceId: string,
-    userId: string,
-    role: WorkspaceRole,
-  ): Promise<void> {
+  async updateMemberRole(workspaceId: string, userId: string, role: WorkspaceRole): Promise<void> {
     await this.prisma.workspaceMember.update({
       where: { workspaceId_userId: { workspaceId, userId } },
       data: { role },
     });
   }
 
-  findPendingInvitationByEmail(
-    workspaceId: string,
-    email: string,
-  ): Promise<Invitation | null> {
+  findPendingInvitationByEmail(workspaceId: string, email: string): Promise<Invitation | null> {
     return this.prisma.invitation.findFirst({
       where: { workspaceId, email, status: 'PENDING' },
     });

@@ -1,6 +1,8 @@
 import { UnauthorizedException } from '@nestjs/common';
-import type { AuthUser } from '@mellon/shared';
 import type { OAuthProvider, User } from '@prisma/client';
+
+import type { AuthUser } from '@mellon/shared';
+
 import { toAuthUser } from '../../helpers/to-auth-user.helper';
 
 export type GetMeDeps = {
@@ -11,10 +13,7 @@ export type GetMeDeps = {
   resolveAvatarUrl: (key: string | null) => Promise<string | null>;
 };
 
-export async function getMeUseCase(
-  deps: GetMeDeps,
-  userId: string,
-): Promise<AuthUser> {
+export async function getMeUseCase(deps: GetMeDeps, userId: string): Promise<AuthUser> {
   const user = await deps.repository.findById(userId);
   if (!user) {
     throw new UnauthorizedException('User no longer exists');

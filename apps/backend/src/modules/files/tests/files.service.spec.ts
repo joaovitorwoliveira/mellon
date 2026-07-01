@@ -1,8 +1,9 @@
 import { NotFoundException } from '@nestjs/common';
 import type { File } from '@prisma/client';
-import { RealtimeService } from '../../realtime/realtime.service';
-import { FoldersService } from '../../folders/folders.service';
+
 import { StorageService } from '../../../storage/storage.service';
+import { FoldersService } from '../../folders/folders.service';
+import { RealtimeService } from '../../realtime/realtime.service';
 import { FilesRepository } from '../files.repository';
 import { FilesService } from '../files.service';
 
@@ -20,10 +21,7 @@ const file: File = {
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
 };
 
-function makeService(
-  repo: Partial<FilesRepository>,
-  folders: Partial<FoldersService> = {},
-) {
+function makeService(repo: Partial<FilesRepository>, folders: Partial<FoldersService> = {}) {
   const storage = {
     createPresignedGetUrl: jest.fn(),
     createPresignedPutUrl: jest.fn(),
@@ -31,12 +29,9 @@ function makeService(
     deleteObject: jest.fn(),
     rejectInvalidObject: jest.fn(),
   } as unknown as StorageService;
-  return new FilesService(
-    repo as FilesRepository,
-    folders as FoldersService,
-    storage,
-    { emitToWorkspace: jest.fn() } as unknown as RealtimeService,
-  );
+  return new FilesService(repo as FilesRepository, folders as FoldersService, storage, {
+    emitToWorkspace: jest.fn(),
+  } as unknown as RealtimeService);
 }
 
 describe('FilesService', () => {
@@ -49,17 +44,13 @@ describe('FilesService', () => {
       type: 'TEXT',
     });
 
-    expect(create).toHaveBeenCalledWith(
-      expect.objectContaining({ content: { text: '' } }),
-    );
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ content: { text: '' } }));
     expect(result.id).toBe('file-1');
   });
 
   it('create rejects when the folder dependency throws', async () => {
     const create = jest.fn();
-    const getFolder = jest
-      .fn()
-      .mockRejectedValue(new NotFoundException('Folder not found'));
+    const getFolder = jest.fn().mockRejectedValue(new NotFoundException('Folder not found'));
     const service = makeService({ create }, { getFolder });
 
     await expect(
@@ -77,8 +68,6 @@ describe('FilesService', () => {
       findById: jest.fn().mockResolvedValue(null),
     });
 
-    await expect(service.getFile('workspace-1', 'gone')).rejects.toBeInstanceOf(
-      NotFoundException,
-    );
+    await expect(service.getFile('workspace-1', 'gone')).rejects.toBeInstanceOf(NotFoundException);
   });
 });

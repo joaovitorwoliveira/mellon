@@ -4,10 +4,11 @@ import type {
   FolderDto,
   WorkspaceEvent,
 } from '@mellon/shared';
+
 import type { FileRepositoryContract } from '../../../types';
 import { defaultContentFor } from '../../helpers/default-content.helper';
-import { requireMatchingFileType } from '../../helpers/validate-file-name.helper';
 import { toFileWithContentDto } from '../../helpers/to-file-dto.helper';
+import { requireMatchingFileType } from '../../helpers/validate-file-name.helper';
 
 export type CreateFileDeps = {
   repository: Pick<FileRepositoryContract, 'create'>;

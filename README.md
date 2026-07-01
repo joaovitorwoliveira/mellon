@@ -56,7 +56,8 @@ pnpm dev             # host dev: turbo + Postgres + MinIO containers
 pnpm build           # build all packages
 pnpm test            # run all test suites
 pnpm typecheck       # typecheck all packages
-pnpm lint            # lint all packages
+pnpm lint            # format (Prettier) + lint/fix (ESLint) all packages
+pnpm format          # format only (Prettier)
 pnpm db:up           # Postgres + MinIO (for host dev)
 pnpm db:down         # stop the Postgres container only
 pnpm db:seed         # run the seed script (against whichever DATABASE_URL is active)

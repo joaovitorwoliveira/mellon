@@ -1,18 +1,20 @@
-import { memo, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { Excalidraw } from '@excalidraw/excalidraw';
-import type { AppState, BinaryFiles, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
+import type { AppState, BinaryFiles, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
+
 import type { JsonValue } from '@mellon/shared';
+
 import '@excalidraw/excalidraw/index.css';
 import '../styles/canvas-excalidraw.css';
 
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
-import {
-  mellonCanvasBackground,
-  MELLON_EXCALIDRAW_UI_OPTIONS,
-} from '../utils/canvas-excalidraw-config';
 import { canvasContentFromJson, canvasInitialData } from '../utils/canvas-content';
+import {
+  MELLON_EXCALIDRAW_UI_OPTIONS,
+  mellonCanvasBackground,
+} from '../utils/canvas-excalidraw-config';
 
 if (typeof window !== 'undefined') {
   (window as Window & { EXCALIDRAW_ASSET_PATH?: string }).EXCALIDRAW_ASSET_PATH = '/';
@@ -61,11 +63,7 @@ function CanvasEditorInner({
   onChangeRef.current = onChange;
 
   const stableOnChange = useCallback(
-    (
-      elements: readonly OrderedExcalidrawElement[],
-      appState: AppState,
-      files: BinaryFiles,
-    ) => {
+    (elements: readonly OrderedExcalidrawElement[], appState: AppState, files: BinaryFiles) => {
       onChangeRef.current(elements, appState, files);
     },
     [],

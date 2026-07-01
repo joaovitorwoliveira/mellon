@@ -31,17 +31,10 @@ export class WorkspacesService {
   }
 
   get(id: string, callerId: string): Promise<WorkspaceDto> {
-    return getWorkspaceUseCase(
-      { repository: this.repository },
-      { id, callerId },
-    );
+    return getWorkspaceUseCase({ repository: this.repository }, { id, callerId });
   }
 
-  update(
-    id: string,
-    callerId: string,
-    dto: UpdateWorkspaceDto,
-  ): Promise<WorkspaceDto> {
+  update(id: string, callerId: string, dto: UpdateWorkspaceDto): Promise<WorkspaceDto> {
     return updateWorkspaceUseCase(
       { repository: this.repository },
       { id, callerId, name: dto.name },
@@ -75,36 +68,19 @@ export class WorkspacesService {
     return this.repository.findMembership(workspaceId, userId);
   }
 
-  addMember(
-    workspaceId: string,
-    userId: string,
-    role?: WorkspaceRole,
-  ): Promise<void> {
-    return addMemberUseCase(
-      { repository: this.repository },
-      { workspaceId, userId, role },
-    );
+  addMember(workspaceId: string, userId: string, role?: WorkspaceRole): Promise<void> {
+    return addMemberUseCase({ repository: this.repository }, { workspaceId, userId, role });
   }
 
   removeMember(workspaceId: string, targetUserId: string): Promise<void> {
-    return removeMemberUseCase(
-      { repository: this.repository },
-      { workspaceId, targetUserId },
-    );
+    return removeMemberUseCase({ repository: this.repository }, { workspaceId, targetUserId });
   }
 
   leave(workspaceId: string, callerId: string): Promise<void> {
-    return leaveWorkspaceUseCase(
-      { repository: this.repository },
-      { workspaceId, callerId },
-    );
+    return leaveWorkspaceUseCase({ repository: this.repository }, { workspaceId, callerId });
   }
 
-  updateMemberRole(
-    workspaceId: string,
-    targetUserId: string,
-    role: WorkspaceRole,
-  ): Promise<void> {
+  updateMemberRole(workspaceId: string, targetUserId: string, role: WorkspaceRole): Promise<void> {
     return updateMemberRoleUseCase(
       { repository: this.repository },
       { workspaceId, targetUserId, role },

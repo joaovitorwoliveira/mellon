@@ -6,8 +6,8 @@ import { BellIcon, MoonIcon, SettingsIcon, SunIcon } from '@/common/components/i
 import { IconButton, MenuItem } from '@/common/components/ui';
 import { UserAvatar } from '@/common/components/UserAvatar';
 import { useClickOutside } from '@/common/hooks/use-click-outside';
-import { isSettingsPath } from '@/common/utils/settings-path';
 import { formatBinding } from '@/common/utils/platform';
+import { isSettingsPath } from '@/common/utils/settings-path';
 import { SHORTCUTS } from '@/common/utils/shortcuts';
 import { userDisplayName } from '@/common/utils/user-display';
 import { useLogout } from '@/features/auth/hooks/use-auth';

@@ -1,6 +1,8 @@
 import { NotFoundException } from '@nestjs/common';
-import type { FolderDto } from '@mellon/shared';
 import type { File } from '@prisma/client';
+
+import type { FolderDto } from '@mellon/shared';
+
 import { moveFileUseCase } from '../move-file.use-case';
 
 const file: File = {
@@ -29,9 +31,7 @@ const folderDto: FolderDto = {
 describe('moveFileUseCase', () => {
   it('moves to root without a folder check', async () => {
     const findById = jest.fn().mockResolvedValue(file);
-    const updateFolder = jest
-      .fn()
-      .mockResolvedValue({ ...file, folderId: null });
+    const updateFolder = jest.fn().mockResolvedValue({ ...file, folderId: null });
     const getFolder = jest.fn();
 
     await moveFileUseCase(
@@ -50,9 +50,7 @@ describe('moveFileUseCase', () => {
 
   it('verifies the target folder before moving into it', async () => {
     const findById = jest.fn().mockResolvedValue(file);
-    const updateFolder = jest
-      .fn()
-      .mockResolvedValue({ ...file, folderId: 'folder-2' });
+    const updateFolder = jest.fn().mockResolvedValue({ ...file, folderId: 'folder-2' });
     const getFolder = jest.fn().mockResolvedValue(folderDto);
 
     await moveFileUseCase(

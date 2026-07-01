@@ -1,5 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import type { Folder } from '@prisma/client';
+
 import { getFolderTreeUseCase } from '../get-folder-tree.use-case';
 
 const row = (id: string, parentId: string | null, sortOrder = 0): Folder => ({
@@ -19,11 +20,7 @@ describe('getFolderTreeUseCase', () => {
     const findById = jest.fn().mockResolvedValue(root);
     const findSubtree = jest
       .fn()
-      .mockResolvedValue([
-        root,
-        row('child', 'root'),
-        row('grandchild', 'child'),
-      ]);
+      .mockResolvedValue([root, row('child', 'root'), row('grandchild', 'child')]);
 
     const tree = await getFolderTreeUseCase(
       { repository: { findById, findSubtree } },

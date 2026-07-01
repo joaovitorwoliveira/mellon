@@ -1,20 +1,21 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { AppState, BinaryFiles } from '@excalidraw/excalidraw/types';
 import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
+import type { AppState, BinaryFiles } from '@excalidraw/excalidraw/types';
+import { useCallback, useEffect, useRef, useState } from 'react';
+
 import type { CanvasFileRef, FileContentConflict, JsonValue } from '@mellon/shared';
 
 import { dirtyRegistry } from '@/common/utils/dirty-registry';
 import { forceSaveRegistry } from '@/common/utils/force-save';
-import { FileConflictError } from '@/features/explorer/utils/file-conflict-error';
 import { useUpdateFileContent } from '@/features/explorer/hooks/use-tree';
+import { FileConflictError } from '@/features/explorer/utils/file-conflict-error';
 
+import { useDebouncedCallback } from '../../shared/hooks/use-debounced-callback';
 import {
   canvasContentFromJson,
   canvasContentPayload,
   canvasDirtyKey,
   canvasPersistedSnapshotKey,
 } from '../utils/canvas-content';
-import { useDebouncedCallback } from '../../shared/hooks/use-debounced-callback';
 
 const AUTOSAVE_DELAY_MS = 500;
 
@@ -108,10 +109,7 @@ export function useAutosaveCanvas({
     persist(latest.payload, latest.dirtyKey, contentVersionRef.current);
   }, [flushSave, persist]);
 
-  useEffect(
-    () => (enabled ? forceSaveRegistry.register(saveNow) : undefined),
-    [enabled, saveNow],
-  );
+  useEffect(() => (enabled ? forceSaveRegistry.register(saveNow) : undefined), [enabled, saveNow]);
 
   const queueSave = useCallback(() => {
     if (!enabled) return;
@@ -122,11 +120,7 @@ export function useAutosaveCanvas({
   }, [enabled, flushSave]);
 
   const onChange = useCallback(
-    (
-      elements: readonly OrderedExcalidrawElement[],
-      appState: AppState,
-      _files: BinaryFiles,
-    ) => {
+    (elements: readonly OrderedExcalidrawElement[], appState: AppState, _files: BinaryFiles) => {
       if (!enabled) return;
       const fileRefs = getResolvedFileRefsRef.current();
       const dirtyKey = canvasDirtyKey(elements, fileRefs);

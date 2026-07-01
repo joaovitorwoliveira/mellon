@@ -1,5 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { Folder } from '@prisma/client';
+
 import { RealtimeService } from '../../realtime/realtime.service';
 import { FoldersRepository } from '../folders.repository';
 import { FoldersService } from '../folders.service';
@@ -40,9 +41,9 @@ describe('FoldersService', () => {
       findById: jest.fn().mockResolvedValue(null),
     });
 
-    await expect(
-      service.getFolder('workspace-1', 'gone'),
-    ).rejects.toBeInstanceOf(NotFoundException);
+    await expect(service.getFolder('workspace-1', 'gone')).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
   });
 
   it('move surfaces a cycle rejection from the use-case', async () => {

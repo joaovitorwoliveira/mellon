@@ -1,11 +1,10 @@
-import type { InvitationDto } from '@mellon/shared';
 import type { Invitation, Workspace } from '@prisma/client';
+
+import type { InvitationDto } from '@mellon/shared';
 
 type InvitationWithWorkspace = Invitation & { workspace: Workspace };
 
-export function toInvitationDto(
-  invitation: InvitationWithWorkspace,
-): InvitationDto {
+export function toInvitationDto(invitation: InvitationWithWorkspace): InvitationDto {
   return {
     id: invitation.id,
     workspaceId: invitation.workspaceId,
@@ -19,10 +18,7 @@ export function toInvitationDto(
   };
 }
 
-export function toInvitationDtoPlain(
-  invitation: Invitation,
-  workspaceName: string,
-): InvitationDto {
+export function toInvitationDtoPlain(invitation: Invitation, workspaceName: string): InvitationDto {
   return {
     id: invitation.id,
     workspaceId: invitation.workspaceId,

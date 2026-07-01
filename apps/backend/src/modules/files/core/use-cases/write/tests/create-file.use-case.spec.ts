@@ -1,6 +1,8 @@
 import { NotFoundException } from '@nestjs/common';
-import type { FolderDto } from '@mellon/shared';
 import type { File } from '@prisma/client';
+
+import type { FolderDto } from '@mellon/shared';
+
 import { createFileUseCase } from '../create-file.use-case';
 
 const created: File = {
@@ -53,9 +55,7 @@ describe('createFileUseCase', () => {
   });
 
   it('verifies the target folder when folderId is given', async () => {
-    const create = jest
-      .fn()
-      .mockResolvedValue({ ...created, folderId: 'folder-1' });
+    const create = jest.fn().mockResolvedValue({ ...created, folderId: 'folder-1' });
     const getFolder = jest.fn().mockResolvedValue(folderDto);
 
     await createFileUseCase(
@@ -92,16 +92,12 @@ describe('createFileUseCase', () => {
       },
     );
 
-    expect(create).toHaveBeenCalledWith(
-      expect.objectContaining({ content: { text: 'seeded' } }),
-    );
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ content: { text: 'seeded' } }));
   });
 
   it('propagates a not-found when the folder check fails', async () => {
     const create = jest.fn();
-    const getFolder = jest
-      .fn()
-      .mockRejectedValue(new NotFoundException('Folder not found'));
+    const getFolder = jest.fn().mockRejectedValue(new NotFoundException('Folder not found'));
 
     await expect(
       createFileUseCase(

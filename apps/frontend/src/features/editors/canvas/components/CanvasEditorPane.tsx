@@ -1,27 +1,24 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import type { AppState, BinaryFiles } from '@excalidraw/excalidraw/types';
 import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
+import type { AppState, BinaryFiles } from '@excalidraw/excalidraw/types';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+
 import type { CanvasFileRef, JsonValue } from '@mellon/shared';
 
 import { ConflictBanner } from '@/common/components/ConflictBanner';
-import { CanvasSkeleton } from '@/common/components/ui';
 import { PresenceBanner } from '@/common/components/PresenceBanner';
-import { formatRelativeTime } from '@/features/explorer/utils/format-relative-time';
+import { CanvasSkeleton } from '@/common/components/ui';
 import type { FileNode } from '@/features/explorer/types/tree.types';
+import { formatRelativeTime } from '@/features/explorer/utils/format-relative-time';
 import {
   useFilePresence,
   useFilePresenceEmitter,
 } from '@/features/realtime/hooks/use-file-presence';
-
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 
 import { EditorHeader } from '../../shared/components/EditorHeader';
 import { useAutosaveCanvas } from '../hooks/use-autosave-canvas';
 import { useCanvasAssetUploads } from '../hooks/use-canvas-asset-uploads';
-import {
-  extractHydratedCanvasFiles,
-  hydrateCanvasFiles,
-} from '../utils/canvas-content';
+import { extractHydratedCanvasFiles, hydrateCanvasFiles } from '../utils/canvas-content';
 
 const CanvasEditor = lazy(() => import('./CanvasEditor'));
 
@@ -121,11 +118,7 @@ export function CanvasEditorPane({
   onChangeRef.current = autosave.onChange;
 
   const handleChange = useCallback(
-    (
-      elements: readonly OrderedExcalidrawElement[],
-      appState: AppState,
-      files: BinaryFiles,
-    ) => {
+    (elements: readonly OrderedExcalidrawElement[], appState: AppState, files: BinaryFiles) => {
       trackFilesRef.current(files);
       onChangeRef.current(elements, appState, files);
     },
@@ -144,21 +137,13 @@ export function CanvasEditorPane({
 
   return (
     <>
-      <EditorHeader
-        file={file}
-        edited={formatRelativeTime(updatedAt)}
-        saveStatus={saveStatus}
-      />
+      <EditorHeader file={file} edited={formatRelativeTime(updatedAt)} saveStatus={saveStatus} />
       <PresenceBanner viewers={viewers} />
       {autosave.conflict && (
         <ConflictBanner
           conflict={autosave.conflict}
-          onReload={() =>
-            autosave.resolveConflict('reload', (next) => setRemoteContent(next))
-          }
-          onKeepMine={() =>
-            autosave.resolveConflict('keepMine', (next) => setRemoteContent(next))
-          }
+          onReload={() => autosave.resolveConflict('reload', (next) => setRemoteContent(next))}
+          onKeepMine={() => autosave.resolveConflict('keepMine', (next) => setRemoteContent(next))}
         />
       )}
       {hydrateError ? (

@@ -1,5 +1,6 @@
 import { Navigate, useLocation } from 'react-router-dom';
 
+import { isSettingsPath, WORKSPACE_PATH } from '@/common/utils/settings-path';
 import { EditorsPane } from '@/features/editors/EditorsPane';
 
 import { CommandPalette } from './components/command-palette';
@@ -7,7 +8,6 @@ import { Settings } from './components/settings';
 import { Sidebar } from './components/sidebar';
 import { useGlobalShortcuts } from './hooks/use-global-shortcuts';
 import { useThemeAttributes } from './hooks/use-theme-attributes';
-import { isSettingsPath, WORKSPACE_PATH } from '@/common/utils/settings-path';
 
 export function AppShell() {
   useThemeAttributes();

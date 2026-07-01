@@ -1,14 +1,14 @@
-import { useAuth } from '@/features/auth/store/auth.store';
-import { userDisplayName } from '@/common/utils/user-display';
+import { CanvasIcon, FileMdIcon, FileTxtIcon, FolderIcon } from '@/common/components/icons';
 import { MellonLogo } from '@/common/components/MellonLogo';
 import { Button } from '@/common/components/ui';
-import { useCreateTreeNode, useTree } from '@/features/explorer/hooks/use-tree';
-import { allFiles } from '@/features/explorer/utils/tree';
-import { useNavigation } from '@/features/explorer/store/navigation.store';
-import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
-import type { FileKind } from '@/features/explorer/types/tree.types';
-import { CanvasIcon, FileMdIcon, FileTxtIcon, FolderIcon } from '@/common/components/icons';
+import { userDisplayName } from '@/common/utils/user-display';
+import { useAuth } from '@/features/auth/store/auth.store';
 import { FileTypeIcon } from '@/features/explorer/components/FileTypeIcon';
+import { useCreateTreeNode, useTree } from '@/features/explorer/hooks/use-tree';
+import { useNavigation } from '@/features/explorer/store/navigation.store';
+import type { FileKind } from '@/features/explorer/types/tree.types';
+import { allFiles } from '@/features/explorer/utils/tree';
+import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 const QUICK_ACTIONS: {
   kind: FileKind | 'folder';

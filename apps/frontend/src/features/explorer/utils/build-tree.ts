@@ -1,7 +1,7 @@
 import type { FileDto, FileType, FolderDto } from '@mellon/shared';
+import { defaultFileNameForKind } from '@mellon/shared';
 
 import type { FileKind, FileNode, TreeNode } from '@/features/explorer/types/tree.types';
-import { defaultFileNameForKind } from '@mellon/shared';
 
 import { formatRelativeTime } from './format-relative-time';
 
@@ -69,9 +69,7 @@ type FileBuilder = {
 };
 
 function sortSiblings(items: (FolderBuilder | FileBuilder)[]): TreeNode[] {
-  return [...items]
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-    .map((item) => item.node);
+  return [...items].sort((a, b) => a.sortOrder - b.sortOrder).map((item) => item.node);
 }
 
 export function buildTree(folders: FolderDto[], files: FileDto[]): TreeNode[] {

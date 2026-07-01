@@ -1,11 +1,5 @@
 import type { CreateFolderRequest } from '@mellon/shared';
-import {
-  IsNotEmpty,
-  IsOptional,
-  IsString,
-  IsUUID,
-  MaxLength,
-} from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, IsUUID, MaxLength } from 'class-validator';
 
 const MAX_NAME_LENGTH = 255;
 

@@ -1,5 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
+
 import type { FolderDto } from '@mellon/shared';
+
 import type { FolderRepositoryContract } from '../../../types';
 import { toFolderDto } from '../../helpers/to-folder-dto.helper';
 
@@ -17,9 +19,6 @@ export async function getFolderBreadcrumbUseCase(
   if (!folder) {
     throw new NotFoundException('Folder not found');
   }
-  const chain = await deps.repository.findBreadcrumb(
-    input.workspaceId,
-    input.id,
-  );
+  const chain = await deps.repository.findBreadcrumb(input.workspaceId, input.id);
   return chain.map(toFolderDto);
 }

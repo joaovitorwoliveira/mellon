@@ -1,9 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
-import type {
-  FileWithContentDto,
-  FolderDto,
-  WorkspaceEvent,
-} from '@mellon/shared';
+
+import type { FileWithContentDto, FolderDto, WorkspaceEvent } from '@mellon/shared';
+
 import type { FileRepositoryContract } from '../../../types';
 import { toFileWithContentDto } from '../../helpers/to-file-dto.helper';
 

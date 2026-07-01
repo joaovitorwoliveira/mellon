@@ -23,10 +23,7 @@ export class AuthRepository {
     return this.prisma.user.create({ data: input });
   }
 
-  createOAuthUser(input: {
-    email: string;
-    name: string | null;
-  }): Promise<User> {
+  createOAuthUser(input: { email: string; name: string | null }): Promise<User> {
     return this.prisma.user.create({
       data: {
         email: input.email.toLowerCase(),
@@ -66,10 +63,7 @@ export class AuthRepository {
     await this.prisma.oAuthAccount.create({ data: input });
   }
 
-  updateProfile(
-    id: string,
-    data: { name?: string; avatarKey?: string | null },
-  ): Promise<User> {
+  updateProfile(id: string, data: { name?: string; avatarKey?: string | null }): Promise<User> {
     return this.prisma.user.update({ where: { id }, data });
   }
 

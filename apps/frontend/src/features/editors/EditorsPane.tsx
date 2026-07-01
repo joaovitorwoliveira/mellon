@@ -1,14 +1,13 @@
-import { indexById } from '@/features/explorer/utils/tree';
-import { useNavigation } from '@/features/explorer/store/navigation.store';
-import { useFile, useTree } from '@/features/explorer/hooks/use-tree';
-
 import { EditorSkeleton, QueryErrorPane } from '@/common/components/ui';
+import { useFile, useTree } from '@/features/explorer/hooks/use-tree';
+import { useNavigation } from '@/features/explorer/store/navigation.store';
+import { indexById } from '@/features/explorer/utils/tree';
 
 import { CanvasEditorPane } from './canvas/components/CanvasEditorPane';
 import { MarkdownEditorPane } from './markdown/components/MarkdownEditorPane';
-import { TextEditorPane } from './text/components/TextEditorPane';
 import { EditorHeader } from './shared/components/EditorHeader';
 import { EmptyState } from './shared/components/EmptyState';
+import { TextEditorPane } from './text/components/TextEditorPane';
 
 export function EditorsPane() {
   const { data: tree = [] } = useTree();
@@ -33,10 +32,7 @@ export function EditorsPane() {
           {isError && (
             <>
               <EditorHeader file={file} edited={file.edited} />
-              <QueryErrorPane
-                message="Could not load this file."
-                onRetry={() => void refetch()}
-              />
+              <QueryErrorPane message="Could not load this file." onRetry={() => void refetch()} />
             </>
           )}
           {fileData && file.type === 'txt' && (

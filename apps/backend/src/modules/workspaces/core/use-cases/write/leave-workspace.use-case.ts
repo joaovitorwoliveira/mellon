@@ -1,11 +1,9 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
+
 import type { WorkspaceRepositoryContract } from '../../../types';
 
 export type LeaveWorkspaceDeps = {
-  repository: Pick<
-    WorkspaceRepositoryContract,
-    'findById' | 'findMembership' | 'removeMember'
-  >;
+  repository: Pick<WorkspaceRepositoryContract, 'findById' | 'findMembership' | 'removeMember'>;
 };
 
 export type LeaveWorkspaceInput = {
@@ -22,14 +20,9 @@ export async function leaveWorkspaceUseCase(
     throw new NotFoundException('Workspace not found');
   }
   if (workspace.ownerId === input.callerId) {
-    throw new BadRequestException(
-      'The workspace owner cannot leave their own workspace',
-    );
+    throw new BadRequestException('The workspace owner cannot leave their own workspace');
   }
-  const membership = await deps.repository.findMembership(
-    input.workspaceId,
-    input.callerId,
-  );
+  const membership = await deps.repository.findMembership(input.workspaceId, input.callerId);
   if (!membership) {
     throw new NotFoundException('Membership not found');
   }

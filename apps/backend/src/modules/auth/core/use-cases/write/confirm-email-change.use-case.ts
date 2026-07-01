@@ -1,8 +1,10 @@
 import { ConflictException, UnauthorizedException } from '@nestjs/common';
-import type { AuthUser } from '@mellon/shared';
 import type { OAuthProvider, User, VerificationToken } from '@prisma/client';
-import { hashToken } from '../../helpers/verification-token.helper';
+
+import type { AuthUser } from '@mellon/shared';
+
 import { toAuthUser } from '../../helpers/to-auth-user.helper';
+import { hashToken } from '../../helpers/verification-token.helper';
 
 export type ConfirmEmailChangeDeps = {
   repository: {

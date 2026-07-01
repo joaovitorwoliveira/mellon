@@ -28,12 +28,10 @@ export async function cleanupOrphanedCanvasAssetsUseCase(
   }
 
   const objects = await deps.storage.listObjects(CANVAS_ASSET_PREFIX);
-  const cutoff =
-    (deps.now?.() ?? new Date()).getTime() - ORPHAN_GRACE_PERIOD_MS;
+  const cutoff = (deps.now?.() ?? new Date()).getTime() - ORPHAN_GRACE_PERIOD_MS;
 
   const orphaned = objects.filter(
-    (object) =>
-      !referencedKeys.has(object.key) && object.lastModified.getTime() < cutoff,
+    (object) => !referencedKeys.has(object.key) && object.lastModified.getTime() < cutoff,
   );
 
   await Promise.all(

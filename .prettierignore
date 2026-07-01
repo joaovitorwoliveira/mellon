@@ -1,0 +1,8 @@
+node_modules
+dist
+coverage
+.turbo
+pnpm-lock.yaml
+apps/frontend/dist
+apps/backend/dist
+packages/shared/dist

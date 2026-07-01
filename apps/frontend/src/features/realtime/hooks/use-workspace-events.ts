@@ -1,6 +1,7 @@
-import { useEffect } from 'react';
-import type { FilePresenceUpdate, WorkspaceEvent } from '@mellon/shared';
 import { useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
+
+import type { FilePresenceUpdate, WorkspaceEvent } from '@mellon/shared';
 
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 

@@ -40,8 +40,7 @@ function requireEndpoint(config: ConfigService, key: string): string {
       inject: [ConfigService],
       useFactory: (config: ConfigService) => {
         const endpoint =
-          config.get<string>('S3_PUBLIC_ENDPOINT') ??
-          requireEndpoint(config, 'S3_ENDPOINT');
+          config.get<string>('S3_PUBLIC_ENDPOINT') ?? requireEndpoint(config, 'S3_ENDPOINT');
         return createS3Client(config, endpoint);
       },
     },

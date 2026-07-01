@@ -1,5 +1,6 @@
 import { ConflictException } from '@nestjs/common';
 import type { User } from '@prisma/client';
+
 import type { RegisterDto } from '../../../../dtos/register.dto';
 import { registerUseCase, type RegisterDeps } from '../register.use-case';
 
@@ -72,9 +73,7 @@ describe('registerUseCase', () => {
       },
     });
 
-    await expect(registerUseCase(deps, input)).rejects.toBeInstanceOf(
-      ConflictException,
-    );
+    await expect(registerUseCase(deps, input)).rejects.toBeInstanceOf(ConflictException);
     expect(create).not.toHaveBeenCalled();
   });
 });

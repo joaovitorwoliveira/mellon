@@ -1,5 +1,7 @@
-import type { WorkspaceEvent } from '@mellon/shared';
 import type { Server } from 'socket.io';
+
+import type { WorkspaceEvent } from '@mellon/shared';
+
 import { RealtimeService } from '../realtime.service';
 
 describe('RealtimeService', () => {

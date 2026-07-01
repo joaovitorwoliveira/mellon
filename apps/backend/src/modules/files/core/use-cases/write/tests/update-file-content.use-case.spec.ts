@@ -1,5 +1,6 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { File } from '@prisma/client';
+
 import { updateFileContentUseCase } from '../update-file-content.use-case';
 
 const file: File = {
@@ -83,10 +84,7 @@ describe('updateFileContentUseCase', () => {
       updateFileContentUseCase(
         {
           repository: {
-            findById: jest
-              .fn()
-              .mockResolvedValueOnce(file)
-              .mockResolvedValueOnce(staleWinner),
+            findById: jest.fn().mockResolvedValueOnce(file).mockResolvedValueOnce(staleWinner),
             updateContent: jest.fn().mockResolvedValue(null),
           },
           emitEvent,

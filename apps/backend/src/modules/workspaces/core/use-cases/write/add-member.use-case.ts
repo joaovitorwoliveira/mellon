@@ -10,9 +10,6 @@ export type AddMemberInput = {
   role?: import('@prisma/client').WorkspaceRole;
 };
 
-export async function addMemberUseCase(
-  deps: AddMemberDeps,
-  input: AddMemberInput,
-): Promise<void> {
+export async function addMemberUseCase(deps: AddMemberDeps, input: AddMemberInput): Promise<void> {
   await deps.repository.addMember(input.workspaceId, input.userId, input.role);
 }

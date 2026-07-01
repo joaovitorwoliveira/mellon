@@ -1,6 +1,6 @@
 import { getAuthToken } from '@/features/auth/utils/auth-token';
-import { getActiveWorkspaceId } from '@/features/workspaces/utils/active-workspace-persistence';
 import { getSocketId } from '@/features/realtime/api/realtime-client';
+import { getActiveWorkspaceId } from '@/features/workspaces/utils/active-workspace-persistence';
 
 const DEFAULT_API_URL = 'http://localhost:3000';
 export const API_BASE_URL = import.meta.env.VITE_API_URL ?? DEFAULT_API_URL;

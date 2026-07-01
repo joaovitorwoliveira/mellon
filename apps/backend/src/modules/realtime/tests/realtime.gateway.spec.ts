@@ -1,6 +1,7 @@
-import { JwtService } from '@nestjs/jwt';
 import { ForbiddenException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import type { Server } from 'socket.io';
+
 import type { AuthRepository } from '../../auth/auth.repository';
 import type { WorkspacesService } from '../../workspaces/workspaces.service';
 import { RealtimeGateway } from '../realtime.gateway';
