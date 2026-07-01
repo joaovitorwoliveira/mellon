@@ -4,7 +4,6 @@ import { Button, Input, MembersSkeleton } from '@/common/components/ui';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
 
-import { useActiveWorkspace } from '../store/active-workspace.store';
 import {
   useInviteMember,
   useRemoveMember,
@@ -12,6 +11,7 @@ import {
   useWorkspaceInvitations,
   useWorkspaceMembers,
 } from '../hooks/use-workspaces';
+import { useActiveWorkspace } from '../store/active-workspace.store';
 
 export function MembersSection() {
   const activeWorkspace = useActiveWorkspace((s) => s.activeWorkspace);
@@ -21,8 +21,7 @@ export function MembersSection() {
   const isOwner = activeWorkspace?.isOwner ?? false;
 
   const { data: members, isLoading: loadingMembers } = useWorkspaceMembers(workspaceId);
-  const { data: invitations, isLoading: loadingInvitations } =
-    useWorkspaceInvitations(workspaceId);
+  const { data: invitations, isLoading: loadingInvitations } = useWorkspaceInvitations(workspaceId);
   const removeMutation = useRemoveMember(workspaceId);
   const inviteMutation = useInviteMember(workspaceId);
   const revokeMutation = useRevokeInvitation(workspaceId);
@@ -76,7 +75,12 @@ export function MembersSection() {
               required
               className="flex-1"
             />
-            <Button type="submit" disabled={inviteMutation.isPending} className="self-end">
+            <Button
+              type="submit"
+              variant="accent-subtle"
+              disabled={inviteMutation.isPending}
+              className="self-end"
+            >
               {inviteMutation.isPending ? 'Sending…' : 'Send invite'}
             </Button>
           </form>
@@ -106,9 +110,7 @@ export function MembersSection() {
                   </div>
                   <div>
                     <p className="text-[13px] text-text-primary">{member.email}</p>
-                    {member.isOwner && (
-                      <p className="text-[11px] text-text-muted">Owner</p>
-                    )}
+                    {member.isOwner && <p className="text-[11px] text-text-muted">Owner</p>}
                   </div>
                 </div>
                 {isOwner && !member.isOwner && (
