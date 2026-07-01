@@ -1,15 +1,16 @@
 import { SearchIcon } from '@/common/components/icons';
 import { Button, Kbd, Tooltip } from '@/common/components/ui';
-import { modKeyLabel } from '@/common/utils/platform';
+import { formatBinding } from '@/common/utils/platform';
+import { SHORTCUTS } from '@/common/utils/shortcuts';
 import { useOverlays } from '@/features/shell/store/overlays.store';
 
 export function SearchBox() {
   const openPalette = useOverlays((s) => s.openPalette);
-  const mod = modKeyLabel();
+  const shortcut = formatBinding(SHORTCUTS.commandPalette.binding).join('');
 
   return (
     <div className="px-3 pb-3 pt-[2px]">
-      <Tooltip label={`Search (${mod}K)`} className="block w-full">
+      <Tooltip label={`Search (${shortcut})`} className="block w-full">
         <Button
           variant="secondary"
           onClick={openPalette}
@@ -17,7 +18,7 @@ export function SearchBox() {
         >
           <SearchIcon size={14} className="flex-none text-text-muted" />
           <span className="flex-1 text-left text-[12.5px] font-normal text-text-muted">Search</span>
-          <Kbd>{mod}K</Kbd>
+          <Kbd>{shortcut}</Kbd>
         </Button>
       </Tooltip>
     </div>

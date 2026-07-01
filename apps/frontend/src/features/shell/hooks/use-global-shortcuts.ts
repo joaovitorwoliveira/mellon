@@ -1,45 +1,45 @@
-import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
+import { useShortcut } from '@/common/hooks/use-shortcut';
 import { forceSaveRegistry } from '@/common/utils/force-save';
+import { isSettingsPath, settingsPath, WORKSPACE_PATH } from '@/common/utils/settings-path';
+import { SHORTCUTS } from '@/common/utils/shortcuts';
 
 import { useOverlays } from '../store/overlays.store';
-import { isSettingsPath, settingsPath, WORKSPACE_PATH } from '@/common/utils/settings-path';
 
 export function useGlobalShortcuts() {
   const navigate = useNavigate();
   const location = useLocation();
-  const store = useOverlays;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const s = store.getState();
-      const meta = e.metaKey || e.ctrlKey;
+  useShortcut(SHORTCUTS.saveFile.binding, () => forceSaveRegistry.trigger(), {
+    capture: true,
+  });
 
-      if (meta && (e.key === 's' || e.key === 'S')) {
-        e.preventDefault();
-        forceSaveRegistry.trigger();
-        return;
-      }
+  useShortcut(
+    SHORTCUTS.commandPalette.binding,
+    () => useOverlays.getState().togglePalette(),
+    { capture: true },
+  );
 
-      if (meta && (e.key === 'k' || e.key === 'K')) {
-        e.preventDefault();
-        s.togglePalette();
-      } else if (meta && e.key === ',') {
-        e.preventDefault();
+  useShortcut(
+    SHORTCUTS.openSettings.binding,
+    () => {
+      useOverlays.getState().closePalette();
+      navigate(settingsPath('account'));
+    },
+    { capture: true },
+  );
+
+  useShortcut(
+    SHORTCUTS.closeOverlay.binding,
+    () => {
+      const s = useOverlays.getState();
+      if (s.paletteOpen) {
         s.closePalette();
-        navigate(settingsPath('account'));
-      } else if (e.key === 'Escape') {
-        if (s.paletteOpen) {
-          e.preventDefault();
-          s.closePalette();
-        } else if (isSettingsPath(location.pathname)) {
-          e.preventDefault();
-          navigate(WORKSPACE_PATH);
-        }
+      } else if (isSettingsPath(location.pathname)) {
+        navigate(WORKSPACE_PATH);
       }
-    };
-    window.addEventListener('keydown', onKey, { capture: true });
-    return () => window.removeEventListener('keydown', onKey, { capture: true });
-  }, [store, navigate, location.pathname]);
+    },
+    { capture: true },
+  );
 }

@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 
 import { Button } from '@/common/components/ui';
 import { useFocusTrap } from '@/common/hooks/use-focus-trap';
+import { useShortcut } from '@/common/hooks/use-shortcut';
 
 type ConfirmDialogProps = {
   title: string;
@@ -25,16 +26,7 @@ export function ConfirmDialog({
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef, true);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onCancel();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onCancel]);
+  useShortcut('escape', onCancel);
 
   return (
     <div

@@ -7,7 +7,8 @@ import { IconButton, MenuItem } from '@/common/components/ui';
 import { UserAvatar } from '@/common/components/UserAvatar';
 import { useClickOutside } from '@/common/hooks/use-click-outside';
 import { isSettingsPath } from '@/common/utils/settings-path';
-import { modKeyLabel } from '@/common/utils/platform';
+import { formatBinding } from '@/common/utils/platform';
+import { SHORTCUTS } from '@/common/utils/shortcuts';
 import { userDisplayName } from '@/common/utils/user-display';
 import { useLogout } from '@/features/auth/hooks/use-auth';
 import { useAuth } from '@/features/auth/store/auth.store';
@@ -31,7 +32,7 @@ export function SidebarFooter() {
   const panelRef = useRef<HTMLDivElement>(null);
   const accountMenuRef = useRef<HTMLDivElement>(null);
   const accountMenuPanelRef = useRef<HTMLDivElement>(null);
-  const mod = modKeyLabel();
+  const settingsShortcut = formatBinding(SHORTCUTS.openSettings.binding).join('');
   const inSettings = isSettingsPath(location.pathname);
 
   useClickOutside([bellRef, panelRef], () => setBellOpen(false), bellOpen);
@@ -102,7 +103,7 @@ export function SidebarFooter() {
             aria-label="Account menu"
             aria-expanded={accountMenuOpen}
             aria-haspopup="menu"
-            tooltip={`Settings (${mod},)`}
+            tooltip={`Settings (${settingsShortcut})`}
           >
             <SettingsIcon size={15} />
           </IconButton>

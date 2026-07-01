@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { allFiles } from '@/features/explorer/utils/tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
@@ -9,6 +9,8 @@ import type { FileKind, NodeKind } from '@/features/explorer/types/tree.types';
 import { useCreateTreeNode, useTree } from '@/features/explorer/hooks/use-tree';
 import { PlusIcon, SearchIcon, SettingsIcon, SunIcon } from '@/common/components/icons';
 import { useFocusTrap } from '@/common/hooks/use-focus-trap';
+import { useShortcut } from '@/common/hooks/use-shortcut';
+import { SHORTCUTS } from '@/common/utils/shortcuts';
 import { Kbd } from '@/common/components/ui';
 import { FileTypeIcon } from '@/features/explorer/components/FileTypeIcon';
 
@@ -123,24 +125,22 @@ export function CommandPalette() {
     itemRefs.current.get(activeIndex)?.scrollIntoView({ block: 'nearest' });
   }, [open, activeIndex]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
+  const moveSelection = useCallback(
+    (e: KeyboardEvent) => {
       const { flat, activeIndex } = navRef.current;
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setIndex(Math.min(flat.length - 1, activeIndex + 1));
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setIndex(Math.max(0, activeIndex - 1));
-      } else if (e.key === 'Enter') {
-        e.preventDefault();
-        flat[activeIndex]?.run();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, setIndex]);
+      const delta = e.key === 'ArrowDown' ? 1 : -1;
+      setIndex(Math.min(flat.length - 1, Math.max(0, activeIndex + delta)));
+    },
+    [setIndex],
+  );
+
+  const runSelection = useCallback(() => {
+    const { flat, activeIndex } = navRef.current;
+    flat[activeIndex]?.run();
+  }, []);
+
+  useShortcut(SHORTCUTS.paletteNavigate.binding, moveSelection, { enabled: open });
+  useShortcut(SHORTCUTS.paletteRun.binding, runSelection, { enabled: open });
 
   if (!open) return null;
 

@@ -7,7 +7,21 @@ export function modKeyLabel(): '⌘' | 'Ctrl' {
   return isMac() ? '⌘' : 'Ctrl';
 }
 
-export function formatShortcutKeys(keys: string[]): string[] {
-  const mod = modKeyLabel();
-  return keys.map((key) => (key === '⌘' ? mod : key));
+const DISPLAY_OVERRIDES: Record<string, string> = {
+  arrowup: '↑',
+  arrowdown: '↓',
+  arrowleft: '←',
+  arrowright: '→',
+  enter: '↵',
+  escape: 'Esc',
+};
+
+function displayToken(token: string): string {
+  if (token === 'mod') return modKeyLabel();
+  return DISPLAY_OVERRIDES[token] ?? token.toUpperCase();
+}
+
+export function formatBinding(binding: string | readonly string[]): string[] {
+  if (Array.isArray(binding)) return binding.map(displayToken);
+  return (binding as string).split('+').map(displayToken);
 }

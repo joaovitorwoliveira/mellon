@@ -7,15 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 17 — TanStack hotkeys & router `[ ]` not started
-
-- Spike **TanStack Hotkeys** (`@tanstack/react-hotkeys`) for keyboard shortcuts —
-  scoped bindings, cross-platform `Mod`, sequences; compare with the current
-  hand-rolled shortcut system.
-- Spike **TanStack Router** as a possible replacement for React Router (typed
-  routes, loaders, search params).
-- _Exit:_ adopt or reject each library with a documented migration path if yes.
-
 ## Slice 18 — Auth & account `[ ]` not started
 
 - **OAuth:** sign in with Google and GitHub (alpha), alongside existing email +
@@ -50,6 +41,9 @@ features) for the patterns all slices follow.
 ---
 
 ## Completed
+
+Keep each entry to two lines (roughly 170 characters) — link to code, docs, or
+commits for detail instead of growing the summary here.
 
 - [x] **Slice 0 — Foundation:** pnpm + Turborepo monorepo, NestJS/Vite/`packages/shared`
       scaffolds, specs in `/docs`.
@@ -87,3 +81,5 @@ features) for the patterns all slices follow.
       documented (`DESIGN.md`), with an admin-only live catalog in Settings.
 - [x] **Slice 16 — Import & export:** tree DnD import (md/txt/excalidraw, OS folders);
       single-file + folder ZIP export, Chromium drag-out, Mermaid preview.
+- [x] **Slice 17 — TanStack hotkeys & router:** rejected both libs (Hotkeys is alpha;
+      Router not worth it for 6 routes); built an in-house `useShortcut` hook + registry.

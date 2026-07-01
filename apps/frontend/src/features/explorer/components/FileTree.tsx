@@ -28,6 +28,8 @@ import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import { IconButton, QueryError, TreeSkeleton } from '@/common/components/ui';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
+import { useShortcut } from '@/common/hooks/use-shortcut';
+import { SHORTCUTS } from '@/common/utils/shortcuts';
 import { ChevronRightIcon, FileMdIcon, FolderIcon, TrashIcon } from '@/common/components/icons';
 import { useAuth } from '@/features/auth/store/auth.store';
 import { usePresenceStore } from '@/features/realtime/store/presence.store';
@@ -400,38 +402,37 @@ export function FileTree() {
     setPendingRename(null);
   }, [pendingRename, rows, select, setPendingRename]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (paletteOpen || settingsOpen || editingId || deleteTarget) return;
-      const target = e.target as HTMLElement;
-      if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+  const treeShortcutsEnabled = !paletteOpen && !settingsOpen && !editingId && !deleteTarget;
 
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        if (rows.length === 0) return;
-        e.preventDefault();
-        const currentIndex = selected ? rows.findIndex((r) => r.id === selected) : -1;
-        const delta = e.key === 'ArrowDown' ? 1 : -1;
-        const nextIndex =
-          currentIndex === -1
-            ? delta > 0
-              ? 0
-              : rows.length - 1
-            : Math.min(rows.length - 1, Math.max(0, currentIndex + delta));
-        const next = rows[nextIndex];
-        if (next) select(next.id);
-        return;
-      }
+  const moveSelection = (e: KeyboardEvent) => {
+    if (rows.length === 0) return;
+    const currentIndex = selected ? rows.findIndex((r) => r.id === selected) : -1;
+    const delta = e.key === 'ArrowDown' ? 1 : -1;
+    const nextIndex =
+      currentIndex === -1
+        ? delta > 0
+          ? 0
+          : rows.length - 1
+        : Math.min(rows.length - 1, Math.max(0, currentIndex + delta));
+    const next = rows[nextIndex];
+    if (next) select(next.id);
+  };
 
-      if (e.key !== 'Enter' || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
-      if (!selected) return;
-      const row = rows.find((r) => r.id === selected);
-      if (!row) return;
-      e.preventDefault();
-      startEdit(row);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [paletteOpen, settingsOpen, editingId, deleteTarget, selected, rows, select]);
+  const renameSelected = () => {
+    if (!selected) return;
+    const row = rows.find((r) => r.id === selected);
+    if (!row) return;
+    startEdit(row);
+  };
+
+  useShortcut(SHORTCUTS.treeMove.binding, moveSelection, {
+    enabled: treeShortcutsEnabled,
+    ignoreInputs: true,
+  });
+  useShortcut(SHORTCUTS.treeRename.binding, renameSelected, {
+    enabled: treeShortcutsEnabled,
+    ignoreInputs: true,
+  });
 
   const rootDropActive = dropTarget?.rowId === 'root';
   const rootDropValid = rootDropActive && dropTarget.valid;

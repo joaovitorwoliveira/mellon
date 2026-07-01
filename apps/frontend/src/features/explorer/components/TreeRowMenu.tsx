@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import { MenuItem } from '@/common/components/ui';
 import { useClickOutside } from '@/common/hooks/use-click-outside';
+import { useShortcut } from '@/common/hooks/use-shortcut';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
 import { useDeleteNode } from '@/features/explorer/hooks/use-tree';
@@ -26,13 +27,7 @@ export function TreeRowMenu({ row, position, onClose, onRename }: TreeRowMenuPro
 
   useClickOutside([menuRef], onClose, true);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useShortcut('escape', onClose);
 
   const download = () => {
     onClose();
