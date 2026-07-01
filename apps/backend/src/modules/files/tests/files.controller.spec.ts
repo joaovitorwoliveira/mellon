@@ -16,6 +16,7 @@ const file: FileWithContentDto = {
   type: 'TEXT',
   folderId: null,
   sortOrder: 0,
+  contentVersion: 1,
   content: { text: '' },
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
@@ -32,7 +33,12 @@ describe('FilesController', () => {
     const dto = { name: 'note.txt', type: 'TEXT' as const };
 
     await expect(controller.create(user, workspace, dto)).resolves.toBe(file);
-    expect(create).toHaveBeenCalledWith('workspace-1', 'user-1', dto);
+    expect(create).toHaveBeenCalledWith(
+      'workspace-1',
+      'user-1',
+      dto,
+      undefined,
+    );
   });
 
   it('list forwards the optional folder filter', async () => {
@@ -43,23 +49,40 @@ describe('FilesController', () => {
     expect(list).toHaveBeenCalledWith('workspace-1', 'folder-1');
   });
 
-  it('updateContent passes only the content payload through', async () => {
+  it('updateContent passes content, version, actor and socket id through', async () => {
     const updateContent = jest.fn().mockResolvedValue(file);
     const controller = makeController({ updateContent });
 
-    await controller.updateContent(workspace, 'file-1', {
-      content: { text: 'x' },
-    });
-    expect(updateContent).toHaveBeenCalledWith('workspace-1', 'file-1', {
-      text: 'x',
-    });
+    await controller.updateContent(
+      user,
+      workspace,
+      'file-1',
+      {
+        content: { text: 'x' },
+        expectedContentVersion: 1,
+      },
+      'socket-1',
+    );
+    expect(updateContent).toHaveBeenCalledWith(
+      'workspace-1',
+      'file-1',
+      { text: 'x' },
+      1,
+      'user-1',
+      'socket-1',
+    );
   });
 
   it('remove delegates to the service', async () => {
     const remove = jest.fn().mockResolvedValue(undefined);
     const controller = makeController({ remove });
 
-    await controller.remove(workspace, 'file-1');
-    expect(remove).toHaveBeenCalledWith('workspace-1', 'file-1');
+    await controller.remove(user, workspace, 'file-1');
+    expect(remove).toHaveBeenCalledWith(
+      'workspace-1',
+      'file-1',
+      'user-1',
+      undefined,
+    );
   });
 });

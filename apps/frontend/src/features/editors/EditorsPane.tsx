@@ -45,6 +45,7 @@ export function EditorsPane() {
               file={file}
               fileId={file.id}
               content={fileData.content}
+              contentVersion={fileData.contentVersion}
               updatedAt={fileData.updatedAt}
             />
           )}
@@ -53,6 +54,7 @@ export function EditorsPane() {
               file={file}
               fileId={file.id}
               content={fileData.content}
+              contentVersion={fileData.contentVersion}
               updatedAt={fileData.updatedAt}
             />
           )}
@@ -61,6 +63,7 @@ export function EditorsPane() {
               file={file}
               fileId={file.id}
               content={fileData.content}
+              contentVersion={fileData.contentVersion}
               updatedAt={fileData.updatedAt}
             />
           )}

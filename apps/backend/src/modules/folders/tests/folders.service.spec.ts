@@ -1,5 +1,6 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
 import type { Folder } from '@prisma/client';
+import { RealtimeService } from '../../realtime/realtime.service';
 import { FoldersRepository } from '../folders.repository';
 import { FoldersService } from '../folders.service';
 
@@ -15,7 +16,10 @@ const row = (id: string, parentId: string | null = null): Folder => ({
 });
 
 function makeService(repo: Partial<FoldersRepository>) {
-  return new FoldersService(repo as FoldersRepository);
+  return new FoldersService(
+    repo as FoldersRepository,
+    { emitToWorkspace: jest.fn() } as unknown as RealtimeService,
+  );
 }
 
 describe('FoldersService', () => {
@@ -52,7 +56,7 @@ describe('FoldersService', () => {
     });
 
     await expect(
-      service.move('workspace-1', 'a', { parentId: 'a-child' }),
+      service.move('workspace-1', 'a', 'user-1', { parentId: 'a-child' }),
     ).rejects.toBeInstanceOf(BadRequestException);
   });
 });

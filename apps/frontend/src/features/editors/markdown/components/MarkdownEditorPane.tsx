@@ -1,7 +1,13 @@
 import type { JsonValue } from '@mellon/shared';
 
+import { ConflictBanner } from '@/common/components/ConflictBanner';
+import { PresenceBanner } from '@/common/components/PresenceBanner';
 import { formatRelativeTime } from '@/features/explorer/utils/format-relative-time';
 import type { FileNode } from '@/features/explorer/types/tree.types';
+import {
+  useFilePresence,
+  useFilePresenceEmitter,
+} from '@/features/realtime/hooks/use-file-presence';
 
 import { useAutosaveContent } from '../../shared/hooks/use-autosave-content';
 import { EditorHeader } from '../../shared/components/EditorHeader';
@@ -13,24 +19,37 @@ type MarkdownEditorPaneProps = {
   file: FileNode & { type: 'md' };
   fileId: string;
   content: JsonValue;
+  contentVersion: number;
   updatedAt: string;
 };
 
-export function MarkdownEditorPane({ file, fileId, content, updatedAt }: MarkdownEditorPaneProps) {
+export function MarkdownEditorPane({
+  file,
+  fileId,
+  content,
+  contentVersion,
+  updatedAt,
+}: MarkdownEditorPaneProps) {
+  const viewers = useFilePresence(fileId);
+  useFilePresenceEmitter(fileId);
+
   const autosave = useAutosaveContent({
     fileId,
     content,
+    contentVersion,
     read: markdownFromContent,
     build: markdownContentPayload,
   });
 
-  const saveStatus = autosave.saveError
+  const saveStatus = autosave.conflict
     ? 'error'
-    : autosave.isSaving
-      ? 'saving'
-      : autosave.isDirty
-        ? 'dirty'
-        : 'idle';
+    : autosave.saveError
+      ? 'error'
+      : autosave.isSaving
+        ? 'saving'
+        : autosave.isDirty
+          ? 'dirty'
+          : 'idle';
 
   return (
     <>
@@ -41,6 +60,14 @@ export function MarkdownEditorPane({ file, fileId, content, updatedAt }: Markdow
         lineCount={countLines(autosave.value)}
         saveStatus={saveStatus}
       />
+      <PresenceBanner viewers={viewers} />
+      {autosave.conflict && (
+        <ConflictBanner
+          conflict={autosave.conflict}
+          onReload={() => autosave.resolveConflict('reload')}
+          onKeepMine={() => autosave.resolveConflict('keepMine')}
+        />
+      )}
       <MarkdownEditor value={autosave.value} onChange={autosave.onChange} />
     </>
   );

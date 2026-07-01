@@ -20,7 +20,7 @@ describe('deleteFolderUseCase', () => {
 
     await deleteFolderUseCase(
       { repository: { findById, delete: del } },
-      { workspaceId: 'workspace-1', id: 'folder-1' },
+      { workspaceId: 'workspace-1', id: 'folder-1', actorUserId: 'user-1' },
     );
 
     expect(del).toHaveBeenCalledWith('folder-1');
@@ -37,7 +37,7 @@ describe('deleteFolderUseCase', () => {
             delete: del,
           },
         },
-        { workspaceId: 'workspace-1', id: 'gone' },
+        { workspaceId: 'workspace-1', id: 'gone', actorUserId: 'user-1' },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(del).not.toHaveBeenCalled();

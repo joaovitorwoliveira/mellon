@@ -49,6 +49,12 @@ src/
 exports `StorageService` for presigned S3 operations. `AuthModule` and
 `FilesModule` import it for avatar and canvas asset uploads.
 
+`RealtimeModule` (`src/modules/realtime/`) is the same kind of infra module:
+no Prisma table, just a `socket.io` gateway (JWT-authenticated handshake,
+one room per workspace) behind `RealtimeService`. `FilesModule` and
+`FoldersModule` import it and inject `RealtimeService` to broadcast mutation
+events after a write succeeds — see "Realtime events" below.
+
 ## Responsibilities per layer
 
 ### Controller
@@ -114,6 +120,43 @@ export class AuthService {
   }
 }
 ```
+
+### Realtime events
+
+Write use-cases whose module owns tree/content mutations (`FilesModule`,
+`FoldersModule`) take an optional `emitEvent?: (event: WorkspaceEvent) =>
+void` in `deps`, called once the write has actually persisted:
+
+```ts
+export type CreateFileDeps = {
+  repository: Pick<FileRepositoryContract, 'create'>;
+  getFolder: (workspaceId: string, id: string) => Promise<FolderDto>;
+  emitEvent?: (event: WorkspaceEvent) => void;
+};
+
+export async function createFileUseCase(deps: CreateFileDeps, input: CreateFileInput) {
+  const file = await deps.repository.create({ /* ... */ });
+  deps.emitEvent?.({ type: 'file.created', workspaceId: input.workspaceId, fileId: file.id, actorUserId: input.createdById });
+  return toFileWithContentDto(file);
+}
+```
+
+The service supplies `emitEvent` by closing over `RealtimeService`:
+
+```ts
+private readonly emitEvent =
+  (workspaceId: string, excludeSocketId?: string) =>
+  (event: WorkspaceEvent): void => {
+    this.realtime.emitToWorkspace(workspaceId, event, excludeSocketId);
+  };
+```
+
+`excludeSocketId` comes from the `X-Socket-Id` header (`SocketId` decorator,
+`src/modules/auth/socket-id.decorator.ts`) the frontend sends with its active
+socket id, so the client that performed the mutation doesn't get its own
+event echoed back — it already applied the change locally via the mutation's
+own response. Optional (`?`) keeps every use-case unit-testable without a
+real `RealtimeService` — omit `emitEvent` in tests that don't assert on it.
 
 ### Helpers (`core/helpers`)
 

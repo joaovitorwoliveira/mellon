@@ -1,4 +1,4 @@
-import { memo, useCallback, useLayoutEffect, useRef } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { Excalidraw } from '@excalidraw/excalidraw';
 import type { AppState, BinaryFiles, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
 import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
@@ -12,7 +12,7 @@ import {
   mellonCanvasBackground,
   MELLON_EXCALIDRAW_UI_OPTIONS,
 } from '../utils/canvas-excalidraw-config';
-import { canvasInitialData } from '../utils/canvas-content';
+import { canvasContentFromJson, canvasInitialData } from '../utils/canvas-content';
 
 if (typeof window !== 'undefined') {
   (window as Window & { EXCALIDRAW_ASSET_PATH?: string }).EXCALIDRAW_ASSET_PATH = '/';
@@ -22,6 +22,7 @@ type CanvasEditorProps = {
   fileId: string;
   content: JsonValue;
   hydratedFiles: BinaryFiles;
+  isDirty: boolean;
   onChange: (
     elements: readonly OrderedExcalidrawElement[],
     appState: AppState,
@@ -44,11 +45,17 @@ function scheduleCanvasBackground(api: ExcalidrawImperativeAPI) {
   });
 }
 
-function CanvasEditorInner({ content, hydratedFiles, onChange }: CanvasEditorProps) {
+function CanvasEditorInner({
+  content,
+  hydratedFiles,
+  isDirty,
+  onChange,
+}: CanvasEditorProps) {
   const theme = useAppPrefs((s) => s.theme);
   const initialDataRef = useRef(canvasInitialData(content, theme, hydratedFiles));
   const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
   const onChangeRef = useRef(onChange);
+  const contentKeyRef = useRef(JSON.stringify(content));
   onChangeRef.current = onChange;
 
   const stableOnChange = useCallback(
@@ -67,6 +74,23 @@ function CanvasEditorInner({ content, hydratedFiles, onChange }: CanvasEditorPro
     if (!api) return;
     scheduleCanvasBackground(api);
   }, [theme]);
+
+  useEffect(() => {
+    if (isDirty) return;
+    const contentKey = JSON.stringify(content);
+    if (contentKey === contentKeyRef.current) return;
+    contentKeyRef.current = contentKey;
+
+    const api = apiRef.current;
+    if (!api) return;
+
+    const parsed = canvasContentFromJson(content);
+    api.updateScene({
+      elements: parsed.elements as unknown as readonly OrderedExcalidrawElement[],
+      appState: parsed.appState as unknown as AppState,
+    });
+    scheduleCanvasBackground(api);
+  }, [content, isDirty]);
 
   const handleApi = useCallback((api: ExcalidrawImperativeAPI) => {
     apiRef.current = api;

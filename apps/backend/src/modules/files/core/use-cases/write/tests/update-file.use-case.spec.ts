@@ -10,6 +10,7 @@ const file: File = {
   workspaceId: 'workspace-1',
   createdById: 'user-1',
   content: { text: '' },
+  contentVersion: 1,
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -29,6 +30,7 @@ describe('updateFileUseCase', () => {
         id: 'file-1',
         name: 'renamed.txt',
         sortOrder: 2,
+        actorUserId: 'user-1',
       },
     );
 
@@ -48,7 +50,12 @@ describe('updateFileUseCase', () => {
 
     await updateFileUseCase(
       { repository: { findById, update } },
-      { workspaceId: 'workspace-1', id: 'file-1', name: 'note.md' },
+      {
+        workspaceId: 'workspace-1',
+        id: 'file-1',
+        name: 'note.md',
+        actorUserId: 'user-1',
+      },
     );
 
     expect(update).toHaveBeenCalledWith('file-1', {
@@ -66,7 +73,12 @@ describe('updateFileUseCase', () => {
             update: jest.fn(),
           },
         },
-        { workspaceId: 'workspace-1', id: 'file-1', name: 'invalid.doc' },
+        {
+          workspaceId: 'workspace-1',
+          id: 'file-1',
+          name: 'invalid.doc',
+          actorUserId: 'user-1',
+        },
       ),
     ).rejects.toThrow('File names must end with .md, .txt, or .canvas');
   });
@@ -77,7 +89,12 @@ describe('updateFileUseCase', () => {
     await expect(
       updateFileUseCase(
         { repository: { findById: jest.fn().mockResolvedValue(null), update } },
-        { workspaceId: 'workspace-1', id: 'gone', name: 'note.txt' },
+        {
+          workspaceId: 'workspace-1',
+          id: 'gone',
+          name: 'note.txt',
+          actorUserId: 'user-1',
+        },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(update).not.toHaveBeenCalled();

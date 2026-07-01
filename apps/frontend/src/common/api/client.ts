@@ -1,5 +1,6 @@
 import { getAuthToken } from '@/features/auth/utils/auth-token';
 import { getActiveWorkspaceId } from '@/features/workspaces/utils/active-workspace-persistence';
+import { getSocketId } from '@/features/realtime/api/realtime-client';
 
 const DEFAULT_API_URL = 'http://localhost:3000';
 const API_BASE_URL = import.meta.env.VITE_API_URL ?? DEFAULT_API_URL;
@@ -7,11 +8,13 @@ const NO_CONTENT = 204;
 
 export class ApiError extends Error {
   readonly status: number;
+  readonly body?: unknown;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, body?: unknown) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.body = body;
   }
 }
 
@@ -21,6 +24,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   if (token) headers.Authorization = `Bearer ${token}`;
   const workspaceId = getActiveWorkspaceId();
   if (workspaceId) headers['X-Workspace-Id'] = workspaceId;
+  const socketId = getSocketId();
+  if (socketId) headers['X-Socket-Id'] = socketId;
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,
@@ -28,23 +33,31 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-  if (!response.ok) throw new ApiError(response.status, await extractError(response));
+  if (!response.ok) {
+    const body = await parseErrorBody(response);
+    throw new ApiError(response.status, formatErrorMessage(response.status, body), body);
+  }
   if (response.status === NO_CONTENT) return undefined as T;
   return (await response.json()) as T;
 }
 
-async function extractError(response: Response): Promise<string> {
-  if (response.status === 413) {
+async function parseErrorBody(response: Response): Promise<unknown> {
+  const contentType = response.headers.get('content-type') ?? '';
+  if (!contentType.includes('application/json')) return undefined;
+  return response.json();
+}
+
+function formatErrorMessage(status: number, data: unknown): string {
+  if (status === 413) {
     return 'Upload is too large. Try a smaller image.';
   }
 
-  const fallback = `Request failed with status ${response.status}`;
-  const contentType = response.headers.get('content-type') ?? '';
-  if (!contentType.includes('application/json')) return fallback;
+  const fallback = `Request failed with status ${status}`;
+  if (!data || typeof data !== 'object') return fallback;
 
-  const data = (await response.json()) as { message?: unknown };
-  if (typeof data.message === 'string') return data.message;
-  if (Array.isArray(data.message)) return data.message.join(', ');
+  const record = data as { message?: unknown };
+  if (typeof record.message === 'string') return record.message;
+  if (Array.isArray(record.message)) return record.message.join(', ');
   return fallback;
 }
 

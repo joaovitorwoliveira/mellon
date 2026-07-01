@@ -19,6 +19,10 @@ export type FileRepositoryContract = {
     data: { name?: string; sortOrder?: number; type?: FileType },
   ): Promise<File>;
   updateFolder(id: string, folderId: string | null): Promise<File>;
-  updateContent(id: string, content: JsonValue): Promise<File>;
+  updateContent(
+    id: string,
+    content: JsonValue,
+    expectedContentVersion: number,
+  ): Promise<File | null>;
   delete(id: string): Promise<void>;
 };

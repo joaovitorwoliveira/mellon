@@ -3,6 +3,7 @@ import type {
   FileType,
   FileWithContentDto,
   UpdateFileRequest,
+  WorkspaceEvent,
 } from '@mellon/shared';
 import type { FileRepositoryContract } from '../../../types';
 import { requireFileNameWithType } from '../../helpers/validate-file-name.helper';
@@ -10,11 +11,13 @@ import { toFileWithContentDto } from '../../helpers/to-file-dto.helper';
 
 export type UpdateFileDeps = {
   repository: Pick<FileRepositoryContract, 'findById' | 'update'>;
+  emitEvent?: (event: WorkspaceEvent) => void;
 };
 
 export type UpdateFileInput = {
   workspaceId: string;
   id: string;
+  actorUserId: string;
 } & UpdateFileRequest;
 
 export async function updateFileUseCase(
@@ -32,5 +35,11 @@ export async function updateFileUseCase(
   }
   if (input.sortOrder !== undefined) patch.sortOrder = input.sortOrder;
   const updated = await deps.repository.update(input.id, patch);
+  deps.emitEvent?.({
+    type: 'file.renamed',
+    workspaceId: input.workspaceId,
+    fileId: input.id,
+    actorUserId: input.actorUserId,
+  });
   return toFileWithContentDto(updated);
 }

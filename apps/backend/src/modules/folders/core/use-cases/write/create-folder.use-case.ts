@@ -1,10 +1,15 @@
 import { NotFoundException } from '@nestjs/common';
-import type { CreateFolderRequest, FolderDto } from '@mellon/shared';
+import type {
+  CreateFolderRequest,
+  FolderDto,
+  WorkspaceEvent,
+} from '@mellon/shared';
 import type { FolderRepositoryContract } from '../../../types';
 import { toFolderDto } from '../../helpers/to-folder-dto.helper';
 
 export type CreateFolderDeps = {
   repository: Pick<FolderRepositoryContract, 'findById' | 'create'>;
+  emitEvent?: (event: WorkspaceEvent) => void;
 };
 
 export type CreateFolderInput = {
@@ -28,6 +33,12 @@ export async function createFolderUseCase(
     createdById: input.createdById,
     name: input.name,
     parentId,
+  });
+  deps.emitEvent?.({
+    type: 'folder.created',
+    workspaceId: input.workspaceId,
+    folderId: folder.id,
+    actorUserId: input.createdById,
   });
   return toFolderDto(folder);
 }

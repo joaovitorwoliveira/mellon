@@ -1,5 +1,5 @@
 import { BadRequestException, NotFoundException } from '@nestjs/common';
-import type { FolderDto } from '@mellon/shared';
+import type { FolderDto, WorkspaceEvent } from '@mellon/shared';
 import type { FolderRepositoryContract } from '../../../types';
 import { toFolderDto } from '../../helpers/to-folder-dto.helper';
 
@@ -8,12 +8,14 @@ export type MoveFolderDeps = {
     FolderRepositoryContract,
     'findById' | 'findSubtree' | 'updateParent'
   >;
+  emitEvent?: (event: WorkspaceEvent) => void;
 };
 
 export type MoveFolderInput = {
   workspaceId: string;
   id: string;
   parentId: string | null;
+  actorUserId: string;
 };
 
 export async function moveFolderUseCase(
@@ -46,5 +48,11 @@ export async function moveFolderUseCase(
   }
 
   const moved = await deps.repository.updateParent(input.id, parentId);
+  deps.emitEvent?.({
+    type: 'folder.moved',
+    workspaceId: input.workspaceId,
+    folderId: input.id,
+    actorUserId: input.actorUserId,
+  });
   return toFolderDto(moved);
 }

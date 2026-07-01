@@ -3,8 +3,14 @@ import type { AppState, BinaryFiles } from '@excalidraw/excalidraw/types';
 import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
 import type { CanvasFileRef, JsonValue } from '@mellon/shared';
 
+import { ConflictBanner } from '@/common/components/ConflictBanner';
+import { PresenceBanner } from '@/common/components/PresenceBanner';
 import { formatRelativeTime } from '@/features/explorer/utils/format-relative-time';
 import type { FileNode } from '@/features/explorer/types/tree.types';
+import {
+  useFilePresence,
+  useFilePresenceEmitter,
+} from '@/features/realtime/hooks/use-file-presence';
 
 import { EditorHeader } from '../../shared/components/EditorHeader';
 import { useAutosaveCanvas } from '../hooks/use-autosave-canvas';
@@ -20,25 +26,42 @@ type CanvasEditorPaneProps = {
   file: FileNode & { type: 'canvas' };
   fileId: string;
   content: JsonValue;
+  contentVersion: number;
   updatedAt: string;
 };
 
-export function CanvasEditorPane({ file, fileId, content, updatedAt }: CanvasEditorPaneProps) {
+export function CanvasEditorPane({
+  file,
+  fileId,
+  content,
+  contentVersion,
+  updatedAt,
+}: CanvasEditorPaneProps) {
   const [hydratedFiles, setHydratedFiles] = useState<BinaryFiles | null>(null);
   const [hydrateError, setHydrateError] = useState<string | null>(null);
+  const [remoteContent, setRemoteContent] = useState(content);
   const initialContentRef = useRef(content);
   initialContentRef.current = content;
+  const viewers = useFilePresence(fileId);
+
+  useFilePresenceEmitter(fileId);
 
   const getResolvedFileRefsRef = useRef<() => Record<string, CanvasFileRef>>(() => ({}));
 
   const autosave = useAutosaveCanvas({
     fileId,
-    content,
+    content: remoteContent,
+    contentVersion,
     getResolvedFileRefs: () => getResolvedFileRefsRef.current(),
   });
 
-  const uploads = useCanvasAssetUploads(fileId, content, autosave.queueSave);
+  const uploads = useCanvasAssetUploads(fileId, remoteContent, autosave.queueSave);
   getResolvedFileRefsRef.current = uploads.getResolvedFileRefs;
+
+  useEffect(() => {
+    if (autosave.isDirty) return;
+    setRemoteContent(content);
+  }, [content, autosave.isDirty]);
 
   useEffect(() => {
     let cancelled = false;
@@ -66,6 +89,27 @@ export function CanvasEditorPane({ file, fileId, content, updatedAt }: CanvasEdi
     };
   }, [fileId]);
 
+  useEffect(() => {
+    if (autosave.isDirty) return;
+
+    const refs = extractHydratedCanvasFiles(remoteContent);
+    const ids = Object.keys(refs);
+    if (ids.length === 0) return;
+
+    let cancelled = false;
+    void hydrateCanvasFiles(refs)
+      .then((files) => {
+        if (!cancelled) setHydratedFiles(files);
+      })
+      .catch(() => {
+        if (!cancelled) setHydrateError('Failed to load canvas images');
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [remoteContent, autosave.isDirty]);
+
   const trackFilesRef = useRef(uploads.trackFiles);
   trackFilesRef.current = uploads.trackFiles;
   const onChangeRef = useRef(autosave.onChange);
@@ -83,13 +127,15 @@ export function CanvasEditorPane({ file, fileId, content, updatedAt }: CanvasEdi
     [],
   );
 
-  const saveStatus = autosave.saveError
+  const saveStatus = autosave.conflict
     ? 'error'
-    : autosave.isSaving
-      ? 'saving'
-      : autosave.isDirty
-        ? 'dirty'
-        : 'idle';
+    : autosave.saveError
+      ? 'error'
+      : autosave.isSaving
+        ? 'saving'
+        : autosave.isDirty
+          ? 'dirty'
+          : 'idle';
 
   return (
     <>
@@ -98,6 +144,18 @@ export function CanvasEditorPane({ file, fileId, content, updatedAt }: CanvasEdi
         edited={formatRelativeTime(updatedAt)}
         saveStatus={saveStatus}
       />
+      <PresenceBanner viewers={viewers} />
+      {autosave.conflict && (
+        <ConflictBanner
+          conflict={autosave.conflict}
+          onReload={() =>
+            autosave.resolveConflict('reload', (next) => setRemoteContent(next))
+          }
+          onKeepMine={() =>
+            autosave.resolveConflict('keepMine', (next) => setRemoteContent(next))
+          }
+        />
+      )}
       {hydrateError ? (
         <div className="flex flex-1 items-center justify-center text-[13px] text-red-400">
           {hydrateError}
@@ -117,8 +175,9 @@ export function CanvasEditorPane({ file, fileId, content, updatedAt }: CanvasEdi
           <CanvasEditor
             key={fileId}
             fileId={fileId}
-            content={content}
+            content={remoteContent}
             hydratedFiles={hydratedFiles}
+            isDirty={autosave.isDirty}
             onChange={handleChange}
           />
         </Suspense>

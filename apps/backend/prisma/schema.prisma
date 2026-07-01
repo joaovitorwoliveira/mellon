@@ -122,8 +122,9 @@ model File {
   folderId    String?  @db.Uuid
   workspaceId String   @db.Uuid
   createdById String   @db.Uuid
-  content     Json     @db.JsonB
-  sortOrder   Int      @default(0)
+  content        Json @db.JsonB
+  contentVersion Int  @default(1)
+  sortOrder      Int  @default(0)
   createdAt   DateTime @default(now()) @db.Timestamptz(6)
   updatedAt   DateTime @updatedAt @db.Timestamptz(6)
 

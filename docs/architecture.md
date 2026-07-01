@@ -17,6 +17,7 @@
 | ORM                  | Prisma 7 (+ pg adapter)                    | Typed client + migrations; raw recursive CTE       |
 | Auth                 | Passport + JWT (email/password, bcrypt)    | Self-hosted, no lock-in, multi-tenant              |
 | Object storage       | MinIO (dev) / S3-compatible (prod)         | Avatars + canvas assets via presigned PUT/GET      |
+| Realtime             | `socket.io` / `socket.io-client`           | Workspace mutation broadcast + presence, JWT-authed handshake |
 | Shared types         | `packages/shared`                          | One source of truth for API contracts              |
 
 ## Key decisions & trade-offs
@@ -53,6 +54,20 @@
   stores object keys only; the API returns fresh presigned `GET` URLs on read.
   _Trade-off:_ Excalidraw still needs in-memory `dataURL`s — the frontend
   hydrates them after fetch.
+- **Realtime is passive sync + optimistic locking, not live co-editing**
+  (Slice 14, see [roadmap.md](roadmap.md)). `RealtimeModule` broadcasts
+  mutation events to a `socket.io` room per
+  workspace; clients apply remote content only when their editor isn't dirty,
+  and `File.contentVersion` + `409` responses replace silent last-write-wins
+  overwrites with an explicit reload-or-keep-mine choice. _Trade-off:_ no
+  character-level simultaneous editing (would need Yjs for text or a ported
+  reconciliation layer for Excalidraw) — deferred until passive sync + locking
+  prove insufficient in practice.
+- **In-memory event fan-out, no Redis.** `RealtimeService` holds the
+  `socket.io` server instance directly and emits to rooms in-process.
+  _Trade-off:_ only correct for a single backend instance; swapping to Redis
+  pub/sub if the backend ever scales horizontally is a change scoped to that
+  one service.
 
 ## Data flow
 
@@ -68,11 +83,22 @@
   │     (editor buffers)    │        │      │                       │
   │  MD / Text / Canvas     │        │      ▼                       │
   │     editors             │        │  Prisma  ──►  Postgres       │
-  └─────────────────────────┘        │   (typed + raw CTE for tree) │
+  │  realtime (socket.io-   │        │   (typed + raw CTE for tree) │
+  │   client) ◄─────────────────────►│      │                       │
+  └─────────────────────────┘  WS    │      ▼                       │
+                                     │  RealtimeService (socket.io) │
                                      └──────────────────────────────┘
 
   Autosave: editor buffer ──debounced──► PATCH /files/:id/content
-            ──► TanStack Query cache (updatedAt only; editor owns content)
+            (content + expectedContentVersion; 409 on stale version)
+            ──► TanStack Query cache (content + contentVersion; editor owns
+                the live buffer until it saves)
+
+  Realtime: any file/folder mutation use-case ──► RealtimeService
+            .emitToWorkspace(workspaceId, event, excludeSocketId)
+            ──► socket.io room "workspace:<id>" ──► other clients' bridge
+            ──► setQueryData (if editor not dirty) / invalidate tree /
+                presence store
 
   Assets: browser ──presigned PUT──► MinIO/S3
           backend signs URLs, stores object keys in Postgres
@@ -88,6 +114,7 @@
 - `InvitationsModule` — invite/accept/decline via in-app notifications.
 - `FoldersModule` — folder CRUD, move (cycle check), tree read (recursive CTE), workspace-scoped.
 - `FilesModule` — file CRUD, move, per-type content read/update, canvas asset upload, workspace-scoped.
+- `RealtimeModule` — `socket.io` gateway (JWT-authenticated handshake, one room per workspace, in-memory file presence); exports `RealtimeService.emitToWorkspace`/`emitPresence`. No Prisma table — infra consumed by `FilesModule` and `FoldersModule` via an optional `emitEvent` use-case dependency.
 
 ## Frontend structure
 
@@ -105,6 +132,7 @@ apps/frontend/src/
     editors/           # text / markdown / canvas editors
     prefs/           # theme, accent, editor preferences
     workspaces/      # workspace switch, membership, invitations
+    realtime/        # socket.io connection, workspace event bridge, presence
   styles/            # theme tokens (dark-first)
 ```
 

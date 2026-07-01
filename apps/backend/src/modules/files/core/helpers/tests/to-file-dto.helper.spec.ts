@@ -9,6 +9,7 @@ const file: File = {
   workspaceId: 'workspace-1',
   createdById: 'user-1',
   content: { text: 'hello' },
+  contentVersion: 1,
   sortOrder: 3,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-02T00:00:00.000Z'),
@@ -24,6 +25,7 @@ describe('toFileDto', () => {
       type: 'TEXT',
       folderId: 'folder-1',
       sortOrder: 3,
+      contentVersion: 1,
       createdAt: '2026-01-01T00:00:00.000Z',
       updatedAt: '2026-01-02T00:00:00.000Z',
     });

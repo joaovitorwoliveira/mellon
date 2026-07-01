@@ -53,11 +53,20 @@ export class FilesRepository implements FileRepositoryContract {
     return this.prisma.file.update({ where: { id }, data: { folderId } });
   }
 
-  updateContent(id: string, content: JsonValue): Promise<File> {
-    return this.prisma.file.update({
-      where: { id },
-      data: { content: content as Prisma.InputJsonValue },
-    });
+  async updateContent(
+    id: string,
+    content: JsonValue,
+    expectedContentVersion: number,
+  ): Promise<File | null> {
+    const rows = await this.prisma.$queryRaw<File[]>(Prisma.sql`
+      UPDATE "File"
+      SET content = ${JSON.stringify(content)}::jsonb,
+          "contentVersion" = "contentVersion" + 1,
+          "updatedAt" = now()
+      WHERE id = ${id}::uuid AND "contentVersion" = ${expectedContentVersion}
+      RETURNING *
+    `);
+    return rows[0] ?? null;
   }
 
   async delete(id: string): Promise<void> {

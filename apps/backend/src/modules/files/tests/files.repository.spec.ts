@@ -9,8 +9,14 @@ type FileDelegate = {
   delete: jest.Mock;
 };
 
-function makeRepo(file: Partial<FileDelegate>) {
-  return new FilesRepository({ file } as unknown as PrismaService);
+function makeRepo(
+  file: Partial<FileDelegate>,
+  queryRaw: jest.Mock = jest.fn(),
+) {
+  return new FilesRepository({
+    file,
+    $queryRaw: queryRaw,
+  } as unknown as PrismaService);
 }
 
 describe('FilesRepository', () => {
@@ -49,15 +55,27 @@ describe('FilesRepository', () => {
     });
   });
 
-  it('updateContent writes the content column', async () => {
-    const update = jest.fn().mockResolvedValue({});
-    const repo = makeRepo({ update });
+  it('updateContent returns the updated row when the version matches', async () => {
+    const updatedRow = {
+      id: 'file-1',
+      content: { text: 'x' },
+      contentVersion: 2,
+    };
+    const queryRaw = jest.fn().mockResolvedValue([updatedRow]);
+    const repo = makeRepo({}, queryRaw);
 
-    await repo.updateContent('file-1', { text: 'x' });
+    const result = await repo.updateContent('file-1', { text: 'x' }, 1);
 
-    expect(update).toHaveBeenCalledWith({
-      where: { id: 'file-1' },
-      data: { content: { text: 'x' } },
-    });
+    expect(queryRaw).toHaveBeenCalled();
+    expect(result).toEqual(updatedRow);
+  });
+
+  it('updateContent returns null when the expected version no longer matches', async () => {
+    const queryRaw = jest.fn().mockResolvedValue([]);
+    const repo = makeRepo({}, queryRaw);
+
+    const result = await repo.updateContent('file-1', { text: 'x' }, 1);
+
+    expect(result).toBeNull();
   });
 });

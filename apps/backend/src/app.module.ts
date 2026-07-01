@@ -7,6 +7,7 @@ import { AuthModule } from './modules/auth/auth.module';
 import { FilesModule } from './modules/files/files.module';
 import { FoldersModule } from './modules/folders/folders.module';
 import { InvitationsModule } from './modules/invitations/invitations.module';
+import { RealtimeModule } from './modules/realtime/realtime.module';
 import { WorkspacesModule } from './modules/workspaces/workspaces.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -20,6 +21,7 @@ import { PrismaModule } from './prisma/prisma.module';
     InvitationsModule,
     FoldersModule,
     FilesModule,
+    RealtimeModule,
   ],
   controllers: [AppController],
   providers: [AppService],

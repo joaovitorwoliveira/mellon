@@ -22,6 +22,8 @@ import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
 import { ChevronRightIcon, FileMdIcon, FolderIcon, TrashIcon } from '@/common/components/icons';
 import { IconButton } from '@/common/components/ui/primitives';
+import { useAuth } from '@/features/auth/store/auth.store';
+import { usePresenceStore } from '@/features/realtime/store/presence.store';
 import { FileTypeIcon } from './FileTypeIcon';
 
 const INDENT_BASE = 10;
@@ -49,6 +51,7 @@ type TreeRowProps = {
   onDragLeave: () => void;
   onDrop: (e: React.DragEvent) => void;
   editInvalid?: boolean;
+  hasViewers?: boolean;
 };
 
 function TreeRow({
@@ -70,6 +73,7 @@ function TreeRow({
   onDragLeave,
   onDrop,
   editInvalid = false,
+  hasViewers = false,
 }: TreeRowProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const nameStrong = isSelected || row.isFolder;
@@ -178,6 +182,12 @@ function TreeRow({
           >
             {row.name}
           </span>
+          {hasViewers && (
+            <span
+              className="h-1.5 w-1.5 flex-none rounded-full bg-accent"
+              aria-label="Someone is viewing this file"
+            />
+          )}
           <IconButton
             onClick={(e) => {
               e.stopPropagation();
@@ -210,6 +220,8 @@ function parseDragSource(e: React.DragEvent): DragSource | null {
 
 export function FileTree() {
   const { data: tree = [], isLoading, isError, refetch } = useTree();
+  const presenceByFileId = usePresenceStore((s) => s.byFileId);
+  const currentUserId = useAuth((s) => s.user?.id);
   const expanded = useNavigation((s) => s.expanded);
   const selected = useNavigation((s) => s.selected);
   const paletteOpen = useOverlays((s) => s.paletteOpen);
@@ -449,6 +461,11 @@ export function FileTree() {
               onDragOver={handleDragOverRow(row)}
               onDragLeave={() => setDropTarget(null)}
               onDrop={(e) => void handleDrop(resolveDropParent(tree, row))(e)}
+              hasViewers={
+                !row.isFolder &&
+                (presenceByFileId.get(row.id)?.some((v) => v.userId !== currentUserId) ??
+                  false)
+              }
             />
           );
         })}

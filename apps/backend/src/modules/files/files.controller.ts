@@ -15,6 +15,7 @@ import {
 import type { FileDto, FileWithContentDto } from '@mellon/shared';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { SocketId } from '../auth/socket-id.decorator';
 import type { AuthenticatedUser } from '../auth/types';
 import { CurrentWorkspace } from '../workspaces/decorators/current-workspace.decorator';
 import { WorkspaceMemberGuard } from '../workspaces/guards/workspace-member.guard';
@@ -39,8 +40,14 @@ export class FilesController {
     @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
     @Body() dto: CreateFileDto,
+    @SocketId() socketId?: string,
   ): Promise<FileWithContentDto> {
-    return this.filesService.create(workspace.workspaceId, user.userId, dto);
+    return this.filesService.create(
+      workspace.workspaceId,
+      user.userId,
+      dto,
+      socketId,
+    );
   }
 
   @Get()
@@ -62,32 +69,53 @@ export class FilesController {
 
   @Patch(':id')
   update(
+    @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateFileDto,
+    @SocketId() socketId?: string,
   ): Promise<FileWithContentDto> {
-    return this.filesService.update(workspace.workspaceId, id, dto);
+    return this.filesService.update(
+      workspace.workspaceId,
+      id,
+      user.userId,
+      dto,
+      socketId,
+    );
   }
 
   @Patch(':id/move')
   move(
+    @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: MoveFileDto,
+    @SocketId() socketId?: string,
   ): Promise<FileWithContentDto> {
-    return this.filesService.move(workspace.workspaceId, id, dto);
+    return this.filesService.move(
+      workspace.workspaceId,
+      id,
+      user.userId,
+      dto,
+      socketId,
+    );
   }
 
   @Patch(':id/content')
   updateContent(
+    @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateFileContentDto,
+    @SocketId() socketId?: string,
   ): Promise<FileWithContentDto> {
     return this.filesService.updateContent(
       workspace.workspaceId,
       id,
       dto.content,
+      dto.expectedContentVersion,
+      user.userId,
+      socketId,
     );
   }
 
@@ -112,9 +140,16 @@ export class FilesController {
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(
+    @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
     @Param('id', ParseUUIDPipe) id: string,
+    @SocketId() socketId?: string,
   ): Promise<void> {
-    return this.filesService.remove(workspace.workspaceId, id);
+    return this.filesService.remove(
+      workspace.workspaceId,
+      id,
+      user.userId,
+      socketId,
+    );
   }
 }

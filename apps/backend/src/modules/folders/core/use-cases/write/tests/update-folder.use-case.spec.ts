@@ -27,6 +27,7 @@ describe('updateFolderUseCase', () => {
         id: 'folder-1',
         name: 'Renamed',
         sortOrder: 3,
+        actorUserId: 'user-1',
       },
     );
 
@@ -45,7 +46,12 @@ describe('updateFolderUseCase', () => {
         {
           repository: { findById: jest.fn().mockResolvedValue(null), update },
         },
-        { workspaceId: 'workspace-1', id: 'gone', name: 'x' },
+        {
+          workspaceId: 'workspace-1',
+          id: 'gone',
+          name: 'x',
+          actorUserId: 'user-1',
+        },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(update).not.toHaveBeenCalled();

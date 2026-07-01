@@ -34,6 +34,7 @@ export type FileDto = {
   type: FileType;
   folderId: Id | null;
   sortOrder: number;
+  contentVersion: number;
   createdAt: string;
   updatedAt: string;
 };
@@ -49,7 +50,16 @@ export type CreateFileRequest = {
 
 export type UpdateFileRequest = { name?: string; sortOrder?: number };
 export type MoveFileRequest = { folderId: Id | null };
-export type UpdateFileContentRequest = { content: JsonValue };
+export type UpdateFileContentRequest = {
+  content: JsonValue;
+  expectedContentVersion: number;
+};
+
+export type FileContentConflict = {
+  content: JsonValue;
+  updatedAt: string;
+  contentVersion: number;
+};
 
 export type PresignAssetUploadRequest = {
   contentType: string;

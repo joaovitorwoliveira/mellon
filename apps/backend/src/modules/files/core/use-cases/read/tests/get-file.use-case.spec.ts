@@ -10,6 +10,7 @@ const file: File = {
   workspaceId: 'workspace-1',
   createdById: 'user-1',
   content: { text: 'hello' },
+  contentVersion: 1,
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),

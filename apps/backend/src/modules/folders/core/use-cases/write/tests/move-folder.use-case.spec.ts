@@ -21,7 +21,12 @@ describe('moveFolderUseCase', () => {
 
     await moveFolderUseCase(
       { repository: { findById, findSubtree, updateParent } },
-      { workspaceId: 'workspace-1', id: 'a', parentId: null },
+      {
+        workspaceId: 'workspace-1',
+        id: 'a',
+        parentId: null,
+        actorUserId: 'user-1',
+      },
     );
 
     expect(findSubtree).not.toHaveBeenCalled();
@@ -40,7 +45,12 @@ describe('moveFolderUseCase', () => {
 
     await moveFolderUseCase(
       { repository: { findById, findSubtree, updateParent } },
-      { workspaceId: 'workspace-1', id: 'a', parentId: 'target' },
+      {
+        workspaceId: 'workspace-1',
+        id: 'a',
+        parentId: 'target',
+        actorUserId: 'user-1',
+      },
     );
 
     expect(updateParent).toHaveBeenCalledWith('a', 'target');
@@ -58,7 +68,12 @@ describe('moveFolderUseCase', () => {
             updateParent,
           },
         },
-        { workspaceId: 'workspace-1', id: 'a', parentId: 'a' },
+        {
+          workspaceId: 'workspace-1',
+          id: 'a',
+          parentId: 'a',
+          actorUserId: 'user-1',
+        },
       ),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(updateParent).not.toHaveBeenCalled();
@@ -77,7 +92,12 @@ describe('moveFolderUseCase', () => {
     await expect(
       moveFolderUseCase(
         { repository: { findById, findSubtree, updateParent } },
-        { workspaceId: 'workspace-1', id: 'a', parentId: 'a-child' },
+        {
+          workspaceId: 'workspace-1',
+          id: 'a',
+          parentId: 'a-child',
+          actorUserId: 'user-1',
+        },
       ),
     ).rejects.toBeInstanceOf(BadRequestException);
     expect(updateParent).not.toHaveBeenCalled();
@@ -98,7 +118,12 @@ describe('moveFolderUseCase', () => {
             updateParent: jest.fn(),
           },
         },
-        { workspaceId: 'workspace-1', id: 'a', parentId: 'gone' },
+        {
+          workspaceId: 'workspace-1',
+          id: 'a',
+          parentId: 'gone',
+          actorUserId: 'user-1',
+        },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
   });

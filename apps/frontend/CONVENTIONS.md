@@ -39,6 +39,7 @@ src/
       canvas/
     prefs/                      # persisted user preferences (theme, editor)
     shell/                      # layout compositor (sidebar, palette, settings)
+    realtime/                   # socket.io connection, workspace event bridge, presence
   styles/                       # theme tokens
 ```
 
@@ -121,6 +122,13 @@ export function useFolders() {
 - Optional. Feature-local **pure** functions with no React/transport coupling
   (tree walking, formatting, mappers) — the frontend parallel of the backend's
   `core/helpers`. Utilities shared across features live in `common/utils/` instead.
+- Cross-feature coordination that doesn't fit React state as a module-scope
+  registry lives in `common/utils/` too — e.g. `force-save.ts`
+  (`forceSaveRegistry`, ⌘S flushes the focused editor's pending autosave) and
+  `dirty-registry.ts` (`dirtyRegistry`, lets the realtime event bridge check
+  "is this file's editor dirty right now?" without lifting that state into
+  Zustand). Plain `Map<fileId, callback>` modules, registered/unregistered via
+  a `useEffect`.
 
 ### Types (`types/`)
 

@@ -28,6 +28,7 @@ export type {
   UpdateFileRequest,
   MoveFileRequest,
   UpdateFileContentRequest,
+  FileContentConflict,
   PresignAssetUploadRequest,
   PresignAssetUploadResponse,
   ConfirmAssetUploadRequest,
@@ -50,6 +51,12 @@ export type {
   UpdateFolderRequest,
   MoveFolderRequest,
 } from './folders/types.js';
+
+export type {
+  WorkspaceEvent,
+  FilePresenceEntry,
+  FilePresenceUpdate,
+} from './realtime/types.js';
 
 export type {
   WorkspaceDto,

@@ -62,9 +62,7 @@ export class WorkspacesService {
   findById(id: string): Promise<{ ownerId: string } | null> {
     return this.repository
       .findById(id)
-      .then((workspace) =>
-        workspace ? { ownerId: workspace.ownerId } : null,
-      );
+      .then((workspace) => (workspace ? { ownerId: workspace.ownerId } : null));
   }
 
   findMembership(

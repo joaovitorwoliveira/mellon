@@ -1,5 +1,10 @@
-import { NotFoundException } from '@nestjs/common';
-import type { FileWithContentDto, JsonValue } from '@mellon/shared';
+import { ConflictException, NotFoundException } from '@nestjs/common';
+import type {
+  FileContentConflict,
+  FileWithContentDto,
+  JsonValue,
+  WorkspaceEvent,
+} from '@mellon/shared';
 import type { StorageService } from '../../../../../storage/storage.service';
 import type { FileRepositoryContract } from '../../../types';
 import {
@@ -13,13 +18,28 @@ export type UpdateFileContentDeps = {
   repository: Pick<FileRepositoryContract, 'findById' | 'updateContent'>;
   storage?: Pick<StorageService, 'deleteObject' | 'createPresignedGetUrl'>;
   logDeleteFailure?: (key: string, error: unknown) => void;
+  emitEvent?: (event: WorkspaceEvent) => void;
 };
 
 export type UpdateFileContentInput = {
   workspaceId: string;
   id: string;
   content: JsonValue;
+  expectedContentVersion: number;
+  actorUserId: string;
 };
+
+function toConflict(file: {
+  content: unknown;
+  updatedAt: Date;
+  contentVersion: number;
+}): ConflictException {
+  return new ConflictException({
+    content: file.content as JsonValue,
+    updatedAt: file.updatedAt.toISOString(),
+    contentVersion: file.contentVersion,
+  } satisfies FileContentConflict);
+}
 
 export async function updateFileContentUseCase(
   deps: UpdateFileContentDeps,
@@ -28,6 +48,10 @@ export async function updateFileContentUseCase(
   const file = await deps.repository.findById(input.workspaceId, input.id);
   if (!file) {
     throw new NotFoundException('File not found');
+  }
+
+  if (file.contentVersion !== input.expectedContentVersion) {
+    throw toConflict(file);
   }
 
   if (file.type === 'CANVAS' && deps.storage) {
@@ -43,7 +67,26 @@ export async function updateFileContentUseCase(
     );
   }
 
-  const updated = await deps.repository.updateContent(input.id, input.content);
+  const updated = await deps.repository.updateContent(
+    input.id,
+    input.content,
+    input.expectedContentVersion,
+  );
+
+  if (!updated) {
+    const latest = await deps.repository.findById(input.workspaceId, input.id);
+    throw toConflict(latest ?? file);
+  }
+
+  deps.emitEvent?.({
+    type: 'file.content.updated',
+    workspaceId: input.workspaceId,
+    fileId: input.id,
+    content: updated.content as JsonValue,
+    updatedAt: updated.updatedAt.toISOString(),
+    contentVersion: updated.contentVersion,
+    actorUserId: input.actorUserId,
+  });
 
   if (updated.type === 'CANVAS' && deps.storage) {
     const hydrated = await hydrateCanvasContent(

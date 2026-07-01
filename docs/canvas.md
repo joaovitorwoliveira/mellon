@@ -13,6 +13,13 @@ describes how it works today — not a build plan.
 - **Contract:** `CanvasContent` in `@mellon/shared`
   (`packages/shared/src/files/types.ts`).
 
+Since **Slice 14**, canvas also participates in passive realtime sync and
+optimistic locking (see [architecture.md](architecture.md) and
+[roadmap.md](roadmap.md)) — remote changes from
+other workspace members are applied via `updateScene()` when the local editor
+isn't dirty, and saving over a stale version returns `409` with a
+reload-or-keep-mine conflict banner instead of silently overwriting.
+
 ## Data shape
 
 Each `.canvas` file stores one JSON object in `File.content` (Postgres JSONB):
@@ -49,24 +56,28 @@ Limits: 10 MB per asset; `png`, `jpg`, `jpeg`, `webp`, `gif`, `svg`.
 
 ```
 EditorsPane
-  └── CanvasEditorPane          # hydrate assets, autosave + upload hooks, Suspense
-        ├── EditorHeader        # breadcrumb, save status (Saving… / Unsaved)
+  └── CanvasEditorPane          # hydrate assets, autosave + upload hooks, remote sync, Suspense
+        ├── EditorHeader        # breadcrumb, save status (Saving… / Unsaved / conflict)
+        ├── PresenceBanner      # "X is also viewing this file" (common/components)
+        ├── ConflictBanner      # 409 → reload / keep-mine (common/components)
         └── CanvasEditor        # lazy default export (memo'd)
 ```
 
 | File | Role |
 | ---- | ---- |
-| `features/editors/canvas/components/CanvasEditorPane.tsx` | Hydrate assets on open, wires autosave + upload hooks |
-| `features/editors/canvas/components/CanvasEditor.tsx` | `<Excalidraw />` wrapper; stable `onChange` via ref |
-| `features/editors/canvas/hooks/use-autosave-canvas.ts` | Debounced content save (500 ms) |
+| `features/editors/canvas/components/CanvasEditorPane.tsx` | Hydrate assets on open, wires autosave + upload hooks, tracks `remoteContent`, wires presence + conflict banners |
+| `features/editors/canvas/components/CanvasEditor.tsx` | `<Excalidraw />` wrapper; stable `onChange` via ref; `updateScene()` on remote content when not dirty |
+| `features/editors/canvas/hooks/use-autosave-canvas.ts` | Debounced content save (500 ms); tracks `contentVersion`, exposes `conflict` + `resolveConflict` |
 | `features/editors/canvas/hooks/use-canvas-asset-uploads.ts` | Immediate presign → PUT → confirm per new image |
 | `features/editors/canvas/api/assets.api.ts` | Asset presign/confirm; direct `fetch` to signed URL |
 | `features/editors/canvas/utils/canvas-content.ts` | Parse, hydrate, payload, `cleanAppState`, dirty key |
 | `features/editors/canvas/utils/canvas-excalidraw-config.ts` | `UIOptions` + Mellon default colors |
 | `features/editors/canvas/styles/canvas-excalidraw.css` | Hide menu / library via CSS |
+| `features/realtime/hooks/use-file-presence.ts` | `useFilePresence` (viewers) + `useFilePresenceEmitter` (emits `file:enter`/`file:leave`) |
+| `common/utils/dirty-registry.ts` | Lets the realtime bridge skip applying a remote update while this file's editor is dirty |
 
-Entry: `FilesPane` branches on `file.type === 'canvas'` and mounts
-`CanvasEditorPane` with `fileData.content` from `useFile`.
+Entry: `EditorsPane` branches on `file.type === 'canvas'` and mounts
+`CanvasEditorPane` with `fileData.content`/`fileData.contentVersion` from `useFile`.
 
 ## Autosave & asset uploads
 
@@ -79,20 +90,35 @@ Entry: `FilesPane` branches on `file.type === 'canvas'` and mounts
    includes refs whose upload has confirmed.
 4. When the dirty key changes, build
    `{ elements, appState: cleanAppState(appState), files }` and debounce
-   `useUpdateFileContent()` (same mutation as txt/md). On success, only
-   `updatedAt` is merged into the query cache — the editor keeps owning content.
-5. Header shows `Unsaved` → `Saving…` → idle.
+   `useUpdateFileContent()` (same mutation as txt/md) with the current
+   `contentVersion` as `expectedContentVersion`. On success, `content`,
+   `updatedAt`, and `contentVersion` are all merged into the query cache. A
+   `409` (someone else saved a newer version first) surfaces as `conflict` on
+   the hook instead of an error toast — `ConflictBanner` lets the user reload
+   the remote version or force-save their own over it.
+5. Header shows `Unsaved` → `Saving…` → idle (or the conflict banner in place
+   of a normal save state).
 
 `cleanAppState` strips non-serializable fields (`collaborators`, `fileHandle`,
 `followedBy`) then `JSON.stringify`s the rest.
 
-## Editor lifecycle (uncontrolled)
+## Editor lifecycle (uncontrolled, with remote patch-through)
 
-Excalidraw is **uncontrolled**: `initialData` is built once per mount via
-`useRef(canvasInitialData(content, theme, hydratedFiles))`. `CanvasEditor` is
-keyed by `fileId` so switching files remounts with fresh data. Images are
-hydrated from presigned URLs once on open; server content is never pushed back
-into the editor on autosave (would reset the canvas).
+Excalidraw is still **uncontrolled** for local edits: `initialData` is built
+once per mount via `useRef(canvasInitialData(content, theme, hydratedFiles))`,
+and `CanvasEditor` is keyed by `fileId` so switching files remounts with fresh
+data. Local typing/drawing never fights a controlled prop.
+
+Since Slice 14, `CanvasEditorPane` tracks a separate `remoteContent` state
+that follows the `content` prop **only while the local editor isn't dirty**
+(`autosave.isDirty` from `useAutosaveCanvas`, backed by `dirtyRegistry` so the
+realtime bridge can check the same flag). When `remoteContent` changes,
+`CanvasEditor` calls `excalidrawAPI.updateScene({ elements, appState })` and
+re-hydrates any new image refs — this is how another member's save (or this
+tab's own `409` "reload" resolution) reaches an already-mounted canvas
+without a remount. While the editor **is** dirty, remote updates are held
+back entirely; the user only finds out about the divergence if their own next
+save comes back as a `409`.
 
 `canvasInitialData` merges Mellon defaults under saved `appState`:
 
@@ -125,4 +151,6 @@ off. Fonts load from the bundle (`EXCALIDRAW_ASSET_PATH = '/'`), not CDN.
 - Custom color palette in the picker (only default stroke/bg from tokens today)
 - Shape libraries sidebar (deliberately hidden)
 - md → canvas cross-links
-- Real-time collaboration
+- Live co-editing (shared cursors, character/element-level simultaneous
+  editing) — Slice 14 shipped passive sync + locking (see above), not
+  Excalidraw's native collab; deferred as a future spike

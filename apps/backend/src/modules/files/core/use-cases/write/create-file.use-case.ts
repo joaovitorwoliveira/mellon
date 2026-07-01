@@ -2,6 +2,7 @@ import type {
   CreateFileRequest,
   FileWithContentDto,
   FolderDto,
+  WorkspaceEvent,
 } from '@mellon/shared';
 import type { FileRepositoryContract } from '../../../types';
 import { defaultContentFor } from '../../helpers/default-content.helper';
@@ -11,6 +12,7 @@ import { toFileWithContentDto } from '../../helpers/to-file-dto.helper';
 export type CreateFileDeps = {
   repository: Pick<FileRepositoryContract, 'create'>;
   getFolder: (workspaceId: string, id: string) => Promise<FolderDto>;
+  emitEvent?: (event: WorkspaceEvent) => void;
 };
 
 export type CreateFileInput = {
@@ -34,6 +36,12 @@ export async function createFileUseCase(
     type: input.type,
     folderId,
     content: input.content ?? defaultContentFor(input.type),
+  });
+  deps.emitEvent?.({
+    type: 'file.created',
+    workspaceId: input.workspaceId,
+    fileId: file.id,
+    actorUserId: input.createdById,
   });
   return toFileWithContentDto(file);
 }

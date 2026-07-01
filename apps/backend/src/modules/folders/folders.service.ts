@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import type { FolderDto, FolderTreeNode } from '@mellon/shared';
+import type { FolderDto, FolderTreeNode, WorkspaceEvent } from '@mellon/shared';
+import { RealtimeService } from '../realtime/realtime.service';
 import { getFolderBreadcrumbUseCase } from './core/use-cases/read/get-folder-breadcrumb.use-case';
 import { getFolderTreeUseCase } from './core/use-cases/read/get-folder-tree.use-case';
 import { getFolderUseCase } from './core/use-cases/read/get-folder.use-case';
@@ -15,15 +16,28 @@ import { FoldersRepository } from './folders.repository';
 
 @Injectable()
 export class FoldersService {
-  constructor(private readonly repository: FoldersRepository) {}
+  constructor(
+    private readonly repository: FoldersRepository,
+    private readonly realtime: RealtimeService,
+  ) {}
+
+  private readonly emitEvent =
+    (workspaceId: string, excludeSocketId?: string) =>
+    (event: WorkspaceEvent): void => {
+      this.realtime.emitToWorkspace(workspaceId, event, excludeSocketId);
+    };
 
   create(
     workspaceId: string,
     createdById: string,
     dto: CreateFolderDto,
+    excludeSocketId?: string,
   ): Promise<FolderDto> {
     return createFolderUseCase(
-      { repository: this.repository },
+      {
+        repository: this.repository,
+        emitEvent: this.emitEvent(workspaceId, excludeSocketId),
+      },
       { workspaceId, createdById, ...dto },
     );
   }
@@ -56,29 +70,47 @@ export class FoldersService {
   update(
     workspaceId: string,
     id: string,
+    actorUserId: string,
     dto: UpdateFolderDto,
+    excludeSocketId?: string,
   ): Promise<FolderDto> {
     return updateFolderUseCase(
-      { repository: this.repository },
-      { workspaceId, id, ...dto },
+      {
+        repository: this.repository,
+        emitEvent: this.emitEvent(workspaceId, excludeSocketId),
+      },
+      { workspaceId, id, actorUserId, ...dto },
     );
   }
 
   move(
     workspaceId: string,
     id: string,
+    actorUserId: string,
     dto: MoveFolderDto,
+    excludeSocketId?: string,
   ): Promise<FolderDto> {
     return moveFolderUseCase(
-      { repository: this.repository },
-      { workspaceId, id, parentId: dto.parentId },
+      {
+        repository: this.repository,
+        emitEvent: this.emitEvent(workspaceId, excludeSocketId),
+      },
+      { workspaceId, id, actorUserId, parentId: dto.parentId },
     );
   }
 
-  remove(workspaceId: string, id: string): Promise<void> {
+  remove(
+    workspaceId: string,
+    id: string,
+    actorUserId: string,
+    excludeSocketId?: string,
+  ): Promise<void> {
     return deleteFolderUseCase(
-      { repository: this.repository },
-      { workspaceId, id },
+      {
+        repository: this.repository,
+        emitEvent: this.emitEvent(workspaceId, excludeSocketId),
+      },
+      { workspaceId, id, actorUserId },
     );
   }
 }

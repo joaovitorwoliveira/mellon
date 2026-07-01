@@ -14,6 +14,7 @@ import {
 import type { FolderDto, FolderTreeNode } from '@mellon/shared';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { SocketId } from '../auth/socket-id.decorator';
 import type { AuthenticatedUser } from '../auth/types';
 import { CurrentWorkspace } from '../workspaces/decorators/current-workspace.decorator';
 import { WorkspaceMemberGuard } from '../workspaces/guards/workspace-member.guard';
@@ -33,8 +34,14 @@ export class FoldersController {
     @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
     @Body() dto: CreateFolderDto,
+    @SocketId() socketId?: string,
   ): Promise<FolderDto> {
-    return this.foldersService.create(workspace.workspaceId, user.userId, dto);
+    return this.foldersService.create(
+      workspace.workspaceId,
+      user.userId,
+      dto,
+      socketId,
+    );
   }
 
   @Get()
@@ -68,28 +75,51 @@ export class FoldersController {
 
   @Patch(':id')
   update(
+    @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateFolderDto,
+    @SocketId() socketId?: string,
   ): Promise<FolderDto> {
-    return this.foldersService.update(workspace.workspaceId, id, dto);
+    return this.foldersService.update(
+      workspace.workspaceId,
+      id,
+      user.userId,
+      dto,
+      socketId,
+    );
   }
 
   @Patch(':id/move')
   move(
+    @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: MoveFolderDto,
+    @SocketId() socketId?: string,
   ): Promise<FolderDto> {
-    return this.foldersService.move(workspace.workspaceId, id, dto);
+    return this.foldersService.move(
+      workspace.workspaceId,
+      id,
+      user.userId,
+      dto,
+      socketId,
+    );
   }
 
   @Delete(':id')
   @HttpCode(HttpStatus.NO_CONTENT)
   remove(
+    @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
     @Param('id', ParseUUIDPipe) id: string,
+    @SocketId() socketId?: string,
   ): Promise<void> {
-    return this.foldersService.remove(workspace.workspaceId, id);
+    return this.foldersService.remove(
+      workspace.workspaceId,
+      id,
+      user.userId,
+      socketId,
+    );
   }
 }

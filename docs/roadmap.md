@@ -43,17 +43,14 @@ features) for the patterns all slices follow.
   PUT/GET; avatar upload (`/auth/me/avatar/*`); canvas asset upload
   (`/files/:id/assets/*`); orphan cleanup on save/delete; frontend hydration +
   immediate canvas uploads.
-
-## Slice 14 — Real-time collaboration (spike) `[ ]` not started
-
-- Spike multi-user editing in the same workspace: two or more members changing
-  `.txt`, `.md`, or canvas content at once without silent overwrites or data loss.
-- Compare approaches — WebSockets/SSE presence, CRDT (e.g. Yjs), operational
-  transform, optimistic locking, last-write-wins — per file type (text vs canvas).
-- Map required backend, protocol, and frontend changes; Excalidraw may need a
-  different strategy than plain text/markdown.
-- _Exit:_ written proposal with recommended protocol, conflict model, and phased
-  implementation path (or explicit defer).
+- **Slice 14 — Real-time collaboration:** spiked, then implemented as
+  passive sync + optimistic locking — `RealtimeModule` (socket.io gateway,
+  JWT-authenticated, workspace rooms) broadcasts file/folder mutations;
+  `.txt`/`.md`/canvas apply remote changes when the editor isn't dirty;
+  `contentVersion` + `409` conflict banner (reload or keep-mine) replace
+  silent overwrites; basic presence (who else has a file open) in the editor
+  and the tree. Live co-editing (Yjs, Excalidraw native collab) deferred —
+  not needed once overwrites and stale views were fixed.
 
 ## Slice 15 — Import & export (spike) `[ ]` not started
 

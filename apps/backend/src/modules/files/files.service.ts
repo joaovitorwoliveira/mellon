@@ -6,8 +6,10 @@ import type {
   FolderDto,
   JsonValue,
   PresignAssetUploadResponse,
+  WorkspaceEvent,
 } from '@mellon/shared';
 import { StorageService } from '../../storage/storage.service';
+import { RealtimeService } from '../realtime/realtime.service';
 import { FoldersService } from '../folders/folders.service';
 import { getFileUseCase } from './core/use-cases/read/get-file.use-case';
 import { listFilesUseCase } from './core/use-cases/read/list-files.use-case';
@@ -33,6 +35,7 @@ export class FilesService {
     private readonly repository: FilesRepository,
     private readonly foldersService: FoldersService,
     private readonly storage: StorageService,
+    private readonly realtime: RealtimeService,
   ) {}
 
   private readonly logDeleteFailure = (key: string, error: unknown): void => {
@@ -44,13 +47,24 @@ export class FilesService {
     id: string,
   ): Promise<FolderDto> => this.foldersService.getFolder(workspaceId, id);
 
+  private readonly emitEvent =
+    (workspaceId: string, excludeSocketId?: string) =>
+    (event: WorkspaceEvent): void => {
+      this.realtime.emitToWorkspace(workspaceId, event, excludeSocketId);
+    };
+
   create(
     workspaceId: string,
     createdById: string,
     dto: CreateFileDto,
+    excludeSocketId?: string,
   ): Promise<FileWithContentDto> {
     return createFileUseCase(
-      { repository: this.repository, getFolder: this.getFolder },
+      {
+        repository: this.repository,
+        getFolder: this.getFolder,
+        emitEvent: this.emitEvent(workspaceId, excludeSocketId),
+      },
       { workspaceId, createdById, ...dto },
     );
   }
@@ -72,22 +86,33 @@ export class FilesService {
   update(
     workspaceId: string,
     id: string,
+    actorUserId: string,
     dto: UpdateFileDto,
+    excludeSocketId?: string,
   ): Promise<FileWithContentDto> {
     return updateFileUseCase(
-      { repository: this.repository },
-      { workspaceId, id, ...dto },
+      {
+        repository: this.repository,
+        emitEvent: this.emitEvent(workspaceId, excludeSocketId),
+      },
+      { workspaceId, id, actorUserId, ...dto },
     );
   }
 
   move(
     workspaceId: string,
     id: string,
+    actorUserId: string,
     dto: MoveFileDto,
+    excludeSocketId?: string,
   ): Promise<FileWithContentDto> {
     return moveFileUseCase(
-      { repository: this.repository, getFolder: this.getFolder },
-      { workspaceId, id, folderId: dto.folderId },
+      {
+        repository: this.repository,
+        getFolder: this.getFolder,
+        emitEvent: this.emitEvent(workspaceId, excludeSocketId),
+      },
+      { workspaceId, id, actorUserId, folderId: dto.folderId },
     );
   }
 
@@ -95,25 +120,41 @@ export class FilesService {
     workspaceId: string,
     id: string,
     content: JsonValue,
+    expectedContentVersion: number,
+    actorUserId: string,
+    excludeSocketId?: string,
   ): Promise<FileWithContentDto> {
     return updateFileContentUseCase(
       {
         repository: this.repository,
         storage: this.storage,
         logDeleteFailure: this.logDeleteFailure,
+        emitEvent: this.emitEvent(workspaceId, excludeSocketId),
       },
-      { workspaceId, id, content },
+      {
+        workspaceId,
+        id,
+        content,
+        expectedContentVersion,
+        actorUserId,
+      },
     );
   }
 
-  remove(workspaceId: string, id: string): Promise<void> {
+  remove(
+    workspaceId: string,
+    id: string,
+    actorUserId: string,
+    excludeSocketId?: string,
+  ): Promise<void> {
     return deleteFileUseCase(
       {
         repository: this.repository,
         storage: this.storage,
         logDeleteFailure: this.logDeleteFailure,
+        emitEvent: this.emitEvent(workspaceId, excludeSocketId),
       },
-      { workspaceId, id },
+      { workspaceId, id, actorUserId },
     );
   }
 

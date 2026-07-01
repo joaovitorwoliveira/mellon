@@ -11,6 +11,7 @@ const file: File = {
   workspaceId: 'workspace-1',
   createdById: 'user-1',
   content: { text: '' },
+  contentVersion: 1,
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -35,7 +36,12 @@ describe('moveFileUseCase', () => {
 
     await moveFileUseCase(
       { repository: { findById, updateFolder }, getFolder },
-      { workspaceId: 'workspace-1', id: 'file-1', folderId: null },
+      {
+        workspaceId: 'workspace-1',
+        id: 'file-1',
+        folderId: null,
+        actorUserId: 'user-1',
+      },
     );
 
     expect(getFolder).not.toHaveBeenCalled();
@@ -51,7 +57,12 @@ describe('moveFileUseCase', () => {
 
     await moveFileUseCase(
       { repository: { findById, updateFolder }, getFolder },
-      { workspaceId: 'workspace-1', id: 'file-1', folderId: 'folder-2' },
+      {
+        workspaceId: 'workspace-1',
+        id: 'file-1',
+        folderId: 'folder-2',
+        actorUserId: 'user-1',
+      },
     );
 
     expect(getFolder).toHaveBeenCalledWith('workspace-1', 'folder-2');
@@ -68,7 +79,12 @@ describe('moveFileUseCase', () => {
           },
           getFolder: jest.fn(),
         },
-        { workspaceId: 'workspace-1', id: 'gone', folderId: null },
+        {
+          workspaceId: 'workspace-1',
+          id: 'gone',
+          folderId: null,
+          actorUserId: 'user-1',
+        },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
   });

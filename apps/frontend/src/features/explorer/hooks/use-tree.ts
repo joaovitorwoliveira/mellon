@@ -2,9 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   CreateFileRequest,
   CreateFolderRequest,
+  FileContentConflict,
   FileWithContentDto,
   JsonValue,
 } from '@mellon/shared';
+
+import { ApiError } from '@/common/api/client';
+import { FileConflictError } from '@/features/explorer/utils/file-conflict-error';
 
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 import { toast } from '@/common/store/toast.store';
@@ -192,12 +196,36 @@ export function useUpdateFileContent() {
   const { activeWorkspaceId } = useActiveWorkspace();
 
   return useMutation({
-    mutationFn: ({ id, content }: { id: string; content: JsonValue }) =>
-      filesApi.updateFileContent(id, { content }),
+    mutationFn: async ({
+      id,
+      content,
+      expectedContentVersion,
+    }: {
+      id: string;
+      content: JsonValue;
+      expectedContentVersion: number;
+    }) => {
+      try {
+        return await filesApi.updateFileContent(id, { content, expectedContentVersion });
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 409) {
+          throw new FileConflictError(error.body as FileContentConflict);
+        }
+        throw error;
+      }
+    },
     onSuccess: (file) => {
       qc.setQueryData<FileWithContentDto>(
         fileQueryKey(activeWorkspaceId, file.id),
-        (prev) => (prev ? { ...prev, updatedAt: file.updatedAt, content: file.content } : file),
+        (prev) =>
+          prev
+            ? {
+                ...prev,
+                updatedAt: file.updatedAt,
+                content: file.content,
+                contentVersion: file.contentVersion,
+              }
+            : file,
       );
     },
   });

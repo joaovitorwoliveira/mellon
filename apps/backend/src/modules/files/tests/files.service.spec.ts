@@ -1,6 +1,7 @@
 import { NotFoundException } from '@nestjs/common';
 import type { File } from '@prisma/client';
-import type { FoldersService } from '../../folders/folders.service';
+import { RealtimeService } from '../../realtime/realtime.service';
+import { FoldersService } from '../../folders/folders.service';
 import { StorageService } from '../../../storage/storage.service';
 import { FilesRepository } from '../files.repository';
 import { FilesService } from '../files.service';
@@ -13,6 +14,7 @@ const file: File = {
   workspaceId: 'workspace-1',
   createdById: 'user-1',
   content: { text: '' },
+  contentVersion: 1,
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -33,6 +35,7 @@ function makeService(
     repo as FilesRepository,
     folders as FoldersService,
     storage,
+    { emitToWorkspace: jest.fn() } as unknown as RealtimeService,
   );
 }
 

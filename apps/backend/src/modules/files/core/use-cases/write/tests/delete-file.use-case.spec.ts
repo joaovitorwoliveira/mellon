@@ -10,6 +10,7 @@ const file: File = {
   workspaceId: 'workspace-1',
   createdById: 'user-1',
   content: { text: '' },
+  contentVersion: 1,
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -22,7 +23,7 @@ describe('deleteFileUseCase', () => {
 
     await deleteFileUseCase(
       { repository: { findById, delete: del } },
-      { workspaceId: 'workspace-1', id: 'file-1' },
+      { workspaceId: 'workspace-1', id: 'file-1', actorUserId: 'user-1' },
     );
 
     expect(del).toHaveBeenCalledWith('file-1');
@@ -39,7 +40,7 @@ describe('deleteFileUseCase', () => {
             delete: del,
           },
         },
-        { workspaceId: 'workspace-1', id: 'gone' },
+        { workspaceId: 'workspace-1', id: 'gone', actorUserId: 'user-1' },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(del).not.toHaveBeenCalled();

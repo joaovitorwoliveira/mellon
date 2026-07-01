@@ -12,8 +12,11 @@ used solo.
 - **Monorepo:** pnpm workspaces + Turborepo.
 - **Backend:** NestJS + Prisma 7 (pg adapter) + Postgres. REST API, JWT auth.
   S3-compatible object storage (MinIO locally) for avatars and canvas assets.
+  A `socket.io` gateway (`RealtimeModule`) broadcasts workspace mutation
+  events and file presence over WebSocket, authenticated with the same JWT.
 - **Frontend:** Vite + React 19 + React Router (SPA), TanStack Query (server
-  state), Zustand (UI state), Tailwind v4.
+  state), Zustand (UI state), Tailwind v4. A `socket.io-client` connection
+  (`features/realtime`) bridges those WebSocket events into the Query cache.
 - **Shared:** `@mellon/shared` holds the TS types that API contracts (backend
   DTOs and frontend transport) both implement.
 

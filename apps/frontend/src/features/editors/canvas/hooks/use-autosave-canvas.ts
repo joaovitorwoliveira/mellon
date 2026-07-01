@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AppState, BinaryFiles } from '@excalidraw/excalidraw/types';
 import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
-import type { CanvasFileRef, JsonValue } from '@mellon/shared';
+import type { CanvasFileRef, FileContentConflict, JsonValue } from '@mellon/shared';
 
+import { dirtyRegistry } from '@/common/utils/dirty-registry';
 import { forceSaveRegistry } from '@/common/utils/force-save';
+import { FileConflictError } from '@/features/explorer/utils/file-conflict-error';
 import { useUpdateFileContent } from '@/features/explorer/hooks/use-tree';
 
 import {
@@ -19,6 +21,7 @@ const AUTOSAVE_DELAY_MS = 500;
 type UseAutosaveCanvasOptions = {
   fileId: string;
   content: JsonValue;
+  contentVersion: number;
   onSaved?: () => void;
   getResolvedFileRefs: () => Record<string, CanvasFileRef>;
 };
@@ -26,12 +29,14 @@ type UseAutosaveCanvasOptions = {
 export function useAutosaveCanvas({
   fileId,
   content,
+  contentVersion,
   onSaved,
   getResolvedFileRefs,
 }: UseAutosaveCanvasOptions) {
   const updateContent = useUpdateFileContent();
   const persistedSnapshotKey = canvasPersistedSnapshotKey(content);
   const [dirty, setDirty] = useState(false);
+  const [conflict, setConflict] = useState<FileContentConflict | null>(null);
   const lastSavedKeyRef = useRef(
     (() => {
       const parsed = canvasContentFromJson(content);
@@ -43,7 +48,17 @@ export function useAutosaveCanvas({
   );
   const latestRef = useRef<{ payload: JsonValue; dirtyKey: string } | null>(null);
   const getResolvedFileRefsRef = useRef(getResolvedFileRefs);
+  const contentVersionRef = useRef(contentVersion);
   getResolvedFileRefsRef.current = getResolvedFileRefs;
+  contentVersionRef.current = contentVersion;
+
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
+
+  useEffect(
+    () => dirtyRegistry.register(fileId, () => dirtyRef.current),
+    [fileId],
+  );
 
   useEffect(() => {
     if (dirty) return;
@@ -53,17 +68,24 @@ export function useAutosaveCanvas({
       parsed.files,
     );
     setDirty(false);
+    setConflict(null);
   }, [fileId, persistedSnapshotKey, dirty, content]);
 
   const persist = useCallback(
-    (payload: JsonValue, dirtyKey: string) => {
+    (payload: JsonValue, dirtyKey: string, expectedContentVersion: number) => {
       updateContent.mutate(
-        { id: fileId, content: payload },
+        { id: fileId, content: payload, expectedContentVersion },
         {
           onSuccess: () => {
             lastSavedKeyRef.current = dirtyKey;
             setDirty(false);
+            setConflict(null);
             onSaved?.();
+          },
+          onError: (error) => {
+            if (error instanceof FileConflictError) {
+              setConflict(error.conflict);
+            }
           },
         },
       );
@@ -72,7 +94,7 @@ export function useAutosaveCanvas({
   );
 
   const flushSave = useDebouncedCallback((payload: JsonValue, dirtyKey: string) => {
-    persist(payload, dirtyKey);
+    persist(payload, dirtyKey, contentVersionRef.current);
   }, AUTOSAVE_DELAY_MS);
 
   const saveNow = useCallback(() => {
@@ -80,7 +102,7 @@ export function useAutosaveCanvas({
     const latest = latestRef.current;
     if (!latest || latest.dirtyKey === lastSavedKeyRef.current) return;
     flushSave.cancel();
-    persist(latest.payload, latest.dirtyKey);
+    persist(latest.payload, latest.dirtyKey, contentVersionRef.current);
   }, [flushSave, persist]);
 
   useEffect(() => forceSaveRegistry.register(saveNow), [saveNow]);
@@ -111,12 +133,58 @@ export function useAutosaveCanvas({
     [flushSave],
   );
 
+  const resolveConflict = useCallback(
+    (action: 'reload' | 'keepMine', applyRemote: (content: JsonValue) => void) => {
+      if (!conflict) return;
+
+      if (action === 'reload') {
+        const parsed = canvasContentFromJson(conflict.content);
+        const dirtyKey = canvasDirtyKey(
+          parsed.elements as unknown as readonly OrderedExcalidrawElement[],
+          parsed.files,
+        );
+        lastSavedKeyRef.current = dirtyKey;
+        setDirty(false);
+        setConflict(null);
+        contentVersionRef.current = conflict.contentVersion;
+        applyRemote(conflict.content);
+        return;
+      }
+
+      const latest = latestRef.current;
+      if (!latest) return;
+
+      updateContent.mutate(
+        {
+          id: fileId,
+          content: latest.payload,
+          expectedContentVersion: conflict.contentVersion,
+        },
+        {
+          onSuccess: () => {
+            lastSavedKeyRef.current = latest.dirtyKey;
+            setDirty(false);
+            setConflict(null);
+          },
+          onError: (error) => {
+            if (error instanceof FileConflictError) {
+              setConflict(error.conflict);
+            }
+          },
+        },
+      );
+    },
+    [conflict, fileId, updateContent],
+  );
+
   return {
     onChange,
     queueSave,
     isSaving: updateContent.isPending,
     isDirty: dirty,
     saveError: updateContent.error,
+    conflict,
+    resolveConflict,
     saveNow,
   };
 }

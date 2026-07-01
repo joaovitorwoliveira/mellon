@@ -8,6 +8,7 @@ export function toFileDto(file: File): FileDto {
     type: file.type,
     folderId: file.folderId,
     sortOrder: file.sortOrder,
+    contentVersion: file.contentVersion,
     createdAt: file.createdAt.toISOString(),
     updatedAt: file.updatedAt.toISOString(),
   };
