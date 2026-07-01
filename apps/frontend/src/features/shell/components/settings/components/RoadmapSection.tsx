@@ -1,4 +1,4 @@
-import roadmapMarkdown from '@docs/roadmap.md?raw';
+import roadmapMarkdown from '@docs/ROADMAP.md?raw';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 

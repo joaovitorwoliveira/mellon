@@ -7,7 +7,7 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 15 — Frontend design system & component library `[ ]` not started
+## Slice 15 — Frontend design system & component library `[~]` not started
 
 - **Component standardization:** replace ad-hoc UI primitives across the app with
   project-owned components — buttons, inputs, selects, checkboxes, toggles, text

@@ -3,7 +3,7 @@
  * Source of truth: semantic CSS custom properties. Dark-first.
  * The theme is a swap of one map ([data-theme]); the accent is a single
  * variable swap ([data-accent]). Tailwind maps onto these in index.css, so
- * components consume tokens (never hardcoded hex). See docs/design.md.
+ * components consume tokens (never hardcoded hex). See docs/DESIGN.md.
  */
 
 :root,

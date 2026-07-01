@@ -55,7 +55,7 @@
   _Trade-off:_ Excalidraw still needs in-memory `dataURL`s — the frontend
   hydrates them after fetch.
 - **Realtime is passive sync + optimistic locking, not live co-editing**
-  (Slice 14, see [roadmap.md](roadmap.md)). `RealtimeModule` broadcasts
+  (Slice 14, see [ROADMAP.md](ROADMAP.md)). `RealtimeModule` broadcasts
   mutation events to a `socket.io` room per
   workspace; clients apply remote content only when their editor isn't dirty,
   and `File.contentVersion` + `409` responses replace silent last-write-wins
@@ -138,7 +138,7 @@ apps/frontend/src/
 
 Feature and layer responsibilities: see
 [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md). Build order:
-see [roadmap.md](roadmap.md).
+see [ROADMAP.md](ROADMAP.md).
 
 ### SPA routes
 

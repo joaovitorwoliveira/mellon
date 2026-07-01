@@ -35,9 +35,10 @@ mellon/
 
 ## Where to find more
 
-- [docs/architecture.md](docs/architecture.md) — stack rationale, key decisions
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — stack rationale, key decisions
   and trade-offs, data flow, backend module boundaries, frontend structure.
-- [docs/roadmap.md](docs/roadmap.md) — delivery slices and current build status.
+- [docs/ROADMAP.md](docs/ROADMAP.md) — delivery slices and current build status.
+- [docs/DESIGN.md](docs/DESIGN.md) — UI design spec (component variants, usage rules).
 - **Data model** — the Prisma schema is the source of truth:
   [apps/backend/prisma/schema.prisma](apps/backend/prisma/schema.prisma).
 - **Code conventions** — read before adding code:

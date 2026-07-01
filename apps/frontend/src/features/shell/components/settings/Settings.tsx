@@ -141,7 +141,7 @@ export function Settings() {
 
           <div className="min-w-0 flex-1 overflow-y-auto">
             <div
-              className={`mx-auto px-10 pb-20 pt-10 ${section === 'roadmap' ? 'max-w-[920px]' : 'max-w-[620px]'}`}
+              className={`mx-auto px-10 pb-20 pt-10 ${section === 'roadmap' || section === 'design-system' ? 'max-w-[920px]' : 'max-w-[620px]'}`}
             >
               {section === 'account' && <AccountSection />}
               {section === 'appearance' && <AppearanceSection />}

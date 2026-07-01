@@ -22,8 +22,8 @@ src/
     App.tsx
     main.tsx
   common/                       # shared across features — no feature imports it back
-    components/                 # shared UI (ConfirmDialog, icons, …)
-      ui/                       #   primitives (Button, IconButton, Kbd, …)
+    components/                 # shared UI (ConfirmDialog, icons, UserAvatar, …)
+      ui/                       #   design primitives — barrel via index.ts
     api/                        # REST client base + shared TanStack Query client
       client.ts
       query-client.ts
@@ -49,6 +49,53 @@ the template — add a folder when its first file exists.
 Vertical slices (e.g. `editors/text/`, `editors/markdown/`) own their own
 `components/`, `hooks/`, and `utils/` when the code is specific to that slice.
 
+When a feature folder accumulates many components (e.g. `shell/components/settings/`),
+split into subfolders and add a barrel `index.ts` per folder so imports stay short.
+
+## Shared UI (`common/components/`)
+
+### Design primitives (`common/components/ui/`)
+
+Reusable building blocks for buttons, inputs, toggles, badges, navigation items,
+loading skeletons, and query error states. **Import from the barrel:**
+
+```ts
+import { Button, Input, Field, Skeleton } from '@/common/components/ui';
+```
+
+Available primitives (see live catalog in Settings → Design system, admin only):
+
+| Component | Role |
+| --------- | ---- |
+| `Button` | Primary actions — variants: primary, secondary, ghost, danger, … |
+| `IconButton` | Icon-only control with optional tooltip |
+| `Input`, `ReadOnlyField`, `Field` | Text fields and labeled form groups |
+| `Label`, `FieldLabel`, `FormError` | Form labels and inline errors |
+| `Toggle` | Binary on/off switch |
+| `Badge` | Status and count markers |
+| `NavItem` | Sidebar-style navigation button |
+| `SegmentedControl` | Single-choice option group |
+| `MenuItem` | Dropdown menu action |
+| `Kbd` | Keyboard shortcut hint |
+| `Tooltip` | Hover label for controls |
+| `Skeleton`, `TreeSkeleton`, `EditorSkeleton`, … | Loading placeholders |
+| `QueryError`, `QueryErrorPane` | Failed query retry UI |
+
+**Rules:**
+
+- Do not duplicate ad-hoc `<button>` / `<input>` markup in features — use or
+  extend a primitive here first.
+- Styling uses Tailwind + theme tokens from `styles/tokens.css` (see
+  [docs/DESIGN.md](../../docs/DESIGN.md) for the written spec).
+- New primitives get a showcase block in
+  `shell/components/settings/components/design-system/DesignSystemCatalog.tsx`.
+
+### Other shared components (`common/components/`)
+
+Higher-level or domain-agnostic pieces that are not primitive building blocks:
+`ConfirmDialog`, `ToastHost`, `ConflictBanner`, `PresenceBanner`, `icons`, etc.
+Feature-specific chrome stays in the feature's own `components/`.
+
 ## Routing
 
 Routes are declared in `app/App.tsx`. Auth gates wrap protected segments;
@@ -59,6 +106,7 @@ Routes are declared in `app/App.tsx`. Auth gates wrap protected segments;
 | `/login`, `/register` | Auth (public-only when signed out) |
 | `/workspace` | Workspace home — tree + editors |
 | `/workspace/settings/:section` | Settings (account, appearance, keyboard, …) |
+| `/workspace/settings/design-system` | Design system catalog (**admin only**) |
 
 Settings is **URL-driven**, not Zustand overlay state: the active section
 comes from the path (`common/utils/settings-path.ts`); navigation helpers live
@@ -79,7 +127,8 @@ to `/workspace`.
 - PascalCase files. Presentational where possible; data comes in via props or a
   feature hook, not by reaching into `api/` directly.
 - Tailwind for styling. Design primitives shared across features live in
-  `common/components/ui/`, not duplicated per feature.
+  `common/components/ui/` (import from `@/common/components/ui`), not duplicated
+  per feature. See **Shared UI** above.
 
 ### API (`api/`)
 

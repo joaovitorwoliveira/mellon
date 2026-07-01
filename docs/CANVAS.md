@@ -1,6 +1,6 @@
 # Canvas editor — current state (v1)
 
-Shipped in **Slice 9** ([roadmap.md](roadmap.md)). `.canvas` files open an
+Shipped in **Slice 9** ([ROADMAP.md](ROADMAP.md)). `.canvas` files open an
 Excalidraw embed inside the main pane; edits autosave to Postgres. This doc
 describes how it works today — not a build plan.
 
@@ -14,8 +14,8 @@ describes how it works today — not a build plan.
   (`packages/shared/src/files/types.ts`).
 
 Since **Slice 14**, canvas also participates in passive realtime sync and
-optimistic locking (see [architecture.md](architecture.md) and
-[roadmap.md](roadmap.md)) — remote changes from
+optimistic locking (see [ARCHITECTURE.md](ARCHITECTURE.md) and
+[ROADMAP.md](ROADMAP.md)) — remote changes from
 other workspace members are applied via `updateScene()` when the local editor
 isn't dirty, and saving over a stale version returns `409` with a
 reload-or-keep-mine conflict banner instead of silently overwriting.
