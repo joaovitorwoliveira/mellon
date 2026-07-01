@@ -26,6 +26,11 @@
   --color-accent-subtle: var(--accent-subtle);
   --color-accent-border: var(--accent-border);
 
+  --color-danger: var(--danger);
+  --color-danger-fg: var(--danger-fg);
+  --color-warning: var(--warning);
+  --color-warning-fg: var(--warning-fg);
+
   --font-sans: 'Geist', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }

@@ -6,7 +6,7 @@ type LabelProps = {
 };
 
 export function Label({ children, className = '' }: LabelProps) {
-  return <div className={`mb-[7px] text-[12px] text-text-muted ${className}`}>{children}</div>;
+  return <div className={`mb-[7px] text-[12px] text-text-secondary ${className}`}>{children}</div>;
 }
 
 type FieldLabelProps = {
@@ -27,7 +27,7 @@ type FormErrorProps = {
 
 export function FormError({ children, className = '' }: FormErrorProps) {
   return (
-    <p className={`text-[12px] text-rose-400 ${className}`} role="alert">
+    <p className={`text-[12px] text-danger-fg ${className}`} role="alert">
       {children}
     </p>
   );

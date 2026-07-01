@@ -19,7 +19,7 @@ export function Toggle({ checked, onChange, disabled, 'aria-label': ariaLabel }:
       }`}
     >
       <span
-        className="absolute left-[3px] top-[3px] h-4 w-4 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,0.3)] transition-transform duration-150"
+        className="absolute left-[3px] top-[3px] h-4 w-4 rounded-full bg-white shadow-(--shadow-sm) transition-transform duration-150"
         style={{ transform: checked ? 'translateX(15px)' : 'none' }}
       />
     </button>

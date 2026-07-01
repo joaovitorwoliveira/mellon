@@ -23,11 +23,11 @@ const variantClasses: Record<ButtonVariant, string> = {
     'border border-border-default bg-bg-surface text-text-secondary hover:bg-bg-elevated hover:text-text-primary',
   ghost:
     'border-none bg-transparent text-text-secondary hover:bg-bg-elevated hover:text-text-primary',
-  danger: 'border border-red-500/30 bg-red-500/10 text-red-400 hover:bg-red-500/20',
+  danger: 'border border-danger/30 bg-danger/10 text-danger-fg hover:bg-danger/20',
   'danger-outline':
-    'border border-border-default text-text-muted hover:border-rose-400 hover:text-rose-400',
-  warning: 'border border-amber-500/40 text-amber-100 hover:bg-amber-500/20',
-  'warning-solid': 'border-none bg-amber-500/25 text-amber-100 hover:bg-amber-500/35',
+    'border border-border-default text-text-secondary hover:border-danger-fg hover:text-danger-fg',
+  warning: 'border border-warning/40 text-warning-fg hover:bg-warning/20',
+  'warning-solid': 'border-none bg-warning/25 text-warning-fg hover:bg-warning/35',
   'accent-subtle': 'border border-accent-border bg-accent-subtle text-accent hover:opacity-90',
 };
 

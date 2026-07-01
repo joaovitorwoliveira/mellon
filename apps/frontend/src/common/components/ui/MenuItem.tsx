@@ -8,7 +8,7 @@ type MenuItemProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 
 const variantClasses: Record<MenuItemVariant, string> = {
   default: 'text-text-primary',
-  danger: 'text-rose-400',
+  danger: 'text-danger-fg',
 };
 
 export function MenuItem({

@@ -7,25 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 15 — Frontend design system & component library `[~]` not started
-
-- **Component standardization:** replace ad-hoc UI primitives across the app with
-  project-owned components — buttons, inputs, selects, checkboxes, toggles, text
-  areas, labels, badges, tooltips, and any other shared building blocks — each
-  following a single design language (tokens, spacing, typography, states).
-- **Design spec:** document variants, sizes, disabled/loading/error states, and
-  usage rules so new features reach for the library instead of one-off markup.
-- **Loading & skeleton audit:** audit every screen and editor (tree, settings,
-  `.txt`/`.md`/canvas, etc.) and replace stray loading text or spinners with
-  consistent skeleton placeholders — canvas currently shows a plain "loading"
-  message where a skeleton is expected.
-- **Admin-only Design System tab:** add a new section in Settings, visible only to
-  admins, that renders a live visual catalog of every component and variant — a
-  single place to review changes and catch regressions before they spread.
-- _Exit:_ core primitives extracted and documented; loading states consistent
-  app-wide; admin catalog in Settings shows the full component set; remaining
-  screens can migrate incrementally.
-
 ## Slice 16 — Import & export (spike) `[ ]` not started
 
 - Spike drag-and-drop import: drop `.txt` / `.md` from the desktop onto the tree
@@ -115,3 +96,5 @@ features) for the patterns all slices follow.
 - [x] **Slice 14 — Real-time collaboration:** passive sync + optimistic locking via
       socket.io; remote apply when editor clean; `409` conflict banner; basic presence.
       Live co-editing deferred.
+- [x] **Slice 15 — Frontend design system:** token-based primitives extracted and
+      documented (`DESIGN.md`), with an admin-only live catalog in Settings.

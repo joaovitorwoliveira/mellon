@@ -14,7 +14,7 @@ const sizeClasses: Record<InputSize, string> = {
 export function Input({ inputSize = 'sm', className = '', ...props }: InputProps) {
   return (
     <input
-      className={`w-full border border-border-default bg-bg-surface text-text-primary outline-none transition-colors placeholder:text-text-muted focus:border-accent-border disabled:cursor-not-allowed disabled:opacity-60 ${sizeClasses[inputSize]} ${className}`}
+      className={`w-full border border-border-default bg-bg-surface text-text-primary transition-colors placeholder:text-text-muted focus:border-accent-border disabled:cursor-not-allowed disabled:opacity-60 ${sizeClasses[inputSize]} ${className}`}
       {...props}
     />
   );

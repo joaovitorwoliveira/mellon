@@ -12,7 +12,7 @@ export function CatalogBlock({ name, description, children }: CatalogBlockProps)
       <div className="mb-3">
         <h3 className="font-mono text-[12px] font-medium text-text-primary">{name}</h3>
         {description ? (
-          <p className="mt-1 text-[12px] text-text-muted">{description}</p>
+          <p className="mt-1 text-[12px] text-text-secondary">{description}</p>
         ) : null}
       </div>
       <div className="rounded-[11px] border border-border-subtle bg-bg-surface p-5">{children}</div>
