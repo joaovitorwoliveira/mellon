@@ -52,7 +52,21 @@ features) for the patterns all slices follow.
   and the tree. Live co-editing (Yjs, Excalidraw native collab) deferred —
   not needed once overwrites and stale views were fixed.
 
-## Slice 15 — Import & export (spike) `[ ]` not started
+## Slice 15 — Frontend design system & component library `[ ]` not started
+
+- **Component standardization:** replace ad-hoc UI primitives across the app with
+  project-owned components — buttons, inputs, selects, checkboxes, toggles, text
+  areas, labels, badges, tooltips, and any other shared building blocks — each
+  following a single design language (tokens, spacing, typography, states).
+- **Design spec:** document variants, sizes, disabled/loading/error states, and
+  usage rules so new features reach for the library instead of one-off markup.
+- **Admin-only Design System tab:** add a new section in Settings, visible only to
+  admins, that renders a live visual catalog of every component and variant — a
+  single place to review changes and catch regressions before they spread.
+- _Exit:_ core primitives extracted and documented; admin catalog in Settings
+  shows the full component set; remaining screens can migrate incrementally.
+
+## Slice 16 — Import & export (spike) `[ ]` not started
 
 - Spike drag-and-drop import: drop `.txt` / `.md` from the desktop onto the tree
   (or editor) → create the file in the workspace with correct type and content,
@@ -63,8 +77,9 @@ features) for the patterns all slices follow.
   JSON is not a normal file extension); document alternatives if ever supported.
 - _Exit:_ written proposal for import/export UX, API needs, and canvas boundaries;
   enough clarity to implement or defer.
+- Check some lib to implement flowchartview on .md preview
 
-## Slice 16 — TanStack hotkeys & router `[ ]` not started
+## Slice 17 — TanStack hotkeys & router `[ ]` not started
 
 - Spike **TanStack Hotkeys** (`@tanstack/react-hotkeys`) for keyboard shortcuts —
   scoped bindings, cross-platform `Mod`, sequences; compare with the current
@@ -73,7 +88,7 @@ features) for the patterns all slices follow.
   routes, loaders, search params).
 - _Exit:_ adopt or reject each library with a documented migration path if yes.
 
-## Slice 17 — Auth & account `[ ]` not started
+## Slice 18 — Auth & account `[ ]` not started
 
 - **OAuth:** sign in with Google and GitHub (alpha), alongside existing email +
   password register/login.
@@ -86,7 +101,7 @@ features) for the patterns all slices follow.
 - Rethink the workspace select by the user (where the user can select the workspaces of he is part of and where he can change it)
 - Maybe add some "GUEST" role to a workspace for a user to see the files but not able to edit anything
 
-## Slice 18 — Security review `[ ]` not started
+## Slice 19 — Security review `[ ]` not started
 
 - Frontend: token/session handling during requests; nothing sensitive leaking via
   network errors, storage, or client state.
@@ -94,3 +109,12 @@ features) for the patterns all slices follow.
   injection), secrets and config hygiene.
 - _Exit:_ documented findings and fixes for critical/high issues before wider
   release.
+
+## Last slice — Publication prep `[ ]` not started
+
+- **Third-party licenses:** add an "open source licenses" / acknowledgements
+  section (About / Settings) listing bundled OSS deps (Excalidraw and others,
+  all MIT/Apache-2.0/BSD — checked with `license-checker`) with their
+  copyright notice, satisfying MIT's notice-inclusion requirement.
+- _Exit:_ app ready to publish; this slice absorbs any other pre-launch items
+  as they come up.

@@ -127,6 +127,7 @@ export function cleanAppState(appState: AppState): JsonValue {
     followedBy: _followedBy,
     viewBackgroundColor: _viewBackgroundColor,
     theme: _theme,
+    croppingElementId: _croppingElementId,
     ...rest
   } = appState;
   return JSON.parse(JSON.stringify(rest)) as JsonValue;

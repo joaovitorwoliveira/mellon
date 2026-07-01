@@ -7,7 +7,8 @@
     "types": ["vite/client"],
     "skipLibCheck": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@docs/*": ["../../docs/*"]
     },
 
     /* Bundler mode */

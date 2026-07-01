@@ -24,6 +24,7 @@ import {
 import { useOverlays } from '@/features/shell/store/overlays.store';
 import type { AccentKey, Theme } from '@/features/prefs/types/app-prefs.types';
 import { SettingsSaveBar } from './SettingsSaveBar';
+import { RoadmapSection } from './RoadmapSection';
 import { ChevronLeftIcon, CloseIcon } from '@/common/components/icons';
 import { Kbd } from '@/common/components/ui/primitives';
 import { Tooltip } from '@/common/components/ui/Tooltip';
@@ -516,6 +517,7 @@ export function Settings() {
   const nav = [
     ...settingsNav,
     ...(activeWorkspace ? [{ key: 'members' as const, label: 'Members' }] : []),
+    { key: 'roadmap' as const, label: 'Roadmap' },
   ];
 
   const sectionIndex = nav.findIndex((item) => item.key === section);
@@ -633,6 +635,7 @@ export function Settings() {
               {section === 'editor' && <EditorSection />}
               {section === 'about' && <AboutSection />}
               {section === 'members' && <MembersSection />}
+              {section === 'roadmap' && <RoadmapSection />}
             </div>
           </div>
         </div>

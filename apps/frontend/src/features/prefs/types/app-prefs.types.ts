@@ -17,6 +17,7 @@ export type SettingsSection =
   | 'keyboard'
   | 'editor'
   | 'about'
-  | 'members';
+  | 'members'
+  | 'roadmap';
 
 export type MarkdownViewMode = 'source' | 'split' | 'preview';

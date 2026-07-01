@@ -16,5 +16,4 @@ apps/backend/prisma/seed.js.map
 .vscode
 .idea
 *.log
-docs
 README.md
