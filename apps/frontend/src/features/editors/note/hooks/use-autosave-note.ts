@@ -9,9 +9,7 @@ import { FileConflictError } from '@/features/explorer/utils/file-conflict-error
 
 import { useDebouncedCallback } from '../../shared/hooks/use-debounced-callback';
 import {
-  noteContentFromJson,
   noteContentPayload,
-  noteDirtyKey,
   notePersistedSnapshotKey,
 } from '../utils/note-content';
 
@@ -40,10 +38,7 @@ export function useAutosaveNote({
   const persistedSnapshotKey = notePersistedSnapshotKey(content);
   const [dirty, setDirty] = useState(false);
   const [conflict, setConflict] = useState<FileContentConflict | null>(null);
-  const [dirtyKey, setDirtyKey] = useState(() => {
-    const parsed = noteContentFromJson(content);
-    return noteDirtyKey(parsed.blocks, parsed.assets);
-  });
+  const [dirtyKey, setDirtyKey] = useState(() => notePersistedSnapshotKey(content));
   const lastSavedKeyRef = useRef(dirtyKey);
   const latestRef = useRef<{ payload: JsonValue; dirtyKey: string } | null>(null);
   const getResolvedAssetsRef = useRef(getResolvedAssets);
@@ -63,11 +58,9 @@ export function useAutosaveNote({
 
   useEffect(() => {
     if (dirty) return;
-    const parsed = noteContentFromJson(content);
-    const key = noteDirtyKey(parsed.blocks, parsed.assets);
+    const key = notePersistedSnapshotKey(content);
     lastSavedKeyRef.current = key;
     setDirtyKey(key);
-    setDirty(false);
     setConflict(null);
   }, [fileId, persistedSnapshotKey, dirty, content]);
 
@@ -79,6 +72,9 @@ export function useAutosaveNote({
         {
           onSuccess: () => {
             lastSavedKeyRef.current = nextDirtyKey;
+            if (latestRef.current && latestRef.current.dirtyKey !== nextDirtyKey) {
+              return;
+            }
             setDirtyKey(nextDirtyKey);
             setDirty(false);
             setConflict(null);
@@ -114,8 +110,8 @@ export function useAutosaveNote({
       if (!enabled) return;
       const assets = getResolvedAssetsRef.current();
       const urlToAssetId = getUrlToAssetIdRef.current();
-      const nextDirtyKey = noteDirtyKey(blocks, assets);
       const payload = noteContentPayload(blocks, assets, urlToAssetId);
+      const nextDirtyKey = notePersistedSnapshotKey(payload);
       latestRef.current = { payload, dirtyKey: nextDirtyKey };
 
       if (nextDirtyKey === lastSavedKeyRef.current) return;
@@ -132,8 +128,7 @@ export function useAutosaveNote({
       if (!conflict) return;
 
       if (action === 'reload') {
-        const parsed = noteContentFromJson(conflict.content);
-        const key = noteDirtyKey(parsed.blocks, parsed.assets);
+        const key = notePersistedSnapshotKey(conflict.content);
         lastSavedKeyRef.current = key;
         setDirtyKey(key);
         setDirty(false);
@@ -175,6 +170,7 @@ export function useAutosaveNote({
     isSaving: updateContent.isPending,
     isDirty: dirty,
     dirtyKey,
+    lastSavedSnapshotKeyRef: lastSavedKeyRef,
     saveError: updateContent.error,
     conflict,
     resolveConflict,

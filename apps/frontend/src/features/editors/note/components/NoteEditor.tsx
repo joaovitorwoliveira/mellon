@@ -9,17 +9,18 @@ import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 import type { JsonValue } from '@mellon/shared';
 
 import { toast } from '@/common/store/toast.store';
-import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 import '../styles/note-blocknote.css';
+import { mellonBlockNoteThemes } from '../utils/note-blocknote-theme';
 import { NOTE_IMAGE_MAX_BYTES, blocksForEditor } from '../utils/note-content';
 import { filterNoteSlashMenuItems } from '../utils/note-slash-menu';
+
+const blockNoteThemes = mellonBlockNoteThemes();
 
 type NoteEditorProps = {
   fileId: string;
   content: JsonValue;
-  contentKey: string;
-  isDirty: boolean;
+  remoteRevision: number;
   editable: boolean;
   onBlocksChange: (blocks: JsonValue[]) => void;
   uploadImage: (assetId: string, file: File) => Promise<string>;
@@ -27,13 +28,11 @@ type NoteEditorProps = {
 
 function NoteEditorInner({
   content,
-  contentKey,
-  isDirty,
+  remoteRevision,
   editable,
   onBlocksChange,
   uploadImage,
 }: NoteEditorProps) {
-  const theme = useAppPrefs((s) => s.theme);
   const initialBlocks = useRef(blocksForEditor(content));
   const onBlocksChangeRef = useRef(onBlocksChange);
   const uploadImageRef = useRef(uploadImage);
@@ -61,11 +60,10 @@ function NoteEditorInner({
     onBlocksChangeRef.current(editor.document as unknown as JsonValue[]);
   }, [editor]);
 
-  const contentKeyRef = useRef(contentKey);
+  const remoteRevisionRef = useRef(remoteRevision);
   useEffect(() => {
-    if (isDirty) return;
-    if (contentKey === contentKeyRef.current) return;
-    contentKeyRef.current = contentKey;
+    if (remoteRevision === remoteRevisionRef.current) return;
+    remoteRevisionRef.current = remoteRevision;
 
     const nextBlocks = blocksForEditor(content);
     if (nextBlocks.length === 0) {
@@ -73,7 +71,7 @@ function NoteEditorInner({
       return;
     }
     editor.replaceBlocks(editor.document, nextBlocks as Block[]);
-  }, [content, contentKey, editor, isDirty]);
+  }, [content, editor, remoteRevision]);
 
   const slashMenu = useMemo(
     () => (
@@ -90,7 +88,7 @@ function NoteEditorInner({
       <BlockNoteView
         editor={editor}
         editable={editable}
-        theme={theme}
+        theme={blockNoteThemes}
         slashMenu={false}
         onChange={stableOnChange}
       >

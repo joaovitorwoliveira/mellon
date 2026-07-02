@@ -177,6 +177,14 @@ export function notePersistedSnapshotKey(content: JsonValue): string {
   return noteDirtyKey(parsed.blocks, parsed.assets);
 }
 
+export function noteEditorPersistedSnapshotKey(
+  blocks: JsonValue[],
+  assets: Record<string, NoteAssetRef>,
+  urlToAssetId: Record<string, string> = {},
+): string {
+  return notePersistedSnapshotKey(noteContentPayload(blocks, assets, urlToAssetId));
+}
+
 export function seedNoteAssetsFromContent(content: JsonValue): Record<string, NoteAssetRef> {
   return noteContentFromJson(content).assets;
 }

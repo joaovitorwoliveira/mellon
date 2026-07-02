@@ -35,7 +35,8 @@ export function NoteEditorPane({
   contentVersion,
   updatedAt,
 }: NoteEditorPaneProps) {
-  const [remoteContent, setRemoteContent] = useState(content);
+  const [editorContent, setEditorContent] = useState(content);
+  const [remoteRevision, setRemoteRevision] = useState(0);
   const viewers = useFilePresence(fileId);
   const canEdit = useWorkspaceCanEdit();
 
@@ -46,21 +47,29 @@ export function NoteEditorPane({
 
   const autosave = useAutosaveNote({
     fileId,
-    content: remoteContent,
+    content,
     contentVersion,
     getResolvedAssets: () => getResolvedAssetsRef.current(),
     getUrlToAssetId: () => getUrlToAssetIdRef.current(),
     enabled: canEdit,
   });
 
-  const uploads = useNoteAssetUploads(fileId, remoteContent, autosave.queueSave);
+  const uploads = useNoteAssetUploads(fileId, content, autosave.queueSave);
   getResolvedAssetsRef.current = uploads.getResolvedAssets;
   getUrlToAssetIdRef.current = uploads.getUrlToAssetId;
 
   useEffect(() => {
     if (autosave.isDirty) return;
-    setRemoteContent(content);
-  }, [content, autosave.isDirty]);
+
+    const incomingKey = notePersistedSnapshotKey(content);
+    const editorKey = notePersistedSnapshotKey(editorContent);
+    if (incomingKey === editorKey) return;
+
+    if (incomingKey === autosave.lastSavedSnapshotKeyRef.current) return;
+
+    setEditorContent(content);
+    setRemoteRevision((revision) => revision + 1);
+  }, [autosave.isDirty, content, editorContent]);
 
   const saveStatus = autosave.conflict
     ? 'error'
@@ -72,8 +81,6 @@ export function NoteEditorPane({
           ? 'dirty'
           : 'idle';
 
-  const contentKey = notePersistedSnapshotKey(remoteContent);
-
   return (
     <>
       <EditorHeader file={file} edited={formatRelativeTime(updatedAt)} saveStatus={saveStatus} />
@@ -81,17 +88,21 @@ export function NoteEditorPane({
       {autosave.conflict && (
         <ConflictBanner
           conflict={autosave.conflict}
-          onReload={() => autosave.resolveConflict('reload', (next) => setRemoteContent(next))}
-          onKeepMine={() => autosave.resolveConflict('keepMine', (next) => setRemoteContent(next))}
+          onReload={() =>
+            autosave.resolveConflict('reload', (next) => {
+              setEditorContent(next);
+              setRemoteRevision((revision) => revision + 1);
+            })
+          }
+          onKeepMine={() => autosave.resolveConflict('keepMine', (next) => setEditorContent(next))}
         />
       )}
       <Suspense fallback={<EditorSkeleton />}>
         <NoteEditor
           key={fileId}
           fileId={fileId}
-          content={remoteContent}
-          contentKey={contentKey}
-          isDirty={autosave.isDirty}
+          content={editorContent}
+          remoteRevision={remoteRevision}
           editable={canEdit}
           onBlocksChange={autosave.onBlocksChange}
           uploadImage={uploads.uploadImage}
