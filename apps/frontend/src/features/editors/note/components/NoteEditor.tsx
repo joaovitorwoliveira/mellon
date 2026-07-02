@@ -2,8 +2,12 @@ import '@blocknote/core/fonts/inter.css';
 import { BlockNoteView } from '@blocknote/mantine';
 import '@blocknote/mantine/style.css';
 import type { Block } from '@blocknote/core';
-import { useCreateBlockNote } from '@blocknote/react';
-import { SuggestionMenuController } from '@blocknote/react';
+import {
+  FormattingToolbarController,
+  SideMenuController,
+  SuggestionMenuController,
+  useCreateBlockNote,
+} from '@blocknote/react';
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 
 import type { JsonValue } from '@mellon/shared';
@@ -11,6 +15,11 @@ import type { JsonValue } from '@mellon/shared';
 import { toast } from '@/common/store/toast.store';
 
 import '../styles/note-blocknote.css';
+import { NoteFormattingToolbar } from './NoteFormattingToolbar';
+import { NoteSideMenu } from './NoteSideMenu';
+import { noteBlockDeleteExtension } from '../utils/note-block-delete-extension';
+import { noteBlockNoteSchema } from '../utils/note-blocknote-schema';
+import { noteCodeBlockBoundaryExtension } from '../utils/note-code-block-boundary';
 import { mellonBlockNoteThemes } from '../utils/note-blocknote-theme';
 import { NOTE_IMAGE_MAX_BYTES, blocksForEditor } from '../utils/note-content';
 import { filterNoteSlashMenuItems } from '../utils/note-slash-menu';
@@ -49,6 +58,8 @@ function NoteEditorInner({
   }, []);
 
   const editor = useCreateBlockNote({
+    schema: noteBlockNoteSchema,
+    extensions: [noteCodeBlockBoundaryExtension, noteBlockDeleteExtension],
     initialContent:
       initialBlocks.current.length > 0
         ? (initialBlocks.current as Block[])
@@ -90,9 +101,13 @@ function NoteEditorInner({
         editable={editable}
         theme={blockNoteThemes}
         slashMenu={false}
+        formattingToolbar={false}
+        sideMenu={false}
         onChange={stableOnChange}
       >
         {slashMenu}
+        <FormattingToolbarController formattingToolbar={NoteFormattingToolbar} />
+        <SideMenuController sideMenu={NoteSideMenu} />
       </BlockNoteView>
     </div>
   );

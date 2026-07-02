@@ -14,6 +14,53 @@
   line-height: 1.6;
 }
 
+.mellon-note-editor .bn-block-group > .bn-block-outer {
+  margin-bottom: 8px;
+}
+
+.mellon-note-editor .bn-block-group > .bn-block-outer:last-child {
+  margin-bottom: 0;
+}
+
+.mellon-note-editor
+  .bn-block:has(> .bn-block-content[data-background-color]:not([data-background-color='default'])) {
+  border-radius: 8px;
+  overflow: clip;
+}
+
+.mellon-note-editor
+  .bn-block:has(> .bn-block-content[data-background-color]:not([data-background-color='default']))
+  > .bn-block-content {
+  padding: 2px 6px;
+}
+
+.mellon-note-editor .bn-block-content[data-content-type='codeBlock'] {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 9px;
+  color: var(--text-primary);
+}
+
+.mellon-note-editor .bn-block-content[data-content-type='codeBlock'] > pre {
+  padding: 36px 17px 15px;
+  font-family: var(--font-mono);
+  font-size: 0.91em;
+  line-height: 1.6;
+  background: transparent;
+}
+
+.mellon-note-editor .bn-block-content[data-content-type='codeBlock'] > div > select {
+  top: 12px;
+  left: 14px;
+  font-size: 0.75em;
+  color: var(--text-muted);
+}
+
+.mellon-note-editor .bn-block-content[data-content-type='codeBlock'] > div > select > option {
+  color: var(--text-primary);
+  background: var(--bg-overlay);
+}
+
 .bn-color-icon[data-text-color='default'] {
   color: var(--bn-colors-editor-text);
 }
@@ -92,4 +139,138 @@
 
 .bn-color-icon[data-background-color='pink'] {
   background-color: var(--bn-colors-highlights-pink-background);
+}
+
+.mellon-note-editor .note-toolbar-color-dropdown {
+  padding: 12px;
+  min-width: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-overlay);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+  z-index: 60;
+}
+
+.mellon-note-editor .note-toolbar-color-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+}
+
+.mellon-note-editor .note-toolbar-delete {
+  color: var(--danger-fg);
+}
+
+.mellon-note-editor .note-toolbar-delete:hover {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+.mellon-note-editor .note-color-picker-dropdown {
+  padding: 12px;
+  min-width: 0;
+}
+
+.mellon-note-editor .note-color-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mellon-note-editor .note-color-grid-section {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mellon-note-editor .note-color-grid-title {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.mellon-note-editor .note-drag-handle {
+  cursor: grab;
+}
+
+.mellon-note-editor .note-drag-handle:active {
+  cursor: grabbing;
+}
+
+.mellon-note-editor .note-drag-handle-menu {
+  padding: 12px;
+  min-width: 0;
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  background: var(--bg-overlay);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+}
+
+.mellon-note-editor .note-drag-handle-delete {
+  margin-top: 8px;
+  color: var(--danger-fg);
+}
+
+.mellon-note-editor .note-drag-handle-delete:hover {
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+.mellon-note-editor .note-drag-handle-delete-content {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mellon-note-editor .note-color-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 32px);
+  gap: 8px;
+}
+
+.mellon-note-editor .note-color-swatch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.mellon-note-editor .note-color-swatch:hover {
+  background: color-mix(in srgb, var(--bg-overlay) 70%, transparent);
+}
+
+.mellon-note-editor .note-color-swatch .bn-color-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.mellon-note-editor
+  .note-color-swatch[data-kind='background']
+  .bn-color-icon[data-background-color='default'] {
+  border-color: var(--border-subtle);
+  background: var(--bg-surface);
+}
+
+.mellon-note-editor .note-color-swatch-selected .bn-color-icon {
+  border-color: var(--border-default);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
 }

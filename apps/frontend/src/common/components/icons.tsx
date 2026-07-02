@@ -192,6 +192,17 @@ export const PaletteIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const GripVerticalIcon = (p: IconProps) => (
+  <Icon strokeWidth={2.2} {...p}>
+    <circle cx="9" cy="6" r="1" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="6" r="1" fill="currentColor" stroke="none" />
+    <circle cx="9" cy="12" r="1" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="12" r="1" fill="currentColor" stroke="none" />
+    <circle cx="9" cy="18" r="1" fill="currentColor" stroke="none" />
+    <circle cx="15" cy="18" r="1" fill="currentColor" stroke="none" />
+  </Icon>
+);
+
 export const KeyboardIcon = (p: IconProps) => (
   <Icon strokeWidth={1.7} {...p}>
     <rect x="2" y="4" width="20" height="16" rx="2" />

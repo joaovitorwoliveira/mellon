@@ -192,6 +192,9 @@ importers:
 
   apps/frontend:
     dependencies:
+      '@blocknote/code-block':
+        specifier: 0.51.0
+        version: 0.51.0(@blocknote/core@0.51.0(@types/hast@3.0.4))
       '@blocknote/core':
         specifier: 0.51.0
         version: 0.51.0(@types/hast@3.0.4)
@@ -596,6 +599,11 @@ packages:
   '@bcoe/v8-coverage@1.0.2':
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
+
+  '@blocknote/code-block@0.51.0':
+    resolution: {integrity: sha512-76U2QfSRH2YTBE/WUQUnz1wjFr6llqrLRulcYC4fHVMZ/UFOf4t+GWZmHVdNcE8Uf8C1eVdIlDB4nzgzkg7eYg==}
+    peerDependencies:
+      '@blocknote/core': 0.51.0
 
   '@blocknote/core@0.51.0':
     resolution: {integrity: sha512-QQIBhHD5iHNIlvNdOM7JpyMyjmpK1pzAyCcM/Uj5o/fkopGRGTlWzv34A38TWuNNG2nWaL2ksM/zmtgneH2LGg==}
@@ -2050,6 +2058,10 @@ packages:
 
   '@shikijs/engine-oniguruma@4.3.0':
     resolution: {integrity: sha512-1vMdN3gHfnKfLYwecUI2ITJI4RhHt96xEaJumVn7Heb0IlJ8WQMIH0Voak+2j22BpSNKdnOfB/pCTPnPm2gq7A==}
+    engines: {node: '>=20'}
+
+  '@shikijs/langs-precompiled@4.3.0':
+    resolution: {integrity: sha512-lzaPwgCQxy6frbhNJqOXie14jniuXVb6tRJFtriXne+S9Khb+reeefvSFZQtjYEbUz4Q4KJ87+WlBL7BQ9rNIw==}
     engines: {node: '>=20'}
 
   '@shikijs/langs@4.3.0':
@@ -7046,6 +7058,15 @@ snapshots:
 
   '@bcoe/v8-coverage@1.0.2': {}
 
+  '@blocknote/code-block@0.51.0(@blocknote/core@0.51.0(@types/hast@3.0.4))':
+    dependencies:
+      '@blocknote/core': 0.51.0(@types/hast@3.0.4)
+      '@shikijs/core': 4.3.0
+      '@shikijs/engine-javascript': 4.3.0
+      '@shikijs/langs-precompiled': 4.3.0
+      '@shikijs/themes': 4.3.0
+      '@shikijs/types': 4.3.0
+
   '@blocknote/core@0.51.0(@types/hast@3.0.4)':
     dependencies:
       '@emoji-mart/data': 1.2.1
@@ -8614,6 +8635,11 @@ snapshots:
     dependencies:
       '@shikijs/types': 4.3.0
       '@shikijs/vscode-textmate': 10.0.2
+
+  '@shikijs/langs-precompiled@4.3.0':
+    dependencies:
+      '@shikijs/types': 4.3.0
+      oniguruma-to-es: 4.3.6
 
   '@shikijs/langs@4.3.0':
     dependencies:
