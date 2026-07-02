@@ -15,6 +15,7 @@ import {
   findChildFolderId,
   importFileName,
   parseExcalidrawImport,
+  parseNoteImport,
   relativeDirname,
   resolveCollision,
   siblingFileNames,
@@ -38,7 +39,7 @@ export function useImportFiles() {
   return useCallback(
     async (entries: ImportDropEntry[], folderId: string | null) => {
       if (entries.length === 0) {
-        toast.error('No supported files (.md, .txt, .excalidraw).');
+        toast.error('No supported files (.md, .txt, .excalidraw, .note).');
         return;
       }
 
@@ -154,7 +155,23 @@ export function useImportFiles() {
             continue;
           }
 
-          const text = await file.text();
+          if (lower.endsWith('.note')) {
+          const raw = await file.text();
+          const envelope = parseNoteImport(raw);
+
+          const created = await createFile.mutateAsync({
+            name,
+            type: 'NOTE',
+            folderId: targetFolderId,
+            content: envelope as JsonValue,
+          });
+
+          lastImportedId = created.id;
+          successCount++;
+          continue;
+        }
+
+        const text = await file.text();
           const isMd = lower.endsWith('.md');
           const created = await createFile.mutateAsync({
             name,

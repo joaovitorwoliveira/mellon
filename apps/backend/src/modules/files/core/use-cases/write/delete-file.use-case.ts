@@ -4,7 +4,7 @@ import type { JsonValue, WorkspaceEvent } from '@mellon/shared';
 
 import type { StorageService } from '../../../../../storage/storage.service';
 import type { FileRepositoryContract } from '../../../types';
-import { extractCanvasFileRefs } from '../../helpers/canvas-storage.helper';
+import { extractCanvasFileRefs, extractNoteAssetRefs } from '../../helpers/canvas-storage.helper';
 
 export type DeleteFileDeps = {
   repository: Pick<FileRepositoryContract, 'findById' | 'delete'>;
@@ -30,6 +30,17 @@ export async function deleteFileUseCase(
 
   if (file.type === 'CANVAS' && deps.storage) {
     const refs = extractCanvasFileRefs(file.content as JsonValue);
+    await Promise.all(
+      Object.values(refs).map((ref) =>
+        deps.storage!.deleteObject(ref.key).catch((error) => {
+          deps.logDeleteFailure?.(ref.key, error);
+        }),
+      ),
+    );
+  }
+
+  if (file.type === 'NOTE' && deps.storage) {
+    const refs = extractNoteAssetRefs(file.content as JsonValue);
     await Promise.all(
       Object.values(refs).map((ref) =>
         deps.storage!.deleteObject(ref.key).catch((error) => {

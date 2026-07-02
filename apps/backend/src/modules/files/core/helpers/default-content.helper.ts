@@ -8,5 +8,7 @@ export function defaultContentFor(type: FileType): JsonValue {
       return { markdown: '' };
     case 'CANVAS':
       return { elements: [], appState: {}, files: {} };
+    case 'NOTE':
+      return { schemaVersion: 1, blocks: [], assets: {} };
   }
 }

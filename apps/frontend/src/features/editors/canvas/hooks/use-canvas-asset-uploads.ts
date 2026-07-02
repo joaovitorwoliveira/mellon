@@ -38,26 +38,26 @@ export function useCanvasAssetUploads(
     (files: BinaryFiles) => {
       const persistedRefs = seedUploadRefsFromContent(initialContentRef.current);
 
-      for (const [excalidrawFileId, fileData] of Object.entries(files)) {
-        if (uploadMapRef.current.has(excalidrawFileId)) continue;
-        const persisted = persistedRefs[excalidrawFileId];
+      for (const [assetId, fileData] of Object.entries(files)) {
+        if (uploadMapRef.current.has(assetId)) continue;
+        const persisted = persistedRefs[assetId];
         if (persisted) {
-          uploadMapRef.current.set(excalidrawFileId, { status: 'done', ref: persisted });
+          uploadMapRef.current.set(assetId, { status: 'done', ref: persisted });
           continue;
         }
 
-        uploadMapRef.current.set(excalidrawFileId, { status: 'uploading' });
+        uploadMapRef.current.set(assetId, { status: 'uploading' });
 
         void (async () => {
           try {
             const blob = await binaryFileToBlob(fileData);
             const confirmed = await uploadCanvasAsset(
               mellonFileId,
-              excalidrawFileId,
+              assetId,
               blob,
               fileData.mimeType,
             );
-            uploadMapRef.current.set(excalidrawFileId, {
+            uploadMapRef.current.set(assetId, {
               status: 'done',
               ref: {
                 id: confirmed.id,
@@ -66,7 +66,7 @@ export function useCanvasAssetUploads(
               },
             });
           } catch {
-            uploadMapRef.current.set(excalidrawFileId, { status: 'error' });
+            uploadMapRef.current.set(assetId, { status: 'error' });
           } finally {
             onUploadSettledRef.current?.();
           }

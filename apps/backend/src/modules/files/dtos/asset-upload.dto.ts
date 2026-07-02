@@ -13,7 +13,7 @@ export class PresignAssetUploadDto implements PresignAssetUploadRequest {
   contentLength!: number;
 
   @IsString()
-  excalidrawFileId!: string;
+  assetId!: string;
 }
 
 export class ConfirmAssetUploadDto implements ConfirmAssetUploadRequest {
@@ -21,7 +21,7 @@ export class ConfirmAssetUploadDto implements ConfirmAssetUploadRequest {
   key!: string;
 
   @IsString()
-  excalidrawFileId!: string;
+  assetId!: string;
 
   @IsString()
   mimeType!: string;

@@ -23,10 +23,29 @@ export type HydratedCanvasContent = Omit<CanvasContent, 'files'> & {
   files: Record<string, CanvasFileRefWithUrl>;
 };
 
+export type NoteAssetRef = {
+  id: string;
+  mimeType: string;
+  key: string;
+};
+
+export type NoteAssetRefWithUrl = NoteAssetRef & { url: string };
+
+export type NoteContent = {
+  schemaVersion: 1;
+  blocks: JsonValue[];
+  assets: Record<string, NoteAssetRef>;
+};
+
+export type HydratedNoteContent = Omit<NoteContent, 'assets'> & {
+  assets: Record<string, NoteAssetRefWithUrl>;
+};
+
 export type FileContent =
   | ({ type: 'TEXT' } & TextContent)
   | ({ type: 'MARKDOWN' } & MarkdownContent)
-  | ({ type: 'CANVAS' } & CanvasContent);
+  | ({ type: 'CANVAS' } & CanvasContent)
+  | ({ type: 'NOTE' } & NoteContent);
 
 export type FileDto = {
   id: Id;
@@ -64,19 +83,19 @@ export type FileContentConflict = {
 export type PresignAssetUploadRequest = {
   contentType: string;
   contentLength: number;
-  excalidrawFileId: string;
+  assetId: string;
 };
 
 export type PresignAssetUploadResponse = {
   url: string;
   key: string;
-  excalidrawFileId: string;
+  assetId: string;
   expiresInSeconds: number;
 };
 
 export type ConfirmAssetUploadRequest = {
   key: string;
-  excalidrawFileId: string;
+  assetId: string;
   mimeType: string;
 };
 

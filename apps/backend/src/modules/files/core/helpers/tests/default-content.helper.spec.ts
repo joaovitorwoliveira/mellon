@@ -16,4 +16,12 @@ describe('defaultContentFor', () => {
       files: {},
     });
   });
+
+  it('returns an empty envelope for NOTE', () => {
+    expect(defaultContentFor('NOTE')).toEqual({
+      schemaVersion: 1,
+      blocks: [],
+      assets: {},
+    });
+  });
 });

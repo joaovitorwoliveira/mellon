@@ -77,7 +77,7 @@ describe('updateFileUseCase', () => {
           actorUserId: 'user-1',
         },
       ),
-    ).rejects.toThrow('File names must end with .md, .txt, or .canvas');
+    ).rejects.toThrow('File names must end with .md, .txt, .canvas, or .note');
   });
 
   it('rejects a missing file', async () => {

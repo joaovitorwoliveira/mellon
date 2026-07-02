@@ -1,4 +1,4 @@
-import { CanvasIcon, FileMdIcon, FileTxtIcon, FolderIcon } from '@/common/components/icons';
+import { CanvasIcon, FileMdIcon, FileTxtIcon, FolderIcon, NoteIcon } from '@/common/components/icons';
 import { MellonLogo } from '@/common/components/MellonLogo';
 import { Button } from '@/common/components/ui';
 import { userDisplayName } from '@/common/utils/user-display';
@@ -16,7 +16,8 @@ const QUICK_ACTIONS: {
   caption: string;
   Icon: typeof FileMdIcon;
 }[] = [
-  { kind: 'md', title: 'New note', caption: 'Markdown document', Icon: FileMdIcon },
+  { kind: 'md', title: 'New markdown', caption: 'Markdown document', Icon: FileMdIcon },
+  { kind: 'note', title: 'New note', caption: 'Block document', Icon: NoteIcon },
   { kind: 'txt', title: 'New text', caption: 'Plain text file', Icon: FileTxtIcon },
   { kind: 'canvas', title: 'New canvas', caption: 'Sketch ideas visually', Icon: CanvasIcon },
   { kind: 'folder', title: 'New folder', caption: 'Organize your space', Icon: FolderIcon },

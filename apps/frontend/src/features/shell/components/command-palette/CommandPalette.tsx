@@ -56,7 +56,8 @@ export function CommandPalette() {
 
   const create: PaletteItem[] = (
     [
-      ['New note', 'md'],
+      ['New markdown', 'md'],
+      ['New note', 'note'],
       ['New text', 'txt'],
       ['New canvas', 'canvas'],
       ['New folder', 'folder'],

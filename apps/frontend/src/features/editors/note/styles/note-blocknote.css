@@ -1,0 +1,39 @@
+.mellon-note-editor .bn-container {
+  --bn-colors-editor-background: var(--bg-base);
+  --bn-colors-editor-text: var(--text-primary);
+  --bn-colors-menu-background: var(--bg-overlay);
+  --bn-colors-menu-text: var(--text-primary);
+  --bn-colors-tooltip-background: var(--bg-elevated);
+  --bn-colors-tooltip-text: var(--text-primary);
+  --bn-colors-hovered-background: var(--bg-elevated);
+  --bn-colors-hovered-text: var(--text-primary);
+  --bn-colors-selected-background: var(--accent-subtle);
+  --bn-colors-selected-text: var(--text-primary);
+  --bn-colors-disabled-background: var(--bg-surface);
+  --bn-colors-disabled-text: var(--text-muted);
+  --bn-colors-shadow: var(--shadow-md);
+  --bn-colors-border: var(--border-default);
+  --bn-colors-side-menu: var(--text-muted);
+  --bn-font-family: inherit;
+  background: var(--bg-base);
+  color: var(--text-primary);
+}
+
+.mellon-note-editor .bn-editor {
+  padding: 44px 48px 96px;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.mellon-note-editor .bn-block-group {
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.mellon-note-editor .bn-inline-content {
+  color: var(--text-secondary);
+}
+
+.mellon-note-editor [data-content-type='heading'] .bn-inline-content {
+  color: var(--text-primary);
+}

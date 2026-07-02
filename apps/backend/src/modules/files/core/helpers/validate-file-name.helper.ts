@@ -2,12 +2,13 @@ import { BadRequestException } from '@nestjs/common';
 
 import type { FileType } from '@mellon/shared';
 
-export const FILE_NAME_HINT = 'File names must end with .md, .txt, or .canvas';
+export const FILE_NAME_HINT = 'File names must end with .md, .txt, .canvas, or .note';
 
 const EXTENSION_TO_TYPE: Record<string, FileType> = {
   '.md': 'MARKDOWN',
   '.txt': 'TEXT',
   '.canvas': 'CANVAS',
+  '.note': 'NOTE',
 };
 
 function fileTypeFromName(name: string): FileType | null {

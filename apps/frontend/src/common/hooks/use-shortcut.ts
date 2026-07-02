@@ -28,7 +28,12 @@ function matchesBinding(e: KeyboardEvent, binding: ShortcutBinding): boolean {
 
 function isTypingTarget(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;
-  return el?.tagName === 'INPUT' || el?.tagName === 'TEXTAREA';
+  if (!el) return false;
+  if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA' || el.tagName === 'SELECT') {
+    return true;
+  }
+  if (el.isContentEditable) return true;
+  return el.closest('[contenteditable="true"]') != null;
 }
 
 export function useShortcut(

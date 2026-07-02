@@ -8,6 +8,7 @@ import {
   extractHydratedCanvasFiles,
   hydrateCanvasFiles,
 } from '@/features/editors/canvas/utils/canvas-content';
+import { noteEnvelopeJson } from '@/features/editors/note/utils/note-content';
 import { markdownFromContent } from '@/features/editors/markdown/utils/markdown-content';
 import { textFromContent } from '@/features/editors/text/utils/text-content';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
@@ -53,6 +54,14 @@ export function useExportFile() {
             'text',
           );
           triggerDownload(blob, downloadName);
+          return;
+        }
+
+        if (fileType === 'note') {
+          const blob = new Blob([noteEnvelopeJson(file.content)], {
+            type: 'application/json',
+          });
+          triggerDownload(blob, fileName);
           return;
         }
 

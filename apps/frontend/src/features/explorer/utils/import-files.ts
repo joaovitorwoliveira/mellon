@@ -1,9 +1,10 @@
 import type { JsonValue } from '@mellon/shared';
 
+import { validateNoteImportEnvelope } from '@/features/editors/note/utils/note-content';
 import type { TreeNode } from '@/features/explorer/types/tree.types';
 import { indexById } from '@/features/explorer/utils/tree';
 
-export const IMPORT_EXTENSIONS = ['.md', '.txt', '.excalidraw'] as const;
+export const IMPORT_EXTENSIONS = ['.md', '.txt', '.excalidraw', '.note'] as const;
 
 const MAX_NAME_LENGTH = 255;
 
@@ -54,6 +55,16 @@ export type ExcalidrawImport = {
   appState: JsonValue;
   pendingAssets: PendingAsset[];
 };
+
+export function parseNoteImport(raw: string): JsonValue {
+  const parsed = JSON.parse(raw) as unknown;
+  const envelope = validateNoteImportEnvelope(parsed);
+  return {
+    schemaVersion: envelope.schemaVersion,
+    blocks: envelope.blocks,
+    assets: envelope.assets,
+  };
+}
 
 export function parseExcalidrawImport(raw: string): ExcalidrawImport {
   const parsed = JSON.parse(raw) as Record<string, unknown>;

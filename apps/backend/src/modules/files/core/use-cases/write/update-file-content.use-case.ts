@@ -11,8 +11,10 @@ import type { StorageService } from '../../../../../storage/storage.service';
 import type { FileRepositoryContract } from '../../../types';
 import {
   extractCanvasFileRefs,
-  findOrphanedCanvasKeys,
+  extractNoteAssetRefs,
+  findOrphanedAssetKeys,
   hydrateCanvasContent,
+  hydrateNoteContent,
 } from '../../helpers/canvas-storage.helper';
 import { toFileWithContentDto } from '../../helpers/to-file-dto.helper';
 
@@ -59,7 +61,20 @@ export async function updateFileContentUseCase(
   if (file.type === 'CANVAS' && deps.storage) {
     const oldRefs = extractCanvasFileRefs(file.content as JsonValue);
     const newRefs = extractCanvasFileRefs(input.content);
-    const orphanedKeys = findOrphanedCanvasKeys(oldRefs, newRefs);
+    const orphanedKeys = findOrphanedAssetKeys(oldRefs, newRefs);
+    await Promise.all(
+      orphanedKeys.map((key) =>
+        deps.storage!.deleteObject(key).catch((error) => {
+          deps.logDeleteFailure?.(key, error);
+        }),
+      ),
+    );
+  }
+
+  if (file.type === 'NOTE' && deps.storage) {
+    const oldRefs = extractNoteAssetRefs(file.content as JsonValue);
+    const newRefs = extractNoteAssetRefs(input.content);
+    const orphanedKeys = findOrphanedAssetKeys(oldRefs, newRefs);
     await Promise.all(
       orphanedKeys.map((key) =>
         deps.storage!.deleteObject(key).catch((error) => {
@@ -80,12 +95,17 @@ export async function updateFileContentUseCase(
     throw toConflict(latest ?? file);
   }
 
-  const shouldHydrate = updated.type === 'CANVAS' && deps.storage;
-  const hydratedContent = shouldHydrate
+  const shouldHydrateCanvas = updated.type === 'CANVAS' && deps.storage;
+  const shouldHydrateNote = updated.type === 'NOTE' && deps.storage;
+  const hydratedContent = shouldHydrateCanvas
     ? await hydrateCanvasContent(updated.content as JsonValue, (key) =>
         deps.storage!.createPresignedGetUrl(key),
       )
-    : (updated.content as JsonValue);
+    : shouldHydrateNote
+      ? await hydrateNoteContent(updated.content as JsonValue, (key) =>
+          deps.storage!.createPresignedGetUrl(key),
+        )
+      : (updated.content as JsonValue);
 
   deps.emitEvent?.({
     type: 'file.content.updated',
@@ -97,7 +117,7 @@ export async function updateFileContentUseCase(
     actorUserId: input.actorUserId,
   });
 
-  if (shouldHydrate) {
+  if (shouldHydrateCanvas || shouldHydrateNote) {
     return toFileWithContentDto(updated, hydratedContent);
   }
 

@@ -6,7 +6,7 @@ import type { FileWithContentDto } from '@mellon/shared';
 import { FILE_NAME_HINT, fileNameStemEnd, isAllowedFileName } from '@mellon/shared';
 
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
-import { ChevronRightIcon, FileMdIcon, FolderIcon, TrashIcon } from '@/common/components/icons';
+import { ChevronRightIcon, FileMdIcon, FolderIcon, NoteIcon, TrashIcon } from '@/common/components/icons';
 import { IconButton, QueryError, TreeSkeleton } from '@/common/components/ui';
 import { useShortcut } from '@/common/hooks/use-shortcut';
 import { toast } from '@/common/store/toast.store';
@@ -28,6 +28,7 @@ import { downloadUrlData } from '@/features/explorer/utils/export-files';
 import { collectImportableFilesFromDrop } from '@/features/explorer/utils/import-files';
 import { usePresenceStore } from '@/features/realtime/store/presence.store';
 import { useOverlays } from '@/features/shell/store/overlays.store';
+import { useSidebarFocused } from '@/common/hooks/use-sidebar-focused';
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
@@ -332,7 +333,7 @@ export function FileTree() {
     e.dataTransfer.effectAllowed = 'move';
     setDragSource(source);
 
-    if (!row.isFolder && (row.type === 'md' || row.type === 'txt')) {
+    if (!row.isFolder && (row.type === 'md' || row.type === 'txt' || row.type === 'note')) {
       const cached = qc.getQueryData<FileWithContentDto>(fileQueryKey(activeWorkspaceId, row.id));
       if (cached) {
         const url = downloadUrlData(row.name, row.type, cached.content);
@@ -411,8 +412,15 @@ export function FileTree() {
     setPendingRename(null);
   }, [pendingRename, rows, select, setPendingRename]);
 
+  const sidebarFocused = useSidebarFocused();
+
   const treeShortcutsEnabled =
-    canEdit && !paletteOpen && !settingsOpen && !editingId && !deleteTarget;
+    canEdit &&
+    sidebarFocused &&
+    !paletteOpen &&
+    !settingsOpen &&
+    !editingId &&
+    !deleteTarget;
 
   const moveSelection = (e: KeyboardEvent) => {
     if (rows.length === 0) return;
@@ -469,11 +477,20 @@ export function FileTree() {
                 <IconButton
                   onClick={() => void createTreeNode('md')}
                   className="h-[22px] w-[22px]"
-                  aria-label="New file"
-                  tooltip="New file"
+                  aria-label="New markdown file"
+                  tooltip="New markdown"
                   tooltipSide="bottom"
                 >
                   <FileMdIcon size={13} />
+                </IconButton>
+                <IconButton
+                  onClick={() => void createTreeNode('note')}
+                  className="h-[22px] w-[22px]"
+                  aria-label="New note"
+                  tooltip="New note"
+                  tooltipSide="bottom"
+                >
+                  <NoteIcon size={13} />
                 </IconButton>
                 <IconButton
                   onClick={() => void createTreeNode('folder')}

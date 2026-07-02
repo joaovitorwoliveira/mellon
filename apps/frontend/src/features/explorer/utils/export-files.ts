@@ -7,6 +7,7 @@ import {
   extractHydratedCanvasFiles,
   hydrateCanvasFiles,
 } from '@/features/editors/canvas/utils/canvas-content';
+import { noteEnvelopeJson } from '@/features/editors/note/utils/note-content';
 import { markdownFromContent } from '@/features/editors/markdown/utils/markdown-content';
 import { textFromContent } from '@/features/editors/text/utils/text-content';
 import type { FileKind, TreeNode } from '@/features/explorer/types/tree.types';
@@ -59,9 +60,13 @@ export function triggerDownload(blob: Blob, name: string): void {
 
 export function downloadUrlData(
   name: string,
-  type: 'md' | 'txt',
+  type: 'md' | 'txt' | 'note',
   content: JsonValue,
 ): string | null {
+  if (type === 'note') {
+    const mime = 'application/json';
+    return `${mime}:${name}:data:${mime};charset=utf-8,${encodeURIComponent(noteEnvelopeJson(content))}`;
+  }
   const text = type === 'md' ? markdownFromContent(content) : textFromContent(content);
   const mime = type === 'md' ? 'text/markdown' : 'text/plain';
   return `${mime}:${name}:data:${mime};charset=utf-8,${encodeURIComponent(text)}`;
@@ -128,6 +133,9 @@ async function zipEntryBytes(entry: ZipEntry): Promise<Uint8Array> {
   }
   if (entry.type === 'txt') {
     return strToU8(textFromContent(file.content));
+  }
+  if (entry.type === 'note') {
+    return strToU8(noteEnvelopeJson(file.content));
   }
 
   const refs = extractHydratedCanvasFiles(file.content);

@@ -5,7 +5,7 @@ const HOUR_MS = 60 * 60 * 1000;
 
 describe('cleanupOrphanedCanvasAssetsUseCase', () => {
   it('deletes unreferenced objects older than the grace period', async () => {
-    const findAllCanvasContents = jest.fn().mockResolvedValue([
+    const findAllAssetBearingContents = jest.fn().mockResolvedValue([
       {
         content: {
           files: {
@@ -31,7 +31,7 @@ describe('cleanupOrphanedCanvasAssetsUseCase', () => {
     const deleteObject = jest.fn().mockResolvedValue(undefined);
 
     const result = await cleanupOrphanedCanvasAssetsUseCase({
-      repository: { findAllCanvasContents },
+      repository: { findAllAssetBearingContents },
       storage: { listObjects, deleteObject },
       now: () => NOW,
     });
@@ -42,7 +42,7 @@ describe('cleanupOrphanedCanvasAssetsUseCase', () => {
   });
 
   it('logs and continues when a delete fails', async () => {
-    const findAllCanvasContents = jest.fn().mockResolvedValue([]);
+    const findAllAssetBearingContents = jest.fn().mockResolvedValue([]);
     const listObjects = jest.fn().mockResolvedValue([
       {
         key: 'workspaces/w1/files/f1/orphan.png',
@@ -53,7 +53,7 @@ describe('cleanupOrphanedCanvasAssetsUseCase', () => {
     const logDeleteFailure = jest.fn();
 
     const result = await cleanupOrphanedCanvasAssetsUseCase({
-      repository: { findAllCanvasContents },
+      repository: { findAllAssetBearingContents },
       storage: { listObjects, deleteObject },
       logDeleteFailure,
       now: () => NOW,

@@ -2,7 +2,7 @@ import { BadRequestException, NotFoundException } from '@nestjs/common';
 
 import type { PresignAssetUploadResponse } from '@mellon/shared';
 
-import { buildCanvasAssetKey } from '../../../../../storage/core/helpers/object-key.helper';
+import { buildFileAssetKey } from '../../../../../storage/core/helpers/object-key.helper';
 import type { StorageService } from '../../../../../storage/storage.service';
 import type { PresignAssetUploadDto } from '../../../dtos/asset-upload.dto';
 import type { FileRepositoryContract } from '../../../types';
@@ -10,7 +10,7 @@ import type { FileRepositoryContract } from '../../../types';
 export type PresignAssetUploadDeps = {
   repository: Pick<FileRepositoryContract, 'findById'>;
   storage: Pick<StorageService, 'createPresignedPutUrl'>;
-  buildCanvasAssetKey?: typeof buildCanvasAssetKey;
+  buildFileAssetKey?: typeof buildFileAssetKey;
 };
 
 export type PresignAssetUploadInput = {
@@ -27,15 +27,15 @@ export async function presignAssetUploadUseCase(
   if (!file) {
     throw new NotFoundException('File not found');
   }
-  if (file.type !== 'CANVAS') {
-    throw new BadRequestException('File is not a canvas');
+  if (file.type !== 'CANVAS' && file.type !== 'NOTE') {
+    throw new BadRequestException('File type does not support asset uploads');
   }
 
-  const buildKey = deps.buildCanvasAssetKey ?? buildCanvasAssetKey;
+  const buildKey = deps.buildFileAssetKey ?? buildFileAssetKey;
   const key = buildKey(
     input.workspaceId,
     input.mellonFileId,
-    input.body.excalidrawFileId,
+    input.body.assetId,
     input.body.contentType,
   );
 
@@ -49,6 +49,6 @@ export async function presignAssetUploadUseCase(
   return {
     ...presigned,
     key,
-    excalidrawFileId: input.body.excalidrawFileId,
+    assetId: input.body.assetId,
   };
 }

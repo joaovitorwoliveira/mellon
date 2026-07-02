@@ -5,12 +5,14 @@ const EXTENSION_TO_TYPE: Record<(typeof ALLOWED_FILE_EXTENSIONS)[number], FileTy
   '.md': 'MARKDOWN',
   '.txt': 'TEXT',
   '.canvas': 'CANVAS',
+  '.note': 'NOTE',
 };
 
 const TYPE_TO_EXTENSION: Record<FileType, (typeof ALLOWED_FILE_EXTENSIONS)[number]> = {
   MARKDOWN: '.md',
   TEXT: '.txt',
   CANVAS: '.canvas',
+  NOTE: '.note',
 };
 
 export function fileTypeFromName(name: string): FileType | null {
@@ -48,7 +50,7 @@ export function fileNameStemEnd(name: string): number {
   return split ? split.stem.length : name.length;
 }
 
-export function defaultFileNameForKind(kind: 'md' | 'txt' | 'canvas'): string {
+export function defaultFileNameForKind(kind: 'md' | 'txt' | 'canvas' | 'note'): string {
   switch (kind) {
     case 'md':
       return defaultFileNameForType('MARKDOWN');
@@ -56,5 +58,7 @@ export function defaultFileNameForKind(kind: 'md' | 'txt' | 'canvas'): string {
       return defaultFileNameForType('TEXT');
     case 'canvas':
       return defaultFileNameForType('CANVAS');
+    case 'note':
+      return defaultFileNameForType('NOTE');
   }
 }

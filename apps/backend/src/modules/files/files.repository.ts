@@ -70,10 +70,10 @@ export class FilesRepository implements FileRepositoryContract {
     await this.prisma.file.delete({ where: { id } });
   }
 
-  findAllCanvasContents(): Promise<{ content: JsonValue }[]> {
+  findAllAssetBearingContents(): Promise<{ content: JsonValue }[]> {
     return this.prisma.file.findMany({
-      where: { type: 'CANVAS' },
-      select: { content: true },
+      where: { type: { in: ['CANVAS', 'NOTE'] } },
+      select: { content: true, type: true },
     }) as Promise<{ content: JsonValue }[]>;
   }
 }

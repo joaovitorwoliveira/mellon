@@ -1,17 +1,26 @@
 import type { CanvasFileRef, JsonValue } from '@mellon/shared';
 
-export function extractCanvasFileRefs(content: JsonValue): Record<string, CanvasFileRef> {
+export type AssetRef = {
+  id: string;
+  mimeType: string;
+  key: string;
+};
+
+type AssetField = 'files' | 'assets';
+
+function extractAssetRefs(content: JsonValue, field: AssetField): Record<string, AssetRef> {
   if (!content || typeof content !== 'object' || Array.isArray(content)) {
     return {};
   }
 
   const record = content as Record<string, unknown>;
-  if (!record.files || typeof record.files !== 'object' || Array.isArray(record.files)) {
+  const raw = record[field];
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     return {};
   }
 
-  const files = record.files as Record<string, unknown>;
-  const result: Record<string, CanvasFileRef> = {};
+  const files = raw as Record<string, unknown>;
+  const result: Record<string, AssetRef> = {};
 
   for (const [id, ref] of Object.entries(files)) {
     if (!ref || typeof ref !== 'object' || Array.isArray(ref)) continue;
@@ -29,9 +38,17 @@ export function extractCanvasFileRefs(content: JsonValue): Record<string, Canvas
   return result;
 }
 
-export function findOrphanedCanvasKeys(
-  oldRefs: Record<string, CanvasFileRef>,
-  newRefs: Record<string, CanvasFileRef>,
+export function extractCanvasFileRefs(content: JsonValue): Record<string, CanvasFileRef> {
+  return extractAssetRefs(content, 'files');
+}
+
+export function extractNoteAssetRefs(content: JsonValue): Record<string, AssetRef> {
+  return extractAssetRefs(content, 'assets');
+}
+
+export function findOrphanedAssetKeys(
+  oldRefs: Record<string, AssetRef>,
+  newRefs: Record<string, AssetRef>,
 ): string[] {
   const newIds = new Set(Object.keys(newRefs));
   return Object.entries(oldRefs)
@@ -39,8 +56,11 @@ export function findOrphanedCanvasKeys(
     .map(([, ref]) => ref.key);
 }
 
-export async function hydrateCanvasContent(
+export const findOrphanedCanvasKeys = findOrphanedAssetKeys;
+
+async function hydrateAssetField(
   content: JsonValue,
+  field: AssetField,
   resolveUrl: (key: string) => Promise<string>,
 ): Promise<JsonValue> {
   if (!content || typeof content !== 'object' || Array.isArray(content)) {
@@ -48,7 +68,7 @@ export async function hydrateCanvasContent(
   }
 
   const record = content as Record<string, unknown>;
-  const refs = extractCanvasFileRefs(content);
+  const refs = extractAssetRefs(content, field);
   const ids = Object.keys(refs);
   if (ids.length === 0) {
     return content;
@@ -56,13 +76,27 @@ export async function hydrateCanvasContent(
 
   const urls = await Promise.all(ids.map((id) => resolveUrl(refs[id].key)));
 
-  const hydratedFiles: Record<string, unknown> = {};
+  const hydrated: Record<string, unknown> = {};
   ids.forEach((id, index) => {
-    hydratedFiles[id] = { ...refs[id], url: urls[index] };
+    hydrated[id] = { ...refs[id], url: urls[index] };
   });
 
   return {
     ...record,
-    files: hydratedFiles,
+    [field]: hydrated,
   } as JsonValue;
+}
+
+export async function hydrateCanvasContent(
+  content: JsonValue,
+  resolveUrl: (key: string) => Promise<string>,
+): Promise<JsonValue> {
+  return hydrateAssetField(content, 'files', resolveUrl);
+}
+
+export async function hydrateNoteContent(
+  content: JsonValue,
+  resolveUrl: (key: string) => Promise<string>,
+): Promise<JsonValue> {
+  return hydrateAssetField(content, 'assets', resolveUrl);
 }

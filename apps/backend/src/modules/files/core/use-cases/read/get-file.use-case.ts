@@ -5,7 +5,7 @@ import type { FileWithContentDto, JsonValue } from '@mellon/shared';
 
 import type { StorageService } from '../../../../../storage/storage.service';
 import type { FileRepositoryContract } from '../../../types';
-import { hydrateCanvasContent } from '../../helpers/canvas-storage.helper';
+import { hydrateCanvasContent, hydrateNoteContent } from '../../helpers/canvas-storage.helper';
 import { toFileWithContentDto } from '../../helpers/to-file-dto.helper';
 
 export type GetFileDeps = {
@@ -26,6 +26,13 @@ export async function getFileUseCase(
 
   if (file.type === 'CANVAS' && deps.storage) {
     const hydrated = await hydrateCanvasContent(file.content as JsonValue, (key) =>
+      deps.storage!.createPresignedGetUrl(key),
+    );
+    return toFileWithContentDto(file, hydrated);
+  }
+
+  if (file.type === 'NOTE' && deps.storage) {
+    const hydrated = await hydrateNoteContent(file.content as JsonValue, (key) =>
       deps.storage!.createPresignedGetUrl(key),
     );
     return toFileWithContentDto(file, hydrated);

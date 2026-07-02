@@ -4,7 +4,7 @@ export const STARTER_KIT_FOLDER_NAME = 'myprojects';
 
 export type StarterKitFileTemplate = {
   name: string;
-  type: 'TEXT' | 'MARKDOWN' | 'CANVAS';
+  type: 'TEXT' | 'MARKDOWN' | 'CANVAS' | 'NOTE';
   content: object;
 };
 
@@ -44,6 +44,45 @@ export function buildStarterKitCanvasContent() {
   };
 }
 
+export function buildStarterKitNoteContent() {
+  return {
+    schemaVersion: 1 as const,
+    blocks: [
+      {
+        type: 'heading',
+        props: { level: 1 },
+        content: 'Block docs',
+      },
+      {
+        type: 'paragraph',
+        content: 'Type / for slash commands — headings, lists, toggles, code, and more.',
+      },
+      {
+        type: 'checkListItem',
+        props: { checked: false },
+        content: 'Try a checklist item',
+      },
+      {
+        type: 'heading',
+        props: { level: 2, isToggleable: true },
+        content: 'Toggle section',
+        children: [
+          {
+            type: 'paragraph',
+            content: 'Content hidden behind a toggle heading.',
+          },
+        ],
+      },
+      {
+        type: 'codeBlock',
+        props: { language: 'typescript' },
+        content: "const hello = 'Mellon';",
+      },
+    ],
+    assets: {},
+  };
+}
+
 export const STARTER_KIT_FILES: StarterKitFileTemplate[] = [
   {
     name: 'Welcome.md',
@@ -59,5 +98,10 @@ export const STARTER_KIT_FILES: StarterKitFileTemplate[] = [
     name: 'Board.canvas',
     type: 'CANVAS',
     content: buildStarterKitCanvasContent(),
+  },
+  {
+    name: 'Getting started.note',
+    type: 'NOTE',
+    content: buildStarterKitNoteContent(),
   },
 ];

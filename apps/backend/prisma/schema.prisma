@@ -15,6 +15,7 @@ enum FileType {
   MARKDOWN
   TEXT
   CANVAS
+  NOTE
 }
 
 enum UserRole {

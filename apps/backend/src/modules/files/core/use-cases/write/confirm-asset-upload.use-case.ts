@@ -28,8 +28,8 @@ export async function confirmAssetUploadUseCase(
   if (!file) {
     throw new NotFoundException('File not found');
   }
-  if (file.type !== 'CANVAS') {
-    throw new BadRequestException('File is not a canvas');
+  if (file.type !== 'CANVAS' && file.type !== 'NOTE') {
+    throw new BadRequestException('File type does not support asset uploads');
   }
 
   const expectedPrefix = `workspaces/${input.workspaceId}/files/${input.mellonFileId}/`;
@@ -42,7 +42,7 @@ export async function confirmAssetUploadUseCase(
 
   const url = await deps.storage.createPresignedGetUrl(input.body.key);
   return {
-    id: input.body.excalidrawFileId,
+    id: input.body.assetId,
     mimeType: input.body.mimeType,
     key: input.body.key,
     url,

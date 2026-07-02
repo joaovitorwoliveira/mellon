@@ -84,6 +84,14 @@ export const CanvasIcon = (p: IconProps) => (
   </Icon>
 );
 
+export const NoteIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.6} {...p}>
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+    <path d="M14 2v5h5" />
+    <path d="M8 10h8M8 14h8M8 18h5" />
+  </Icon>
+);
+
 export const MoreHorizontalIcon = (p: IconProps) => (
   <Icon strokeWidth={1.6} {...p}>
     <circle cx="12" cy="12" r="1" />

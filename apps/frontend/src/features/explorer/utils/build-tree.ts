@@ -13,6 +13,8 @@ export function fileTypeToKind(type: FileType): FileKind {
       return 'txt';
     case 'CANVAS':
       return 'canvas';
+    case 'NOTE':
+      return 'note';
   }
 }
 
@@ -24,6 +26,8 @@ export function kindToFileType(kind: FileKind): FileType {
       return 'TEXT';
     case 'canvas':
       return 'CANVAS';
+    case 'note':
+      return 'NOTE';
   }
 }
 
@@ -53,6 +57,10 @@ function fileToNode(file: FileDto): FileNode {
       type: 'txt',
       edited,
     };
+  }
+
+  if (kind === 'note') {
+    return { id: file.id, name: file.name, type: 'note', edited };
   }
 
   return { id: file.id, name: file.name, type: 'canvas', edited };

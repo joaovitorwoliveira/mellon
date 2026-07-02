@@ -49,7 +49,7 @@ describe('Files (e2e)', () => {
   });
 
   it('creates one file of each type with default content', async () => {
-    for (const type of ['TEXT', 'MARKDOWN', 'CANVAS'] as const) {
+    for (const type of ['TEXT', 'MARKDOWN', 'CANVAS', 'NOTE'] as const) {
       const res = await request(app.getHttpServer())
         .post('/files')
         .set(auth())

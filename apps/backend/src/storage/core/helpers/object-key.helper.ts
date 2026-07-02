@@ -24,12 +24,14 @@ export function buildAvatarKey(userId: string, contentType: string): string {
 
 export const CANVAS_ASSET_PREFIX = 'workspaces/';
 
-export function buildCanvasAssetKey(
+export function buildFileAssetKey(
   workspaceId: string,
   mellonFileId: string,
-  excalidrawFileId: string,
+  assetId: string,
   contentType: string,
 ): string {
   const ext = extensionFromContentType(contentType);
-  return `${CANVAS_ASSET_PREFIX}${workspaceId}/files/${mellonFileId}/${excalidrawFileId}-${randomUUID()}.${ext}`;
+  return `${CANVAS_ASSET_PREFIX}${workspaceId}/files/${mellonFileId}/${assetId}-${randomUUID()}.${ext}`;
 }
+
+export const buildCanvasAssetKey = buildFileAssetKey;
