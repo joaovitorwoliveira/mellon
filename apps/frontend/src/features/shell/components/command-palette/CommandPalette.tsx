@@ -25,6 +25,21 @@ function ItemIcon({ icon }: { icon: PaletteIcon }) {
   return <FileTypeIcon type={icon} />;
 }
 
+function scrollItemIntoView(
+  container: HTMLDivElement,
+  item: HTMLDivElement,
+  direction: 'up' | 'down',
+) {
+  const containerRect = container.getBoundingClientRect();
+  const itemRect = item.getBoundingClientRect();
+
+  if (direction === 'down' && itemRect.bottom > containerRect.bottom) {
+    container.scrollTop += itemRect.bottom - containerRect.bottom;
+  } else if (direction === 'up' && itemRect.top < containerRect.top) {
+    container.scrollTop -= containerRect.top - itemRect.top;
+  }
+}
+
 export function CommandPalette() {
   const open = useOverlays((s) => s.paletteOpen);
   const query = useOverlays((s) => s.paletteQuery);
@@ -117,12 +132,22 @@ export function CommandPalette() {
   const listRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const itemRefs = useRef(new Map<number, HTMLDivElement>());
+  const prevIndexRef = useRef(0);
 
   useFocusTrap(panelRef, open);
 
   useEffect(() => {
-    if (!open) return;
-    itemRefs.current.get(activeIndex)?.scrollIntoView({ block: 'nearest' });
+    if (!open) {
+      prevIndexRef.current = 0;
+      return;
+    }
+    const container = listRef.current;
+    const item = itemRefs.current.get(activeIndex);
+    if (!container || !item) return;
+
+    const direction = activeIndex >= prevIndexRef.current ? 'down' : 'up';
+    scrollItemIntoView(container, item, direction);
+    prevIndexRef.current = activeIndex;
   }, [open, activeIndex]);
 
   const moveSelection = useCallback(

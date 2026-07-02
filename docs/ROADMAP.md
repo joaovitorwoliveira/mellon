@@ -7,7 +7,7 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 21 — Block doc editor `[ ]` not started
+## Slice 20 — Block doc editor `[ ]` not started
 
 - **New file type:** a Notion-style doc — structured blocks (headings, paragraphs,
   to-dos, lists) edited in a single WYSIWYG surface instead of raw markdown source
@@ -22,6 +22,17 @@ features) for the patterns all slices follow.
 - _Exit:_ users can create, edit, and reopen block docs in the tree alongside
   `.md`, `.txt`, and `.canvas`; autosave and workspace scoping match existing
   file types. _(Plan doc — `FileType` name, content schema, lib choice — before build.)_
+
+## Slice 21 — Resizable sidebar `[ ]` not started
+
+- **User-controlled width:** let users drag to resize the sidebar; persist the
+  chosen width (or collapsed state) per context.
+- **Settings sidebar:** collapsed mode is icon-only — nav labels hidden, icons
+  remain usable.
+- **Files sidebar:** define a minimized state for the file tree (exact behavior
+  TBD — e.g. narrow rail vs fully collapsed); plan before build.
+- _Exit:_ both sidebars support resize and a collapsed/minimized mode; persisted
+  preference survives reload. _(Plan doc for files-sidebar minimized UX before build.)_
 
 ## Slice 22 — Caching spike `[ ]` not started
 
