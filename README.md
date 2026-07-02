@@ -104,6 +104,8 @@ Stops db, backend, and frontend together. Data stays in the `mellon-db-data` vol
 To build and run the production images instead (nginx-served static frontend,
 compiled backend, no hot reload — useful before an actual deploy), skip the dev
 override: `docker compose --profile app up --build` / `docker compose --profile app down`.
+Production Postgres (e.g. Supabase) is wired via deploy env vars — see
+`apps/backend/.env.example`.
 
 Per-app run details: [apps/backend/README.md](apps/backend/README.md),
 [apps/frontend/README.md](apps/frontend/README.md).

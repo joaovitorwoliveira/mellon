@@ -37,6 +37,7 @@ export function EditorsPane() {
           )}
           {fileData && file.type === 'txt' && (
             <TextEditorPane
+              key={file.id}
               file={file}
               fileId={file.id}
               content={fileData.content}
@@ -46,6 +47,7 @@ export function EditorsPane() {
           )}
           {fileData && file.type === 'md' && (
             <MarkdownEditorPane
+              key={file.id}
               file={file}
               fileId={file.id}
               content={fileData.content}
@@ -55,6 +57,7 @@ export function EditorsPane() {
           )}
           {fileData && file.type === 'canvas' && (
             <CanvasEditorPane
+              key={file.id}
               file={file}
               fileId={file.id}
               content={fileData.content}

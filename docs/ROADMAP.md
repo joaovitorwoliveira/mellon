@@ -7,20 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 20 — Supabase database `[ ]` not started
-
-- Move Postgres off local Docker to Supabase; keep Prisma 7 + pg adapter — only
-  the connection target and env wiring change.
-- Supabase **branching:** a **dev** branch for day-to-day work and a **prod**
-  branch for the deployed app — easier to inspect data and run migrations than
-  juggling a local container for a staging environment.
-- Document `DATABASE_URL` (and any pooler URL) per environment; update
-  `.env.example`, README, and local setup so new contributors can point at dev
-  without Docker Postgres.
-- _Exit:_ dev and prod branches provisioned, Prisma migrations applied on both,
-  app runs end-to-end against Supabase dev; prod branch ready for deploy.
-  _(Details — pooler vs direct, seed strategy, CI — to refine in a plan doc.)_
-
 ## Slice 21 — Block doc editor `[ ]` not started
 
 - **New file type:** a Notion-style doc — structured blocks (headings, paragraphs,
@@ -37,7 +23,18 @@ features) for the patterns all slices follow.
   `.md`, `.txt`, and `.canvas`; autosave and workspace scoping match existing
   file types. _(Plan doc — `FileType` name, content schema, lib choice — before build.)_
 
-## Slice 22 — Security review + bug fixes `[ ]` not started
+## Slice 22 — Caching spike `[ ]` not started
+
+- **Worth it now?** Spike whether Mellon should add server- or client-side caching
+  at this stage, or defer until traffic and hot paths are clearer.
+- **If yes, where?** Compare candidates — TanStack Query tuning, API response
+  cache (in-process vs Redis), tree/file read paths, presigned URL reuse, CDN for
+  static assets — against realtime invalidation, workspace scoping, and ops cost
+  (Supabase + hosting).
+- _Exit:_ short plan doc with a clear recommendation (defer vs adopt now), scoped
+  first targets if adopt, and explicit non-goals.
+
+## Slice 23 — Security review + bug fixes `[ ]` not started
 
 - Frontend: token/session handling during requests; nothing sensitive leaking via
   network errors, storage, or client state.
@@ -48,6 +45,8 @@ features) for the patterns all slices follow.
 
 ## Last slice — Publication prep `[ ]` not started
 
+- **Production database:** managed Postgres (e.g. Supabase) via deploy env vars; local Docker
+  Postgres stays the dev default.
 - **Third-party licenses:** add an "open source licenses" / acknowledgements
   section (About / Settings) listing bundled OSS deps (Excalidraw and others,
   all MIT/Apache-2.0/BSD — checked with `license-checker`) with their

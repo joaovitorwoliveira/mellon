@@ -9,7 +9,7 @@ Shared workspace for local development — notes, reference docs, and canvases.
 
 ## What's here
 
-- **Notes** — a longer welcome doc and the markdown style reference (\`moc.md\`)
+- **Notes** — a longer welcome doc and the markdown style reference (\`preview.md\`)
 - **myprojects** — the same starter folder new workspaces get on create
 - **Architecture.canvas** — a simple stack diagram at the workspace root
 
@@ -30,17 +30,17 @@ Quick captures land here before sorting into Notes or myprojects.
 Today
 - Review the folder tree
 - Open Board.canvas inside myprojects
-- Try markdown preview on moc.md`;
+- Try markdown preview on preview.md`;
 
 export function buildArchitectureCanvasContent() {
   return {
     elements: [
-      canvasRect('canvas-rect-frontend', 80, 120, 180, 90),
-      canvasText('canvas-text-frontend', 110, 150, 'Frontend (React)'),
-      canvasRect('canvas-rect-backend', 360, 120, 180, 90),
-      canvasText('canvas-text-backend', 400, 150, 'Backend (NestJS)'),
-      canvasRect('canvas-rect-db', 220, 300, 180, 90),
-      canvasText('canvas-text-db', 270, 330, 'Postgres'),
+      canvasRect('canvas-rect-frontend', 80, 120, 220, 90),
+      canvasText('canvas-text-frontend', 108, 150, 'Frontend (React)'),
+      canvasRect('canvas-rect-backend', 360, 120, 240, 90),
+      canvasText('canvas-text-backend', 392, 150, 'Backend (NestJS)'),
+      canvasRect('canvas-rect-db', 220, 300, 200, 90),
+      canvasText('canvas-text-db', 278, 330, 'Postgres'),
       canvasText('canvas-text-title', 220, 40, 'Mellon stack', 28),
     ],
     appState: { viewBackgroundColor: '#ffffff' },

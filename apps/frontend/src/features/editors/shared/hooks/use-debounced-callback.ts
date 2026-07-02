@@ -30,7 +30,7 @@ export function useDebouncedCallback<T extends (...args: never[]) => void>(
     callbackRef.current(...args);
   };
 
-  useEffect(() => () => cancel(), []);
+  useEffect(() => () => flush(), []);
 
   const debounced = ((...args: Parameters<T>) => {
     pendingRef.current = args;

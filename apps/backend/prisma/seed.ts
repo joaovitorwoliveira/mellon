@@ -13,7 +13,7 @@ import {
   DEV_INBOX_TEXT,
 } from './seeds/demo-content';
 
-const MOC_MARKDOWN = readFileSync(join(__dirname, 'seeds', 'moc.md'), 'utf8');
+const PREVIEW_MARKDOWN = readFileSync(join(__dirname, 'seeds', 'preview.md'), 'utf8');
 
 const ADMIN_EMAIL = 'admin@mellon.dev';
 const ADMIN_PASSWORD = 'admin1234';
@@ -33,7 +33,7 @@ const WORKSPACES = {
 const IDS = {
   folderNotes: '00000000-0000-4000-8000-000000000001',
   fileWelcome: '00000000-0000-4000-8000-000000000010',
-  fileMoc: '00000000-0000-4000-8000-000000000011',
+  filePreview: '00000000-0000-4000-8000-000000000011',
   fileInbox: '00000000-0000-4000-8000-000000000012',
   fileArchitecture: '00000000-0000-4000-8000-000000000013',
 } as const;
@@ -132,11 +132,11 @@ async function seedHqWorkspace(
       sortOrder: 0,
     },
     {
-      id: IDS.fileMoc,
-      name: 'moc.md',
+      id: IDS.filePreview,
+      name: 'preview.md',
       type: 'MARKDOWN',
       folderId: notesFolder.id,
-      content: { markdown: MOC_MARKDOWN },
+      content: { markdown: PREVIEW_MARKDOWN },
       sortOrder: 1,
     },
     {

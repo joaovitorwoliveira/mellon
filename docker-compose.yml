@@ -6,6 +6,7 @@
 #   docker compose --profile app up --build   # full app in containers, production build
 #
 # The `app` profile services are off by default so the fast host dev loop stays default.
+# Production deploy uses managed Postgres (e.g. Supabase) via env vars — not this `db` service.
 
 services:
   db:

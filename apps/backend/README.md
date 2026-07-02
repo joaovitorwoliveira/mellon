@@ -61,7 +61,9 @@ name. The free tier allows 300 emails/day. In non-production, generated links
 (email change, password reset) are also logged at debug level.
 
 Both the Prisma CLI (via `prisma.config.ts`, which loads `dotenv`) and the
-running app read `DATABASE_URL` from this `.env`.
+running app read `DATABASE_URL` from this `.env`. For production on managed
+Postgres (e.g. Supabase), set pooler URLs in deploy env — see commented examples
+in `.env.example`.
 
 ## Database & Prisma
 
@@ -74,7 +76,7 @@ pnpm exec prisma generate        # typed client (after install, after schema edi
 pnpm exec prisma migrate dev     # apply migrations + sync schema (development)
 pnpm exec prisma migrate deploy  # apply existing migrations (CI / production)
 pnpm exec prisma studio          # inspect data in a browser UI
-pnpm seed                        # idempotent seed (dev admin + sample tree)
+pnpm run seed                    # idempotent seed (from this directory; or `pnpm db:seed` at repo root)
 ```
 
 A fresh clone needs `prisma generate` + `prisma migrate dev` once before the app
