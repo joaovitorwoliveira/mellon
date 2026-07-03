@@ -21,6 +21,10 @@ import * as filesApi from '../api/files.api';
 import * as foldersApi from '../api/folders.api';
 import { buildTree, defaultNameFor, kindToFileType } from '../utils/build-tree';
 
+const TREE_STALE_TIME_MS = Infinity;
+const FILE_STALE_TIME_BELOW_PRESIGN_EXPIRY_MS = 50 * 60_000;
+const FILE_GC_TIME_MS = 30 * 60_000;
+
 export function treeQueryKey(workspaceId: string | null) {
   return ['tree', workspaceId] as const;
 }
@@ -41,6 +45,7 @@ export function useTree() {
     queryKey: treeQueryKey(activeWorkspaceId),
     queryFn: fetchTree,
     enabled: !!activeWorkspaceId,
+    staleTime: TREE_STALE_TIME_MS,
   });
 }
 
@@ -51,6 +56,8 @@ export function useFile(fileId: string | null) {
     queryKey: fileQueryKey(activeWorkspaceId, fileId),
     queryFn: () => filesApi.getFile(fileId!),
     enabled: !!activeWorkspaceId && !!fileId,
+    staleTime: FILE_STALE_TIME_BELOW_PRESIGN_EXPIRY_MS,
+    gcTime: FILE_GC_TIME_MS,
   });
 }
 

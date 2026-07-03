@@ -7,17 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 22 — Caching spike `[ ]` not started
-
-- **Worth it now?** Spike whether Mellon should add server- or client-side caching
-  at this stage, or defer until traffic and hot paths are clearer.
-- **If yes, where?** Compare candidates — TanStack Query tuning, API response
-  cache (in-process vs Redis), tree/file read paths, presigned URL reuse, CDN for
-  static assets — against realtime invalidation, workspace scoping, and ops cost
-  (Supabase + hosting).
-- _Exit:_ short plan doc with a clear recommendation (defer vs adopt now), scoped
-  first targets if adopt, and explicit non-goals.
-
 ## Slice 23 — Security review + bug fixes `[ ]` not started
 
 - Frontend: token/session handling during requests; nothing sensitive leaking via
@@ -91,3 +80,5 @@ commits for detail instead of growing the summary here.
       (slash menu, toolbar, drag handles), typed JSON content, autosave + realtime revision sync.
 - [x] **Slice 21 — Resizable sidebar:** drag-to-resize + persisted width/collapsed state;
       workspace rail mode, settings icon-only nav, footer popovers/tooltips, ⌘B/Ctrl+B toggle.
+- [x] **Slice 22 — Caching spike:** deferred Redis/queue infra for MVP (realtime already handles
+      invalidation); tuned TanStack `staleTime`/`gcTime` on tree (Infinity) + file queries.
