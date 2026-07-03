@@ -7,7 +7,33 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 23 — Security review + bug fixes `[ ]` not started
+## Slice 23 — Full-text document search `[ ]` not started
+
+- **Backend:** Postgres full-text search (`tsvector` + GIN index) over `.md`,
+  `.txt`, and `NOTE` file content, workspace-scoped. New search endpoint returning
+  ranked matches with file id/name/type and a snippet; NOTE JSON flattened to plain
+  text for indexing. No new infra — reuse the existing Postgres.
+- **Frontend UI:** the ⌘K palette today mixes actions (new file, settings, theme)
+  and file-name matches from the loaded tree. Separate concerns: keep actions +
+  quick navigation as one group, add a distinct "In documents" group backed by the
+  search endpoint (debounced, content snippets with the match highlighted). Decide
+  same bar vs. dedicated search surface during the slice — lean toward the same bar
+  with grouped/sectioned results.
+- _Exit:_ users can find a phrase inside their docs and jump to the file; actions
+  and content matches are visually separated in the palette.
+
+## Slice 24 — Public vs. internal roadmap split `[ ]` not started
+
+- **Problem:** Settings › Roadmap renders this same `docs/ROADMAP.md` verbatim
+  (`RoadmapSection.tsx` imports `@docs/ROADMAP.md?raw`), exposing internal detail —
+  security-slice specifics, stack rationale, module boundaries — to end users.
+- **Split:** keep `docs/ROADMAP.md` as the internal planning source; add a separate
+  public roadmap (features and upcoming ideas only, no sensitive system/architecture
+  detail) and point `RoadmapSection` at that file instead.
+- _Exit:_ users see a curated feature-facing roadmap; internal planning stays
+  private and out of the shipped bundle.
+
+## Slice 25 — Security review + bug fixes `[ ]` not started
 
 - Frontend: token/session handling during requests; nothing sensitive leaking via
   network errors, storage, or client state.
