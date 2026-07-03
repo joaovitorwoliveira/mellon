@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
-import type { FileType, JsonValue } from '@mellon/shared';
 import { Prisma, type File } from '@prisma/client';
+
+import type { FileType, JsonValue } from '@mellon/shared';
+
 import { PrismaService } from '../../prisma/prisma.service';
 import type { FileRepositoryContract } from './types';
 

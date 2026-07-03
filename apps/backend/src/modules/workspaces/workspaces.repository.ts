@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Invitation, Workspace, WorkspaceMember, WorkspaceRole } from '@prisma/client';
+
 import { PrismaService } from '../../prisma/prisma.service';
 import { applyWorkspaceStarterKit } from './core/starter-kit/apply-workspace-starter-kit';
 import type { WorkspaceRepositoryContract } from './types';

@@ -4,7 +4,6 @@ import { useShortcut } from '@/common/hooks/use-shortcut';
 import { forceSaveRegistry } from '@/common/utils/force-save';
 import { isSettingsPath, settingsPath, WORKSPACE_PATH } from '@/common/utils/settings-path';
 import { SHORTCUTS } from '@/common/utils/shortcuts';
-
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 import { useOverlays } from '../store/overlays.store';

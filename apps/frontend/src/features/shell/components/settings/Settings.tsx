@@ -10,8 +10,8 @@ import {
 } from '@/common/utils/settings-path';
 import { useAuth } from '@/features/auth/store/auth.store';
 import { getSettingsNavGroups } from '@/features/prefs/constants/settings';
-import type { SettingsSection } from '@/features/prefs/types/app-prefs.types';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
+import type { SettingsSection } from '@/features/prefs/types/app-prefs.types';
 import { SidebarFooter, SidebarResizeHandle } from '@/features/shell/components/sidebar/components';
 import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
 import { useSidebarResize } from '@/features/shell/hooks/use-sidebar-resize';

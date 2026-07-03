@@ -15,10 +15,7 @@ import {
   useComponentsContext,
 } from '@blocknote/react';
 
-import {
-  NoteToolbarColorButton,
-  NoteToolbarDeleteButton,
-} from './NoteToolbarActions';
+import { NoteToolbarColorButton, NoteToolbarDeleteButton } from './NoteToolbarActions';
 
 export function NoteFormattingToolbar() {
   const Components = useComponentsContext()!;
@@ -35,10 +32,7 @@ export function NoteFormattingToolbar() {
       <FilePreviewButton key="filePreviewButton" />
       <BasicTextStyleButton basicTextStyle="bold" key="boldStyleButton" />
       <BasicTextStyleButton basicTextStyle="italic" key="italicStyleButton" />
-      <BasicTextStyleButton
-        basicTextStyle="underline"
-        key="underlineStyleButton"
-      />
+      <BasicTextStyleButton basicTextStyle="underline" key="underlineStyleButton" />
       <BasicTextStyleButton basicTextStyle="strike" key="strikeStyleButton" />
       <TextAlignButton textAlignment="left" key="textAlignLeftButton" />
       <TextAlignButton textAlignment="center" key="textAlignCenterButton" />

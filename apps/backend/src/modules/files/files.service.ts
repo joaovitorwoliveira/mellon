@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+
 import type {
   ConfirmAssetUploadResponse,
   FileDto,
@@ -8,9 +9,10 @@ import type {
   PresignAssetUploadResponse,
   WorkspaceEvent,
 } from '@mellon/shared';
+
 import { StorageService } from '../../storage/storage.service';
-import { RealtimeService } from '../realtime/realtime.service';
 import { FoldersService } from '../folders/folders.service';
+import { RealtimeService } from '../realtime/realtime.service';
 import { getFileUseCase } from './core/use-cases/read/get-file.use-case';
 import { listFilesUseCase } from './core/use-cases/read/list-files.use-case';
 import { confirmAssetUploadUseCase } from './core/use-cases/write/confirm-asset-upload.use-case';
@@ -20,8 +22,7 @@ import { moveFileUseCase } from './core/use-cases/write/move-file.use-case';
 import { presignAssetUploadUseCase } from './core/use-cases/write/presign-asset-upload.use-case';
 import { updateFileContentUseCase } from './core/use-cases/write/update-file-content.use-case';
 import { updateFileUseCase } from './core/use-cases/write/update-file.use-case';
-import type { ConfirmAssetUploadDto } from './dtos/asset-upload.dto';
-import type { PresignAssetUploadDto } from './dtos/asset-upload.dto';
+import type { ConfirmAssetUploadDto, PresignAssetUploadDto } from './dtos/asset-upload.dto';
 import type { CreateFileDto } from './dtos/create-file.dto';
 import type { MoveFileDto } from './dtos/move-file.dto';
 import type { UpdateFileDto } from './dtos/update-file.dto';

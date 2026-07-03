@@ -1,4 +1,5 @@
 import { IsOptional, IsString, MinLength } from 'class-validator';
+
 import type { SetPasswordRequest } from '@mellon/shared';
 
 export class SetPasswordDto implements SetPasswordRequest {

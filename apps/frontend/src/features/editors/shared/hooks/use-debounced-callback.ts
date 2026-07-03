@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 export type DebouncedCallback<T extends (...args: never[]) => void> = T & {
   flush: () => void;
@@ -17,20 +17,21 @@ export function useDebouncedCallback<T extends (...args: never[]) => void>(
     callbackRef.current = callback;
   }, [callback]);
 
-  const cancel = () => {
+  const cancel = useCallback(() => {
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = null;
-  };
+  }, []);
 
-  const flush = () => {
+  const flush = useCallback(() => {
     if (!pendingRef.current) return;
     const args = pendingRef.current;
     pendingRef.current = null;
-    cancel();
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = null;
     callbackRef.current(...args);
-  };
+  }, []);
 
-  useEffect(() => () => flush(), []);
+  useEffect(() => () => flush(), [flush]);
 
   const debounced = ((...args: Parameters<T>) => {
     pendingRef.current = args;

@@ -6,10 +6,11 @@ import {
   Injectable,
 } from '@nestjs/common';
 import type { Request } from 'express';
-import type { AuthenticatedUser } from '../../auth/types';
+
 import { AuthService } from '../../auth/auth.service';
-import { WorkspacesService } from '../workspaces.service';
+import type { AuthenticatedUser } from '../../auth/types';
 import type { WorkspaceContext } from '../types';
+import { WorkspacesService } from '../workspaces.service';
 
 const WORKSPACE_ID_HEADER = 'x-workspace-id';
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

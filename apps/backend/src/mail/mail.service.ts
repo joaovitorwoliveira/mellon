@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+
 import { sendViaBrevo } from './core/adapters/brevo-mail.adapter';
 import { readMailConfig } from './core/helpers/mail-config.helper';
 import type { MailConfig, MailMessage } from './types';

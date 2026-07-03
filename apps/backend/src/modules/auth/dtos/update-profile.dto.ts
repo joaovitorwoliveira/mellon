@@ -1,5 +1,6 @@
-import type { UpdateProfileRequest } from '@mellon/shared';
 import { IsNotEmpty, IsOptional, IsString, MaxLength, ValidateIf } from 'class-validator';
+
+import type { UpdateProfileRequest } from '@mellon/shared';
 
 const MAX_NAME_LENGTH = 100;
 const MAX_AVATAR_KEY_LENGTH = 500;

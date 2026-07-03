@@ -8,10 +8,7 @@ import { useUpdateFileContent } from '@/features/explorer/hooks/use-tree';
 import { FileConflictError } from '@/features/explorer/utils/file-conflict-error';
 
 import { useDebouncedCallback } from '../../shared/hooks/use-debounced-callback';
-import {
-  noteContentPayload,
-  notePersistedSnapshotKey,
-} from '../utils/note-content';
+import { noteContentPayload, notePersistedSnapshotKey } from '../utils/note-content';
 
 const AUTOSAVE_DELAY_MS = 500;
 

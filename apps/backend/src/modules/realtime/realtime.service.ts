@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
-import type { FilePresenceUpdate, WorkspaceEvent } from '@mellon/shared';
 import type { Server } from 'socket.io';
+
+import type { FilePresenceUpdate, WorkspaceEvent } from '@mellon/shared';
 
 @Injectable()
 export class RealtimeService {

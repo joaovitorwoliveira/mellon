@@ -66,11 +66,7 @@ function handleCodeBlockBoundary(
       return true;
     }
 
-    if (
-      block.type === CODE_BLOCK &&
-      nextBlock &&
-      nextBlock.type !== CODE_BLOCK
-    ) {
+    if (block.type === CODE_BLOCK && nextBlock && nextBlock.type !== CODE_BLOCK) {
       editor.setTextCursorPosition(nextBlock, 'start');
       return true;
     }

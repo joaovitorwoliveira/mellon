@@ -8,6 +8,7 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+
 import { validateUpload } from './core/helpers/mime-allowlist.helper';
 import { S3_CLIENT, S3_PRESIGN_CLIENT } from './storage.tokens';
 import type { ObjectHead, PresignedUpload, StoredObject, UploadScope } from './types';

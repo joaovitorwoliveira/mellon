@@ -11,13 +11,20 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
-import type { AuthResponse, AuthUser, PresignAvatarUploadResponse } from '@mellon/shared';
-import type { Request, Response } from 'express';
 import { Throttle } from '@nestjs/throttler';
+import type { Request, Response } from 'express';
+
+import type { AuthResponse, AuthUser, PresignAvatarUploadResponse } from '@mellon/shared';
+
 import { AuthService } from './auth.service';
+import {
+  buildOAuthStateClearCookie,
+  buildOAuthStateSetCookie,
+  readOAuthStateCookie,
+} from './core/helpers/oauth-cookie.helper';
+import { CurrentUser } from './current-user.decorator';
 import { ConfirmAvatarUploadDto, PresignAvatarUploadDto } from './dtos/avatar-upload.dto';
 import { ConfirmEmailChangeDto } from './dtos/confirm-email-change.dto';
-import { CurrentUser } from './current-user.decorator';
 import { ForgotPasswordDto } from './dtos/forgot-password.dto';
 import { LoginDto } from './dtos/login.dto';
 import { RegisterDto } from './dtos/register.dto';
@@ -25,11 +32,6 @@ import { RequestEmailChangeDto } from './dtos/request-email-change.dto';
 import { ResetPasswordDto } from './dtos/reset-password.dto';
 import { SetPasswordDto } from './dtos/set-password.dto';
 import { UpdateProfileDto } from './dtos/update-profile.dto';
-import {
-  buildOAuthStateClearCookie,
-  buildOAuthStateSetCookie,
-  readOAuthStateCookie,
-} from './core/helpers/oauth-cookie.helper';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import type { AuthenticatedUser } from './types';
 

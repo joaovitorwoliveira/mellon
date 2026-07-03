@@ -1,4 +1,11 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { createPortal } from 'react-dom';
 
 const SHOW_DELAY_MS = 280;
@@ -56,11 +63,11 @@ export function Tooltip({ label, children, side = 'top', className }: TooltipPro
   const anchorRef = useRef<HTMLSpanElement>(null);
   const timerRef = useRef<number | null>(null);
 
-  const syncPosition = () => {
+  const syncPosition = useCallback(() => {
     const el = anchorRef.current;
     if (!el) return;
     setStyle(tooltipStyle(el.getBoundingClientRect(), side));
-  };
+  }, [side]);
 
   const show = () => {
     if (timerRef.current !== null) window.clearTimeout(timerRef.current);
@@ -87,7 +94,7 @@ export function Tooltip({ label, children, side = 'top', className }: TooltipPro
       window.removeEventListener('scroll', syncPosition, true);
       window.removeEventListener('resize', syncPosition);
     };
-  }, [visible, side]);
+  }, [visible, syncPosition]);
 
   const wrapperClass = className ?? 'inline-flex';
 

@@ -1,7 +1,9 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
+
 import type { AuthResponse, AuthUser, PresignAvatarUploadResponse } from '@mellon/shared';
+
 import { MailService } from '../../mail/mail.service';
 import { StorageService } from '../../storage/storage.service';
 import { AuthRepository } from './auth.repository';
@@ -28,8 +30,7 @@ import { requestEmailChangeUseCase } from './core/use-cases/write/request-email-
 import { resetPasswordUseCase } from './core/use-cases/write/reset-password.use-case';
 import { setPasswordUseCase } from './core/use-cases/write/set-password.use-case';
 import { updateMeUseCase } from './core/use-cases/write/update-me.use-case';
-import type { ConfirmAvatarUploadDto } from './dtos/avatar-upload.dto';
-import type { PresignAvatarUploadDto } from './dtos/avatar-upload.dto';
+import type { ConfirmAvatarUploadDto, PresignAvatarUploadDto } from './dtos/avatar-upload.dto';
 import type { ForgotPasswordDto } from './dtos/forgot-password.dto';
 import type { LoginDto } from './dtos/login.dto';
 import type { RegisterDto } from './dtos/register.dto';

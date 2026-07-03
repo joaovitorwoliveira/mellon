@@ -80,16 +80,11 @@ function ColorGrid({
   );
 }
 
-export function NoteBlockColorPicker({
-  text,
-  background,
-}: NoteBlockColorPickerProps) {
+export function NoteBlockColorPicker({ text, background }: NoteBlockColorPickerProps) {
   return (
     <div className="note-color-picker">
       {text ? <ColorGrid kind="text" title="Text" section={text} /> : null}
-      {background ? (
-        <ColorGrid kind="background" title="Background" section={background} />
-      ) : null}
+      {background ? <ColorGrid kind="background" title="Background" section={background} /> : null}
     </div>
   );
 }

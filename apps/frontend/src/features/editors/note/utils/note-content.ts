@@ -63,9 +63,7 @@ export function validateNoteImportEnvelope(raw: unknown): NoteContent {
   return noteContentFromJson(raw as JsonValue);
 }
 
-export function extractHydratedNoteAssets(
-  content: JsonValue,
-): Record<string, NoteAssetRefWithUrl> {
+export function extractHydratedNoteAssets(content: JsonValue): Record<string, NoteAssetRefWithUrl> {
   const { assets } = noteContentFromJson(content);
   const result: Record<string, NoteAssetRefWithUrl> = {};
   const raw = (content as Record<string, unknown>).assets as Record<string, unknown> | undefined;

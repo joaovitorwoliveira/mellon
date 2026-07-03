@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
+
 import type { FolderDto, FolderTreeNode, WorkspaceEvent } from '@mellon/shared';
+
 import { RealtimeService } from '../realtime/realtime.service';
 import { getFolderBreadcrumbUseCase } from './core/use-cases/read/get-folder-breadcrumb.use-case';
 import { getFolderTreeUseCase } from './core/use-cases/read/get-folder-tree.use-case';

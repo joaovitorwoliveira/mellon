@@ -1,5 +1,6 @@
-import type { RegisterRequest } from '@mellon/shared';
 import { IsEmail, IsString, MinLength } from 'class-validator';
+
+import type { RegisterRequest } from '@mellon/shared';
 
 const MIN_PASSWORD_LENGTH = 8;
 

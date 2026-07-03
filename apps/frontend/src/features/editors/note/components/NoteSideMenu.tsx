@@ -1,7 +1,6 @@
 import { SideMenuExtension } from '@blocknote/core/extensions';
 import {
   AddBlockButton,
-  useBlockNoteEditor,
   useComponentsContext,
   useExtensionState,
   type SideMenuProps,
@@ -9,11 +8,12 @@ import {
 import type { ReactNode } from 'react';
 import { useMemo } from 'react';
 
+import { useNoteEditor } from '../utils/note-editor';
 import { NoteDragHandleButton } from './NoteDragHandleButton';
 
 export function NoteSideMenu(props: SideMenuProps & { children?: ReactNode }) {
   const Components = useComponentsContext()!;
-  const editor = useBlockNoteEditor();
+  const editor = useNoteEditor();
 
   const block = useExtensionState(SideMenuExtension, {
     editor,
@@ -32,15 +32,14 @@ export function NoteSideMenu(props: SideMenuProps & { children?: ReactNode }) {
     }
 
     if (
-      editor.schema.blockSpecs[
-        block.type as keyof typeof editor.schema.blockSpecs
-      ].implementation.meta?.fileBlockAccept
+      editor.schema.blockSpecs[block.type as keyof typeof editor.schema.blockSpecs].implementation
+        .meta?.fileBlockAccept
     ) {
       attrs['data-url'] = block.props.url ? 'true' : 'false';
     }
 
     return attrs;
-  }, [block, editor.schema.blockSpecs]);
+  }, [block, editor]);
 
   return (
     <Components.SideMenu.Root className="bn-side-menu" {...dataAttributes}>

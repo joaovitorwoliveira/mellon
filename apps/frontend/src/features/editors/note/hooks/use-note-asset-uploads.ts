@@ -37,13 +37,10 @@ export function useNoteAssetUploads(
     );
   }, [mellonFileId]);
 
-  const trackUploadedAsset = useCallback(
-    (assetId: string, ref: NoteAssetRef, url: string) => {
-      uploadMapRef.current.set(assetId, { status: 'done', ref, url });
-      onUploadSettledRef.current?.();
-    },
-    [],
-  );
+  const trackUploadedAsset = useCallback((assetId: string, ref: NoteAssetRef, url: string) => {
+    uploadMapRef.current.set(assetId, { status: 'done', ref, url });
+    onUploadSettledRef.current?.();
+  }, []);
 
   const uploadImage = useCallback(
     async (assetId: string, file: File): Promise<string> => {

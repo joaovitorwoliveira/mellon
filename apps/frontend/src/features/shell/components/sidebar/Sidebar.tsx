@@ -1,11 +1,17 @@
 import { useRef } from 'react';
 
 import { SIDEBAR_FOCUS_ATTR } from '@/common/hooks/use-sidebar-focused';
+import { FileTree } from '@/features/explorer/components/FileTree';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 import { useSidebarResize } from '@/features/shell/hooks/use-sidebar-resize';
-import { FileTree } from '@/features/explorer/components/FileTree';
 
-import { SearchBox, SidebarFooter, SidebarRail, SidebarResizeHandle, WorkspaceSwitcher } from './components';
+import {
+  SearchBox,
+  SidebarFooter,
+  SidebarRail,
+  SidebarResizeHandle,
+  WorkspaceSwitcher,
+} from './components';
 
 function shouldKeepNativeFocus(target: EventTarget | null): boolean {
   const el = target as HTMLElement | null;

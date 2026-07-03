@@ -101,11 +101,7 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
               <SettingsIcon size={15} />
             </IconButton>
             {accountMenuOpen && (
-              <div
-                ref={accountMenuPanelRef}
-                role="menu"
-                className={accountMenuPanelClass}
-              >
+              <div ref={accountMenuPanelRef} role="menu" className={accountMenuPanelClass}>
                 {inSettings ? (
                   <MenuItem
                     role="menuitem"
@@ -213,11 +209,7 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
             <SettingsIcon size={15} />
           </IconButton>
           {accountMenuOpen && (
-            <div
-              ref={accountMenuPanelRef}
-              role="menu"
-              className={accountMenuPanelClass}
-            >
+            <div ref={accountMenuPanelRef} role="menu" className={accountMenuPanelClass}>
               {inSettings ? (
                 <MenuItem
                   role="menuitem"

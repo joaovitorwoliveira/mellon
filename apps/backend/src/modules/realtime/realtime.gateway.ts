@@ -1,3 +1,5 @@
+import { ForbiddenException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
 import {
   ConnectedSocket,
   MessageBody,
@@ -8,10 +10,10 @@ import {
   WebSocketGateway,
   WebSocketServer,
 } from '@nestjs/websockets';
-import { ForbiddenException } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
-import type { FilePresenceEntry, FilePresenceUpdate } from '@mellon/shared';
 import type { Server } from 'socket.io';
+
+import type { FilePresenceEntry, FilePresenceUpdate } from '@mellon/shared';
+
 import { AuthRepository } from '../auth/auth.repository';
 import type { AuthenticatedUser, JwtPayload } from '../auth/types';
 import { WorkspacesService } from '../workspaces/workspaces.service';

@@ -6,9 +6,16 @@ import type { FileWithContentDto } from '@mellon/shared';
 import { FILE_NAME_HINT, fileNameStemEnd, isAllowedFileName } from '@mellon/shared';
 
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
-import { ChevronRightIcon, FileMdIcon, FolderIcon, NoteIcon, TrashIcon } from '@/common/components/icons';
+import {
+  ChevronRightIcon,
+  FileMdIcon,
+  FolderIcon,
+  NoteIcon,
+  TrashIcon,
+} from '@/common/components/icons';
 import { IconButton, QueryError, TreeSkeleton } from '@/common/components/ui';
 import { useShortcut } from '@/common/hooks/use-shortcut';
+import { useSidebarFocused } from '@/common/hooks/use-sidebar-focused';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
 import { isSettingsPath } from '@/common/utils/settings-path';
@@ -28,7 +35,6 @@ import { downloadUrlData } from '@/features/explorer/utils/export-files';
 import { collectImportableFilesFromDrop } from '@/features/explorer/utils/import-files';
 import { usePresenceStore } from '@/features/realtime/store/presence.store';
 import { useOverlays } from '@/features/shell/store/overlays.store';
-import { useSidebarFocused } from '@/common/hooks/use-sidebar-focused';
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
@@ -415,12 +421,7 @@ export function FileTree() {
   const sidebarFocused = useSidebarFocused();
 
   const treeShortcutsEnabled =
-    canEdit &&
-    sidebarFocused &&
-    !paletteOpen &&
-    !settingsOpen &&
-    !editingId &&
-    !deleteTarget;
+    canEdit && sidebarFocused && !paletteOpen && !settingsOpen && !editingId && !deleteTarget;
 
   const moveSelection = (e: KeyboardEvent) => {
     if (rows.length === 0) return;

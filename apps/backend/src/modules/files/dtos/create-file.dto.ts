@@ -1,4 +1,3 @@
-import type { CreateFileRequest, FileType, JsonValue } from '@mellon/shared';
 import { FileType as PrismaFileType } from '@prisma/client';
 import {
   IsEnum,
@@ -9,6 +8,8 @@ import {
   IsUUID,
   MaxLength,
 } from 'class-validator';
+
+import type { CreateFileRequest, FileType, JsonValue } from '@mellon/shared';
 
 const MAX_NAME_LENGTH = 255;
 

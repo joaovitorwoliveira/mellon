@@ -1,4 +1,10 @@
-import { CanvasIcon, FileMdIcon, FileTxtIcon, FolderIcon, NoteIcon } from '@/common/components/icons';
+import {
+  CanvasIcon,
+  FileMdIcon,
+  FileTxtIcon,
+  FolderIcon,
+  NoteIcon,
+} from '@/common/components/icons';
 
 import type { NodeKind } from '../types/tree.types';
 

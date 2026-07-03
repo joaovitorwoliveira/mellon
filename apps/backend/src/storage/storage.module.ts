@@ -1,8 +1,9 @@
 import { S3Client } from '@aws-sdk/client-s3';
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { S3_CLIENT, S3_PRESIGN_CLIENT } from './storage.tokens';
+
 import { StorageService } from './storage.service';
+import { S3_CLIENT, S3_PRESIGN_CLIENT } from './storage.tokens';
 
 function createS3Client(config: ConfigService, endpoint: string): S3Client {
   const accessKeyId = config.get<string>('S3_ACCESS_KEY');

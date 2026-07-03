@@ -12,7 +12,9 @@ import {
   Query,
   UseGuards,
 } from '@nestjs/common';
+
 import type { FileDto, FileWithContentDto } from '@mellon/shared';
+
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { SocketId } from '../auth/socket-id.decorator';
@@ -21,9 +23,9 @@ import { CurrentWorkspace } from '../workspaces/decorators/current-workspace.dec
 import { RequireWorkspaceWriteGuard } from '../workspaces/guards/require-workspace-write.guard';
 import { WorkspaceMemberGuard } from '../workspaces/guards/workspace-member.guard';
 import type { WorkspaceContext } from '../workspaces/types';
+import { ConfirmAssetUploadDto, PresignAssetUploadDto } from './dtos/asset-upload.dto';
 import { CreateFileDto } from './dtos/create-file.dto';
 import { MoveFileDto } from './dtos/move-file.dto';
-import { ConfirmAssetUploadDto, PresignAssetUploadDto } from './dtos/asset-upload.dto';
 import { UpdateFileContentDto } from './dtos/update-file-content.dto';
 import { UpdateFileDto } from './dtos/update-file.dto';
 import { FilesService } from './files.service';

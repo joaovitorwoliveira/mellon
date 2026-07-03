@@ -1,6 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import type { WorkspaceDto, WorkspaceMemberDto } from '@mellon/shared';
 import type { WorkspaceRole } from '@prisma/client';
+
+import type { WorkspaceDto, WorkspaceMemberDto } from '@mellon/shared';
+
 import { getWorkspaceUseCase } from './core/use-cases/read/get-workspace.use-case';
 import { listMembersUseCase } from './core/use-cases/read/list-members.use-case';
 import { listWorkspacesUseCase } from './core/use-cases/read/list-workspaces.use-case';

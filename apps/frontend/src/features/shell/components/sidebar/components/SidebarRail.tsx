@@ -1,8 +1,8 @@
 import { FileMdIcon, FolderIcon, NoteIcon, SearchIcon } from '@/common/components/icons';
 import { IconButton, Tooltip } from '@/common/components/ui';
+import { useCreateTreeNode } from '@/features/explorer/hooks/use-tree';
 import { useOverlays } from '@/features/shell/store/overlays.store';
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
-import { useCreateTreeNode } from '@/features/explorer/hooks/use-tree';
 
 import { SidebarFooter } from './SidebarFooter';
 
@@ -14,11 +14,7 @@ export function SidebarRail() {
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-2 py-2">
       <Tooltip label="Search" side="right">
-        <IconButton
-          onClick={openPalette}
-          className="h-[36px] w-[36px]"
-          aria-label="Search"
-        >
+        <IconButton onClick={openPalette} className="h-[36px] w-[36px]" aria-label="Search">
           <SearchIcon size={15} />
         </IconButton>
       </Tooltip>

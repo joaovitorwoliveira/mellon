@@ -156,22 +156,22 @@ export function useImportFiles() {
           }
 
           if (lower.endsWith('.note')) {
-          const raw = await file.text();
-          const envelope = parseNoteImport(raw);
+            const raw = await file.text();
+            const envelope = parseNoteImport(raw);
 
-          const created = await createFile.mutateAsync({
-            name,
-            type: 'NOTE',
-            folderId: targetFolderId,
-            content: envelope as JsonValue,
-          });
+            const created = await createFile.mutateAsync({
+              name,
+              type: 'NOTE',
+              folderId: targetFolderId,
+              content: envelope as JsonValue,
+            });
 
-          lastImportedId = created.id;
-          successCount++;
-          continue;
-        }
+            lastImportedId = created.id;
+            successCount++;
+            continue;
+          }
 
-        const text = await file.text();
+          const text = await file.text();
           const isMd = lower.endsWith('.md');
           const created = await createFile.mutateAsync({
             name,

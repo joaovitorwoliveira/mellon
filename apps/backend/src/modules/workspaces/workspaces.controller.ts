@@ -11,17 +11,19 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
+
 import type { WorkspaceDto, WorkspaceMemberDto } from '@mellon/shared';
+
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { AuthenticatedUser } from '../auth/types';
 import { CurrentWorkspace } from './decorators/current-workspace.decorator';
-import { RequireOwnerGuard } from './guards/require-owner.guard';
-import { WorkspaceMemberGuard } from './guards/workspace-member.guard';
-import type { WorkspaceContext } from './types';
 import { CreateWorkspaceDto } from './dtos/create-workspace.dto';
 import { UpdateMemberRoleDto } from './dtos/update-member-role.dto';
 import { UpdateWorkspaceDto } from './dtos/update-workspace.dto';
+import { RequireOwnerGuard } from './guards/require-owner.guard';
+import { WorkspaceMemberGuard } from './guards/workspace-member.guard';
+import type { WorkspaceContext } from './types';
 import { WorkspacesService } from './workspaces.service';
 
 @Controller('workspaces')

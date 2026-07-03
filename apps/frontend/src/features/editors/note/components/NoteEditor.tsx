@@ -1,6 +1,9 @@
 import '@blocknote/core/fonts/inter.css';
+
 import { BlockNoteView } from '@blocknote/mantine';
+
 import '@blocknote/mantine/style.css';
+
 import type { Block } from '@blocknote/core';
 import {
   FormattingToolbarController,
@@ -15,14 +18,15 @@ import type { JsonValue } from '@mellon/shared';
 import { toast } from '@/common/store/toast.store';
 
 import '../styles/note-blocknote.css';
-import { NoteFormattingToolbar } from './NoteFormattingToolbar';
-import { NoteSideMenu } from './NoteSideMenu';
+
 import { noteBlockDeleteExtension } from '../utils/note-block-delete-extension';
 import { noteBlockNoteSchema } from '../utils/note-blocknote-schema';
-import { noteCodeBlockBoundaryExtension } from '../utils/note-code-block-boundary';
 import { mellonBlockNoteThemes } from '../utils/note-blocknote-theme';
-import { NOTE_IMAGE_MAX_BYTES, blocksForEditor } from '../utils/note-content';
+import { noteCodeBlockBoundaryExtension } from '../utils/note-code-block-boundary';
+import { blocksForEditor, NOTE_IMAGE_MAX_BYTES } from '../utils/note-content';
 import { filterNoteSlashMenuItems } from '../utils/note-slash-menu';
+import { NoteFormattingToolbar } from './NoteFormattingToolbar';
+import { NoteSideMenu } from './NoteSideMenu';
 
 const blockNoteThemes = mellonBlockNoteThemes();
 
@@ -61,9 +65,7 @@ function NoteEditorInner({
     schema: noteBlockNoteSchema,
     extensions: [noteCodeBlockBoundaryExtension, noteBlockDeleteExtension],
     initialContent:
-      initialBlocks.current.length > 0
-        ? (initialBlocks.current as Block[])
-        : undefined,
+      initialBlocks.current.length > 0 ? (initialBlocks.current as Block[]) : undefined,
     uploadFile,
   });
 

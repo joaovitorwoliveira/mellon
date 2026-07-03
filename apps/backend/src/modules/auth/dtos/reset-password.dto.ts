@@ -1,4 +1,5 @@
 import { IsString, MinLength } from 'class-validator';
+
 import type { ResetPasswordRequest } from '@mellon/shared';
 
 export class ResetPasswordDto implements ResetPasswordRequest {

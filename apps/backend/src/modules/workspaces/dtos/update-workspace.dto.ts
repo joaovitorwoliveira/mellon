@@ -1,4 +1,5 @@
 import { IsString, MinLength } from 'class-validator';
+
 import type { UpdateWorkspaceRequest } from '@mellon/shared';
 
 export class UpdateWorkspaceDto implements UpdateWorkspaceRequest {
