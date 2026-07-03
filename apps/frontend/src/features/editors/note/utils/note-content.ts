@@ -156,8 +156,24 @@ export function blocksForPersist(
   });
 }
 
+function stableStringify(value: JsonValue): string {
+  if (value === null || typeof value !== 'object') {
+    return JSON.stringify(value) ?? 'null';
+  }
+  if (Array.isArray(value)) {
+    return `[${value.map((item) => stableStringify(item as JsonValue)).join(',')}]`;
+  }
+  const record = value as Record<string, JsonValue>;
+  const keys = Object.keys(record)
+    .filter((key) => record[key] !== undefined)
+    .sort();
+  return `{${keys
+    .map((key) => `${JSON.stringify(key)}:${stableStringify(record[key])}`)
+    .join(',')}}`;
+}
+
 export function noteDirtyKey(blocks: JsonValue[], assets: Record<string, NoteAssetRef>): string {
-  return JSON.stringify({ blocks, assets });
+  return stableStringify({ blocks, assets } as JsonValue);
 }
 
 export function noteContentPayload(

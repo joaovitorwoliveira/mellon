@@ -1,4 +1,10 @@
-import { CanvasIcon, FileMdIcon, FileTxtIcon, FolderIcon, NoteIcon } from '@/common/components/icons';
+import {
+  CanvasIcon,
+  FileMdIcon,
+  FileTxtIcon,
+  FolderIcon,
+  NoteIcon,
+} from '@/common/components/icons';
 import { MellonLogo } from '@/common/components/MellonLogo';
 import { Button } from '@/common/components/ui';
 import { userDisplayName } from '@/common/utils/user-display';
@@ -12,15 +18,14 @@ import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 const QUICK_ACTIONS: {
   kind: FileKind | 'folder';
-  title: string;
-  caption: string;
+  label: string;
   Icon: typeof FileMdIcon;
 }[] = [
-  { kind: 'md', title: 'New markdown', caption: 'Markdown document', Icon: FileMdIcon },
-  { kind: 'note', title: 'New note', caption: 'Block document', Icon: NoteIcon },
-  { kind: 'txt', title: 'New text', caption: 'Plain text file', Icon: FileTxtIcon },
-  { kind: 'canvas', title: 'New canvas', caption: 'Sketch ideas visually', Icon: CanvasIcon },
-  { kind: 'folder', title: 'New folder', caption: 'Organize your space', Icon: FolderIcon },
+  { kind: 'md', label: '+ Markdown', Icon: FileMdIcon },
+  { kind: 'note', label: '+ Note', Icon: NoteIcon },
+  { kind: 'txt', label: '+ Text', Icon: FileTxtIcon },
+  { kind: 'canvas', label: '+ Canvas', Icon: CanvasIcon },
+  { kind: 'folder', label: '+ Folder', Icon: FolderIcon },
 ];
 
 export function EmptyState() {
@@ -49,17 +54,17 @@ export function EmptyState() {
         something new.
       </div>
 
-      <div className="mb-10 flex flex-wrap justify-center gap-3">
-        {QUICK_ACTIONS.map(({ kind, title, caption, Icon }) => (
+      <div className="mb-10 flex flex-wrap justify-center gap-2">
+        {QUICK_ACTIONS.map(({ kind, label, Icon }) => (
           <Button
             key={kind}
             variant="secondary"
+            size="sm"
             onClick={() => void createTreeNode(kind)}
-            className="h-auto w-[148px] flex-col items-start rounded-[11px] border-border-subtle bg-bg-surface px-4 py-[18px] text-left hover:border-border-default hover:bg-bg-overlay"
+            className="gap-[7px]"
           >
-            <Icon size={18} className="mb-3 text-text-secondary" />
-            <div className="mb-[3px] text-[13px] font-semibold text-text-primary">{title}</div>
-            <div className="text-[11.5px] font-normal leading-snug text-text-muted">{caption}</div>
+            <Icon size={14} className="text-text-secondary" />
+            {label}
           </Button>
         ))}
       </div>

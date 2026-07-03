@@ -19,7 +19,7 @@ type UseAutosaveNoteOptions = {
   fileId: string;
   content: JsonValue;
   contentVersion: number;
-  onSaved?: () => void;
+  onSaved?: (savedKey: string) => void;
   getResolvedAssets: () => Record<string, NoteAssetRef>;
   getUrlToAssetId: () => Record<string, string>;
   enabled?: boolean;
@@ -78,7 +78,7 @@ export function useAutosaveNote({
             setDirtyKey(nextDirtyKey);
             setDirty(false);
             setConflict(null);
-            onSaved?.();
+            onSaved?.(nextDirtyKey);
           },
           onError: (error) => {
             if (error instanceof FileConflictError) {
@@ -153,6 +153,7 @@ export function useAutosaveNote({
             setDirtyKey(latest.dirtyKey);
             setDirty(false);
             setConflict(null);
+            applyRemote(latest.payload);
           },
           onError: (error) => {
             if (error instanceof FileConflictError) {
@@ -170,7 +171,6 @@ export function useAutosaveNote({
     isSaving: updateContent.isPending,
     isDirty: dirty,
     dirtyKey,
-    lastSavedSnapshotKeyRef: lastSavedKeyRef,
     saveError: updateContent.error,
     conflict,
     resolveConflict,

@@ -45,10 +45,15 @@ export function NoteEditorPane({
   const getResolvedAssetsRef = useRef<() => Record<string, NoteAssetRef>>(() => ({}));
   const getUrlToAssetIdRef = useRef<() => Record<string, string>>(() => ({}));
 
+  const appliedKeyRef = useRef(notePersistedSnapshotKey(content));
+
   const autosave = useAutosaveNote({
     fileId,
     content,
     contentVersion,
+    onSaved: (savedKey) => {
+      appliedKeyRef.current = savedKey;
+    },
     getResolvedAssets: () => getResolvedAssetsRef.current(),
     getUrlToAssetId: () => getUrlToAssetIdRef.current(),
     enabled: canEdit,
@@ -62,14 +67,12 @@ export function NoteEditorPane({
     if (autosave.isDirty) return;
 
     const incomingKey = notePersistedSnapshotKey(content);
-    const editorKey = notePersistedSnapshotKey(editorContent);
-    if (incomingKey === editorKey) return;
+    if (incomingKey === appliedKeyRef.current) return;
 
-    if (incomingKey === autosave.lastSavedSnapshotKeyRef.current) return;
-
+    appliedKeyRef.current = incomingKey;
     setEditorContent(content);
     setRemoteRevision((revision) => revision + 1);
-  }, [autosave.isDirty, content, editorContent]);
+  }, [autosave.isDirty, content]);
 
   const saveStatus = autosave.conflict
     ? 'error'
@@ -90,11 +93,17 @@ export function NoteEditorPane({
           conflict={autosave.conflict}
           onReload={() =>
             autosave.resolveConflict('reload', (next) => {
+              appliedKeyRef.current = notePersistedSnapshotKey(next);
               setEditorContent(next);
               setRemoteRevision((revision) => revision + 1);
             })
           }
-          onKeepMine={() => autosave.resolveConflict('keepMine', (next) => setEditorContent(next))}
+          onKeepMine={() =>
+            autosave.resolveConflict('keepMine', (next) => {
+              appliedKeyRef.current = notePersistedSnapshotKey(next);
+              setEditorContent(next);
+            })
+          }
         />
       )}
       <Suspense fallback={<EditorSkeleton />}>

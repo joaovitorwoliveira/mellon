@@ -35,10 +35,15 @@
 }
 
 .mellon-note-editor .bn-block-content[data-content-type='codeBlock'] {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  --note-code-bg: #0f1113;
+  --note-code-border: #1c1f24;
+  --note-code-text: #e7e8ea;
+  --note-code-muted: #62666d;
+  --note-code-overlay: #1b1e23;
+  background-color: var(--note-code-bg);
+  border: 1px solid var(--note-code-border);
   border-radius: 9px;
-  color: var(--text-primary);
+  color: var(--note-code-text);
 }
 
 .mellon-note-editor .bn-block-content[data-content-type='codeBlock'] > pre {
@@ -53,12 +58,12 @@
   top: 12px;
   left: 14px;
   font-size: 0.75em;
-  color: var(--text-muted);
+  color: var(--note-code-muted);
 }
 
 .mellon-note-editor .bn-block-content[data-content-type='codeBlock'] > div > select > option {
-  color: var(--text-primary);
-  background: var(--bg-overlay);
+  color: var(--note-code-text);
+  background: var(--note-code-overlay);
 }
 
 .bn-color-icon[data-text-color='default'] {
