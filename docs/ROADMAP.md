@@ -7,33 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 20 — Block doc editor `[ ]` not started
-
-- **New file type:** a Notion-style doc — structured blocks (headings, paragraphs,
-  to-dos, lists) edited in a single WYSIWYG surface instead of raw markdown source
-  or a separate preview pane.
-- **Keyboard-first authoring:** slash commands and shortcuts for block types
-  (H1–H3, checklist, bullet/numbered list, quote, code, etc.); content stored as
-  a typed JSON document in `File.content`, with export/import to `.md` considered
-  later.
-- **Research + spike first:** evaluate editor libs (e.g. Tiptap, BlockNote, Lexical,
-  Plate) against Mellon constraints — autosave, realtime sync, theme tokens,
-  bundle size — before locking schema and API.
-- _Exit:_ users can create, edit, and reopen block docs in the tree alongside
-  `.md`, `.txt`, and `.canvas`; autosave and workspace scoping match existing
-  file types. _(Plan doc — `FileType` name, content schema, lib choice — before build.)_
-
-## Slice 21 — Resizable sidebar `[ ]` not started
-
-- **User-controlled width:** let users drag to resize the sidebar; persist the
-  chosen width (or collapsed state) per context.
-- **Settings sidebar:** collapsed mode is icon-only — nav labels hidden, icons
-  remain usable.
-- **Files sidebar:** define a minimized state for the file tree (exact behavior
-  TBD — e.g. narrow rail vs fully collapsed); plan before build.
-- _Exit:_ both sidebars support resize and a collapsed/minimized mode; persisted
-  preference survives reload. _(Plan doc for files-sidebar minimized UX before build.)_
-
 ## Slice 22 — Caching spike `[ ]` not started
 
 - **Worth it now?** Spike whether Mellon should add server- or client-side caching
@@ -114,3 +87,7 @@ commits for detail instead of growing the summary here.
       password); workspace roles (`OWNER`/`MEMBER`/`GUEST`), role management, leave workspace.
 - [x] **Slice 19 — Workspace starter kit & seed:** `myprojects/` starter tree on workspace
       create; shared template in `workspaces/core/starter-kit`; multi-user dev seed refresh.
+- [x] **Slice 20 — Block doc editor:** new `NOTE` file type — BlockNote WYSIWYG editor
+      (slash menu, toolbar, drag handles), typed JSON content, autosave + realtime revision sync.
+- [x] **Slice 21 — Resizable sidebar:** drag-to-resize + persisted width/collapsed state;
+      workspace rail mode, settings icon-only nav, footer popovers/tooltips, ⌘B/Ctrl+B toggle.

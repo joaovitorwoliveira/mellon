@@ -1,0 +1,62 @@
+import { FileMdIcon, FolderIcon, NoteIcon, SearchIcon } from '@/common/components/icons';
+import { IconButton, Tooltip } from '@/common/components/ui';
+import { useOverlays } from '@/features/shell/store/overlays.store';
+import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
+import { useCreateTreeNode } from '@/features/explorer/hooks/use-tree';
+
+import { SidebarFooter } from './SidebarFooter';
+
+export function SidebarRail() {
+  const openPalette = useOverlays((s) => s.openPalette);
+  const canEdit = useWorkspaceCanEdit();
+  const createTreeNode = useCreateTreeNode();
+
+  return (
+    <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-2 py-2">
+      <Tooltip label="Search" side="right">
+        <IconButton
+          onClick={openPalette}
+          className="h-[36px] w-[36px]"
+          aria-label="Search"
+        >
+          <SearchIcon size={15} />
+        </IconButton>
+      </Tooltip>
+
+      {canEdit && (
+        <>
+          <Tooltip label="New markdown" side="right">
+            <IconButton
+              onClick={() => void createTreeNode('md')}
+              className="h-[36px] w-[36px]"
+              aria-label="New markdown file"
+            >
+              <FileMdIcon size={15} />
+            </IconButton>
+          </Tooltip>
+          <Tooltip label="New note" side="right">
+            <IconButton
+              onClick={() => void createTreeNode('note')}
+              className="h-[36px] w-[36px]"
+              aria-label="New note"
+            >
+              <NoteIcon size={15} />
+            </IconButton>
+          </Tooltip>
+          <Tooltip label="New folder" side="right">
+            <IconButton
+              onClick={() => void createTreeNode('folder')}
+              className="h-[36px] w-[36px]"
+              aria-label="New folder"
+            >
+              <FolderIcon size={15} />
+            </IconButton>
+          </Tooltip>
+        </>
+      )}
+
+      <div className="flex-1" />
+      <SidebarFooter collapsed />
+    </div>
+  );
+}

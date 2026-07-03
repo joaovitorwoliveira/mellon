@@ -4,14 +4,34 @@ import { createPortal } from 'react-dom';
 const SHOW_DELAY_MS = 280;
 const GAP_PX = 6;
 
+type TooltipSide = 'top' | 'bottom' | 'left' | 'right';
+
 type TooltipProps = {
   label: string;
   children: ReactNode;
-  side?: 'top' | 'bottom';
+  side?: TooltipSide;
   className?: string;
 };
 
-function tooltipStyle(rect: DOMRect, side: 'top' | 'bottom'): CSSProperties {
+function tooltipStyle(rect: DOMRect, side: TooltipSide): CSSProperties {
+  if (side === 'left') {
+    return {
+      position: 'fixed',
+      top: rect.top + rect.height / 2,
+      left: rect.left - GAP_PX,
+      transform: 'translate(-100%, -50%)',
+      zIndex: 9999,
+    };
+  }
+  if (side === 'right') {
+    return {
+      position: 'fixed',
+      top: rect.top + rect.height / 2,
+      left: rect.right + GAP_PX,
+      transform: 'translateY(-50%)',
+      zIndex: 9999,
+    };
+  }
   if (side === 'top') {
     return {
       position: 'fixed',

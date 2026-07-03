@@ -11,6 +11,7 @@ export type ShortcutSpec = {
 export const SHORTCUTS = {
   commandPalette: { binding: 'mod+k', label: 'Command palette', group: 'Workspace' },
   openSettings: { binding: 'mod+,', label: 'Settings', group: 'Workspace' },
+  toggleSidebar: { binding: 'mod+b', label: 'Toggle sidebar', group: 'Workspace' },
   saveFile: { binding: 'mod+s', label: 'Save file', group: 'Workspace' },
   closeOverlay: { binding: 'escape', label: 'Close palette or settings', group: 'Workspace' },
   treeMove: {

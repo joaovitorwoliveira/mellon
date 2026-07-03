@@ -11,8 +11,10 @@ import {
 import { useAuth } from '@/features/auth/store/auth.store';
 import { getSettingsNavGroups } from '@/features/prefs/constants/settings';
 import type { SettingsSection } from '@/features/prefs/types/app-prefs.types';
-import { SidebarFooter } from '@/features/shell/components/sidebar/components';
+import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
+import { SidebarFooter, SidebarResizeHandle } from '@/features/shell/components/sidebar/components';
 import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
+import { useSidebarResize } from '@/features/shell/hooks/use-sidebar-resize';
 import { MembersSection } from '@/features/workspaces/components/MembersSection';
 import { WorkspaceSection } from '@/features/workspaces/components/WorkspaceSection';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
@@ -32,6 +34,8 @@ export function Settings() {
   const { closeSettings, setSection } = useSettingsNavigation();
   const activeWorkspace = useActiveWorkspace((s) => s.activeWorkspace);
   const user = useAuth((s) => s.user);
+  const sidebarCollapsed = useAppPrefs((s) => s.sidebarCollapsed);
+  const { effectiveWidth } = useSidebarResize();
   const navButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const isAdmin = user?.role === 'ADMIN';
@@ -115,39 +119,73 @@ export function Settings() {
         </div>
 
         <div className="flex min-h-0 flex-1">
-          <div className="flex w-[264px] flex-none flex-col border-r border-border-subtle bg-bg-surface">
-            <nav
-              aria-label="Settings sections"
-              className="min-h-0 flex-1 overflow-y-auto p-3 pt-[18px]"
-              onKeyDown={onNavKeyDown}
-            >
-              {navGroups.map((group, groupIndex) => (
-                <div key={group.title} className={groupIndex > 0 ? 'mt-5' : undefined}>
-                  <div className="px-2 pb-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-text-muted">
-                    {group.title}
+          <div
+            className="relative flex flex-none flex-col border-r border-border-subtle bg-bg-surface"
+            style={{ width: `${effectiveWidth}px` }}
+          >
+            <SidebarResizeHandle />
+            {sidebarCollapsed ? (
+              <nav
+                aria-label="Settings sections"
+                className="flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto p-2 pt-[18px]"
+                onKeyDown={onNavKeyDown}
+              >
+                {nav.map((n) => {
+                  const index = nav.findIndex((item) => item.key === n.key);
+                  const Icon = n.icon;
+                  return (
+                    <NavItem
+                      key={n.key}
+                      ref={(el) => {
+                        navButtonRefs.current[index] = el;
+                      }}
+                      active={section === n.key}
+                      icon={<Icon size={15} />}
+                      onClick={() => setSection(n.key)}
+                      aria-current={section === n.key ? 'page' : undefined}
+                      collapsed
+                      tooltip={n.label}
+                    >
+                      {n.label}
+                    </NavItem>
+                  );
+                })}
+              </nav>
+            ) : (
+              <nav
+                aria-label="Settings sections"
+                className="min-h-0 flex-1 overflow-y-auto p-3 pt-[18px]"
+                onKeyDown={onNavKeyDown}
+              >
+                {navGroups.map((group, groupIndex) => (
+                  <div key={group.title} className={groupIndex > 0 ? 'mt-5' : undefined}>
+                    <div className="px-2 pb-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-text-muted">
+                      {group.title}
+                    </div>
+                    {group.items.map((n) => {
+                      const index = nav.findIndex((item) => item.key === n.key);
+                      const Icon = n.icon;
+                      return (
+                        <NavItem
+                          key={n.key}
+                          ref={(el) => {
+                            navButtonRefs.current[index] = el;
+                          }}
+                          active={section === n.key}
+                          icon={<Icon size={15} />}
+                          onClick={() => setSection(n.key)}
+                          aria-current={section === n.key ? 'page' : undefined}
+                        >
+                          {n.label}
+                        </NavItem>
+                      );
+                    })}
                   </div>
-                  {group.items.map((n) => {
-                    const index = nav.findIndex((item) => item.key === n.key);
-                    const Icon = n.icon;
-                    return (
-                      <NavItem
-                        key={n.key}
-                        ref={(el) => {
-                          navButtonRefs.current[index] = el;
-                        }}
-                        active={section === n.key}
-                        icon={<Icon size={15} />}
-                        onClick={() => setSection(n.key)}
-                        aria-current={section === n.key ? 'page' : undefined}
-                      >
-                        {n.label}
-                      </NavItem>
-                    );
-                  })}
-                </div>
-              ))}
-            </nav>
-            <SidebarFooter />
+                ))}
+              </nav>
+            )}
+
+            <SidebarFooter collapsed={sidebarCollapsed} />
           </div>
 
           <div className="min-w-0 flex-1 overflow-y-auto">

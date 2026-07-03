@@ -14,9 +14,14 @@ import {
 type NotificationsPanelProps = {
   panelRef: RefObject<HTMLDivElement | null>;
   onClose: () => void;
+  placement?: 'above' | 'right';
 };
 
-export function NotificationsPanel({ panelRef, onClose }: NotificationsPanelProps) {
+export function NotificationsPanel({
+  panelRef,
+  onClose,
+  placement = 'above',
+}: NotificationsPanelProps) {
   const { data: invitations, isLoading } = useMyInvitations();
   const acceptMutation = useAcceptInvitation();
   const declineMutation = useDeclineInvitation();
@@ -40,11 +45,13 @@ export function NotificationsPanel({ panelRef, onClose }: NotificationsPanelProp
     }
   };
 
+  const panelClass =
+    placement === 'right'
+      ? 'absolute bottom-0 left-[calc(100%+8px)] z-50 w-[min(300px,calc(100vw-48px))] rounded-[10px] border border-border-default bg-bg-surface shadow-[var(--shadow-md)]'
+      : 'absolute bottom-[calc(100%+14px)] left-[-20px] z-50 w-[min(300px,calc(100vw-48px))] rounded-[10px] border border-border-default bg-bg-surface shadow-[var(--shadow-md)]';
+
   return (
-    <div
-      ref={panelRef}
-      className="absolute bottom-[calc(100%+14px)] left-[-20px] z-50 w-[min(300px,calc(100vw-48px))] rounded-[10px] border border-border-default bg-bg-surface shadow-[var(--shadow-md)]"
-    >
+    <div ref={panelRef} className={panelClass}>
       <div className="flex items-center justify-between border-b border-border-subtle px-3 py-2">
         <span className="text-[12px] font-medium text-text-primary">Invitations</span>
         <IconButton

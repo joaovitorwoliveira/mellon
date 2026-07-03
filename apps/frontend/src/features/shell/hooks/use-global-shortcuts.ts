@@ -5,6 +5,8 @@ import { forceSaveRegistry } from '@/common/utils/force-save';
 import { isSettingsPath, settingsPath, WORKSPACE_PATH } from '@/common/utils/settings-path';
 import { SHORTCUTS } from '@/common/utils/shortcuts';
 
+import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
+
 import { useOverlays } from '../store/overlays.store';
 
 export function useGlobalShortcuts() {
@@ -27,6 +29,11 @@ export function useGlobalShortcuts() {
     },
     { capture: true },
   );
+
+  useShortcut(SHORTCUTS.toggleSidebar.binding, () => useAppPrefs.getState().toggleSidebar(), {
+    capture: true,
+    ignoreInputs: true,
+  });
 
   useShortcut(
     SHORTCUTS.closeOverlay.binding,

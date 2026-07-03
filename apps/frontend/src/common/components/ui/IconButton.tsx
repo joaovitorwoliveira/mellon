@@ -4,7 +4,7 @@ import { Tooltip } from './Tooltip';
 
 type IconButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   tooltip?: string;
-  tooltipSide?: 'top' | 'bottom';
+  tooltipSide?: 'top' | 'bottom' | 'left' | 'right';
   children: ReactNode;
 };
 

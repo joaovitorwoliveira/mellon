@@ -256,3 +256,10 @@ export const BriefcaseIcon = (p: IconProps) => (
     <rect x="2" y="6" width="20" height="14" rx="2" />
   </Icon>
 );
+
+export const PanelLeftIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <path d="M9 3v18" />
+  </Icon>
+);
