@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react';
+import { useLocation } from 'react-router-dom';
 
 import { PlusIcon, SearchIcon, SettingsIcon, SunIcon } from '@/common/components/icons';
 import { Kbd } from '@/common/components/ui';
 import { useFocusTrap } from '@/common/hooks/use-focus-trap';
 import { useShortcut } from '@/common/hooks/use-shortcut';
+import { isSettingsPath } from '@/common/utils/settings-path';
 import { SHORTCUTS } from '@/common/utils/shortcuts';
 import { FileTypeIcon } from '@/features/explorer/components/FileTypeIcon';
 import { useCreateTreeNode, useTree } from '@/features/explorer/hooks/use-tree';
@@ -41,6 +43,7 @@ function scrollItemIntoView(
 }
 
 export function CommandPalette() {
+  const location = useLocation();
   const open = useOverlays((s) => s.paletteOpen);
   const query = useOverlays((s) => s.paletteQuery);
   const index = useOverlays((s) => s.paletteIndex);
@@ -51,8 +54,17 @@ export function CommandPalette() {
   const close = useOverlays((s) => s.closePalette);
   const select = useNavigation((s) => s.select);
   const createTreeNode = useCreateTreeNode();
-  const { openSettings } = useSettingsNavigation();
+  const { openSettings, closeSettings } = useSettingsNavigation();
   const toggleTheme = useAppPrefs((s) => s.toggleTheme);
+
+  const finishWorkspaceAction = useCallback(
+    (fileId?: string) => {
+      if (fileId) select(fileId);
+      if (isSettingsPath(location.pathname)) closeSettings();
+      close();
+    },
+    [select, close, closeSettings, location.pathname],
+  );
 
   const create: PaletteItem[] = (
     [
@@ -66,7 +78,7 @@ export function CommandPalette() {
     label,
     icon: 'plus' as const,
     run: () => {
-      void createTreeNode(kind).then(() => close());
+      void createTreeNode(kind).then(() => finishWorkspaceAction());
     },
   }));
 
@@ -74,10 +86,7 @@ export function CommandPalette() {
     label: node.name,
     hint: parent,
     icon: node.type,
-    run: () => {
-      select(node.id);
-      close();
-    },
+    run: () => finishWorkspaceAction(node.id),
   }));
 
   const actions: PaletteItem[] = [
@@ -112,10 +121,7 @@ export function CommandPalette() {
         label: node.name,
         hint: node.edited,
         icon: node.type,
-        run: () => {
-          select(node.id);
-          close();
-        },
+        run: () => finishWorkspaceAction(node.id),
       }));
     groups = [
       { name: 'Recent', items: recent },
