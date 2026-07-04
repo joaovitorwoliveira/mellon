@@ -8,7 +8,9 @@ import { FILE_NAME_HINT, fileNameStemEnd, isAllowedFileName } from '@mellon/shar
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import {
   ChevronRightIcon,
+  CanvasIcon,
   FileMdIcon,
+  FileTxtIcon,
   FolderIcon,
   NoteIcon,
   TrashIcon,
@@ -492,6 +494,24 @@ export function FileTree() {
                   tooltipSide="bottom"
                 >
                   <NoteIcon size={13} />
+                </IconButton>
+                <IconButton
+                  onClick={() => void createTreeNode('txt')}
+                  className="h-[22px] w-[22px]"
+                  aria-label="New text file"
+                  tooltip="New text"
+                  tooltipSide="bottom"
+                >
+                  <FileTxtIcon size={13} />
+                </IconButton>
+                <IconButton
+                  onClick={() => void createTreeNode('canvas')}
+                  className="h-[22px] w-[22px]"
+                  aria-label="New canvas"
+                  tooltip="New canvas"
+                  tooltipSide="bottom"
+                >
+                  <CanvasIcon size={13} />
                 </IconButton>
                 <IconButton
                   onClick={() => void createTreeNode('folder')}

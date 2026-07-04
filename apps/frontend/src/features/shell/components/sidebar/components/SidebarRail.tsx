@@ -1,4 +1,4 @@
-import { FileMdIcon, FolderIcon, NoteIcon, SearchIcon } from '@/common/components/icons';
+import { CanvasIcon, FileMdIcon, FileTxtIcon, FolderIcon, NoteIcon, SearchIcon } from '@/common/components/icons';
 import { IconButton, Tooltip } from '@/common/components/ui';
 import { useCreateTreeNode } from '@/features/explorer/hooks/use-tree';
 import { useOverlays } from '@/features/shell/store/overlays.store';
@@ -37,6 +37,24 @@ export function SidebarRail() {
               aria-label="New note"
             >
               <NoteIcon size={15} />
+            </IconButton>
+          </Tooltip>
+          <Tooltip label="New text" side="right">
+            <IconButton
+              onClick={() => void createTreeNode('txt')}
+              className="h-[36px] w-[36px]"
+              aria-label="New text file"
+            >
+              <FileTxtIcon size={15} />
+            </IconButton>
+          </Tooltip>
+          <Tooltip label="New canvas" side="right">
+            <IconButton
+              onClick={() => void createTreeNode('canvas')}
+              className="h-[36px] w-[36px]"
+              aria-label="New canvas"
+            >
+              <CanvasIcon size={15} />
             </IconButton>
           </Tooltip>
           <Tooltip label="New folder" side="right">
