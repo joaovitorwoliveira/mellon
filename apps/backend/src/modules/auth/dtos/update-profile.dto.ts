@@ -1,9 +1,8 @@
-import { IsNotEmpty, IsOptional, IsString, MaxLength, ValidateIf } from 'class-validator';
+import { Equals, IsNotEmpty, IsOptional, IsString, MaxLength } from 'class-validator';
 
 import type { UpdateProfileRequest } from '@mellon/shared';
 
 const MAX_NAME_LENGTH = 100;
-const MAX_AVATAR_KEY_LENGTH = 500;
 
 export class UpdateProfileDto implements UpdateProfileRequest {
   @IsOptional()
@@ -13,8 +12,6 @@ export class UpdateProfileDto implements UpdateProfileRequest {
   name?: string;
 
   @IsOptional()
-  @ValidateIf((_, value) => value !== null)
-  @IsString()
-  @MaxLength(MAX_AVATAR_KEY_LENGTH)
-  avatarKey?: string | null;
+  @Equals(null)
+  avatarKey?: null;
 }

@@ -1,4 +1,4 @@
-import { computeSearchText } from '@mellon/shared';
+import { computeSearchText, type JsonValue } from '@mellon/shared';
 
 describe('computeSearchText', () => {
   it('extracts plain text content for TEXT files', () => {
@@ -14,7 +14,7 @@ describe('computeSearchText', () => {
   });
 
   it('flattens nested NOTE blocks, collecting only text-keyed strings', () => {
-    const blocks = [
+    const blocks: JsonValue[] = [
       {
         id: 'b1',
         type: 'heading',
@@ -43,7 +43,7 @@ describe('computeSearchText', () => {
   });
 
   it('flattens NOTE blocks whose content is a bare string (BlockNote authoring shorthand)', () => {
-    const blocks = [
+    const blocks: JsonValue[] = [
       { type: 'heading', props: { level: 1 }, content: 'Block docs' },
       { type: 'paragraph', content: 'Type / for slash commands.' },
     ];

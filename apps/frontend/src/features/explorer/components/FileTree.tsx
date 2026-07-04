@@ -163,7 +163,7 @@ function TreeRow({
         )}
       </span>
 
-      <span className={`flex h-4 w-4 flex-none items-center justify-center ${iconColor}`}>
+      <span className={`flex h-4 w-4 flex-none items-center justify-center overflow-visible ${iconColor}`}>
         <FileTypeIcon type={row.type} />
       </span>
 

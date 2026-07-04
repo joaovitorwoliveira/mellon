@@ -9,6 +9,7 @@ import {
   SubscribeMessage,
   WebSocketGateway,
   WebSocketServer,
+  WsException,
 } from '@nestjs/websockets';
 import type { Server } from 'socket.io';
 
@@ -23,6 +24,9 @@ import type { PresenceSocketEntry, SocketWithUser } from './types/socket-with-us
 type FilePresencePayload = { fileId: string };
 type WorkspaceJoinPayload = { workspaceId: string };
 
+const EVENT_RATE_LIMIT = 40;
+const EVENT_RATE_WINDOW_MS = 10_000;
+
 @WebSocketGateway({
   cors: {
     origin: process.env.FRONTEND_URL ?? 'http://localhost:5173',
@@ -34,6 +38,8 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     string,
     Map<string, Map<string, PresenceSocketEntry>>
   >();
+
+  private readonly eventRateBySocket = new Map<string, { count: number; windowStart: number }>();
 
   @WebSocketServer()
   server!: Server;
@@ -83,6 +89,20 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     if (workspaceId) {
       void client.leave(`workspace:${workspaceId}`);
     }
+    this.eventRateBySocket.delete(client.id);
+  }
+
+  private enforceRateLimit(client: SocketWithUser): void {
+    const now = Date.now();
+    const entry = this.eventRateBySocket.get(client.id);
+    if (!entry || now - entry.windowStart >= EVENT_RATE_WINDOW_MS) {
+      this.eventRateBySocket.set(client.id, { count: 1, windowStart: now });
+      return;
+    }
+    entry.count += 1;
+    if (entry.count > EVENT_RATE_LIMIT) {
+      throw new WsException('Rate limit exceeded');
+    }
   }
 
   @SubscribeMessage('workspace:join')
@@ -90,6 +110,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     @ConnectedSocket() client: SocketWithUser,
     @MessageBody() body: WorkspaceJoinPayload,
   ): Promise<{ ok: true }> {
+    this.enforceRateLimit(client);
     const { workspaceId } = body;
     const membership = await this.workspacesService.findMembership(
       workspaceId,
@@ -113,6 +134,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     @ConnectedSocket() client: SocketWithUser,
     @MessageBody() body: WorkspaceJoinPayload,
   ): Promise<void> {
+    this.enforceRateLimit(client);
     const { workspaceId } = body;
     if (client.data.fileId) {
       this.removePresence(client, workspaceId, client.data.fileId);
@@ -129,6 +151,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     @ConnectedSocket() client: SocketWithUser,
     @MessageBody() body: FilePresencePayload,
   ): void {
+    this.enforceRateLimit(client);
     const workspaceId = client.data.workspaceId;
     if (!workspaceId) return;
 
@@ -145,6 +168,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     @ConnectedSocket() client: SocketWithUser,
     @MessageBody() body: FilePresencePayload,
   ): void {
+    this.enforceRateLimit(client);
     const workspaceId = client.data.workspaceId;
     if (!workspaceId) return;
     this.removePresence(client, workspaceId, body.fileId);

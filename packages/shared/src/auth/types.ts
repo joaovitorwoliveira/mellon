@@ -18,7 +18,7 @@ export type LoginRequest = { email: string; password: string };
 export type AuthResponse = { accessToken: string; user: AuthUser };
 export type UpdateProfileRequest = {
   name?: string;
-  avatarKey?: string | null;
+  avatarKey?: null;
 };
 
 export type RequestEmailChangeRequest = {

@@ -7,15 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 25 — Security review + bug fixes `[ ]` not started
-
-- Frontend: token/session handling during requests; nothing sensitive leaking via
-  network errors, storage, or client state.
-- Backend: auth boundaries, input validation, Prisma parameterization (SQL
-  injection), secrets and config hygiene.
-- _Exit:_ documented findings and fixes for critical/high issues before wider
-  release.
-
 ## Last slice — Publication prep `[ ]` not started
 
 - **Seed & starter kit:** verify the dev seed and the files created on workspace creation
@@ -89,3 +80,5 @@ commits for detail instead of growing the summary here.
       `GET /files/search`; ⌘K palette gained a debounced "In documents" group with highlighted snippets.
 - [x] **Slice 24 — Public vs. internal roadmap split:** `docs/PUBLIC_ROADMAP.md` for Settings ›
       Roadmap; `docs/ROADMAP.md` stays internal-only planning.
+- [x] **Slice 25 — Security review + bug fixes:** fixed avatar-key IDOR (`PATCH /auth/me` null-only),
+      login/register throttle, 1d JWT, WS event rate limit; findings in `docs/plans/REPORT_SECURITY_PLAN.md`.

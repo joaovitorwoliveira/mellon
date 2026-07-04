@@ -1,5 +1,6 @@
 import { ForbiddenException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { WsException } from '@nestjs/websockets';
 import type { Server } from 'socket.io';
 
 import type { AuthRepository } from '../../auth/auth.repository';
@@ -107,5 +108,18 @@ describe('RealtimeGateway', () => {
 
     expect(mocks.join).toHaveBeenCalledWith('workspace:workspace-1');
     expect(client.data.workspaceId).toBe('workspace-1');
+  });
+
+  it('throws once a socket floods events past the rate limit', () => {
+    const gateway = makeGateway();
+    const { client } = makeSocket();
+    client.data.workspaceId = 'workspace-1';
+
+    const EVENT_RATE_LIMIT = 40;
+    for (let i = 0; i < EVENT_RATE_LIMIT; i += 1) {
+      gateway.handleFileEnter(client, { fileId: 'file-1' });
+    }
+
+    expect(() => gateway.handleFileEnter(client, { fileId: 'file-1' })).toThrow(WsException);
   });
 });
