@@ -1,6 +1,6 @@
 import type { File } from '@prisma/client';
 
-import type { FileType, JsonValue } from '@mellon/shared';
+import type { FileSearchResult, FileType, JsonValue } from '@mellon/shared';
 
 export type FileRecord = File;
 
@@ -14,14 +14,20 @@ export type FileRepositoryContract = {
     type: FileType;
     folderId: string | null;
     content: JsonValue;
+    searchText: string;
   }): Promise<File>;
-  update(id: string, data: { name?: string; sortOrder?: number; type?: FileType }): Promise<File>;
+  update(
+    id: string,
+    data: { name?: string; sortOrder?: number; type?: FileType; searchText?: string },
+  ): Promise<File>;
   updateFolder(id: string, folderId: string | null): Promise<File>;
   updateContent(
     id: string,
     content: JsonValue,
     expectedContentVersion: number,
+    searchText: string,
   ): Promise<File | null>;
   delete(id: string): Promise<void>;
   findAllAssetBearingContents(): Promise<{ content: JsonValue }[]>;
+  searchByWorkspace(workspaceId: string, query: string, limit: number): Promise<FileSearchResult[]>;
 };

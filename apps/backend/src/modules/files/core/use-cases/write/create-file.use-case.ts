@@ -1,8 +1,9 @@
-import type {
-  CreateFileRequest,
-  FileWithContentDto,
-  FolderDto,
-  WorkspaceEvent,
+import {
+  computeSearchText,
+  type CreateFileRequest,
+  type FileWithContentDto,
+  type FolderDto,
+  type WorkspaceEvent,
 } from '@mellon/shared';
 
 import type { FileRepositoryContract } from '../../../types';
@@ -30,13 +31,15 @@ export async function createFileUseCase(
     await deps.getFolder(input.workspaceId, folderId);
   }
   requireMatchingFileType(input.name, input.type);
+  const content = input.content ?? defaultContentFor(input.type);
   const file = await deps.repository.create({
     workspaceId: input.workspaceId,
     createdById: input.createdById,
     name: input.name,
     type: input.type,
     folderId,
-    content: input.content ?? defaultContentFor(input.type),
+    content,
+    searchText: computeSearchText(input.type, content),
   });
   deps.emitEvent?.({
     type: 'file.created',

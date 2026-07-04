@@ -1,10 +1,11 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 
-import type {
-  FileContentConflict,
-  FileWithContentDto,
-  JsonValue,
-  WorkspaceEvent,
+import {
+  computeSearchText,
+  type FileContentConflict,
+  type FileWithContentDto,
+  type JsonValue,
+  type WorkspaceEvent,
 } from '@mellon/shared';
 
 import type { StorageService } from '../../../../../storage/storage.service';
@@ -88,6 +89,7 @@ export async function updateFileContentUseCase(
     input.id,
     input.content,
     input.expectedContentVersion,
+    computeSearchText(file.type, input.content),
   );
 
   if (!updated) {

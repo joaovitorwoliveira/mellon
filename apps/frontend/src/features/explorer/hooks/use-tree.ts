@@ -1,9 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type {
   CreateFileRequest,
   CreateFolderRequest,
   FileContentConflict,
+  FileSearchResult,
   FileWithContentDto,
   JsonValue,
 } from '@mellon/shared';
@@ -24,6 +25,7 @@ import { buildTree, defaultNameFor, kindToFileType } from '../utils/build-tree';
 const TREE_STALE_TIME_MS = Infinity;
 const FILE_STALE_TIME_BELOW_PRESIGN_EXPIRY_MS = 50 * 60_000;
 const FILE_GC_TIME_MS = 30 * 60_000;
+export const SEARCH_MIN_QUERY_LENGTH = 2;
 
 export function treeQueryKey(workspaceId: string | null) {
   return ['tree', workspaceId] as const;
@@ -31,6 +33,10 @@ export function treeQueryKey(workspaceId: string | null) {
 
 export function fileQueryKey(workspaceId: string | null, fileId: string | null) {
   return ['file', workspaceId, fileId] as const;
+}
+
+export function fileSearchQueryKey(workspaceId: string | null, query: string) {
+  return ['file-search', workspaceId, query] as const;
 }
 
 async function fetchTree() {
@@ -58,6 +64,19 @@ export function useFile(fileId: string | null) {
     enabled: !!activeWorkspaceId && !!fileId,
     staleTime: FILE_STALE_TIME_BELOW_PRESIGN_EXPIRY_MS,
     gcTime: FILE_GC_TIME_MS,
+  });
+}
+
+export function useFileSearch(query: string) {
+  const { activeWorkspaceId } = useActiveWorkspace();
+  const trimmed = query.trim();
+
+  return useQuery<FileSearchResult[]>({
+    queryKey: fileSearchQueryKey(activeWorkspaceId, trimmed),
+    queryFn: () => filesApi.searchFiles(trimmed),
+    enabled: !!activeWorkspaceId && trimmed.length >= SEARCH_MIN_QUERY_LENGTH,
+    staleTime: 0,
+    placeholderData: keepPreviousData,
   });
 }
 

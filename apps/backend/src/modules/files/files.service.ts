@@ -3,6 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import type {
   ConfirmAssetUploadResponse,
   FileDto,
+  FileSearchResult,
   FileWithContentDto,
   FolderDto,
   JsonValue,
@@ -15,6 +16,7 @@ import { FoldersService } from '../folders/folders.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { getFileUseCase } from './core/use-cases/read/get-file.use-case';
 import { listFilesUseCase } from './core/use-cases/read/list-files.use-case';
+import { searchFilesUseCase } from './core/use-cases/read/search-files.use-case';
 import { confirmAssetUploadUseCase } from './core/use-cases/write/confirm-asset-upload.use-case';
 import { createFileUseCase } from './core/use-cases/write/create-file.use-case';
 import { deleteFileUseCase } from './core/use-cases/write/delete-file.use-case';
@@ -27,6 +29,8 @@ import type { CreateFileDto } from './dtos/create-file.dto';
 import type { MoveFileDto } from './dtos/move-file.dto';
 import type { UpdateFileDto } from './dtos/update-file.dto';
 import { FilesRepository } from './files.repository';
+
+const SEARCH_RESULT_LIMIT = 8;
 
 @Injectable()
 export class FilesService {
@@ -70,6 +74,13 @@ export class FilesService {
 
   list(workspaceId: string, folderId?: string): Promise<FileDto[]> {
     return listFilesUseCase({ repository: this.repository }, { workspaceId, folderId });
+  }
+
+  search(workspaceId: string, query: string): Promise<FileSearchResult[]> {
+    return searchFilesUseCase(
+      { repository: this.repository },
+      { workspaceId, query, limit: SEARCH_RESULT_LIMIT },
+    );
   }
 
   getFile(workspaceId: string, id: string): Promise<FileWithContentDto> {

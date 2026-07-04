@@ -11,6 +11,7 @@ const row = (id: string): File => ({
   createdById: 'user-1',
   content: { text: '' },
   contentVersion: 1,
+  searchText: null,
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),

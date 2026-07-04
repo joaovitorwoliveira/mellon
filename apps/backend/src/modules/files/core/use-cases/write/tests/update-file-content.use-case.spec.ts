@@ -12,6 +12,7 @@ const file: File = {
   createdById: 'user-1',
   content: { text: 'old' },
   contentVersion: 1,
+  searchText: 'old',
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -38,7 +39,7 @@ describe('updateFileContentUseCase', () => {
       },
     );
 
-    expect(updateContent).toHaveBeenCalledWith('file-1', { text: 'new' }, 1);
+    expect(updateContent).toHaveBeenCalledWith('file-1', { text: 'new' }, 1, 'new');
     expect(result.content).toEqual({ text: 'new' });
     expect(emitEvent).toHaveBeenCalledWith(
       expect.objectContaining({

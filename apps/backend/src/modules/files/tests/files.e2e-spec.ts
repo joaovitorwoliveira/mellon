@@ -3,7 +3,7 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 
-import type { AuthResponse, FileWithContentDto, FolderDto } from '@mellon/shared';
+import type { AuthResponse, FileSearchResult, FileWithContentDto, FolderDto } from '@mellon/shared';
 
 import { AppModule } from '../../../app.module';
 import { PrismaService } from '../../../prisma/prisma.service';
@@ -119,6 +119,36 @@ describe('Files (e2e)', () => {
         folderId: '00000000-0000-4000-8000-000000000000',
       })
       .expect(404);
+  });
+
+  it('finds a file by content and returns a highlighted snippet', async () => {
+    await request(app.getHttpServer())
+      .post('/files')
+      .set(auth())
+      .send({
+        name: 'quarterly.md',
+        type: 'MARKDOWN',
+        content: { markdown: 'Our quarterly xylophone budget review' },
+      })
+      .expect(201);
+
+    const res = await request(app.getHttpServer())
+      .get('/files/search?q=xylophone')
+      .set(auth())
+      .expect(200);
+
+    const results = res.body as FileSearchResult[];
+    const match = results.find((r) => r.name === 'quarterly.md');
+    expect(match).toBeDefined();
+    expect(match?.snippet).toContain('xylophone');
+  });
+
+  it('rejects a search query shorter than the minimum length', async () => {
+    await request(app.getHttpServer()).get('/files/search?q=a').set(auth()).expect(400);
+  });
+
+  it('rejects unauthenticated search', async () => {
+    await request(app.getHttpServer()).get('/files/search?q=budget').expect(401);
   });
 
   it('deletes a file', async () => {

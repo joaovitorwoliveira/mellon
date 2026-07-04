@@ -1,5 +1,7 @@
 import type { Prisma } from '@prisma/client';
 
+import { computeSearchText, type JsonValue } from '@mellon/shared';
+
 import { STARTER_KIT_FILES, STARTER_KIT_FOLDER_NAME } from './workspace-starter-kit.template';
 
 export type ApplyWorkspaceStarterKitInput = {
@@ -44,6 +46,7 @@ export async function applyWorkspaceStarterKit(
         createdById: input.createdById,
         folderId: folder.id,
         content: file.content,
+        searchText: computeSearchText(file.type, file.content as JsonValue),
         sortOrder: index,
       },
     });

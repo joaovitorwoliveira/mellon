@@ -12,6 +12,7 @@ const file: File = {
   createdById: 'user-1',
   content: { text: 'hello' },
   contentVersion: 1,
+  searchText: 'hello',
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),

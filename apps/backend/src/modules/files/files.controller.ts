@@ -13,7 +13,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import type { FileDto, FileWithContentDto } from '@mellon/shared';
+import type { FileDto, FileSearchResult, FileWithContentDto } from '@mellon/shared';
 
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -26,6 +26,7 @@ import type { WorkspaceContext } from '../workspaces/types';
 import { ConfirmAssetUploadDto, PresignAssetUploadDto } from './dtos/asset-upload.dto';
 import { CreateFileDto } from './dtos/create-file.dto';
 import { MoveFileDto } from './dtos/move-file.dto';
+import { SearchFilesDto } from './dtos/search-files.dto';
 import { UpdateFileContentDto } from './dtos/update-file-content.dto';
 import { UpdateFileDto } from './dtos/update-file.dto';
 import { FilesService } from './files.service';
@@ -53,6 +54,14 @@ export class FilesController {
     folderId?: string,
   ): Promise<FileDto[]> {
     return this.filesService.list(workspace.workspaceId, folderId);
+  }
+
+  @Get('search')
+  search(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Query() dto: SearchFilesDto,
+  ): Promise<FileSearchResult[]> {
+    return this.filesService.search(workspace.workspaceId, dto.q);
   }
 
   @Get(':id')

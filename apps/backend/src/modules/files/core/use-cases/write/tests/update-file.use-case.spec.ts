@@ -12,6 +12,7 @@ const file: File = {
   createdById: 'user-1',
   content: { text: '' },
   contentVersion: 1,
+  searchText: null,
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -41,7 +42,7 @@ describe('updateFileUseCase', () => {
     expect(result.name).toBe('renamed.txt');
   });
 
-  it('updates type when the extension changes', async () => {
+  it('updates type and recomputes searchText when the extension changes', async () => {
     const findById = jest.fn().mockResolvedValue(file);
     const update = jest.fn().mockResolvedValue({ ...file, name: 'note.md', type: 'MARKDOWN' });
 
@@ -58,6 +59,7 @@ describe('updateFileUseCase', () => {
     expect(update).toHaveBeenCalledWith('file-1', {
       name: 'note.md',
       type: 'MARKDOWN',
+      searchText: '',
     });
   });
 

@@ -7,21 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 23 — Full-text document search `[ ]` not started
-
-- **Backend:** Postgres full-text search (`tsvector` + GIN index) over `.md`,
-  `.txt`, and `NOTE` file content, workspace-scoped. New search endpoint returning
-  ranked matches with file id/name/type and a snippet; NOTE JSON flattened to plain
-  text for indexing. No new infra — reuse the existing Postgres.
-- **Frontend UI:** the ⌘K palette today mixes actions (new file, settings, theme)
-  and file-name matches from the loaded tree. Separate concerns: keep actions +
-  quick navigation as one group, add a distinct "In documents" group backed by the
-  search endpoint (debounced, content snippets with the match highlighted). Decide
-  same bar vs. dedicated search surface during the slice — lean toward the same bar
-  with grouped/sectioned results.
-- _Exit:_ users can find a phrase inside their docs and jump to the file; actions
-  and content matches are visually separated in the palette.
-
 ## Slice 24 — Public vs. internal roadmap split `[ ]` not started
 
 - **Problem:** Settings › Roadmap renders this same `docs/ROADMAP.md` verbatim
@@ -108,3 +93,5 @@ commits for detail instead of growing the summary here.
       workspace rail mode, settings icon-only nav, footer popovers/tooltips, ⌘B/Ctrl+B toggle.
 - [x] **Slice 22 — Caching spike:** deferred Redis/queue infra for MVP (realtime already handles
       invalidation); tuned TanStack `staleTime`/`gcTime` on tree (Infinity) + file queries.
+- [x] **Slice 23 — Full-text document search:** Postgres `tsvector`/GIN over md/txt/NOTE content,
+      `GET /files/search`; ⌘K palette gained a debounced "In documents" group with highlighted snippets.

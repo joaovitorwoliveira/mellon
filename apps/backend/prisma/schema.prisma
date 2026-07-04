@@ -176,6 +176,8 @@ model File {
   content        Json @db.JsonB
   contentVersion Int  @default(1)
   sortOrder      Int  @default(0)
+  searchText     String?
+  searchVector   Unsupported("tsvector")?
   createdAt   DateTime @default(now()) @db.Timestamptz(6)
   updatedAt   DateTime @updatedAt @db.Timestamptz(6)
 
@@ -185,4 +187,5 @@ model File {
 
   @@index([workspaceId, folderId])
   @@index([folderId])
+  @@index([searchVector], type: Gin)
 }

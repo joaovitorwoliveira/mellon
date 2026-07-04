@@ -1,10 +1,12 @@
 import { NotFoundException } from '@nestjs/common';
 
-import type {
-  FileType,
-  FileWithContentDto,
-  UpdateFileRequest,
-  WorkspaceEvent,
+import {
+  computeSearchText,
+  type FileType,
+  type FileWithContentDto,
+  type JsonValue,
+  type UpdateFileRequest,
+  type WorkspaceEvent,
 } from '@mellon/shared';
 
 import type { FileRepositoryContract } from '../../../types';
@@ -30,10 +32,13 @@ export async function updateFileUseCase(
   if (!file) {
     throw new NotFoundException('File not found');
   }
-  const patch: { name?: string; sortOrder?: number; type?: FileType } = {};
+  const patch: { name?: string; sortOrder?: number; type?: FileType; searchText?: string } = {};
   if (input.name !== undefined) {
     patch.name = input.name;
     patch.type = requireFileNameWithType(input.name);
+    if (patch.type !== file.type) {
+      patch.searchText = computeSearchText(patch.type, file.content as JsonValue);
+    }
   }
   if (input.sortOrder !== undefined) patch.sortOrder = input.sortOrder;
   const updated = await deps.repository.update(input.id, patch);

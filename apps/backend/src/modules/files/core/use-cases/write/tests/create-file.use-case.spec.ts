@@ -14,6 +14,7 @@ const created: File = {
   createdById: 'user-1',
   content: { text: '' },
   contentVersion: 1,
+  searchText: null,
   sortOrder: 0,
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -51,6 +52,7 @@ describe('createFileUseCase', () => {
       type: 'TEXT',
       folderId: null,
       content: { text: '' },
+      searchText: '',
     });
   });
 
@@ -74,6 +76,7 @@ describe('createFileUseCase', () => {
       expect.objectContaining({
         folderId: 'folder-1',
         content: { markdown: '' },
+        searchText: '',
       }),
     );
   });
@@ -92,7 +95,9 @@ describe('createFileUseCase', () => {
       },
     );
 
-    expect(create).toHaveBeenCalledWith(expect.objectContaining({ content: { text: 'seeded' } }));
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ content: { text: 'seeded' }, searchText: 'seeded' }),
+    );
   });
 
   it('propagates a not-found when the folder check fails', async () => {

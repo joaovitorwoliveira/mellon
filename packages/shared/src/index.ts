@@ -62,6 +62,13 @@ export {
   defaultFileNameForKind,
 } from './files/file-name.js';
 
+export {
+  SEARCH_HIGHLIGHT_START,
+  SEARCH_HIGHLIGHT_STOP,
+  computeSearchText,
+} from './files/search.js';
+export type { FileSearchResult } from './files/search.js';
+
 export type {
   FolderDto,
   FolderTreeNode,

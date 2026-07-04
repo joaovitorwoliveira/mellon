@@ -1,6 +1,7 @@
 import type {
   CreateFileRequest,
   FileDto,
+  FileSearchResult,
   FileWithContentDto,
   MoveFileRequest,
   UpdateFileContentRequest,
@@ -11,6 +12,10 @@ import { apiClient } from '@/common/api/client';
 
 export function listFiles(): Promise<FileDto[]> {
   return apiClient.get('/files');
+}
+
+export function searchFiles(query: string): Promise<FileSearchResult[]> {
+  return apiClient.get(`/files/search?q=${encodeURIComponent(query)}`);
 }
 
 export function getFile(id: string): Promise<FileWithContentDto> {

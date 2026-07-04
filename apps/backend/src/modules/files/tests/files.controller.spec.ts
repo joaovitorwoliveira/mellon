@@ -46,6 +46,14 @@ describe('FilesController', () => {
     expect(list).toHaveBeenCalledWith('workspace-1', 'folder-1');
   });
 
+  it('search forwards the workspace id and query to the service', async () => {
+    const search = jest.fn().mockResolvedValue([]);
+    const controller = makeController({ search });
+
+    await controller.search(workspace, { q: 'budget' });
+    expect(search).toHaveBeenCalledWith('workspace-1', 'budget');
+  });
+
   it('updateContent passes content, version, actor and socket id through', async () => {
     const updateContent = jest.fn().mockResolvedValue(file);
     const controller = makeController({ updateContent });

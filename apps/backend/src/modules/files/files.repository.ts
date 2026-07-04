@@ -1,10 +1,18 @@
 import { Injectable } from '@nestjs/common';
 import { Prisma, type File } from '@prisma/client';
 
-import type { FileType, JsonValue } from '@mellon/shared';
+import {
+  SEARCH_HIGHLIGHT_START,
+  SEARCH_HIGHLIGHT_STOP,
+  type FileSearchResult,
+  type FileType,
+  type JsonValue,
+} from '@mellon/shared';
 
 import { PrismaService } from '../../prisma/prisma.service';
 import type { FileRepositoryContract } from './types';
+
+const SNIPPET_OPTIONS = `StartSel=${SEARCH_HIGHLIGHT_START}, StopSel=${SEARCH_HIGHLIGHT_STOP}, MaxWords=25, MinWords=10, MaxFragments=1`;
 
 @Injectable()
 export class FilesRepository implements FileRepositoryContract {
@@ -31,6 +39,7 @@ export class FilesRepository implements FileRepositoryContract {
     type: FileType;
     folderId: string | null;
     content: JsonValue;
+    searchText: string;
   }): Promise<File> {
     return this.prisma.file.create({
       data: {
@@ -40,11 +49,15 @@ export class FilesRepository implements FileRepositoryContract {
         type: input.type,
         folderId: input.folderId,
         content: input.content as Prisma.InputJsonValue,
+        searchText: input.searchText,
       },
     });
   }
 
-  update(id: string, data: { name?: string; sortOrder?: number; type?: FileType }): Promise<File> {
+  update(
+    id: string,
+    data: { name?: string; sortOrder?: number; type?: FileType; searchText?: string },
+  ): Promise<File> {
     return this.prisma.file.update({ where: { id }, data });
   }
 
@@ -56,14 +69,17 @@ export class FilesRepository implements FileRepositoryContract {
     id: string,
     content: JsonValue,
     expectedContentVersion: number,
+    searchText: string,
   ): Promise<File | null> {
     const rows = await this.prisma.$queryRaw<File[]>(Prisma.sql`
       UPDATE "File"
       SET content = ${JSON.stringify(content)}::jsonb,
+          "searchText" = ${searchText},
           "contentVersion" = "contentVersion" + 1,
           "updatedAt" = now()
       WHERE id = ${id}::uuid AND "contentVersion" = ${expectedContentVersion}
-      RETURNING *
+      RETURNING id, name, type, "folderId", "workspaceId", "createdById", content,
+                "contentVersion", "sortOrder", "searchText", "createdAt", "updatedAt"
     `);
     return rows[0] ?? null;
   }
@@ -77,5 +93,41 @@ export class FilesRepository implements FileRepositoryContract {
       where: { type: { in: ['CANVAS', 'NOTE'] } },
       select: { content: true, type: true },
     }) as Promise<{ content: JsonValue }[]>;
+  }
+
+  async searchByWorkspace(
+    workspaceId: string,
+    query: string,
+    limit: number,
+  ): Promise<FileSearchResult[]> {
+    const rows = await this.prisma.$queryRaw<
+      { id: string; name: string; type: FileType; folderId: string | null; snippet: string }[]
+    >(Prisma.sql`
+      SELECT
+        id,
+        name,
+        type,
+        "folderId",
+        ts_headline(
+          'english',
+          coalesce("searchText", ''),
+          websearch_to_tsquery('english', ${query}),
+          ${SNIPPET_OPTIONS}
+        ) AS snippet
+      FROM "File"
+      WHERE "workspaceId" = ${workspaceId}::uuid
+        AND "searchVector" @@ websearch_to_tsquery('english', ${query})
+      ORDER BY ts_rank_cd("searchVector", websearch_to_tsquery('english', ${query})) DESC,
+               "updatedAt" DESC
+      LIMIT ${limit}
+    `);
+
+    return rows.map((row) => ({
+      fileId: row.id,
+      name: row.name,
+      type: row.type,
+      folderId: row.folderId,
+      snippet: row.snippet,
+    }));
   }
 }

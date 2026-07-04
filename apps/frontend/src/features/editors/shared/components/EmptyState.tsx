@@ -1,10 +1,4 @@
-import {
-  CanvasIcon,
-  FileMdIcon,
-  FileTxtIcon,
-  FolderIcon,
-  NoteIcon,
-} from '@/common/components/icons';
+import { CanvasIcon, FileMdIcon, FileTxtIcon, NoteIcon } from '@/common/components/icons';
 import { MellonLogo } from '@/common/components/MellonLogo';
 import { Button } from '@/common/components/ui';
 import { userDisplayName } from '@/common/utils/user-display';
@@ -25,7 +19,6 @@ const QUICK_ACTIONS: {
   { kind: 'note', label: '+ Note', Icon: NoteIcon },
   { kind: 'txt', label: '+ Text', Icon: FileTxtIcon },
   { kind: 'canvas', label: '+ Canvas', Icon: CanvasIcon },
-  { kind: 'folder', label: '+ Folder', Icon: FolderIcon },
 ];
 
 export function EmptyState() {
@@ -54,7 +47,7 @@ export function EmptyState() {
         something new.
       </div>
 
-      <div className="mb-10 flex flex-wrap justify-center gap-2">
+      <div className="mb-10 grid grid-cols-2 justify-center gap-2">
         {QUICK_ACTIONS.map(({ kind, label, Icon }) => (
           <Button
             key={kind}
@@ -70,7 +63,7 @@ export function EmptyState() {
       </div>
 
       {recents.length > 0 && (
-        <div className="w-[340px] text-left">
+        <div className="w-[400px] text-left">
           <div className="mb-2 pl-[2px] font-mono text-[10px] font-medium uppercase tracking-widest text-text-muted">
             Recent
           </div>
