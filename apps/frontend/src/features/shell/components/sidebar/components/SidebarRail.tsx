@@ -1,4 +1,11 @@
-import { CanvasIcon, FileMdIcon, FileTxtIcon, FolderIcon, NoteIcon, SearchIcon } from '@/common/components/icons';
+import {
+  NewCanvasIcon,
+  NewFileMdIcon,
+  NewFileTxtIcon,
+  NewFolderIcon,
+  NewNoteIcon,
+  SearchIcon,
+} from '@/common/components/icons';
 import { IconButton, Tooltip } from '@/common/components/ui';
 import { useCreateTreeNode } from '@/features/explorer/hooks/use-tree';
 import { useOverlays } from '@/features/shell/store/overlays.store';
@@ -27,7 +34,7 @@ export function SidebarRail() {
               className="h-[36px] w-[36px]"
               aria-label="New markdown file"
             >
-              <FileMdIcon size={15} />
+              <NewFileMdIcon size={15} />
             </IconButton>
           </Tooltip>
           <Tooltip label="New note" side="right">
@@ -36,7 +43,7 @@ export function SidebarRail() {
               className="h-[36px] w-[36px]"
               aria-label="New note"
             >
-              <NoteIcon size={15} />
+              <NewNoteIcon size={15} />
             </IconButton>
           </Tooltip>
           <Tooltip label="New text" side="right">
@@ -45,7 +52,7 @@ export function SidebarRail() {
               className="h-[36px] w-[36px]"
               aria-label="New text file"
             >
-              <FileTxtIcon size={15} />
+              <NewFileTxtIcon size={15} />
             </IconButton>
           </Tooltip>
           <Tooltip label="New canvas" side="right">
@@ -54,7 +61,7 @@ export function SidebarRail() {
               className="h-[36px] w-[36px]"
               aria-label="New canvas"
             >
-              <CanvasIcon size={15} />
+              <NewCanvasIcon size={15} />
             </IconButton>
           </Tooltip>
           <Tooltip label="New folder" side="right">
@@ -63,7 +70,7 @@ export function SidebarRail() {
               className="h-[36px] w-[36px]"
               aria-label="New folder"
             >
-              <FolderIcon size={15} />
+              <NewFolderIcon size={15} />
             </IconButton>
           </Tooltip>
         </>

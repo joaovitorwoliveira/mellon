@@ -8,11 +8,11 @@ import { FILE_NAME_HINT, fileNameStemEnd, isAllowedFileName } from '@mellon/shar
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import {
   ChevronRightIcon,
-  CanvasIcon,
-  FileMdIcon,
-  FileTxtIcon,
-  FolderIcon,
-  NoteIcon,
+  NewCanvasIcon,
+  NewFileMdIcon,
+  NewFileTxtIcon,
+  NewFolderIcon,
+  NewNoteIcon,
   TrashIcon,
 } from '@/common/components/icons';
 import { IconButton, QueryError, TreeSkeleton } from '@/common/components/ui';
@@ -155,7 +155,7 @@ function TreeRow({
       >
         {row.isFolder && (
           <ChevronRightIcon
-            size={13}
+            size={14}
             className={`text-text-muted transition-transform duration-150 ${
               row.open ? 'rotate-90' : ''
             }`}
@@ -163,7 +163,9 @@ function TreeRow({
         )}
       </span>
 
-      <span className={`flex h-4 w-4 flex-none items-center justify-center overflow-visible ${iconColor}`}>
+      <span
+        className={`flex h-4 w-4 flex-none items-center justify-center overflow-visible ${iconColor}`}
+      >
         <FileTypeIcon type={row.type} />
       </span>
 
@@ -484,7 +486,7 @@ export function FileTree() {
                   tooltip="New markdown"
                   tooltipSide="bottom"
                 >
-                  <FileMdIcon size={13} />
+                  <NewFileMdIcon size={14} />
                 </IconButton>
                 <IconButton
                   onClick={() => void createTreeNode('note')}
@@ -493,7 +495,7 @@ export function FileTree() {
                   tooltip="New note"
                   tooltipSide="bottom"
                 >
-                  <NoteIcon size={13} />
+                  <NewNoteIcon size={14} />
                 </IconButton>
                 <IconButton
                   onClick={() => void createTreeNode('txt')}
@@ -502,7 +504,7 @@ export function FileTree() {
                   tooltip="New text"
                   tooltipSide="bottom"
                 >
-                  <FileTxtIcon size={13} />
+                  <NewFileTxtIcon size={14} />
                 </IconButton>
                 <IconButton
                   onClick={() => void createTreeNode('canvas')}
@@ -511,7 +513,7 @@ export function FileTree() {
                   tooltip="New canvas"
                   tooltipSide="bottom"
                 >
-                  <CanvasIcon size={13} />
+                  <NewCanvasIcon size={14} />
                 </IconButton>
                 <IconButton
                   onClick={() => void createTreeNode('folder')}
@@ -520,7 +522,7 @@ export function FileTree() {
                   tooltip="New folder"
                   tooltipSide="bottom"
                 >
-                  <FolderIcon size={13} />
+                  <NewFolderIcon size={14} />
                 </IconButton>
               </>
             )}

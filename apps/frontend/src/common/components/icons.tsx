@@ -1,4 +1,4 @@
-import type { SVGProps } from 'react';
+import { useId, type ReactNode, type SVGProps } from 'react';
 
 type IconProps = SVGProps<SVGSVGElement> & { size?: number };
 
@@ -18,6 +18,20 @@ function Icon({ size = 16, strokeWidth = 1.7, children, ...props }: IconProps) {
     >
       {children}
     </svg>
+  );
+}
+
+function CreateBadgeIcon({ children, ...props }: IconProps & { children: ReactNode }) {
+  const maskId = useId();
+  return (
+    <Icon {...props}>
+      <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+        <rect x="0" y="0" width="24" height="24" fill="white" />
+        <circle cx="18.5" cy="18.5" r="6.25" fill="black" />
+      </mask>
+      <g mask={`url(#${maskId})`}>{children}</g>
+      <path d="M18.5 15.25v6.5M15.25 18.5h6.5" strokeWidth={2.1} />
+    </Icon>
   );
 }
 
@@ -55,41 +69,99 @@ export const ChevronDownIcon = (p: IconProps) => (
   </Icon>
 );
 
+const folderPaths = (
+  <path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-7.9a1 1 0 0 1-.8-.4l-1-1.3a1 1 0 0 0-.8-.4H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1Z" />
+);
+
+const fileMdPaths = (
+  <>
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+    <path d="M14 2v5h5" />
+    <path d="M8 13h6M8 17h5" />
+  </>
+);
+
+const fileTxtPaths = (
+  <>
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+    <path d="M14 2v5h5" />
+    <path d="M8 13h2M8 17h2" />
+  </>
+);
+
+const canvasPaths = (
+  <>
+    <rect x="3" y="3" width="18" height="18" rx="2" />
+    <path d="M3 9h18M9 21V9" />
+  </>
+);
+
+const notePaths = (
+  <>
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+    <path d="M14 2v5h5" />
+    <path d="M8 10h8M8 14h8M8 18h5" />
+  </>
+);
+
 export const FolderIcon = (p: IconProps) => (
   <Icon strokeWidth={1.6} {...p}>
-    <path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-7.9a1 1 0 0 1-.8-.4l-1-1.3a1 1 0 0 0-.8-.4H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1Z" />
+    {folderPaths}
   </Icon>
 );
 
 export const FileMdIcon = (p: IconProps) => (
   <Icon strokeWidth={1.6} {...p}>
-    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-    <path d="M14 2v5h5" />
-    <path d="M8 13h6M8 17h5" />
+    {fileMdPaths}
   </Icon>
 );
 
 export const FileTxtIcon = (p: IconProps) => (
   <Icon strokeWidth={1.6} {...p}>
-    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-    <path d="M14 2v5h5" />
-    <path d="M8 13h2M8 17h2" />
+    {fileTxtPaths}
   </Icon>
 );
 
 export const CanvasIcon = (p: IconProps) => (
   <Icon strokeWidth={1.5} {...p}>
-    <rect x="3" y="3" width="18" height="18" rx="2" />
-    <path d="M3 9h18M9 21V9" />
+    {canvasPaths}
   </Icon>
 );
 
 export const NoteIcon = (p: IconProps) => (
   <Icon strokeWidth={1.6} {...p}>
-    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
-    <path d="M14 2v5h5" />
-    <path d="M8 10h8M8 14h8M8 18h5" />
+    {notePaths}
   </Icon>
+);
+
+export const NewFolderIcon = (p: IconProps) => (
+  <CreateBadgeIcon strokeWidth={1.6} {...p}>
+    {folderPaths}
+  </CreateBadgeIcon>
+);
+
+export const NewFileMdIcon = (p: IconProps) => (
+  <CreateBadgeIcon strokeWidth={1.6} {...p}>
+    {fileMdPaths}
+  </CreateBadgeIcon>
+);
+
+export const NewFileTxtIcon = (p: IconProps) => (
+  <CreateBadgeIcon strokeWidth={1.6} {...p}>
+    {fileTxtPaths}
+  </CreateBadgeIcon>
+);
+
+export const NewCanvasIcon = (p: IconProps) => (
+  <CreateBadgeIcon strokeWidth={1.5} {...p}>
+    {canvasPaths}
+  </CreateBadgeIcon>
+);
+
+export const NewNoteIcon = (p: IconProps) => (
+  <CreateBadgeIcon strokeWidth={1.6} {...p}>
+    {notePaths}
+  </CreateBadgeIcon>
 );
 
 export const MoreHorizontalIcon = (p: IconProps) => (
