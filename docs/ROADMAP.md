@@ -7,17 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 24 — Public vs. internal roadmap split `[ ]` not started
-
-- **Problem:** Settings › Roadmap renders this same `docs/ROADMAP.md` verbatim
-  (`RoadmapSection.tsx` imports `@docs/ROADMAP.md?raw`), exposing internal detail —
-  security-slice specifics, stack rationale, module boundaries — to end users.
-- **Split:** keep `docs/ROADMAP.md` as the internal planning source; add a separate
-  public roadmap (features and upcoming ideas only, no sensitive system/architecture
-  detail) and point `RoadmapSection` at that file instead.
-- _Exit:_ users see a curated feature-facing roadmap; internal planning stays
-  private and out of the shipped bundle.
-
 ## Slice 25 — Security review + bug fixes `[ ]` not started
 
 - Frontend: token/session handling during requests; nothing sensitive leaking via
@@ -98,3 +87,5 @@ commits for detail instead of growing the summary here.
       invalidation); tuned TanStack `staleTime`/`gcTime` on tree (Infinity) + file queries.
 - [x] **Slice 23 — Full-text document search:** Postgres `tsvector`/GIN over md/txt/NOTE content,
       `GET /files/search`; ⌘K palette gained a debounced "In documents" group with highlighted snippets.
+- [x] **Slice 24 — Public vs. internal roadmap split:** `docs/PUBLIC_ROADMAP.md` for Settings ›
+      Roadmap; `docs/ROADMAP.md` stays internal-only planning.

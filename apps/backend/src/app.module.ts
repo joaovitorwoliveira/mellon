@@ -12,6 +12,7 @@ import { FilesModule } from './modules/files/files.module';
 import { FoldersModule } from './modules/folders/folders.module';
 import { InvitationsModule } from './modules/invitations/invitations.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
+import { FeedbackModule } from './modules/feedback/feedback.module';
 import { WorkspacesModule } from './modules/workspaces/workspaces.module';
 import { PrismaModule } from './prisma/prisma.module';
 
@@ -28,6 +29,7 @@ import { PrismaModule } from './prisma/prisma.module';
     FoldersModule,
     FilesModule,
     RealtimeModule,
+    FeedbackModule,
   ],
   controllers: [AppController],
   providers: [

@@ -88,3 +88,5 @@ export type {
   InviteMemberRequest,
   UpdateMemberRoleRequest,
 } from './workspaces/types.js';
+
+export type { FeedbackType, SubmitFeedbackRequest } from './feedback/types.js';
