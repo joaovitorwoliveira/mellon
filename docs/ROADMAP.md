@@ -29,6 +29,9 @@ features) for the patterns all slices follow.
 
 ## Last slice — Publication prep `[ ]` not started
 
+- **Seed & starter kit:** verify the dev seed and the files created on workspace creation
+  (`myprojects/` starter kit) — at least one of each file type (`.md`, `.txt`, canvas, block
+  doc) with relevant, onboarding-friendly content.
 - **Production database:** managed Postgres (e.g. Supabase) via deploy env vars; local Docker
   Postgres stays the dev default.
 - **Third-party licenses:** add an "open source licenses" / acknowledgements
