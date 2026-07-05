@@ -15,6 +15,7 @@ import { PublicOnlyRoute } from '@/features/auth/components/routes/PublicOnlyRou
 import { VerifyEmailChangeScreen } from '@/features/auth/components/verify-email-change/VerifyEmailChangeScreen';
 import { RealtimeProvider } from '@/features/realtime/RealtimeProvider';
 import { AppShell } from '@/features/shell/AppShell';
+import { useThemeAttributes } from '@/features/shell/hooks/use-theme-attributes';
 import { WorkspaceGate } from '@/features/workspaces/components/WorkspaceGate';
 
 function LoginWithOAuthError() {
@@ -30,6 +31,8 @@ function LoginWithOAuthError() {
 }
 
 function App() {
+  useThemeAttributes();
+
   return (
     <QueryClientProvider client={queryClient}>
       <ToastHost />

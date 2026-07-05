@@ -13,7 +13,10 @@ type AuthFormProps = {
   footer: ReactNode;
   passwordAutoComplete?: string;
   forgotPasswordHref?: string;
+  withConfirmPassword?: boolean;
 };
+
+const PASSWORD_MISMATCH_MESSAGE = 'Passwords do not match';
 
 export function AuthForm({
   submitLabel,
@@ -23,12 +26,22 @@ export function AuthForm({
   footer,
   passwordAutoComplete = 'current-password',
   forgotPasswordHref,
+  withConfirmPassword = false,
 }: AuthFormProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [mismatchError, setMismatchError] = useState<string | null>(null);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+
+    if (withConfirmPassword && password !== confirmPassword) {
+      setMismatchError(PASSWORD_MISMATCH_MESSAGE);
+      return;
+    }
+
+    setMismatchError(null);
     onSubmit({ email, password });
   };
 
@@ -52,7 +65,7 @@ export function AuthForm({
           value={password}
           autoComplete={passwordAutoComplete}
           onChange={(e) => setPassword(e.target.value)}
-          className="bg-bg-elevated"
+          className={`bg-bg-elevated${withConfirmPassword ? ' mb-3' : ''}`}
           trailing={
             forgotPasswordHref ? (
               <Link
@@ -65,7 +78,20 @@ export function AuthForm({
           }
         />
 
-        {errorMessage ? <FormError className="mt-3">{errorMessage}</FormError> : null}
+        {withConfirmPassword ? (
+          <Field
+            label="Confirm password"
+            type="password"
+            value={confirmPassword}
+            autoComplete="new-password"
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            className="bg-bg-elevated"
+          />
+        ) : null}
+
+        {(mismatchError ?? errorMessage) ? (
+          <FormError className="mt-3">{mismatchError ?? errorMessage}</FormError>
+        ) : null}
 
         <Button type="submit" disabled={pending} className="mt-4 w-full">
           {pending ? 'Please wait…' : submitLabel}

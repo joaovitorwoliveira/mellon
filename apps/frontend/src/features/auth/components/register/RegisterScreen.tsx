@@ -24,6 +24,7 @@ export function RegisterScreen() {
             pending={isPending}
             errorMessage={toErrorMessage(error)}
             passwordAutoComplete="new-password"
+            withConfirmPassword
             onSubmit={(credentials) =>
               mutate(credentials, {
                 onSuccess: () => navigate('/workspace', { replace: true }),

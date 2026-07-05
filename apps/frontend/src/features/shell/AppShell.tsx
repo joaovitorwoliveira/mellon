@@ -7,10 +7,8 @@ import { CommandPalette } from './components/command-palette';
 import { Settings } from './components/settings';
 import { Sidebar } from './components/sidebar';
 import { useGlobalShortcuts } from './hooks/use-global-shortcuts';
-import { useThemeAttributes } from './hooks/use-theme-attributes';
 
 export function AppShell() {
-  useThemeAttributes();
   useGlobalShortcuts();
 
   const location = useLocation();
