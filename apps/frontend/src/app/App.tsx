@@ -10,9 +10,11 @@ import { ForgotPasswordScreen } from '@/features/auth/components/forgot-password
 import { LoginScreen } from '@/features/auth/components/login/LoginScreen';
 import { RegisterScreen } from '@/features/auth/components/register/RegisterScreen';
 import { ResetPasswordScreen } from '@/features/auth/components/reset-password/ResetPasswordScreen';
+import { EmailVerificationGate } from '@/features/auth/components/routes/EmailVerificationGate';
 import { ProtectedRoute } from '@/features/auth/components/routes/ProtectedRoute';
 import { PublicOnlyRoute } from '@/features/auth/components/routes/PublicOnlyRoute';
 import { VerifyEmailChangeScreen } from '@/features/auth/components/verify-email-change/VerifyEmailChangeScreen';
+import { VerifyEmailScreen } from '@/features/auth/components/verify-email/VerifyEmailScreen';
 import { RealtimeProvider } from '@/features/realtime/RealtimeProvider';
 import { AppShell } from '@/features/shell/AppShell';
 import { useThemeAttributes } from '@/features/shell/hooks/use-theme-attributes';
@@ -47,9 +49,12 @@ function App() {
               <Route path="/auth/callback" element={<AuthCallbackScreen />} />
             </Route>
             <Route path="/verify-email-change" element={<VerifyEmailChangeScreen />} />
+            <Route path="/verify-email" element={<VerifyEmailScreen />} />
             <Route element={<ProtectedRoute />}>
-              <Route element={<WorkspaceGate />}>
-                <Route path="/workspace/*" element={<AppShell />} />
+              <Route element={<EmailVerificationGate />}>
+                <Route element={<WorkspaceGate />}>
+                  <Route path="/workspace/*" element={<AppShell />} />
+                </Route>
               </Route>
             </Route>
             <Route path="*" element={<Navigate to="/workspace" replace />} />

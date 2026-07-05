@@ -10,6 +10,8 @@ import type { FileKind } from '@/features/explorer/types/tree.types';
 import { allFiles } from '@/features/explorer/utils/tree';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
+const NEW_USER_WINDOW_MS = 24 * 60 * 60 * 1000;
+
 const QUICK_ACTIONS: {
   kind: FileKind | 'folder';
   label: string;
@@ -33,15 +35,17 @@ export function EmptyState() {
     .map(({ node }) => node);
 
   const displayName = userDisplayName(user);
+  const isNewUser = user
+    ? Date.now() - new Date(user.createdAt).getTime() < NEW_USER_WINDOW_MS
+    : false;
+  const greeting = isNewUser ? 'Welcome to Mellon' : `Welcome back, ${displayName}`;
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center p-10 text-center">
       <div className="mb-[22px] flex h-[56px] w-[56px] items-center justify-center overflow-hidden rounded-[14px] border border-border-subtle bg-bg-surface">
         <MellonLogo size={56} theme={theme} />
       </div>
-      <div className="mb-2 text-[19px] font-semibold tracking-[-0.02em]">
-        Welcome back, {displayName}
-      </div>
+      <div className="mb-2 text-[19px] font-semibold tracking-[-0.02em]">{greeting}</div>
       <div className="mb-[30px] max-w-[340px] text-[13.5px] leading-relaxed text-text-secondary">
         A quiet place for your notes, drafts, and canvases. Pick up where you left off, or start
         something new.

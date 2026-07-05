@@ -1,5 +1,4 @@
 import type { MailMessage } from '../../../../../../mail/types';
-
 import { submitFeedbackUseCase } from '../submit-feedback.use-case';
 
 describe('submitFeedbackUseCase', () => {

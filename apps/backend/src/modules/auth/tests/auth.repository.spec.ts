@@ -19,10 +19,10 @@ describe('AuthRepository', () => {
     const create = jest.fn().mockResolvedValue({});
     const repo = makeRepo({ findUnique: jest.fn(), create });
 
-    await repo.create({ email: 'a@b.com', passwordHash: 'hashed' });
+    await repo.create({ email: 'a@b.com', passwordHash: 'hashed', name: null });
 
     expect(create).toHaveBeenCalledWith({
-      data: { email: 'a@b.com', passwordHash: 'hashed' },
+      data: { email: 'a@b.com', passwordHash: 'hashed', name: null },
     });
   });
 });

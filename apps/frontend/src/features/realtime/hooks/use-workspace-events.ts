@@ -1,8 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 
-import type { FilePresenceUpdate, WorkspaceEvent } from '@mellon/shared';
+import type { FilePresenceUpdate, UserEvent, WorkspaceEvent } from '@mellon/shared';
 
+import { toast } from '@/common/store/toast.store';
+import { MY_INVITATIONS_KEY } from '@/features/workspaces/hooks/use-workspaces';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
 import { getRealtimeSocket } from '../api/realtime-client';
@@ -29,6 +31,28 @@ export function useWorkspaceEvents(): void {
       socket.off('workspace:event', onEvent);
     };
   }, [connected, activeWorkspaceId, qc]);
+}
+
+export function useUserEvents(): void {
+  const qc = useQueryClient();
+  const connected = useRealtimeConnection();
+
+  useEffect(() => {
+    const socket = getRealtimeSocket();
+    if (!socket || !connected) return;
+
+    const onUserEvent = (event: UserEvent) => {
+      void qc.invalidateQueries({ queryKey: MY_INVITATIONS_KEY });
+      if (event.type === 'invitation.created') {
+        toast.success(`You've been invited to "${event.workspaceName}".`);
+      }
+    };
+
+    socket.on('user:event', onUserEvent);
+    return () => {
+      socket.off('user:event', onUserEvent);
+    };
+  }, [connected, qc]);
 }
 
 export function usePresenceUpdates(): void {

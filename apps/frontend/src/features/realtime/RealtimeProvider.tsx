@@ -9,7 +9,11 @@ import {
   joinWorkspace,
   leaveWorkspace,
 } from './api/realtime-client';
-import { usePresenceUpdates, useWorkspaceEvents } from './hooks/use-workspace-events';
+import {
+  usePresenceUpdates,
+  useUserEvents,
+  useWorkspaceEvents,
+} from './hooks/use-workspace-events';
 import { usePresenceStore } from './store/presence.store';
 
 export function RealtimeProvider({ children }: { children: ReactNode }) {
@@ -20,6 +24,7 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
   const clearPresence = usePresenceStore((s) => s.clear);
 
   useWorkspaceEvents();
+  useUserEvents();
   usePresenceUpdates();
 
   useEffect(() => {

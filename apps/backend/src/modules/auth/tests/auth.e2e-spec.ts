@@ -6,6 +6,7 @@ import type { App } from 'supertest/types';
 import type { AuthResponse, AuthUser } from '@mellon/shared';
 
 import { AppModule } from '../../../app.module';
+import { MailService } from '../../../mail/mail.service';
 import { PrismaService } from '../../../prisma/prisma.service';
 
 describe('Auth (e2e)', () => {
@@ -17,7 +18,10 @@ describe('Auth (e2e)', () => {
   beforeAll(async () => {
     const moduleRef: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(MailService)
+      .useValue({ send: jest.fn().mockResolvedValue(undefined) })
+      .compile();
 
     app = moduleRef.createNestApplication();
     app.useGlobalPipes(

@@ -55,6 +55,7 @@ describe('AuthService', () => {
     const service = makeService({
       findByEmail: jest.fn().mockResolvedValue(null),
       create: jest.fn().mockResolvedValue(userRow),
+      createVerificationToken: jest.fn().mockResolvedValue({}),
     });
 
     const result = await service.register({

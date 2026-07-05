@@ -32,6 +32,7 @@ import { RequestEmailChangeDto } from './dtos/request-email-change.dto';
 import { ResetPasswordDto } from './dtos/reset-password.dto';
 import { SetPasswordDto } from './dtos/set-password.dto';
 import { UpdateProfileDto } from './dtos/update-profile.dto';
+import { VerifyEmailDto } from './dtos/verify-email.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import type { AuthenticatedUser } from './types';
 
@@ -112,6 +113,21 @@ export class AuthController {
   @Throttle({ default: { limit: 10, ttl: 60_000 } })
   confirmEmailChange(@Body() dto: ConfirmEmailChangeDto): Promise<AuthUser> {
     return this.authService.confirmEmailChange(dto.token);
+  }
+
+  @Post('verify-email')
+  @HttpCode(HttpStatus.OK)
+  @Throttle({ default: { limit: 10, ttl: 60_000 } })
+  verifyEmail(@Body() dto: VerifyEmailDto): Promise<AuthUser> {
+    return this.authService.verifyEmail(dto.token);
+  }
+
+  @Post('verify-email/resend')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(JwtAuthGuard)
+  @Throttle({ default: { limit: 3, ttl: 300_000 } })
+  resendVerificationEmail(@CurrentUser() user: AuthenticatedUser): Promise<void> {
+    return this.authService.resendVerificationEmail(user.userId);
   }
 
   @Post('forgot-password')

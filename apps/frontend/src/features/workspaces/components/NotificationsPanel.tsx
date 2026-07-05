@@ -10,6 +10,7 @@ import {
   useDeclineInvitation,
   useMyInvitations,
 } from '../hooks/use-workspaces';
+import { invitationRoleLabel } from '../utils/invitation-role';
 
 type NotificationsPanelProps = {
   panelRef: RefObject<HTMLDivElement | null>;
@@ -87,7 +88,7 @@ export function NotificationsPanel({
                 <p className="truncate text-[12.5px] font-medium text-text-primary">
                   {inv.workspaceName}
                 </p>
-                <p className="text-[11px] text-text-muted">Workspace invitation</p>
+                <p className="text-[11px] text-text-muted">{invitationRoleLabel(inv)}</p>
               </div>
               <div className="flex gap-1.5">
                 <Button

@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { Server } from 'socket.io';
 
-import type { FilePresenceUpdate, WorkspaceEvent } from '@mellon/shared';
+import type { FilePresenceUpdate, UserEvent, WorkspaceEvent } from '@mellon/shared';
 
 @Injectable()
 export class RealtimeService {
@@ -19,6 +19,11 @@ export class RealtimeService {
       return;
     }
     this.server.to(room).emit('workspace:event', event);
+  }
+
+  emitToUser(userId: string, event: UserEvent): void {
+    if (!this.server) return;
+    this.server.to(`user:${userId}`).emit('user:event', event);
   }
 
   emitPresence(update: FilePresenceUpdate, excludeSocketId?: string): void {

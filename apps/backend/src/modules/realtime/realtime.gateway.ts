@@ -75,6 +75,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
       }
       client.data.user = user;
       client.data.userName = row.name ?? row.email;
+      await client.join(`user:${user.userId}`);
       client.emit('connection:ready');
     } catch {
       client.disconnect();

@@ -5,11 +5,13 @@ type NavigationState = {
   expanded: Record<string, boolean>;
   selected: string | null;
   pendingRename: { id: string; name: string } | null;
+  pendingStarterReveal: boolean;
   toggleExpanded: (id: string) => void;
   expandFolders: (ids: string[]) => void;
   select: (id: string) => void;
   goHome: () => void;
   setPendingRename: (value: { id: string; name: string } | null) => void;
+  setPendingStarterReveal: (value: boolean) => void;
 };
 
 export const useNavigation = create<NavigationState>()(
@@ -18,6 +20,7 @@ export const useNavigation = create<NavigationState>()(
       expanded: {},
       selected: null,
       pendingRename: null,
+      pendingStarterReveal: false,
 
       toggleExpanded: (id) => set((s) => ({ expanded: { ...s.expanded, [id]: !s.expanded[id] } })),
       expandFolders: (ids) =>
@@ -29,6 +32,7 @@ export const useNavigation = create<NavigationState>()(
       select: (id) => set({ selected: id }),
       goHome: () => set({ selected: null }),
       setPendingRename: (pendingRename) => set({ pendingRename }),
+      setPendingStarterReveal: (pendingStarterReveal) => set({ pendingStarterReveal }),
     }),
     {
       name: 'mellon-navigation',

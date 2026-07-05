@@ -17,6 +17,7 @@ export type {
   UpdateProfileRequest,
   RequestEmailChangeRequest,
   ConfirmEmailChangeRequest,
+  VerifyEmailRequest,
   ForgotPasswordRequest,
   ResetPasswordRequest,
   SetPasswordRequest,
@@ -77,7 +78,12 @@ export type {
   MoveFolderRequest,
 } from './folders/types.js';
 
-export type { WorkspaceEvent, FilePresenceEntry, FilePresenceUpdate } from './realtime/types.js';
+export type {
+  WorkspaceEvent,
+  UserEvent,
+  FilePresenceEntry,
+  FilePresenceUpdate,
+} from './realtime/types.js';
 
 export type {
   WorkspaceDto,

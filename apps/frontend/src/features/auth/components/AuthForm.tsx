@@ -14,9 +14,13 @@ type AuthFormProps = {
   passwordAutoComplete?: string;
   forgotPasswordHref?: string;
   withConfirmPassword?: boolean;
+  withName?: boolean;
 };
 
 const PASSWORD_MISMATCH_MESSAGE = 'Passwords do not match';
+const MIN_PASSWORD_LENGTH = 8;
+const PASSWORD_TOO_SHORT_MESSAGE = `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
+const PASSWORD_HINT = `At least ${MIN_PASSWORD_LENGTH} characters`;
 
 export function AuthForm({
   submitLabel,
@@ -27,22 +31,29 @@ export function AuthForm({
   passwordAutoComplete = 'current-password',
   forgotPasswordHref,
   withConfirmPassword = false,
+  withName = false,
 }: AuthFormProps) {
   const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [mismatchError, setMismatchError] = useState<string | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (withConfirmPassword && password !== confirmPassword) {
-      setMismatchError(PASSWORD_MISMATCH_MESSAGE);
+    if (withConfirmPassword && password.length < MIN_PASSWORD_LENGTH) {
+      setValidationError(PASSWORD_TOO_SHORT_MESSAGE);
       return;
     }
 
-    setMismatchError(null);
-    onSubmit({ email, password });
+    if (withConfirmPassword && password !== confirmPassword) {
+      setValidationError(PASSWORD_MISMATCH_MESSAGE);
+      return;
+    }
+
+    setValidationError(null);
+    onSubmit({ email, password, ...(withName && name.trim() ? { name: name.trim() } : {}) });
   };
 
   return (
@@ -51,6 +62,16 @@ export function AuthForm({
         onSubmit={handleSubmit}
         className="rounded-[12px] border border-border-subtle bg-bg-surface p-5 shadow-(--shadow-md)"
       >
+        {withName ? (
+          <Field
+            label="Name (optional)"
+            type="text"
+            value={name}
+            autoComplete="name"
+            onChange={(e) => setName(e.target.value)}
+            className="mb-3 bg-bg-elevated"
+          />
+        ) : null}
         <Field
           label="Email"
           type="email"
@@ -65,7 +86,7 @@ export function AuthForm({
           value={password}
           autoComplete={passwordAutoComplete}
           onChange={(e) => setPassword(e.target.value)}
-          className={`bg-bg-elevated${withConfirmPassword ? ' mb-3' : ''}`}
+          className="bg-bg-elevated"
           trailing={
             forgotPasswordHref ? (
               <Link
@@ -79,18 +100,23 @@ export function AuthForm({
         />
 
         {withConfirmPassword ? (
-          <Field
-            label="Confirm password"
-            type="password"
-            value={confirmPassword}
-            autoComplete="new-password"
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            className="bg-bg-elevated"
-          />
+          <>
+            <p className="mt-1.5 text-[11px] text-text-muted">{PASSWORD_HINT}</p>
+            <div className="mt-3">
+              <Field
+                label="Confirm password"
+                type="password"
+                value={confirmPassword}
+                autoComplete="new-password"
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="bg-bg-elevated"
+              />
+            </div>
+          </>
         ) : null}
 
-        {(mismatchError ?? errorMessage) ? (
-          <FormError className="mt-3">{mismatchError ?? errorMessage}</FormError>
+        {(validationError ?? errorMessage) ? (
+          <FormError className="mt-3">{validationError ?? errorMessage}</FormError>
         ) : null}
 
         <Button type="submit" disabled={pending} className="mt-4 w-full">

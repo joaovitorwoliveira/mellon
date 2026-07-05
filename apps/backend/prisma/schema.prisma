@@ -42,6 +42,7 @@ enum OAuthProvider {
 enum VerificationTokenPurpose {
   EMAIL_CHANGE
   PASSWORD_RESET
+  EMAIL_VERIFY
 }
 
 enum WorkspaceRole {

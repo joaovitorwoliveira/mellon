@@ -23,6 +23,11 @@ export type WorkspaceEvent =
       actorUserId: Id;
     };
 
+export type UserEvent = {
+  type: 'invitation.created' | 'invitation.revoked';
+  workspaceName: string;
+};
+
 export type FilePresenceEntry = { userId: Id; userName: string };
 
 export type FilePresenceUpdate = {

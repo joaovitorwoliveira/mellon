@@ -216,34 +216,37 @@ async function main() {
 
   const admin = await prisma.user.upsert({
     where: { email: ADMIN_EMAIL },
-    update: {},
+    update: { emailVerifiedAt: new Date() },
     create: {
       email: ADMIN_EMAIL,
       passwordHash: adminHash,
       role: 'ADMIN',
       plan: 'PAID',
+      emailVerifiedAt: new Date(),
     },
   });
 
   const demo = await prisma.user.upsert({
     where: { email: DEMO_EMAIL },
-    update: {},
+    update: { emailVerifiedAt: new Date() },
     create: {
       email: DEMO_EMAIL,
       passwordHash: demoHash,
       role: 'USER',
       plan: 'FREE',
+      emailVerifiedAt: new Date(),
     },
   });
 
   const alex = await prisma.user.upsert({
     where: { email: ALEX_EMAIL },
-    update: {},
+    update: { emailVerifiedAt: new Date() },
     create: {
       email: ALEX_EMAIL,
       passwordHash: alexHash,
       role: 'USER',
       plan: 'FREE',
+      emailVerifiedAt: new Date(),
     },
   });
 

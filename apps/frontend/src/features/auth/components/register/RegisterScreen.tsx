@@ -14,7 +14,7 @@ export function RegisterScreen() {
     <div className="flex h-screen w-full items-center justify-center bg-bg-base px-4 font-sans text-[13px] text-text-primary">
       <div className="w-full max-w-[360px]">
         <div className="mb-6 text-center">
-          <h1 className="text-[18px] font-semibold text-text-primary">Create your workspace</h1>
+          <h1 className="text-[18px] font-semibold text-text-primary">Create your account</h1>
           <p className="mt-1 text-text-muted">Start organizing your notes</p>
         </div>
 
@@ -25,6 +25,7 @@ export function RegisterScreen() {
             errorMessage={toErrorMessage(error)}
             passwordAutoComplete="new-password"
             withConfirmPassword
+            withName
             onSubmit={(credentials) =>
               mutate(credentials, {
                 onSuccess: () => navigate('/workspace', { replace: true }),

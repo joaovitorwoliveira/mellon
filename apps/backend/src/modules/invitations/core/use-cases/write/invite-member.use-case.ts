@@ -1,7 +1,9 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
-import type { InvitationDto, WorkspaceRole } from '@mellon/shared';
+import type { InvitationDto, UserEvent, WorkspaceRole } from '@mellon/shared';
 
+import { workspaceInvitation } from '../../../../../mail/core/templates/workspace-invitation.template';
+import type { MailMessage } from '../../../../../mail/types';
 import type { InvitationRepositoryContract } from '../../../types';
 import { toInvitationDtoPlain } from '../../helpers/to-invitation-dto.helper';
 
@@ -10,6 +12,10 @@ export type InviteMemberDeps = {
   getWorkspaceName: (workspaceId: string) => Promise<string>;
   findUserIdByEmail: (email: string) => Promise<string | null>;
   findMembership: (workspaceId: string, userId: string) => Promise<{ id: string } | null>;
+  sendMail: (message: MailMessage) => Promise<void>;
+  notifyUser: (userId: string, event: UserEvent) => void;
+  frontendUrl: string;
+  logMailFailure: (message: string, error: unknown) => void;
 };
 
 export type InviteMemberInput = {
@@ -54,5 +60,27 @@ export async function inviteMemberUseCase(
   });
 
   const workspaceName = await deps.getWorkspaceName(input.workspaceId);
+
+  if (userId) {
+    deps.notifyUser(userId, { type: 'invitation.created', workspaceName });
+  }
+
+  const template = workspaceInvitation({
+    workspaceName,
+    role,
+    link: `${deps.frontendUrl}${userId ? '/login' : '/register'}`,
+    recipientHasAccount: userId !== null,
+  });
+  try {
+    await deps.sendMail({
+      to: normalizedEmail,
+      subject: template.subject,
+      html: template.html,
+      text: template.text,
+    });
+  } catch (error) {
+    deps.logMailFailure(`Failed to send invitation email to ${normalizedEmail}`, error);
+  }
+
   return toInvitationDtoPlain(invitation, workspaceName);
 }

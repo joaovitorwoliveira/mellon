@@ -7,8 +7,8 @@ import {
 } from '../workspace-starter-kit.template';
 
 describe('workspace starter kit template', () => {
-  it('defines the myprojects folder and four starter files', () => {
-    expect(STARTER_KIT_FOLDER_NAME).toBe('myprojects');
+  it('defines the Getting started folder and four starter files', () => {
+    expect(STARTER_KIT_FOLDER_NAME).toBe('Getting started');
     expect(STARTER_KIT_FILES).toHaveLength(4);
     expect(STARTER_KIT_FILES.map((file) => file.name)).toEqual([
       'Welcome.md',
@@ -18,9 +18,13 @@ describe('workspace starter kit template', () => {
     ]);
   });
 
-  it('keeps onboarding copy short and actionable', () => {
-    expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('⌘K');
-    expect(STARTER_KIT_WELCOME_MARKDOWN.length).toBeLessThan(500);
+  it('keeps onboarding copy actionable and platform-neutral', () => {
+    expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('Ctrl/⌘ K');
+    expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('Board.canvas');
+    expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('Getting started.note');
+    expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('Quick capture.txt');
+    expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('Settings → Members');
+    expect(STARTER_KIT_WELCOME_MARKDOWN.length).toBeLessThan(1000);
   });
 
   it('builds a minimal canvas payload', () => {

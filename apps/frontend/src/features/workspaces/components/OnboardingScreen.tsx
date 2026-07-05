@@ -11,6 +11,7 @@ import {
   InvitationsSkeleton,
   SegmentedControl,
 } from '@/common/components/ui';
+import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 import {
@@ -20,12 +21,14 @@ import {
   useMyInvitations,
 } from '../hooks/use-workspaces';
 import { useActiveWorkspace } from '../store/active-workspace.store';
+import { invitationRoleLabel } from '../utils/invitation-role';
 
 export function OnboardingScreen() {
   const setActiveWorkspace = useActiveWorkspace((s) => s.setActiveWorkspace);
+  const setPendingStarterReveal = useNavigation((s) => s.setPendingStarterReveal);
   const theme = useAppPrefs((s) => s.theme);
   const [name, setName] = useState('');
-  const [tab, setTab] = useState<'create' | 'join'>('create');
+  const [tab, setTab] = useState<'create' | 'join' | null>(null);
 
   const { data: invitations, isLoading: loadingInvites } = useMyInvitations();
   const createMutation = useCreateWorkspace();
@@ -34,12 +37,13 @@ export function OnboardingScreen() {
 
   const pendingInvites = invitations ?? [];
 
-  const activeTab = pendingInvites.length > 0 ? tab : 'create';
+  const activeTab = pendingInvites.length > 0 ? (tab ?? 'join') : 'create';
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
     const workspace = await createMutation.mutateAsync({ name: name.trim() });
+    setPendingStarterReveal(true);
     setActiveWorkspace(workspace);
   };
 
@@ -121,7 +125,7 @@ export function OnboardingScreen() {
                         <p className="truncate font-medium text-text-primary">
                           {inv.workspaceName}
                         </p>
-                        <p className="text-[11px] text-text-muted">Invited to join as member</p>
+                        <p className="text-[11px] text-text-muted">{invitationRoleLabel(inv)}</p>
                       </div>
                       <div className="ml-3 flex gap-2">
                         <Button

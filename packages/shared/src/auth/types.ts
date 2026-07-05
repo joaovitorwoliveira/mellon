@@ -8,12 +8,13 @@ export type AuthUser = {
   role: UserRole;
   plan: UserPlan;
   hasPassword: boolean;
+  emailVerified: boolean;
   oauthProviders: OAuthProvider[];
   createdAt: string;
   updatedAt: string;
 };
 
-export type RegisterRequest = { email: string; password: string };
+export type RegisterRequest = { email: string; password: string; name?: string };
 export type LoginRequest = { email: string; password: string };
 export type AuthResponse = { accessToken: string; user: AuthUser };
 export type UpdateProfileRequest = {
@@ -27,6 +28,8 @@ export type RequestEmailChangeRequest = {
 };
 
 export type ConfirmEmailChangeRequest = { token: string };
+
+export type VerifyEmailRequest = { token: string };
 
 export type ForgotPasswordRequest = { email: string };
 

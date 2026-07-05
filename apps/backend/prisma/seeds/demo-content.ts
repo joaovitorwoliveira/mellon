@@ -10,7 +10,7 @@ Shared workspace for local development — notes, reference docs, and canvases.
 ## What's here
 
 - **Notes** — a longer welcome doc and the markdown style reference (\`preview.md\`)
-- **myprojects** — the same starter folder new workspaces get on create
+- **Getting started** — the same starter folder new workspaces get on create
 - **Architecture.canvas** — a simple stack diagram at the workspace root
 
 ## Dev logins
@@ -25,11 +25,11 @@ Pending invite: \`invited@mellon.dev\` on this workspace.`;
 
 export const DEV_INBOX_TEXT = `Inbox
 
-Quick captures land here before sorting into Notes or myprojects.
+Quick captures land here before sorting into Notes or Getting started.
 
 Today
 - Review the folder tree
-- Open Board.canvas inside myprojects
+- Open Board.canvas inside Getting started
 - Try markdown preview on preview.md`;
 
 export function buildArchitectureCanvasContent() {

@@ -1,6 +1,6 @@
 import { canvasRect, canvasText } from './canvas-elements.helper';
 
-export const STARTER_KIT_FOLDER_NAME = 'myprojects';
+export const STARTER_KIT_FOLDER_NAME = 'Getting started';
 
 export type StarterKitFileTemplate = {
   name: string;
@@ -11,13 +11,20 @@ export type StarterKitFileTemplate = {
 export const STARTER_KIT_WELCOME_MARKDOWN = `# Welcome to Mellon
 
 Your workspace holds notes, docs, and canvases in a nested folder tree.
+Browse folders in the sidebar, open files to edit — changes save
+automatically — and press **Ctrl/⌘ K** to jump anywhere quickly.
 
-**To get oriented:**
-- Browse folders in the sidebar
-- Open files to edit — changes save automatically
-- Press **⌘K** to jump anywhere quickly
+**The files in this folder show what each format can do:**
+- **Getting started.note** — block doc with slash commands, checklists, and toggles
+- **Board.canvas** — visual board for sketching and connecting ideas
+- **Quick capture.txt** — plain text for fast, unstructured notes
+- This file is markdown — headings, lists, links, and code blocks
 
-This \`myprojects\` folder is yours to rename or delete.`;
+**Work as a team:**
+Invite people by email from Settings → Members. Members can edit;
+guests can only read.
+
+This folder is yours to rename or delete.`;
 
 export const STARTER_KIT_QUICK_CAPTURE_TEXT = `Quick capture
 

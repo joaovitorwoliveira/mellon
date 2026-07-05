@@ -27,9 +27,11 @@ import { oauthGitHubStartUseCase } from './core/use-cases/write/oauth-github-sta
 import { presignAvatarUploadUseCase } from './core/use-cases/write/presign-avatar-upload.use-case';
 import { registerUseCase } from './core/use-cases/write/register.use-case';
 import { requestEmailChangeUseCase } from './core/use-cases/write/request-email-change.use-case';
+import { resendVerificationEmailUseCase } from './core/use-cases/write/resend-verification-email.use-case';
 import { resetPasswordUseCase } from './core/use-cases/write/reset-password.use-case';
 import { setPasswordUseCase } from './core/use-cases/write/set-password.use-case';
 import { updateMeUseCase } from './core/use-cases/write/update-me.use-case';
+import { verifyEmailUseCase } from './core/use-cases/write/verify-email.use-case';
 import type { ConfirmAvatarUploadDto, PresignAvatarUploadDto } from './dtos/avatar-upload.dto';
 import type { ForgotPasswordDto } from './dtos/forgot-password.dto';
 import type { LoginDto } from './dtos/login.dto';
@@ -75,9 +77,39 @@ export class AuthService {
         hashPassword,
         signToken: this.signToken,
         resolveAvatarUrl: this.resolveAvatarUrl,
+        sendMail: (message) => this.mail.send(message),
+        frontendUrl: this.frontendUrl,
+        logMailFailure: (message, error) =>
+          this.logger.error(message, error instanceof Error ? error.stack : error),
       },
       dto,
     );
+  }
+
+  verifyEmail(token: string): Promise<AuthUser> {
+    return verifyEmailUseCase(
+      {
+        repository: this.repository,
+        resolveAvatarUrl: this.resolveAvatarUrl,
+      },
+      token,
+    );
+  }
+
+  resendVerificationEmail(userId: string): Promise<void> {
+    return resendVerificationEmailUseCase(
+      {
+        repository: this.repository,
+        sendMail: (message) => this.mail.send(message),
+        frontendUrl: this.frontendUrl,
+      },
+      userId,
+    );
+  }
+
+  async isEmailVerified(userId: string): Promise<boolean> {
+    const user = await this.repository.findById(userId);
+    return user !== null && user.emailVerifiedAt !== null;
   }
 
   login(dto: LoginDto): Promise<AuthResponse> {
@@ -107,6 +139,8 @@ export class AuthService {
         repository: this.repository,
         storage: this.storage,
         signToken: this.signToken,
+        sendMail: (message) => this.mail.send(message),
+        frontendUrl: this.frontendUrl,
         logError: (message, error) =>
           this.logger.error(message, error instanceof Error ? error.stack : error),
       },

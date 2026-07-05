@@ -15,6 +15,7 @@ export function toAuthUser(
     role: user.role,
     plan: user.plan,
     hasPassword: user.passwordHash !== null,
+    emailVerified: user.emailVerifiedAt !== null,
     oauthProviders,
     createdAt: user.createdAt.toISOString(),
     updatedAt: user.updatedAt.toISOString(),

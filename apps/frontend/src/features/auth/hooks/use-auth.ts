@@ -6,6 +6,7 @@ import type {
   RequestEmailChangeRequest,
   SetPasswordRequest,
   UpdateProfileRequest,
+  VerifyEmailRequest,
 } from '@mellon/shared';
 
 import { queryClient } from '@/common/api/query-client';
@@ -16,12 +17,14 @@ import {
   login,
   register,
   requestEmailChange,
+  resendVerificationEmail,
   setPassword,
   updateProfile,
+  verifyEmail,
 } from '../api/auth.api';
 import { selectIsAuthenticated, useAuth } from '../store/auth.store';
 
-const CURRENT_USER_KEY = ['auth', 'me'] as const;
+export const CURRENT_USER_KEY = ['auth', 'me'] as const;
 
 export function useLogin() {
   const setSession = useAuth((s) => s.setSession);
@@ -87,6 +90,24 @@ export function useSetPassword() {
       qc.setQueryData(CURRENT_USER_KEY, user);
     },
   });
+}
+
+export function useVerifyEmail() {
+  const setUser = useAuth((s) => s.setUser);
+  const token = useAuth((s) => s.token);
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: VerifyEmailRequest) => verifyEmail(input),
+    onSuccess: (user) => {
+      if (!token) return;
+      setUser(user);
+      qc.setQueryData(CURRENT_USER_KEY, user);
+    },
+  });
+}
+
+export function useResendVerificationEmail() {
+  return useMutation({ mutationFn: resendVerificationEmail });
 }
 
 export function useLogout() {

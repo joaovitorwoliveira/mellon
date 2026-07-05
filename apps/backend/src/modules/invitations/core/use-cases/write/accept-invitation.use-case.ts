@@ -13,6 +13,7 @@ export type AcceptInvitationDeps = {
     userId: string,
     role: import('@prisma/client').WorkspaceRole,
   ) => Promise<void>;
+  isEmailVerified: (userId: string) => Promise<boolean>;
 };
 
 export type AcceptInvitationInput = {
@@ -34,6 +35,11 @@ export async function acceptInvitationUseCase(
   }
   if (invitation.status !== 'PENDING') {
     throw new ConflictException(`Invitation is no longer pending (status: ${invitation.status})`);
+  }
+
+  const verified = await deps.isEmailVerified(input.callerId);
+  if (!verified) {
+    throw new ForbiddenException('Verify your email address to accept invitations');
   }
 
   const existing = await deps.findMembership(invitation.workspaceId, input.callerId);

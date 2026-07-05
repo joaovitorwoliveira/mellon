@@ -20,8 +20,15 @@ export class AuthRepository {
     return this.prisma.user.findUnique({ where: { id } });
   }
 
-  create(input: { email: string; passwordHash: string }): Promise<User> {
+  create(input: { email: string; passwordHash: string; name: string | null }): Promise<User> {
     return this.prisma.user.create({ data: input });
+  }
+
+  markEmailVerified(id: string): Promise<User> {
+    return this.prisma.user.update({
+      where: { id },
+      data: { emailVerifiedAt: new Date() },
+    });
   }
 
   createOAuthUser(input: { email: string; name: string | null }): Promise<User> {

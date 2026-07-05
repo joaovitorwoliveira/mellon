@@ -7,14 +7,17 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Last slice — Publication prep `[ ]` not started
+## Last slice — Publication prep `[~]` in progress
 
-- **Seed & starter kit:** verify the dev seed and the files created on workspace creation
-  (`myprojects/` starter kit) — at least one of each file type (`.md`, `.txt`, canvas, block
-  doc) with relevant, onboarding-friendly content.
-- **Production database:** managed Postgres (e.g. Supabase) via deploy env vars; local Docker
-  Postgres stays the dev default.
-- **Third-party licenses:** add an "open source licenses" / acknowledgements
+- [x] **Seed & starter kit:** dev seed and workspace-create files verified and reworked —
+  `Getting started/` starter kit with one of each file type (`.md`, `.txt`, canvas, block
+  doc), onboarding-friendly content, auto-revealed (folder expanded + `Welcome.md` opened)
+  on first workspace creation.
+- [x] **Onboarding UX review & fixes:** findings in `docs/UX-ONBOARDING-REVIEW.md`, all
+  implemented — welcome + email-verification flow (register gated, GitHub OAuth exempt),
+  invitation emails, realtime invite notifications (`user:event`), invite role visibility,
+  register/empty-state copy, optional name at signup, password hint.
+- [ ] **Third-party licenses:** add an "open source licenses" / acknowledgements
   section (About / Settings) listing bundled OSS deps (Excalidraw and others,
   all MIT/Apache-2.0/BSD — checked with `license-checker`) with their
   copyright notice, satisfying MIT's notice-inclusion requirement.

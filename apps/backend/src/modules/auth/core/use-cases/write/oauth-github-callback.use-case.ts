@@ -1,5 +1,7 @@
 import type { OAuthProvider, User } from '@prisma/client';
 
+import { welcome } from '../../../../../mail/core/templates/welcome.template';
+import type { MailMessage } from '../../../../../mail/types';
 import type { SignToken } from '../../../types';
 import {
   downloadGitHubAvatar,
@@ -31,6 +33,8 @@ export type OAuthGitHubCallbackDeps = {
     putObject: (input: { key: string; body: Uint8Array; contentType: string }) => Promise<void>;
   };
   signToken: SignToken;
+  sendMail: (message: MailMessage) => Promise<void>;
+  frontendUrl: string;
   logError: (message: string, error?: unknown) => void;
 };
 
@@ -83,6 +87,7 @@ export async function oauthGitHubCallbackUseCase(
           email: profile.email,
           name: profile.name,
         });
+        await sendWelcomeEmail(deps, user.email);
       }
 
       await deps.repository.linkOAuthAccount({
@@ -101,6 +106,20 @@ export async function oauthGitHubCallbackUseCase(
   } catch (error) {
     deps.logError('GitHub OAuth callback failed', error);
     return { ok: false };
+  }
+}
+
+async function sendWelcomeEmail(deps: OAuthGitHubCallbackDeps, email: string): Promise<void> {
+  const template = welcome(deps.frontendUrl);
+  try {
+    await deps.sendMail({
+      to: email,
+      subject: template.subject,
+      html: template.html,
+      text: template.text,
+    });
+  } catch (error) {
+    deps.logError(`Failed to send welcome email to ${email}`, error);
   }
 }
 

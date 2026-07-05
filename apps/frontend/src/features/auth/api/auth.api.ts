@@ -9,6 +9,7 @@ import type {
   ResetPasswordRequest,
   SetPasswordRequest,
   UpdateProfileRequest,
+  VerifyEmailRequest,
 } from '@mellon/shared';
 
 import { API_BASE_URL, apiClient } from '@/common/api/client';
@@ -37,6 +38,14 @@ export function requestEmailChange(input: RequestEmailChangeRequest): Promise<vo
 
 export function confirmEmailChange(input: ConfirmEmailChangeRequest): Promise<AuthUser> {
   return apiClient.post<AuthUser>('/auth/email-change/confirm', input);
+}
+
+export function verifyEmail(input: VerifyEmailRequest): Promise<AuthUser> {
+  return apiClient.post<AuthUser>('/auth/verify-email', input);
+}
+
+export function resendVerificationEmail(): Promise<void> {
+  return apiClient.post<void>('/auth/verify-email/resend', {});
 }
 
 export function forgotPassword(input: ForgotPasswordRequest): Promise<void> {
