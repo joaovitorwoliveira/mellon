@@ -10,7 +10,8 @@
     "lint:check": "eslint .",
     "typecheck": "tsc -b",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "licenses:generate": "node scripts/generate-licenses.mjs"
   },
   "dependencies": {
     "@blocknote/code-block": "0.51.0",

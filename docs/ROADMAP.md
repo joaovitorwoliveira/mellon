@@ -17,10 +17,12 @@ features) for the patterns all slices follow.
   implemented — welcome + email-verification flow (register gated, GitHub OAuth exempt),
   invitation emails, realtime invite notifications (`user:event`), invite role visibility,
   register/empty-state copy, optional name at signup, password hint.
-- [ ] **Third-party licenses:** add an "open source licenses" / acknowledgements
-  section (About / Settings) listing bundled OSS deps (Excalidraw and others,
-  all MIT/Apache-2.0/BSD — checked with `license-checker`) with their
-  copyright notice, satisfying MIT's notice-inclusion requirement.
+- [x] **Third-party licenses:** generated `THIRD-PARTY-NOTICES.txt` (frontend
+  `public/`, served from the build) reproducing each bundled dep's copyright +
+  license text — 413 prod packages, all permissive (MIT/ISC/Apache-2.0/BSD/
+  MPL-2.0/public-domain), satisfying notice-inclusion. Regen via
+  `pnpm --filter frontend licenses:generate`. Chose a build artifact over an
+  in-app Settings page (not a pattern users expect in a web SPA).
 - _Exit:_ app ready to publish; this slice absorbs any other pre-launch items
   as they come up.
 
