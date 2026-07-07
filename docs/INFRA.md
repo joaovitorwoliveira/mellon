@@ -233,23 +233,32 @@ From [ARCHITECTURE.md](ARCHITECTURE.md):
 
 ## Open questions (Slice 27)
 
-Things to measure and document as we dig into latency (especially file/folder
-creation):
+Investigation into file/folder mutation latency (especially from Brazil to Railway US):
 
+- [x] Whether mutation slowness is API, DB, or post-mutation realtime/cache work — **mostly
+  frontend refetch amplification** (2 extra `GET /folders` + `GET /files` per action after
+  every mutation) plus **`GET /files` reading full JSONB `content`** from Postgres, on top of
+  Brazil↔US RTT (~150ms each way). Backend mutations themselves are already lean.
+- [x] Frontend TanStack Query invalidation / refetch patterns after tree mutations — **fixed**:
+  direct `setQueryData` cache patches from mutation responses (no post-mutation tree refetch).
+- [x] `GET /files` payload — **fixed**: list query omits `content`.
+- [x] Workspace guard DB round trips — **fixed**: three independent lookups run in parallel.
 - [ ] End-to-end timing: browser → Railway backend → Postgres (p50/p95).
 - [ ] Railway region vs. user region; cold starts after idle.
 - [ ] Postgres connection setup cost per request (Prisma + pg adapter).
-- [ ] Whether mutation slowness is API, DB, or post-mutation realtime/cache work.
 - [ ] R2 presign latency impact on create flows that touch storage.
-- [ ] Frontend TanStack Query invalidation / refetch patterns after tree mutations.
 
-Fill in findings here as we go.
+**Residual (documented, not actioned):** each mutation still waits ~1 RTT for its own HTTP
+response. Railway has **no South America region**; getting closer to Brazilian users would
+require a provider with a São Paulo region (e.g. AWS `sa-east-1`). See Future upgrade paths.
 
 ## Future upgrade paths (not planned yet)
 
 - **Custom domain** on Railway (free to configure).
 - **Move off Railway** to a VPS if cost/limits bite — repo already has
   `docker-compose.yml` + Dockerfiles for single-host deploy.
+- **Deploy backend + Postgres closer to users** (e.g. AWS `sa-east-1` / São Paulo) to cut
+  transatlantic RTT for Brazilian users.
 - **Redis** for `socket.io` adapter if the backend scales beyond one instance.
 - **Connection pooler** (e.g. PgBouncer) if Postgres connection count becomes an
   issue.

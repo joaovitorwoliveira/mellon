@@ -34,10 +34,13 @@ export class WorkspaceMemberGuard implements CanActivate {
       throw new BadRequestException('Invalid X-Workspace-Id header');
     }
 
-    const role = await this.authService.findRoleById(user.userId);
-    const isSystemAdmin = role === 'ADMIN';
+    const [role, workspace, membership] = await Promise.all([
+      this.authService.findRoleById(user.userId),
+      this.workspacesService.findById(workspaceId),
+      this.workspacesService.findMembership(workspaceId, user.userId),
+    ]);
 
-    if (isSystemAdmin) {
+    if (role === 'ADMIN') {
       (req as Request & { workspace: WorkspaceContext }).workspace = {
         workspaceId,
         role: null,
@@ -47,13 +50,9 @@ export class WorkspaceMemberGuard implements CanActivate {
       return true;
     }
 
-    const workspace = await this.workspacesService.findById(workspaceId);
-
     if (!workspace) {
       throw new ForbiddenException('Workspace not found or access denied');
     }
-
-    const membership = await this.workspacesService.findMembership(workspaceId, user.userId);
 
     if (!membership) {
       throw new ForbiddenException('You are not a member of this workspace');

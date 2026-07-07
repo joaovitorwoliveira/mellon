@@ -3,10 +3,11 @@ import type { File } from '@prisma/client';
 import type { FileSearchResult, FileType, JsonValue } from '@mellon/shared';
 
 export type FileRecord = File;
+export type FileListRecord = Omit<File, 'content'>;
 
 export type FileRepositoryContract = {
   findById(workspaceId: string, id: string): Promise<File | null>;
-  findManyByWorkspace(workspaceId: string, folderId?: string): Promise<File[]>;
+  findManyByWorkspace(workspaceId: string, folderId?: string): Promise<FileListRecord[]>;
   create(input: {
     workspaceId: string;
     createdById: string;
