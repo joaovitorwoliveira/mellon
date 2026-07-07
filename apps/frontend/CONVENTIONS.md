@@ -36,7 +36,9 @@ src/
       shared/                   # cross-type editor chrome (EditorHeader, …)
       text/
       markdown/
+      note/
       canvas/
+    feedback/                   # product feedback form (Settings › Roadmap)
     prefs/                      # persisted user preferences (theme, editor)
     shell/                      # layout compositor (sidebar, palette, settings)
     realtime/                   # socket.io connection, workspace event bridge, presence
@@ -46,7 +48,7 @@ src/
 A feature only needs the folders it uses. Don't scaffold empty folders to match
 the template — add a folder when its first file exists.
 
-Vertical slices (e.g. `editors/text/`, `editors/markdown/`) own their own
+Vertical slices (e.g. `editors/text/`, `editors/note/`) own their own
 `components/`, `hooks/`, and `utils/` when the code is specific to that slice.
 
 When a feature folder accumulates many components (e.g. `shell/components/settings/`),
@@ -103,9 +105,17 @@ Routes are declared in `app/App.tsx`. Auth gates wrap protected segments;
 
 | Path | Screen |
 | ---- | ------ |
-| `/login`, `/register` | Auth (public-only when signed out) |
+| `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/callback` | Auth (public-only when signed out) |
+| `/verify-email`, `/verify-email-change` | Email verification (token links from Brevo) |
 | `/workspace` | Workspace home — tree + editors |
-| `/workspace/settings/:section` | Settings (account, appearance, keyboard, …) |
+| `/workspace/settings/account` | Account |
+| `/workspace/settings/appearance` | Theme and accent |
+| `/workspace/settings/keyboard` | Keyboard shortcuts reference |
+| `/workspace/settings/editor` | Editor preferences |
+| `/workspace/settings/workspace` | Workspace name and details |
+| `/workspace/settings/members` | Members and invitations |
+| `/workspace/settings/about` | About Mellon |
+| `/workspace/settings/roadmap` | Public roadmap + feedback form |
 | `/workspace/settings/design-system` | Design system catalog (**admin only**) |
 
 Settings is **URL-driven**, not Zustand overlay state: the active section
@@ -135,7 +145,7 @@ to `/workspace`.
 - The transport layer: typed `fetch` functions, one per backend operation
   (`getFolders`, `createFolder`, ...). **No React, no hooks, no Query.**
 - Built on `common/api/client.ts` (base URL, auth header, error normalization).
-  Presigned object uploads (avatars, canvas assets) use `fetch` directly against
+  Presigned object uploads (avatars, canvas assets, note assets) use `fetch` directly against
   the signed URL returned by the API — bytes never go through `apiClient`.
 - Request/response types come from `@mellon/shared` — never redeclare a contract
   the backend already owns.
