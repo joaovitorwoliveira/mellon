@@ -7,13 +7,34 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Next slice — Infrastructure & performance `[ ]` not started
+## Slice 27 — Infrastructure & performance `[ ]` not started
 
 - [ ] **Infra review & performance:** review production infrastructure and
   configuration (Railway, R2, Postgres, env, network) to reduce delays when
-  creating files and other workspace mutations.
+  creating files and other workspace mutations. Baseline doc: [INFRA.md](INFRA.md).
 - _Exit:_ measurable improvement in create/mutation latency, or documented
   bottlenecks and follow-up actions.
+
+## Slice 28 — Workspace creation & email styling `[ ]` not started
+
+- [ ] **Multi-workspace creation:** let users create their own workspaces, capped
+  at three owned workspaces per account; enforce on the API and surface the limit
+  clearly in the UI.
+- [ ] **Transactional email templates:** restyle invite, verification, password,
+  and other existing Brevo emails with branded HTML — evaluate a React-email-style
+  library (e.g. `@react-email/components`) for maintainable templates.
+- _Exit:_ users can create up to three workspaces; all outbound emails share a
+  consistent Mellon look.
+
+## Slice 29 — Free vs. paid plans `[ ]` not started
+
+- [ ] **Plan design:** define what stays free vs. what moves to paid (workspace
+  limits, seats, storage, collaboration, etc.) now that everyone is on a single
+  free tier with no payment path.
+- [ ] **Payments (spike or MVP):** pick a provider and wire up checkout +
+  subscription state so paid features can be gated later.
+- _Exit:_ documented plan tiers and a working payment hook (or a clear spike
+  outcome with next steps).
 
 ---
 

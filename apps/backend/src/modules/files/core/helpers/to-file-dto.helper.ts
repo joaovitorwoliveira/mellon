@@ -2,7 +2,7 @@ import type { File } from '@prisma/client';
 
 import type { FileDto, FileWithContentDto, JsonValue } from '@mellon/shared';
 
-export function toFileDto(file: File): FileDto {
+export function toFileDto(file: Omit<File, 'content'>): FileDto {
   return {
     id: file.id,
     name: file.name,

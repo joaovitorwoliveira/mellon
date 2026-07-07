@@ -5,18 +5,19 @@
 | Layer                | Choice                                     | Why (short)                                        |
 | -------------------- | ------------------------------------------ | -------------------------------------------------- |
 | Monorepo             | pnpm workspaces + Turborepo                | Shared types, atomic cross-cutting changes         |
-| Frontend             | Vite + React + React Router (SPA, TS)      | It's an app, not a site — no SSR/SEO need          |
+| Frontend             | Vite + React 19 + React Router (SPA, TS)   | It's an app, not a site — no SSR/SEO need          |
 | Server cache (front) | TanStack Query                             | Async server state, caching, invalidation          |
 | Editor state (front) | Zustand                                    | Local, ephemeral editor state, no server coupling  |
 | Styling (front)      | Tailwind v4                                | Utility-first, dark-first tokens                   |
 | Markdown             | raw string + `react-markdown`/`remark-gfm` | Stored as raw markdown; source/split/preview views |
 | Canvas               | `@excalidraw/excalidraw`                   | MIT, no watermark/license cost, JSON serialization |
+| Note                 | `@blocknote/react`                         | WYSIWYG block editor; typed JSON blocks + assets   |
 | API style            | REST                                       | Simple CRUD; typed via shared DTOs                 |
 | Backend              | NestJS                                     | Modular, DI, scales with the API surface           |
 | Database             | Postgres                                   | Relational tree + JSONB content                    |
 | ORM                  | Prisma 7 (+ pg adapter)                    | Typed client + migrations; raw recursive CTE       |
 | Auth                 | Passport + JWT; GitHub OAuth; Brevo mail | Self-hosted credentials + OAuth; transactional email for verification flows |
-| Object storage       | MinIO (dev) / S3-compatible (prod)         | Avatars + canvas assets via presigned PUT/GET      |
+| Object storage       | MinIO (dev) / S3-compatible (prod)         | Avatars + canvas/note assets via presigned PUT/GET |
 | Realtime             | `socket.io` / `socket.io-client`           | Workspace mutation broadcast + presence, JWT-authed handshake |
 | Shared types         | `packages/shared`                          | One source of truth for API contracts              |
 
@@ -38,8 +39,9 @@
   `@prisma/adapter-pg` (`new PrismaClient({ adapter })`), wired in Slice 1. Chosen
   to match the v7 Prisma tooling in-editor and avoid a schema-vs-IDE mismatch.
 - **Single `content` JSONB per file.** One column, shape discriminated by
-  `type` (`{ text }` / `{ markdown }` / Excalidraw scene), validated app-side via
-  `@mellon/shared` types. Entities and columns: see
+  `type` (`{ text }` / `{ markdown }` / Excalidraw scene / `{ blocks, assets,
+  schemaVersion }` for NOTE), validated app-side via `@mellon/shared` types.
+  Entities and columns: see
   [../apps/backend/prisma/schema.prisma](../apps/backend/prisma/schema.prisma).
 - **Multi-tenant via workspaces.** A `Workspace` is the tenant that owns the
   tree; tree rows carry `workspaceId`, requests carry `X-Workspace-Id`, and
@@ -49,11 +51,14 @@
 - **TanStack Query vs Zustand split.** Server data = TanStack Query. Transient
   editor state (cursor, unsaved buffer, tool selection) = Zustand. They don't
   overlap.
-- **Object storage via presigned URLs.** Avatars and canvas images upload
-  directly from the browser to an S3-compatible bucket (MinIO locally). Postgres
-  stores object keys only; the API returns fresh presigned `GET` URLs on read.
-  _Trade-off:_ Excalidraw still needs in-memory `dataURL`s — the frontend
-  hydrates them after fetch.
+- **Object storage via presigned URLs.** Avatars, canvas images, and note assets
+  upload directly from the browser to an S3-compatible bucket (MinIO locally,
+  Cloudflare R2 in production). Postgres stores object keys only; the API returns
+  fresh presigned `GET` URLs on read. _Trade-off:_ Excalidraw and BlockNote still
+  need in-memory URLs — the frontend hydrates them after fetch.
+- **Full-text search over document content.** Postgres `tsvector`/GIN indexes
+  md/txt/NOTE body text; `GET /files/search` returns ranked snippets. The command
+  palette debounces queries into an "In documents" group.
 - **Realtime is passive sync + optimistic locking, not live co-editing**
   (Slice 14, see [ROADMAP.md](ROADMAP.md)). `RealtimeModule` broadcasts
   mutation events to a `socket.io` room per
@@ -81,9 +86,10 @@
   │     (server cache)      │  fetch │      ▼                       │
   │  Zustand                │        │  Services (domain logic)     │
   │     (editor buffers)    │        │      │                       │
-  │  MD / Text / Canvas     │        │      ▼                       │
-  │     editors             │        │  Prisma  ──►  Postgres       │
-  │  realtime (socket.io-   │        │   (typed + raw CTE for tree) │
+  │  MD / Text / Note /     │        │      │                       │
+  │  Canvas editors         │        │      ▼                       │
+  │  realtime (socket.io-   │        │  Prisma  ──►  Postgres       │
+  │   client) ◄─────────────────────►│   (typed + raw CTE for tree) │
   │   client) ◄─────────────────────►│      │                       │
   └─────────────────────────┘  WS    │      ▼                       │
                                      │  RealtimeService (socket.io) │
@@ -110,11 +116,12 @@
 - `StorageModule` — S3-compatible client; presigned PUT/GET, head, delete. No
   Prisma table — pure infra consumed by `AuthModule` and `FilesModule`.
 - `MailModule` — Brevo transactional email (`send` contract); used by `AuthModule` for verification and password flows.
-- `AuthModule` — register/login, GitHub OAuth (`/auth/github`), JWT strategy + guard, email change, forgot/set password, verification tokens, avatar upload.
+- `AuthModule` — register/login, GitHub OAuth (`/auth/github`), JWT strategy + guard, email verification on signup, email change, forgot/set password, verification tokens, avatar upload.
 - `WorkspacesModule` — workspace create/list/switch, membership with `OWNER` / `MEMBER` / `GUEST` roles, `WorkspaceMemberGuard` + `RequireWorkspaceWriteGuard` (`X-Workspace-Id` scoping).
 - `InvitationsModule` — invite/accept/decline via in-app notifications.
 - `FoldersModule` — folder CRUD, move (cycle check), tree read (recursive CTE), workspace-scoped.
-- `FilesModule` — file CRUD, move, per-type content read/update, canvas asset upload, workspace-scoped.
+- `FilesModule` — file CRUD, move, per-type content read/update, canvas/note asset upload, full-text search (`GET /files/search`), workspace-scoped.
+- `FeedbackModule` — `POST /feedback`; relays product feedback to a configured inbox via `MailModule`.
 - `RealtimeModule` — `socket.io` gateway (JWT-authenticated handshake, one room per workspace, in-memory file presence); exports `RealtimeService.emitToWorkspace`/`emitPresence`. No Prisma table — infra consumed by `FilesModule` and `FoldersModule` via an optional `emitEvent` use-case dependency.
 
 ## Frontend structure
@@ -130,7 +137,8 @@ apps/frontend/src/
     auth/            # auth screens
     shell/           # app layout compositor
     explorer/        # folder/file tree
-    editors/           # text / markdown / canvas editors
+    editors/           # text / markdown / note / canvas editors
+    feedback/        # in-app product feedback (Settings › Roadmap)
     prefs/           # theme, accent, editor preferences
     workspaces/      # workspace switch, membership, invitations
     realtime/        # socket.io connection, workspace event bridge, presence
@@ -143,7 +151,9 @@ see [ROADMAP.md](ROADMAP.md).
 
 ### SPA routes
 
-Public: `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/callback`, `/verify-email-change`. Authenticated users render `AppShell` at
-`/workspace` (tree + editors) or `/workspace/settings/:section` (fullscreen
-settings). Path helpers live in `common/utils/settings-path.ts`; the router
-catch-all under `/workspace/*` rejects unknown subpaths.
+Public: `/login`, `/register`, `/forgot-password`, `/reset-password`,
+`/auth/callback`, `/verify-email`, `/verify-email-change`. Authenticated users
+pass `EmailVerificationGate`, then render `AppShell` at `/workspace` (tree +
+editors) or `/workspace/settings/:section` (fullscreen settings). Path helpers
+live in `common/utils/settings-path.ts`; the router catch-all under
+`/workspace/*` rejects unknown subpaths.

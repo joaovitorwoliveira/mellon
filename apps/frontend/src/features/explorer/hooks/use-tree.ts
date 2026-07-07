@@ -13,9 +13,16 @@ import { ApiError } from '@/common/api/client';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
-import type { FileKind } from '@/features/explorer/types/tree.types';
+import type { FileKind, TreeNode } from '@/features/explorer/types/tree.types';
 import { FileConflictError } from '@/features/explorer/utils/file-conflict-error';
 import { folderPathIds, resolveCreateParentId } from '@/features/explorer/utils/tree';
+import {
+  insertFileNode,
+  insertFolderNode,
+  moveNode,
+  removeNode,
+  renameNode,
+} from '@/features/explorer/utils/tree-cache';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
 import * as filesApi from '../api/files.api';
@@ -87,7 +94,9 @@ export function useCreateFile() {
   return useMutation({
     mutationFn: (body: CreateFileRequest) => filesApi.createFile(body),
     onSuccess: (file) => {
-      qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
+      qc.setQueryData<TreeNode[]>(treeQueryKey(activeWorkspaceId), (prev) =>
+        insertFileNode(prev ?? [], file),
+      );
       qc.setQueryData(fileQueryKey(activeWorkspaceId, file.id), file);
     },
   });
@@ -99,7 +108,10 @@ export function useCreateFolder() {
 
   return useMutation({
     mutationFn: (body: CreateFolderRequest) => foldersApi.createFolder(body),
-    onSuccess: () => qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) }),
+    onSuccess: (folder) =>
+      qc.setQueryData<TreeNode[]>(treeQueryKey(activeWorkspaceId), (prev) =>
+        insertFolderNode(prev ?? [], folder),
+      ),
   });
 }
 
@@ -151,10 +163,14 @@ export function useRenameNode() {
       if (isFolder) return foldersApi.updateFolder(id, { name });
       return filesApi.updateFile(id, { name });
     },
-    onSuccess: (_data, vars) => {
-      qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
+    onSuccess: (data, vars) => {
+      qc.setQueryData<TreeNode[]>(treeQueryKey(activeWorkspaceId), (prev) =>
+        renameNode(prev ?? [], vars.id, data.name),
+      );
       if (!vars.isFolder) {
-        qc.invalidateQueries({ queryKey: fileQueryKey(activeWorkspaceId, vars.id) });
+        qc.setQueryData<FileWithContentDto>(fileQueryKey(activeWorkspaceId, vars.id), (prev) =>
+          prev ? { ...prev, name: data.name } : prev,
+        );
       }
     },
   });
@@ -172,7 +188,9 @@ export function useDeleteNode() {
       return filesApi.deleteFile(id);
     },
     onSuccess: (_data, vars) => {
-      qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
+      qc.setQueryData<TreeNode[]>(treeQueryKey(activeWorkspaceId), (prev) =>
+        removeNode(prev ?? [], vars.id),
+      );
       qc.removeQueries({ queryKey: fileQueryKey(activeWorkspaceId, vars.id) });
       if (selected === vars.id) goHome();
     },
@@ -198,7 +216,9 @@ export function useMoveNode() {
       return filesApi.moveFile(id, { folderId: parentId });
     },
     onSuccess: (_data, vars) => {
-      qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
+      qc.setQueryData<TreeNode[]>(treeQueryKey(activeWorkspaceId), (prev) =>
+        moveNode(prev ?? [], vars.id, vars.parentId),
+      );
       if (vars.parentId) expandFolders([vars.parentId]);
     },
   });

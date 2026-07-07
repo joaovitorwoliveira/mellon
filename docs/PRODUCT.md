@@ -7,15 +7,15 @@ product
 ## Users
 
 Small-to-mid teams organizing internal knowledge in a nestable folder tree
-(docs, notes, canvases). Users work in real time together — editing files,
+(docs, plain text, BlockNote notes, canvases). Users work in real time together — editing files,
 seeing teammates' presence, resolving conflicts on concurrent edits. Context:
 focused work sessions, switching frequently between the file tree, an editor,
 and settings.
 
 ## Product Purpose
 
-Mellon is a knowledge workspace: teams organize markdown, plain text, and
-visual canvas files in an infinitely nestable tree, collaborating live over
+Mellon is a knowledge workspace: teams organize markdown, plain text, BlockNote
+notes (`.note`), and visual canvas files in an infinitely nestable tree, collaborating live over
 WebSocket. Success looks like finding and editing the right file with minimal
 friction, trusting that changes sync instantly and safely across teammates,
 and a UI that gets out of the way of the content.

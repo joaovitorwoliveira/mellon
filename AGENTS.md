@@ -2,7 +2,7 @@
 
 Mellon is a knowledge workspace where teams organize files in an infinitely
 nestable folder tree. File types are `.md` (markdown), `.txt` (plain text),
-and `canvas` (visual board). Files live inside a **workspace** (the tenant
+`.note` (BlockNote WYSIWYG), and `.canvas` (visual board). Files live inside a **workspace** (the tenant
 that owns the tree); a workspace has role-scoped members (`OWNER` / `MEMBER` /
 `GUEST` — guests are read-only) and pending invitations, and members
 collaborate in real time — file mutations and presence broadcast live
@@ -15,12 +15,14 @@ resolution on concurrent edits.
 - **Backend:** NestJS + Prisma 7 (pg adapter) + Postgres. REST API, JWT auth
   (email/password and GitHub OAuth), Brevo transactional email for
   verification and password flows.
-  S3-compatible object storage (MinIO locally) for avatars and canvas assets.
+  S3-compatible object storage (MinIO locally) for avatars, canvas, and note assets.
+  `FeedbackModule` relays in-app product feedback via Brevo email.
   A `socket.io` gateway (`RealtimeModule`) broadcasts workspace mutation
   events and file presence over WebSocket, authenticated with the same JWT.
 - **Frontend:** Vite + React 19 + React Router (SPA), TanStack Query (server
   state), Zustand (UI state), Tailwind v4. A `socket.io-client` connection
   (`features/realtime`) bridges those WebSocket events into the Query cache.
+  The command palette debounces full-text file search (`GET /files/search`).
 - **Shared:** `@mellon/shared` holds the TS types that API contracts (backend
   DTOs and frontend transport) both implement.
 
@@ -40,6 +42,8 @@ mellon/
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — stack rationale, key decisions
   and trade-offs, data flow, backend module boundaries, frontend structure.
+- [docs/PRODUCT.md](docs/PRODUCT.md) — product purpose, brand personality, design principles.
+- [docs/CANVAS.md](docs/CANVAS.md) — Excalidraw canvas editor (data shape, autosave, realtime).
 - [docs/ROADMAP.md](docs/ROADMAP.md) — delivery slices and current build status.
 - [docs/DESIGN.md](docs/DESIGN.md) — UI design spec (component variants, usage rules).
 - **Data model** — the Prisma schema is the source of truth:

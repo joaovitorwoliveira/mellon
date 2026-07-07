@@ -37,6 +37,7 @@ describe('FilesRepository', () => {
     expect(findMany).toHaveBeenCalledWith({
       where: { workspaceId: 'workspace-1' },
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+      omit: { content: true },
     });
   });
 
@@ -49,6 +50,7 @@ describe('FilesRepository', () => {
     expect(findMany).toHaveBeenCalledWith({
       where: { workspaceId: 'workspace-1', folderId: 'folder-1' },
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+      omit: { content: true },
     });
   });
 

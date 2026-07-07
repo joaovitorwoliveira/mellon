@@ -1,7 +1,12 @@
 import type { FileDto, FileType, FolderDto } from '@mellon/shared';
 import { defaultFileNameForKind } from '@mellon/shared';
 
-import type { FileKind, FileNode, TreeNode } from '@/features/explorer/types/tree.types';
+import type {
+  FileKind,
+  FileNode,
+  FolderNode,
+  TreeNode,
+} from '@/features/explorer/types/tree.types';
 
 import { formatRelativeTime } from './format-relative-time';
 
@@ -36,7 +41,16 @@ export function defaultNameFor(kind: FileKind | 'folder'): string {
   return defaultFileNameForKind(kind);
 }
 
-function fileToNode(file: FileDto): FileNode {
+export function folderToNode(folder: FolderDto): FolderNode {
+  return {
+    id: folder.id,
+    name: folder.name,
+    type: 'folder',
+    children: [],
+  };
+}
+
+export function fileToNode(file: FileDto): FileNode {
   const kind = fileTypeToKind(file.type);
   const edited = formatRelativeTime(file.updatedAt);
 
@@ -86,7 +100,7 @@ export function buildTree(folders: FolderDto[], files: FileDto[]): TreeNode[] {
   for (const folder of folders) {
     folderById.set(folder.id, {
       sortOrder: folder.sortOrder,
-      node: { id: folder.id, name: folder.name, type: 'folder', children: [] },
+      node: folderToNode(folder),
     });
   }
 
