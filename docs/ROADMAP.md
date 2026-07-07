@@ -7,24 +7,13 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Last slice — Publication prep `[~]` in progress
+## Next slice — Infrastructure & performance `[ ]` not started
 
-- [x] **Seed & starter kit:** dev seed and workspace-create files verified and reworked —
-  `Getting started/` starter kit with one of each file type (`.md`, `.txt`, canvas, block
-  doc), onboarding-friendly content, auto-revealed (folder expanded + `Welcome.md` opened)
-  on first workspace creation.
-- [x] **Onboarding UX review & fixes:** findings in `docs/UX-ONBOARDING-REVIEW.md`, all
-  implemented — welcome + email-verification flow (register gated, GitHub OAuth exempt),
-  invitation emails, realtime invite notifications (`user:event`), invite role visibility,
-  register/empty-state copy, optional name at signup, password hint.
-- [x] **Third-party licenses:** generated `THIRD-PARTY-NOTICES.txt` (frontend
-  `public/`, served from the build) reproducing each bundled dep's copyright +
-  license text — 413 prod packages, all permissive (MIT/ISC/Apache-2.0/BSD/
-  MPL-2.0/public-domain), satisfying notice-inclusion. Regen via
-  `pnpm --filter frontend licenses:generate`. Chose a build artifact over an
-  in-app Settings page (not a pattern users expect in a web SPA).
-- _Exit:_ app ready to publish; this slice absorbs any other pre-launch items
-  as they come up.
+- [ ] **Infra review & performance:** review production infrastructure and
+  configuration (Railway, R2, Postgres, env, network) to reduce delays when
+  creating files and other workspace mutations.
+- _Exit:_ measurable improvement in create/mutation latency, or documented
+  bottlenecks and follow-up actions.
 
 ---
 
@@ -87,3 +76,5 @@ commits for detail instead of growing the summary here.
       Roadmap; `docs/ROADMAP.md` stays internal-only planning.
 - [x] **Slice 25 — Security review + bug fixes:** fixed avatar-key IDOR (`PATCH /auth/me` null-only),
       login/register throttle, 1d JWT, WS event rate limit; findings in `docs/plans/REPORT_SECURITY_PLAN.md`.
+- [x] **Slice 26 — Publication prep & deploy:** starter kit + onboarding UX fixes, third-party
+      licenses (`THIRD-PARTY-NOTICES.txt`), production deploy on Railway + Cloudflare R2.
