@@ -87,6 +87,6 @@ export const about = {
   name: 'Mellon',
   version: 'v0.1.0 · June 2026',
   description:
-    'A quiet personal workspace for developers. Organize knowledge in folders, iterate on text, markdown, and a visual canvas — calm, focused, out of your way.',
+    'A quiet personal workspace for developers. Organize knowledge in folders, iterate on text, markdown, notes, and a visual canvas.',
   authorLinkedInUrl: 'https://www.linkedin.com/in/joaovitorwoliveira/',
 };
