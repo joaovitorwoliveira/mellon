@@ -1,0 +1,12 @@
+---
+description: Do not add comments to code
+alwaysApply: true
+---
+
+# No code comments
+
+Do not add comments to code — no block comments, JSDoc, or inline explanations.
+
+When editing files, do not add new comments. Remove comments you introduce if a task required them temporarily.
+
+Self-explanatory names and structure replace commentary.

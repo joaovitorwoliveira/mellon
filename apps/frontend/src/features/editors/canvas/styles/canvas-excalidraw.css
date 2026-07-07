@@ -1,0 +1,12 @@
+.mellon-canvas-editor .main-menu-trigger {
+  display: none !important;
+}
+
+.mellon-canvas-editor .layer-ui__wrapper__top-right {
+  display: none !important;
+}
+
+.mellon-canvas-editor .excalidraw {
+  --default-bg-color: var(--bg-base);
+  background: var(--bg-base);
+}

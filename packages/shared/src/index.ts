@@ -1,49 +1,98 @@
-/**
- * Shared API contracts between backend and frontend.
- * These are foundation stubs — each is refined in its roadmap slice.
- * See docs/data-model.md.
- */
+export type {
+  Id,
+  JsonValue,
+  UserRole,
+  UserPlan,
+  InvitationStatus,
+  OAuthProvider,
+  VerificationTokenPurpose,
+  WorkspaceRole,
+} from './common/types.js';
 
-export type Id = string;
+export type {
+  AuthUser,
+  RegisterRequest,
+  LoginRequest,
+  AuthResponse,
+  UpdateProfileRequest,
+  RequestEmailChangeRequest,
+  ConfirmEmailChangeRequest,
+  VerifyEmailRequest,
+  ForgotPasswordRequest,
+  ResetPasswordRequest,
+  SetPasswordRequest,
+  PresignAvatarUploadRequest,
+  PresignAvatarUploadResponse,
+  ConfirmAvatarUploadRequest,
+} from './auth/types.js';
 
-/** JSON-serializable value. Used for editor payloads whose precise shape is
- * defined by the editor libraries added in Slice 7 (no `any`). */
-export type JsonValue =
-  string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
+export { FILE_TYPES, ALLOWED_FILE_EXTENSIONS, FILE_NAME_HINT } from './files/constants.js';
 
-export const FILE_TYPES = ['MARKDOWN', 'TEXT', 'CANVAS'] as const;
-export type FileType = (typeof FILE_TYPES)[number];
+export type {
+  FileType,
+  TextContent,
+  MarkdownContent,
+  CanvasFileRef,
+  CanvasFileRefWithUrl,
+  CanvasContent,
+  HydratedCanvasContent,
+  NoteAssetRef,
+  NoteAssetRefWithUrl,
+  NoteContent,
+  HydratedNoteContent,
+  FileContent,
+  FileDto,
+  FileWithContentDto,
+  CreateFileRequest,
+  UpdateFileRequest,
+  MoveFileRequest,
+  UpdateFileContentRequest,
+  FileContentConflict,
+  PresignAssetUploadRequest,
+  PresignAssetUploadResponse,
+  ConfirmAssetUploadRequest,
+  ConfirmAssetUploadResponse,
+} from './files/types.js';
 
-/** Per-type `File.content` payloads (the JSONB `content` column). */
-export type TextContent = { text: string };
-export type MarkdownContent = { doc: JsonValue }; // ProseMirror JSON
-export type CanvasContent = {
-  elements: JsonValue[];
-  appState: JsonValue;
-  files: JsonValue;
-};
+export {
+  fileTypeFromName,
+  isAllowedFileName,
+  splitFileName,
+  fileNameStemEnd,
+  defaultFileNameForType,
+  defaultFileNameForKind,
+} from './files/file-name.js';
 
-/** Discriminated by file type — used for app-side content validation. */
-export type FileContent =
-  | ({ type: 'TEXT' } & TextContent)
-  | ({ type: 'MARKDOWN' } & MarkdownContent)
-  | ({ type: 'CANVAS' } & CanvasContent);
+export {
+  SEARCH_HIGHLIGHT_START,
+  SEARCH_HIGHLIGHT_STOP,
+  computeSearchText,
+} from './files/search.js';
+export type { FileSearchResult } from './files/search.js';
 
-export type FolderDto = {
-  id: Id;
-  name: string;
-  parentId: Id | null;
-  sortOrder: number;
-  createdAt: string;
-  updatedAt: string;
-};
+export type {
+  FolderDto,
+  FolderTreeNode,
+  CreateFolderRequest,
+  UpdateFolderRequest,
+  MoveFolderRequest,
+} from './folders/types.js';
 
-export type FileDto = {
-  id: Id;
-  name: string;
-  type: FileType;
-  folderId: Id | null;
-  sortOrder: number;
-  createdAt: string;
-  updatedAt: string;
-};
+export type {
+  WorkspaceEvent,
+  UserEvent,
+  FilePresenceEntry,
+  FilePresenceUpdate,
+} from './realtime/types.js';
+
+export type {
+  WorkspaceDto,
+  WorkspaceMemberDto,
+  InvitationDto,
+  CreateWorkspaceRequest,
+  UpdateWorkspaceRequest,
+  InviteMemberRequest,
+  UpdateMemberRoleRequest,
+} from './workspaces/types.js';
+
+export type { FeedbackType, SubmitFeedbackRequest } from './feedback/types.js';

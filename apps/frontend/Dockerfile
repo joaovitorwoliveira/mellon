@@ -4,7 +4,8 @@ RUN corepack enable
 WORKDIR /repo
 
 COPY . .
-RUN pnpm install --frozen-lockfile \
+ARG VITE_API_URL=/api
+RUN VITE_API_URL="${VITE_API_URL}" pnpm install --frozen-lockfile \
   && pnpm --filter @mellon/shared build \
   && pnpm --filter frontend build
 

@@ -1,0 +1,68 @@
+import { useRef } from 'react';
+
+import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
+
+import { countLines, editorLineHeight, LINE_HEIGHT_RATIO } from '../utils/editor-metrics';
+
+type EditorSurfaceProps = {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  readOnly?: boolean;
+};
+
+export function EditorSurface({ value, onChange, placeholder, readOnly }: EditorSurfaceProps) {
+  const mono = useAppPrefs((s) => s.editorMono);
+  const size = useAppPrefs((s) => s.editorSize);
+  const gutterRef = useRef<HTMLDivElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const lineHeight = editorLineHeight(size);
+  const lines = countLines(value);
+
+  const syncGutterScroll = () => {
+    if (gutterRef.current && textareaRef.current) {
+      gutterRef.current.scrollTop = textareaRef.current.scrollTop;
+    }
+  };
+
+  const editorStyle = {
+    fontSize: `${size}px`,
+    lineHeight: LINE_HEIGHT_RATIO,
+  };
+
+  return (
+    <div className="flex h-full min-h-0">
+      <div
+        ref={gutterRef}
+        aria-hidden
+        className={`flex-none select-none overflow-hidden py-[44px] pb-24 pr-2 pl-0 text-right text-text-muted ${
+          mono ? 'font-mono' : 'font-sans'
+        }`}
+        style={{
+          ...editorStyle,
+          width: `${Math.max(2.25, String(lines).length * 0.6 + 1.25)}rem`,
+        }}
+      >
+        {Array.from({ length: lines }, (_, index) => (
+          <div key={index + 1} className="tabular-nums" style={{ height: `${lineHeight}px` }}>
+            {index + 1}
+          </div>
+        ))}
+      </div>
+      <textarea
+        ref={textareaRef}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onScroll={syncGutterScroll}
+        placeholder={placeholder}
+        readOnly={readOnly}
+        spellCheck
+        className={`m-0 block h-full min-h-0 flex-1 resize-none border-none bg-transparent py-[44px] pr-8 pb-24 pl-6 text-text-secondary outline-none ${
+          mono ? 'font-mono' : 'font-sans'
+        }`}
+        style={editorStyle}
+      />
+    </div>
+  );
+}

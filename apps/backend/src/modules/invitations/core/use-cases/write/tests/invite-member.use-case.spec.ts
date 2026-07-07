@@ -1,0 +1,96 @@
+import { BadRequestException, ConflictException } from '@nestjs/common';
+import type { Invitation } from '@prisma/client';
+
+import { inviteMemberUseCase, type InviteMemberDeps } from '../invite-member.use-case';
+
+const invitationRow: Invitation = {
+  id: 'inv-1',
+  workspaceId: 'ws-1',
+  email: 'new@user.dev',
+  status: 'PENDING',
+  role: 'MEMBER',
+  invitedById: 'owner-1',
+  respondedAt: null,
+  createdAt: new Date('2026-01-01T00:00:00.000Z'),
+};
+
+const input = { workspaceId: 'ws-1', email: 'New@User.dev', invitedById: 'owner-1' };
+
+function makeDeps(overrides: Partial<InviteMemberDeps> = {}): InviteMemberDeps {
+  return {
+    repository: {
+      findPendingByWorkspaceAndEmail: jest.fn().mockResolvedValue(null),
+      create: jest.fn().mockResolvedValue(invitationRow),
+    },
+    getWorkspaceName: jest.fn().mockResolvedValue('Acme Corp'),
+    findUserIdByEmail: jest.fn().mockResolvedValue(null),
+    findMembership: jest.fn().mockResolvedValue(null),
+    sendMail: jest.fn().mockResolvedValue(undefined),
+    notifyUser: jest.fn(),
+    frontendUrl: 'https://app.example',
+    logMailFailure: jest.fn(),
+    ...overrides,
+  };
+}
+
+describe('inviteMemberUseCase', () => {
+  it('emails a register link when the invitee has no account and skips realtime', async () => {
+    const deps = makeDeps();
+
+    await inviteMemberUseCase(deps, input);
+
+    expect(deps.sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        to: 'new@user.dev',
+        subject: expect.stringContaining('Acme Corp') as string,
+        text: expect.stringContaining('https://app.example/register') as string,
+      }),
+    );
+    expect(deps.notifyUser).not.toHaveBeenCalled();
+  });
+
+  it('emails a login link and notifies over realtime when the invitee has an account', async () => {
+    const deps = makeDeps({ findUserIdByEmail: jest.fn().mockResolvedValue('user-9') });
+
+    await inviteMemberUseCase(deps, input);
+
+    expect(deps.sendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        text: expect.stringContaining('https://app.example/login') as string,
+      }),
+    );
+    expect(deps.notifyUser).toHaveBeenCalledWith('user-9', {
+      type: 'invitation.created',
+      workspaceName: 'Acme Corp',
+    });
+  });
+
+  it('still creates the invitation when the email fails, logging the failure', async () => {
+    const deps = makeDeps({ sendMail: jest.fn().mockRejectedValue(new Error('brevo down')) });
+
+    const result = await inviteMemberUseCase(deps, input);
+
+    expect(result.id).toBe('inv-1');
+    expect(deps.logMailFailure).toHaveBeenCalled();
+  });
+
+  it('rejects inviting as owner', async () => {
+    const deps = makeDeps();
+
+    await expect(inviteMemberUseCase(deps, { ...input, role: 'OWNER' })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+  });
+
+  it('rejects a duplicate pending invitation', async () => {
+    const deps = makeDeps({
+      repository: {
+        findPendingByWorkspaceAndEmail: jest.fn().mockResolvedValue(invitationRow),
+        create: jest.fn(),
+      },
+    });
+
+    await expect(inviteMemberUseCase(deps, input)).rejects.toBeInstanceOf(ConflictException);
+    expect(deps.sendMail).not.toHaveBeenCalled();
+  });
+});

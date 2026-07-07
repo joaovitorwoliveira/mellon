@@ -1,0 +1,69 @@
+import { getAuthToken } from '@/features/auth/utils/auth-token';
+import { getSocketId } from '@/features/realtime/api/realtime-client';
+import { getActiveWorkspaceId } from '@/features/workspaces/utils/active-workspace-persistence';
+
+const DEFAULT_API_URL = 'http://localhost:3000';
+export const API_BASE_URL = import.meta.env.VITE_API_URL ?? DEFAULT_API_URL;
+const NO_CONTENT = 204;
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly body?: unknown;
+
+  constructor(status: number, message: string, body?: unknown) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.body = body;
+  }
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const token = getAuthToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const workspaceId = getActiveWorkspaceId();
+  if (workspaceId) headers['X-Workspace-Id'] = workspaceId;
+  const socketId = getSocketId();
+  if (socketId) headers['X-Socket-Id'] = socketId;
+
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method,
+    headers,
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    const body = await parseErrorBody(response);
+    throw new ApiError(response.status, formatErrorMessage(response.status, body), body);
+  }
+  if (response.status === NO_CONTENT) return undefined as T;
+  return (await response.json()) as T;
+}
+
+async function parseErrorBody(response: Response): Promise<unknown> {
+  const contentType = response.headers.get('content-type') ?? '';
+  if (!contentType.includes('application/json')) return undefined;
+  return response.json();
+}
+
+function formatErrorMessage(status: number, data: unknown): string {
+  if (status === 413) {
+    return 'Upload is too large. Try a smaller image.';
+  }
+
+  const fallback = `Request failed with status ${status}`;
+  if (!data || typeof data !== 'object') return fallback;
+
+  const record = data as { message?: unknown };
+  if (typeof record.message === 'string') return record.message;
+  if (Array.isArray(record.message)) return record.message.join(', ');
+  return fallback;
+}
+
+export const apiClient = {
+  get: <T>(path: string) => request<T>('GET', path),
+  post: <T>(path: string, body?: unknown) => request<T>('POST', path, body),
+  patch: <T>(path: string, body?: unknown) => request<T>('PATCH', path, body),
+  delete: <T>(path: string) => request<T>('DELETE', path),
+};

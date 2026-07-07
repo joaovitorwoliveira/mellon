@@ -1,9 +1,12 @@
 # Mellon — local + handoff Docker setup.
 #
-#   docker compose up -d db              # just Postgres (used by `pnpm dev` on the host)
-#   docker compose --profile app up --build   # full app in containers (db + backend + frontend)
+#   docker compose up -d db minio        # Postgres + MinIO (used by `pnpm dev` on the host)
+#   pnpm docker:dev                       # full app in containers, hot-reload dev mode
+#                                          # (applies docker-compose.dev.yml on top of this file)
+#   docker compose --profile app up --build   # full app in containers, production build
 #
 # The `app` profile services are off by default so the fast host dev loop stays default.
+# Production deploy uses managed Postgres (e.g. Supabase) via env vars — not this `db` service.
 
 services:
   db:
@@ -24,6 +27,39 @@ services:
       timeout: 5s
       retries: 10
 
+  minio:
+    image: minio/minio:latest
+    container_name: mellon-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      MINIO_API_CORS_ALLOW_ORIGIN: ${MINIO_CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
+    ports:
+      - '${MINIO_PORT:-9000}:9000'
+      - '${MINIO_CONSOLE_PORT:-9001}:9001'
+    volumes:
+      - mellon-minio-data:/data
+    healthcheck:
+      test: ['CMD', 'mc', 'ready', 'local']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  minio-init:
+    image: minio/mc:latest
+    container_name: mellon-minio-init
+    depends_on:
+      minio:
+        condition: service_healthy
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 ${MINIO_ROOT_USER:-minioadmin} ${MINIO_ROOT_PASSWORD:-minioadmin};
+      mc mb -p local/${S3_BUCKET:-mellon} || true;
+      exit 0;
+      "
+
   backend:
     profiles: ['app']
     build:
@@ -34,11 +70,27 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      minio-init:
+        condition: service_completed_successfully
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-mellon}?schema=public
       JWT_SECRET: ${JWT_SECRET:-change-me-in-production}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
       PORT: 3000
+      S3_ENDPOINT: http://minio:9000
+      S3_PUBLIC_ENDPOINT: ${S3_PUBLIC_ENDPOINT:-http://localhost:9000}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      S3_BUCKET: ${S3_BUCKET:-mellon}
+      S3_ACCESS_KEY: ${MINIO_ROOT_USER:-minioadmin}
+      S3_SECRET_KEY: ${MINIO_ROOT_PASSWORD:-minioadmin}
+      S3_FORCE_PATH_STYLE: 'true'
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://localhost:3000/health']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
     ports:
       - '3000:3000'
 
@@ -50,9 +102,11 @@ services:
     container_name: mellon-frontend
     restart: unless-stopped
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
     ports:
       - '8080:80'
 
 volumes:
   mellon-db-data:
+  mellon-minio-data:

@@ -7,8 +7,13 @@
 .github
 **/.env
 **/.env.*
+apps/backend/prisma.config.js
+apps/backend/prisma.config.d.ts
+apps/backend/prisma.config.js.map
+apps/backend/prisma/seed.js
+apps/backend/prisma/seed.d.ts
+apps/backend/prisma/seed.js.map
 .vscode
 .idea
 *.log
-docs
 README.md

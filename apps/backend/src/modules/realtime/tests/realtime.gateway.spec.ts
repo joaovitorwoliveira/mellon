@@ -1,0 +1,125 @@
+import { ForbiddenException } from '@nestjs/common';
+import { JwtService } from '@nestjs/jwt';
+import { WsException } from '@nestjs/websockets';
+import type { Server } from 'socket.io';
+
+import type { AuthRepository } from '../../auth/auth.repository';
+import type { WorkspacesService } from '../../workspaces/workspaces.service';
+import { RealtimeGateway } from '../realtime.gateway';
+import { RealtimeService } from '../realtime.service';
+import type { SocketWithUser } from '../types/socket-with-user';
+
+type SocketMocks = {
+  join: jest.Mock;
+  leave: jest.Mock;
+  disconnect: jest.Mock;
+  emit: jest.Mock;
+};
+
+function makeSocket(overrides: Partial<SocketWithUser> = {}): {
+  client: SocketWithUser;
+  mocks: SocketMocks;
+} {
+  const mocks: SocketMocks = {
+    join: jest.fn(),
+    leave: jest.fn(),
+    disconnect: jest.fn(),
+    emit: jest.fn(),
+  };
+  const client = {
+    id: 'socket-1',
+    handshake: { auth: { token: 'valid-token' } },
+    data: {
+      user: { userId: 'user-1', email: 'a@b.com' },
+      userName: 'Alice',
+    },
+    ...mocks,
+    ...overrides,
+  } as unknown as SocketWithUser;
+  return { client, mocks };
+}
+
+describe('RealtimeGateway', () => {
+  const jwtService = {
+    verify: jest.fn().mockReturnValue({ sub: 'user-1', email: 'a@b.com' }),
+  } as unknown as JwtService;
+
+  const authRepository = {
+    findById: jest.fn().mockResolvedValue({
+      id: 'user-1',
+      email: 'a@b.com',
+      name: 'Alice',
+    }),
+  } as unknown as AuthRepository;
+
+  const workspacesService = {
+    findMembership: jest.fn(),
+  } as unknown as WorkspacesService;
+
+  const realtimeService = new RealtimeService();
+
+  function makeGateway() {
+    const gateway = new RealtimeGateway(
+      jwtService,
+      authRepository,
+      workspacesService,
+      realtimeService,
+    );
+    gateway.server = { to: jest.fn() } as unknown as Server;
+    return gateway;
+  }
+
+  it('disconnects clients without a token', async () => {
+    const gateway = makeGateway();
+    const { client, mocks } = makeSocket({
+      handshake: { auth: {} },
+    } as Partial<SocketWithUser>);
+
+    await gateway.handleConnection(client);
+    expect(mocks.disconnect).toHaveBeenCalled();
+  });
+
+  it('emits connection:ready after a valid handshake', async () => {
+    const gateway = makeGateway();
+    const { client, mocks } = makeSocket();
+
+    await gateway.handleConnection(client);
+    expect(mocks.emit).toHaveBeenCalledWith('connection:ready');
+  });
+
+  it('rejects workspace join when the user is not a member', async () => {
+    const gateway = makeGateway();
+    const { client } = makeSocket();
+    (workspacesService.findMembership as jest.Mock).mockResolvedValue(null);
+
+    await expect(
+      gateway.handleWorkspaceJoin(client, { workspaceId: 'workspace-1' }),
+    ).rejects.toBeInstanceOf(ForbiddenException);
+  });
+
+  it('joins the workspace room when membership exists', async () => {
+    const gateway = makeGateway();
+    const { client, mocks } = makeSocket();
+    (workspacesService.findMembership as jest.Mock).mockResolvedValue({
+      id: 'member-1',
+    });
+
+    await gateway.handleWorkspaceJoin(client, { workspaceId: 'workspace-1' });
+
+    expect(mocks.join).toHaveBeenCalledWith('workspace:workspace-1');
+    expect(client.data.workspaceId).toBe('workspace-1');
+  });
+
+  it('throws once a socket floods events past the rate limit', () => {
+    const gateway = makeGateway();
+    const { client } = makeSocket();
+    client.data.workspaceId = 'workspace-1';
+
+    const EVENT_RATE_LIMIT = 40;
+    for (let i = 0; i < EVENT_RATE_LIMIT; i += 1) {
+      gateway.handleFileEnter(client, { fileId: 'file-1' });
+    }
+
+    expect(() => gateway.handleFileEnter(client, { fileId: 'file-1' })).toThrow(WsException);
+  });
+});

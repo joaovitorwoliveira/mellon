@@ -1,0 +1,33 @@
+# Dev-mode override — hot reload for backend + frontend inside Docker.
+# Applied automatically by `pnpm docker:dev` / `pnpm docker:down` (see root package.json).
+# db/minio/minio-init are untouched and reused as-is.
+
+services:
+  backend:
+    build:
+      dockerfile: apps/backend/Dockerfile.dev
+    environment:
+      FRONTEND_URL: ${FRONTEND_URL:-http://localhost:5173}
+    command: >
+      sh -c "pnpm --filter @mellon/shared dev &
+      pnpm --filter backend exec prisma generate &&
+      pnpm --filter backend exec prisma migrate deploy &&
+      pnpm --filter backend start:dev"
+    volumes:
+      - ./apps/backend:/repo/apps/backend
+      - ./packages/shared:/repo/packages/shared
+      - /repo/apps/backend/node_modules
+      - /repo/packages/shared/node_modules
+
+  frontend:
+    build:
+      dockerfile: apps/frontend/Dockerfile.dev
+    command: pnpm --filter frontend exec vite --host 0.0.0.0
+    volumes:
+      - ./apps/frontend:/repo/apps/frontend
+      - ./packages/shared:/repo/packages/shared
+      - ./docs:/repo/docs
+      - /repo/apps/frontend/node_modules
+      - /repo/packages/shared/node_modules
+    ports: !override
+      - '5173:5173'
