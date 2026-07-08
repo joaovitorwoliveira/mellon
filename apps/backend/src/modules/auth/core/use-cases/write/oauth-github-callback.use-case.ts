@@ -1,6 +1,7 @@
 import type { OAuthProvider, User } from '@prisma/client';
 
-import { welcome } from '../../../../../mail/core/templates/welcome.template';
+import { welcome } from '@mellon/shared';
+
 import type { MailMessage } from '../../../../../mail/types';
 import type { SignToken } from '../../../types';
 import {

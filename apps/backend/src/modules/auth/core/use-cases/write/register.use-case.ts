@@ -2,8 +2,8 @@ import { ConflictException } from '@nestjs/common';
 import type { User } from '@prisma/client';
 
 import type { AuthResponse } from '@mellon/shared';
+import { welcomeWithVerification } from '@mellon/shared';
 
-import { welcomeWithVerification } from '../../../../../mail/core/templates/welcome.template';
 import type { MailMessage } from '../../../../../mail/types';
 import type { RegisterDto } from '../../../dtos/register.dto';
 import type { SignToken } from '../../../types';

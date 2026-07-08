@@ -1,8 +1,8 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
 import type { InvitationDto, UserEvent, WorkspaceRole } from '@mellon/shared';
+import { workspaceInvitation } from '@mellon/shared';
 
-import { workspaceInvitation } from '../../../../../mail/core/templates/workspace-invitation.template';
 import type { MailMessage } from '../../../../../mail/types';
 import type { InvitationRepositoryContract } from '../../../types';
 import { toInvitationDtoPlain } from '../../helpers/to-invitation-dto.helper';
