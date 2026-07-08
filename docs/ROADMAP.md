@@ -7,14 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 27 — Infrastructure & performance `[ ]` not started
-
-- [ ] **Infra review & performance:** review production infrastructure and
-  configuration (Railway, R2, Postgres, env, network) to reduce delays when
-  creating files and other workspace mutations. Baseline doc: [INFRA.md](INFRA.md).
-- _Exit:_ measurable improvement in create/mutation latency, or documented
-  bottlenecks and follow-up actions.
-
 ## Slice 28 — Workspace creation & email styling `[ ]` not started
 
 - [ ] **Multi-workspace creation:** let users create their own workspaces, capped
@@ -99,3 +91,5 @@ commits for detail instead of growing the summary here.
       login/register throttle, 1d JWT, WS event rate limit; findings in `docs/plans/REPORT_SECURITY_PLAN.md`.
 - [x] **Slice 26 — Publication prep & deploy:** starter kit + onboarding UX fixes, third-party
       licenses (`THIRD-PARTY-NOTICES.txt`), production deploy on Railway + Cloudflare R2.
+- [x] **Slice 27 — Infrastructure & performance:** tree mutations cut to 1 RTT (direct cache
+      patches), `GET /files` omits content, parallel guard, single-flight autosave. Findings in [INFRA.md](INFRA.md).

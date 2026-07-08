@@ -61,23 +61,39 @@ export function useAutosaveNote({
     setConflict(null);
   }, [fileId, persistedSnapshotKey, dirty, content]);
 
+  const inFlightRef = useRef(false);
+  const persistRef = useRef<
+    (payload: JsonValue, nextDirtyKey: string, expectedContentVersion: number) => void
+  >(() => {});
+
   const persist = useCallback(
     (payload: JsonValue, nextDirtyKey: string, expectedContentVersion: number) => {
       if (!enabled) return;
+      if (nextDirtyKey === lastSavedKeyRef.current) {
+        setDirty(false);
+        return;
+      }
+      if (inFlightRef.current) return;
+      inFlightRef.current = true;
       updateContent.mutate(
         { id: fileId, content: payload, expectedContentVersion },
         {
-          onSuccess: () => {
+          onSuccess: (file) => {
+            inFlightRef.current = false;
             lastSavedKeyRef.current = nextDirtyKey;
-            if (latestRef.current && latestRef.current.dirtyKey !== nextDirtyKey) {
+            contentVersionRef.current = file.contentVersion;
+            setConflict(null);
+            const latest = latestRef.current;
+            if (latest && latest.dirtyKey !== nextDirtyKey) {
+              persistRef.current(latest.payload, latest.dirtyKey, file.contentVersion);
               return;
             }
             setDirtyKey(nextDirtyKey);
             setDirty(false);
-            setConflict(null);
             onSaved?.(nextDirtyKey);
           },
           onError: (error) => {
+            inFlightRef.current = false;
             if (error instanceof FileConflictError) {
               setConflict(error.conflict);
             }
@@ -87,16 +103,16 @@ export function useAutosaveNote({
     },
     [enabled, fileId, onSaved, updateContent],
   );
+  persistRef.current = persist;
 
   const flushSave = useDebouncedCallback((payload: JsonValue, nextDirtyKey: string) => {
     persist(payload, nextDirtyKey, contentVersionRef.current);
   }, AUTOSAVE_DELAY_MS);
 
   const saveNow = useCallback(() => {
-    flushSave.flush();
-    const latest = latestRef.current;
-    if (!latest || latest.dirtyKey === lastSavedKeyRef.current) return;
     flushSave.cancel();
+    const latest = latestRef.current;
+    if (!latest) return;
     persist(latest.payload, latest.dirtyKey, contentVersionRef.current);
   }, [flushSave, persist]);
 
@@ -138,6 +154,7 @@ export function useAutosaveNote({
       const latest = latestRef.current;
       if (!latest) return;
 
+      inFlightRef.current = true;
       updateContent.mutate(
         {
           id: fileId,
@@ -145,14 +162,17 @@ export function useAutosaveNote({
           expectedContentVersion: conflict.contentVersion,
         },
         {
-          onSuccess: () => {
+          onSuccess: (file) => {
+            inFlightRef.current = false;
             lastSavedKeyRef.current = latest.dirtyKey;
+            contentVersionRef.current = file.contentVersion;
             setDirtyKey(latest.dirtyKey);
             setDirty(false);
             setConflict(null);
             applyRemote(latest.payload);
           },
           onError: (error) => {
+            inFlightRef.current = false;
             if (error instanceof FileConflictError) {
               setConflict(error.conflict);
             }

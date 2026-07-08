@@ -56,6 +56,9 @@ export function useAutosaveContent({
     setConflict(null);
   }, [fileId, contentKey, dirty, read, content]);
 
+  const inFlightRef = useRef(false);
+  const persistRef = useRef<(next: string, expectedContentVersion: number) => void>(() => {});
+
   const persist = useCallback(
     (next: string, expectedContentVersion: number) => {
       if (!enabled) return;
@@ -63,16 +66,25 @@ export function useAutosaveContent({
         setDirty(false);
         return;
       }
+      if (inFlightRef.current) return;
+      inFlightRef.current = true;
 
       updateContent.mutate(
         { id: fileId, content: build(next), expectedContentVersion },
         {
-          onSuccess: () => {
+          onSuccess: (file) => {
+            inFlightRef.current = false;
             lastSavedRef.current = next;
-            setDirty(false);
+            contentVersionRef.current = file.contentVersion;
             setConflict(null);
+            if (valueRef.current !== next) {
+              persistRef.current(valueRef.current, file.contentVersion);
+              return;
+            }
+            setDirty(false);
           },
           onError: (error) => {
+            inFlightRef.current = false;
             if (error instanceof FileConflictError) {
               setConflict(error.conflict);
             }
@@ -82,17 +94,15 @@ export function useAutosaveContent({
     },
     [build, enabled, fileId, updateContent],
   );
+  persistRef.current = persist;
 
   const flushSave = useDebouncedCallback((next: string) => {
     persist(next, contentVersionRef.current);
   }, AUTOSAVE_DELAY_MS);
 
   const saveNow = useCallback(() => {
-    flushSave.flush();
-    const next = valueRef.current;
-    if (next === lastSavedRef.current) return;
     flushSave.cancel();
-    persist(next, contentVersionRef.current);
+    persist(valueRef.current, contentVersionRef.current);
   }, [flushSave, persist]);
 
   useEffect(() => (enabled ? forceSaveRegistry.register(saveNow) : undefined), [enabled, saveNow]);
@@ -119,6 +129,7 @@ export function useAutosaveContent({
       }
 
       const local = valueRef.current;
+      inFlightRef.current = true;
       updateContent.mutate(
         {
           id: fileId,
@@ -126,12 +137,19 @@ export function useAutosaveContent({
           expectedContentVersion: conflict.contentVersion,
         },
         {
-          onSuccess: () => {
+          onSuccess: (file) => {
+            inFlightRef.current = false;
             lastSavedRef.current = local;
-            setDirty(false);
+            contentVersionRef.current = file.contentVersion;
             setConflict(null);
+            if (valueRef.current !== local) {
+              persistRef.current(valueRef.current, file.contentVersion);
+              return;
+            }
+            setDirty(false);
           },
           onError: (error) => {
+            inFlightRef.current = false;
             if (error instanceof FileConflictError) {
               setConflict(error.conflict);
             }
