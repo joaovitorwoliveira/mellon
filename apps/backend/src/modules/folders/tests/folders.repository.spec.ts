@@ -9,10 +9,11 @@ type FolderDelegate = {
   delete: jest.Mock;
 };
 
-function makeRepo(folder: Partial<FolderDelegate>, queryRaw = jest.fn()) {
+function makeRepo(folder: Partial<FolderDelegate>, queryRaw = jest.fn(), transaction = jest.fn()) {
   return new FoldersRepository({
     folder,
     $queryRaw: queryRaw,
+    $transaction: transaction,
   } as unknown as PrismaService);
 }
 
@@ -56,5 +57,51 @@ describe('FoldersRepository', () => {
     await repo.findSubtree('workspace-1', 'root');
 
     expect(queryRaw).toHaveBeenCalledTimes(1);
+  });
+
+  it('findManyByParent scopes the query to workspace and parent', async () => {
+    const findMany = jest.fn().mockResolvedValue([]);
+    const repo = makeRepo({ findMany });
+
+    await repo.findManyByParent('workspace-1', null);
+
+    expect(findMany).toHaveBeenCalledWith({
+      where: { workspaceId: 'workspace-1', parentId: null },
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+    });
+  });
+
+  it('createSubtree clones the root and descendants inside a transaction, parents before children', async () => {
+    let counter = 0;
+    const tx = {
+      folder: {
+        create: jest.fn().mockImplementation(({ data }: { data: Record<string, unknown> }) => {
+          counter += 1;
+          return Promise.resolve({ id: `new-${counter}`, ...data });
+        }),
+      },
+    };
+    const transaction = jest.fn().mockImplementation((fn: (tx: unknown) => unknown) => fn(tx));
+    const repo = makeRepo({}, jest.fn(), transaction);
+
+    const result = await repo.createSubtree({
+      workspaceId: 'workspace-1',
+      createdById: 'user-1',
+      rootId: 'root',
+      rootParentId: null,
+      rootName: 'Docs_copy',
+      descendants: [
+        { id: 'grandchild', name: 'Grandchild', parentId: 'child' },
+        { id: 'child', name: 'Child', parentId: 'root' },
+      ],
+    });
+
+    expect(result.root.name).toBe('Docs_copy');
+    expect(result.idMap).toEqual({
+      root: 'new-1',
+      child: 'new-2',
+      grandchild: 'new-3',
+    });
+    expect(tx.folder.create).toHaveBeenCalledTimes(3);
   });
 });

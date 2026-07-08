@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { File } from '@prisma/client';
 
 import type { FolderDto } from '@mellon/shared';
@@ -33,9 +33,10 @@ describe('createFileUseCase', () => {
   it('defaults content for the type at root and skips the folder check', async () => {
     const create = jest.fn().mockResolvedValue(created);
     const getFolder = jest.fn();
+    const findManyByWorkspace = jest.fn().mockResolvedValue([]);
 
     await createFileUseCase(
-      { repository: { create }, getFolder },
+      { repository: { create, findManyByWorkspace }, getFolder },
       {
         workspaceId: 'workspace-1',
         createdById: 'user-1',
@@ -59,9 +60,10 @@ describe('createFileUseCase', () => {
   it('verifies the target folder when folderId is given', async () => {
     const create = jest.fn().mockResolvedValue({ ...created, folderId: 'folder-1' });
     const getFolder = jest.fn().mockResolvedValue(folderDto);
+    const findManyByWorkspace = jest.fn().mockResolvedValue([]);
 
     await createFileUseCase(
-      { repository: { create }, getFolder },
+      { repository: { create, findManyByWorkspace }, getFolder },
       {
         workspaceId: 'workspace-1',
         createdById: 'user-1',
@@ -72,6 +74,7 @@ describe('createFileUseCase', () => {
     );
 
     expect(getFolder).toHaveBeenCalledWith('workspace-1', 'folder-1');
+    expect(findManyByWorkspace).toHaveBeenCalledWith('workspace-1', 'folder-1');
     expect(create).toHaveBeenCalledWith(
       expect.objectContaining({
         folderId: 'folder-1',
@@ -83,9 +86,10 @@ describe('createFileUseCase', () => {
 
   it('honours explicit content over the default', async () => {
     const create = jest.fn().mockResolvedValue(created);
+    const findManyByWorkspace = jest.fn().mockResolvedValue([]);
 
     await createFileUseCase(
-      { repository: { create }, getFolder: jest.fn() },
+      { repository: { create, findManyByWorkspace }, getFolder: jest.fn() },
       {
         workspaceId: 'workspace-1',
         createdById: 'user-1',
@@ -103,10 +107,11 @@ describe('createFileUseCase', () => {
   it('propagates a not-found when the folder check fails', async () => {
     const create = jest.fn();
     const getFolder = jest.fn().mockRejectedValue(new NotFoundException('Folder not found'));
+    const findManyByWorkspace = jest.fn().mockResolvedValue([]);
 
     await expect(
       createFileUseCase(
-        { repository: { create }, getFolder },
+        { repository: { create, findManyByWorkspace }, getFolder },
         {
           workspaceId: 'workspace-1',
           createdById: 'user-1',
@@ -116,6 +121,25 @@ describe('createFileUseCase', () => {
         },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('rejects a name that collides with a sibling', async () => {
+    const create = jest.fn();
+    const getFolder = jest.fn();
+    const findManyByWorkspace = jest.fn().mockResolvedValue([{ ...created, name: 'note.txt' }]);
+
+    await expect(
+      createFileUseCase(
+        { repository: { create, findManyByWorkspace }, getFolder },
+        {
+          workspaceId: 'workspace-1',
+          createdById: 'user-1',
+          name: 'note.txt',
+          type: 'TEXT',
+        },
+      ),
+    ).rejects.toBeInstanceOf(ConflictException);
     expect(create).not.toHaveBeenCalled();
   });
 });

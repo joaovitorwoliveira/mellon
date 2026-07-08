@@ -7,6 +7,10 @@ import { getFolderBreadcrumbUseCase } from './core/use-cases/read/get-folder-bre
 import { getFolderTreeUseCase } from './core/use-cases/read/get-folder-tree.use-case';
 import { getFolderUseCase } from './core/use-cases/read/get-folder.use-case';
 import { listFoldersUseCase } from './core/use-cases/read/list-folders.use-case';
+import {
+  cloneSubtreeStructureUseCase,
+  type CloneSubtreeStructureResult,
+} from './core/use-cases/write/clone-subtree-structure.use-case';
 import { createFolderUseCase } from './core/use-cases/write/create-folder.use-case';
 import { deleteFolderUseCase } from './core/use-cases/write/delete-folder.use-case';
 import { moveFolderUseCase } from './core/use-cases/write/move-folder.use-case';
@@ -105,5 +109,20 @@ export class FoldersService {
       },
       { workspaceId, id, actorUserId },
     );
+  }
+
+  cloneSubtreeStructure(
+    workspaceId: string,
+    rootId: string,
+    actorUserId: string,
+  ): Promise<CloneSubtreeStructureResult> {
+    return cloneSubtreeStructureUseCase(
+      { repository: this.repository },
+      { workspaceId, rootId, actorUserId },
+    );
+  }
+
+  deleteSubtree(id: string): Promise<void> {
+    return this.repository.delete(id);
   }
 }

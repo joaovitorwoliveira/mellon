@@ -197,6 +197,35 @@ export function useDeleteNode() {
   });
 }
 
+export function useDuplicateNode() {
+  const qc = useQueryClient();
+  const { activeWorkspaceId } = useActiveWorkspace();
+  const select = useNavigation((s) => s.select);
+  const expandFolders = useNavigation((s) => s.expandFolders);
+  const { data: tree = [] } = useTree();
+
+  return useMutation({
+    mutationFn: async ({ id, isFolder }: { id: string; isFolder: boolean }) => {
+      if (isFolder) return { isFolder: true as const, node: await foldersApi.duplicateFolder(id) };
+      return { isFolder: false as const, node: await filesApi.duplicateFile(id) };
+    },
+    onSuccess: (result) => {
+      if (result.isFolder) {
+        void qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
+        select(result.node.id);
+        if (result.node.parentId) expandFolders(folderPathIds(tree, result.node.parentId));
+        return;
+      }
+      qc.setQueryData<TreeNode[]>(treeQueryKey(activeWorkspaceId), (prev) =>
+        insertFileNode(prev ?? [], result.node),
+      );
+      qc.setQueryData(fileQueryKey(activeWorkspaceId, result.node.id), result.node);
+      select(result.node.id);
+      if (result.node.folderId) expandFolders(folderPathIds(tree, result.node.folderId));
+    },
+  });
+}
+
 export function useMoveNode() {
   const qc = useQueryClient();
   const { activeWorkspaceId } = useActiveWorkspace();

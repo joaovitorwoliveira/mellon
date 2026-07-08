@@ -41,6 +41,10 @@ export function moveFile(id: string, body: MoveFileRequest): Promise<FileWithCon
   return apiClient.patch(`/files/${id}/move`, body);
 }
 
+export function duplicateFile(id: string): Promise<FileWithContentDto> {
+  return apiClient.post(`/files/${id}/duplicate`);
+}
+
 export function deleteFile(id: string): Promise<void> {
   return apiClient.delete(`/files/${id}`);
 }

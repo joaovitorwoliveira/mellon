@@ -13,7 +13,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import type { FileDto, FileSearchResult, FileWithContentDto } from '@mellon/shared';
+import type { FileDto, FileSearchResult, FileWithContentDto, FolderDto } from '@mellon/shared';
 
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -113,6 +113,28 @@ export class FilesController {
       user.userId,
       socketId,
     );
+  }
+
+  @Post(':id/duplicate')
+  @UseGuards(RequireWorkspaceWriteGuard)
+  duplicate(
+    @CurrentUser() user: AuthenticatedUser,
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @SocketId() socketId?: string,
+  ): Promise<FileWithContentDto> {
+    return this.filesService.duplicate(workspace.workspaceId, id, user.userId, socketId);
+  }
+
+  @Post('duplicate-folder/:id')
+  @UseGuards(RequireWorkspaceWriteGuard)
+  duplicateFolder(
+    @CurrentUser() user: AuthenticatedUser,
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @SocketId() socketId?: string,
+  ): Promise<FolderDto> {
+    return this.filesService.duplicateFolder(workspace.workspaceId, id, user.userId, socketId);
   }
 
   @Post(':id/assets/presign')

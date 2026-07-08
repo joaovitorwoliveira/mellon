@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { Folder } from '@prisma/client';
 
 import { createFolderUseCase } from '../create-folder.use-case';
@@ -18,13 +18,15 @@ describe('createFolderUseCase', () => {
   it('creates a root folder without checking a parent', async () => {
     const findById = jest.fn();
     const create = jest.fn().mockResolvedValue(created);
+    const findManyByParent = jest.fn().mockResolvedValue([]);
 
     const result = await createFolderUseCase(
-      { repository: { findById, create } },
+      { repository: { findById, create, findManyByParent } },
       { workspaceId: 'workspace-1', createdById: 'user-1', name: 'Docs' },
     );
 
     expect(findById).not.toHaveBeenCalled();
+    expect(findManyByParent).toHaveBeenCalledWith('workspace-1', null);
     expect(create).toHaveBeenCalledWith({
       workspaceId: 'workspace-1',
       createdById: 'user-1',
@@ -37,9 +39,10 @@ describe('createFolderUseCase', () => {
   it('verifies the parent exists before creating a nested folder', async () => {
     const findById = jest.fn().mockResolvedValue({ ...created, id: 'parent' });
     const create = jest.fn().mockResolvedValue({ ...created, parentId: 'parent' });
+    const findManyByParent = jest.fn().mockResolvedValue([]);
 
     await createFolderUseCase(
-      { repository: { findById, create } },
+      { repository: { findById, create, findManyByParent } },
       {
         workspaceId: 'workspace-1',
         createdById: 'user-1',
@@ -63,7 +66,11 @@ describe('createFolderUseCase', () => {
     await expect(
       createFolderUseCase(
         {
-          repository: { findById: jest.fn().mockResolvedValue(null), create },
+          repository: {
+            findById: jest.fn().mockResolvedValue(null),
+            create,
+            findManyByParent: jest.fn(),
+          },
         },
         {
           workspaceId: 'workspace-1',
@@ -73,6 +80,21 @@ describe('createFolderUseCase', () => {
         },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it('rejects a name that collides with a sibling in the same parent', async () => {
+    const create = jest.fn();
+    const findManyByParent = jest.fn().mockResolvedValue([{ ...created, name: 'Docs' }]);
+
+    await expect(
+      createFolderUseCase(
+        {
+          repository: { findById: jest.fn(), create, findManyByParent },
+        },
+        { workspaceId: 'workspace-1', createdById: 'user-1', name: 'Docs' },
+      ),
+    ).rejects.toBeInstanceOf(ConflictException);
     expect(create).not.toHaveBeenCalled();
   });
 });

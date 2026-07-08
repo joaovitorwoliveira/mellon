@@ -1,7 +1,9 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 
 import {
   computeSearchText,
+  DUPLICATE_NAME_HINT,
+  nameCollides,
   type FileType,
   type FileWithContentDto,
   type JsonValue,
@@ -14,7 +16,7 @@ import { toFileWithContentDto } from '../../helpers/to-file-dto.helper';
 import { requireFileNameWithType } from '../../helpers/validate-file-name.helper';
 
 export type UpdateFileDeps = {
-  repository: Pick<FileRepositoryContract, 'findById' | 'update'>;
+  repository: Pick<FileRepositoryContract, 'findById' | 'findManyByWorkspace' | 'update'>;
   emitEvent?: (event: WorkspaceEvent) => void;
 };
 
@@ -38,6 +40,13 @@ export async function updateFileUseCase(
     patch.type = requireFileNameWithType(input.name);
     if (patch.type !== file.type) {
       patch.searchText = computeSearchText(patch.type, file.content as JsonValue);
+    }
+    const siblings = await deps.repository.findManyByWorkspace(input.workspaceId, file.folderId);
+    const siblingNames = siblings
+      .filter((sibling) => sibling.id !== input.id)
+      .map((sibling) => sibling.name);
+    if (nameCollides({ name: input.name, siblingNames })) {
+      throw new ConflictException(DUPLICATE_NAME_HINT);
     }
   }
   if (input.sortOrder !== undefined) patch.sortOrder = input.sortOrder;

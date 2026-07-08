@@ -3,7 +3,13 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import type { FileWithContentDto } from '@mellon/shared';
-import { FILE_NAME_HINT, fileNameStemEnd, isAllowedFileName } from '@mellon/shared';
+import {
+  DUPLICATE_NAME_HINT,
+  FILE_NAME_HINT,
+  fileNameStemEnd,
+  isAllowedFileName,
+  nameCollides,
+} from '@mellon/shared';
 
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import {
@@ -41,7 +47,7 @@ import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-c
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
 import type { FlatRow } from '../utils/tree';
-import { flatten } from '../utils/tree';
+import { findParentFolderId, flatten, siblingNames } from '../utils/tree';
 import type { DragSource } from '../utils/tree-move';
 import { canDrop, resolveDropParent } from '../utils/tree-move';
 import { FileTypeIcon } from './FileTypeIcon';
@@ -73,6 +79,7 @@ type TreeRowProps = {
   onDrop: (e: React.DragEvent) => void;
   onContextMenu: (e: React.MouseEvent) => void;
   editInvalid?: boolean;
+  editInvalidReason?: 'extension' | 'duplicate';
   hasViewers?: boolean;
   canEdit?: boolean;
 };
@@ -97,6 +104,7 @@ function TreeRow({
   onDrop,
   onContextMenu,
   editInvalid = false,
+  editInvalidReason = 'extension',
   hasViewers = false,
   canEdit = true,
 }: TreeRowProps) {
@@ -197,7 +205,7 @@ function TreeRow({
               role="tooltip"
               className="absolute left-0 top-[calc(100%+4px)] z-20 max-w-[220px] rounded-[6px] border border-red-400/30 bg-bg-elevated px-2 py-1 text-[11px] leading-snug text-red-400 shadow-md"
             >
-              {FILE_NAME_HINT}
+              {editInvalidReason === 'duplicate' ? DUPLICATE_NAME_HINT : FILE_NAME_HINT}
             </div>
           )}
         </div>
@@ -312,6 +320,8 @@ export function FileTree() {
       cancelEdit();
       return;
     }
+    const parentId = findParentFolderId(tree, row.id);
+    if (nameCollides({ name: next, siblingNames: siblingNames(tree, parentId, row.id) })) return;
     setEditingId(null);
     setEditName('');
     await renameNode.mutateAsync({ id: row.id, isFolder: row.isFolder, name: next });
@@ -540,11 +550,20 @@ export function FileTree() {
         {rows.map((row) => {
           const isSelected = selected === row.id;
           const isEditing = editingId === row.id;
-          const editInvalid =
+          const trimmedEditName = editName.trim();
+          const hasExtensionIssue =
+            isEditing && !row.isFolder && trimmedEditName !== '' && !isAllowedFileName(trimmedEditName);
+          const hasCollision =
             isEditing &&
-            !row.isFolder &&
-            editName.trim() !== '' &&
-            !isAllowedFileName(editName.trim());
+            trimmedEditName !== '' &&
+            nameCollides({
+              name: trimmedEditName,
+              siblingNames: siblingNames(tree, findParentFolderId(tree, row.id), row.id),
+            });
+          const editInvalid = hasExtensionIssue || hasCollision;
+          const editInvalidReason: 'extension' | 'duplicate' = hasExtensionIssue
+            ? 'extension'
+            : 'duplicate';
           const isDragging = dragSource?.id === row.id;
           let dropHighlight: DropHighlight = null;
           if (dropTarget?.rowId === row.id) {
@@ -560,6 +579,7 @@ export function FileTree() {
               dropHighlight={dropHighlight}
               editName={editName}
               editInvalid={editInvalid}
+              editInvalidReason={editInvalidReason}
               onSelect={() => {
                 select(row.id);
                 if (row.isFolder && !row.open) toggleExpanded(row.id);

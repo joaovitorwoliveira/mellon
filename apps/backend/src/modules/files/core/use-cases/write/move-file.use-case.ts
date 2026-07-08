@@ -1,12 +1,18 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 
-import type { FileWithContentDto, FolderDto, WorkspaceEvent } from '@mellon/shared';
+import {
+  DUPLICATE_NAME_HINT,
+  nameCollides,
+  type FileWithContentDto,
+  type FolderDto,
+  type WorkspaceEvent,
+} from '@mellon/shared';
 
 import type { FileRepositoryContract } from '../../../types';
 import { toFileWithContentDto } from '../../helpers/to-file-dto.helper';
 
 export type MoveFileDeps = {
-  repository: Pick<FileRepositoryContract, 'findById' | 'updateFolder'>;
+  repository: Pick<FileRepositoryContract, 'findById' | 'findManyByWorkspace' | 'updateFolder'>;
   getFolder: (workspaceId: string, id: string) => Promise<FolderDto>;
   emitEvent?: (event: WorkspaceEvent) => void;
 };
@@ -28,6 +34,13 @@ export async function moveFileUseCase(
   }
   if (input.folderId !== null) {
     await deps.getFolder(input.workspaceId, input.folderId);
+  }
+  const siblings = await deps.repository.findManyByWorkspace(input.workspaceId, input.folderId);
+  const siblingNames = siblings
+    .filter((sibling) => sibling.id !== input.id)
+    .map((sibling) => sibling.name);
+  if (nameCollides({ name: file.name, siblingNames })) {
+    throw new ConflictException(DUPLICATE_NAME_HINT);
   }
   const moved = await deps.repository.updateFolder(input.id, input.folderId);
   deps.emitEvent?.({

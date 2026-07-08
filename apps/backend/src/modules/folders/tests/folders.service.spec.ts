@@ -27,6 +27,7 @@ describe('FoldersService', () => {
   it('create delegates to the create use-case', async () => {
     const service = makeService({
       create: jest.fn().mockResolvedValue(row('folder-1')),
+      findManyByParent: jest.fn().mockResolvedValue([]),
     });
 
     const result = await service.create('workspace-1', 'user-1', {
@@ -53,11 +54,38 @@ describe('FoldersService', () => {
         .mockResolvedValueOnce(row('a'))
         .mockResolvedValueOnce(row('a-child', 'a')),
       findSubtree: jest.fn().mockResolvedValue([row('a'), row('a-child', 'a')]),
+      findManyByParent: jest.fn().mockResolvedValue([]),
       updateParent: jest.fn(),
     });
 
     await expect(
       service.move('workspace-1', 'a', 'user-1', { parentId: 'a-child' }),
     ).rejects.toBeInstanceOf(BadRequestException);
+  });
+
+  it('cloneSubtreeStructure delegates to the clone use-case', async () => {
+    const service = makeService({
+      findById: jest.fn().mockResolvedValue(row('root')),
+      findSubtree: jest.fn().mockResolvedValue([row('root')]),
+      findManyByParent: jest.fn().mockResolvedValue([]),
+      createSubtree: jest.fn().mockResolvedValue({
+        root: { ...row('root'), id: 'root-copy', name: 'root_copy' },
+        idMap: { root: 'root-copy' },
+      }),
+    });
+
+    const result = await service.cloneSubtreeStructure('workspace-1', 'root', 'user-1');
+
+    expect(result.root.id).toBe('root-copy');
+    expect(result.idMap).toEqual({ root: 'root-copy' });
+  });
+
+  it('deleteSubtree delegates to the repository', async () => {
+    const del = jest.fn().mockResolvedValue(undefined);
+    const service = makeService({ delete: del });
+
+    await service.deleteSubtree('root-copy');
+
+    expect(del).toHaveBeenCalledWith('root-copy');
   });
 });
