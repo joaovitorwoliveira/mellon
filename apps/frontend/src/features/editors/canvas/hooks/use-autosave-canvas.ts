@@ -74,19 +74,38 @@ export function useAutosaveCanvas({
     setConflict(null);
   }, [fileId, persistedSnapshotKey, dirty, content]);
 
+  const inFlightRef = useRef(false);
+  const persistRef = useRef<
+    (payload: JsonValue, dirtyKey: string, expectedContentVersion: number) => void
+  >(() => {});
+
   const persist = useCallback(
     (payload: JsonValue, dirtyKey: string, expectedContentVersion: number) => {
       if (!enabled) return;
+      if (dirtyKey === lastSavedKeyRef.current) {
+        setDirty(false);
+        return;
+      }
+      if (inFlightRef.current) return;
+      inFlightRef.current = true;
       updateContent.mutate(
         { id: fileId, content: payload, expectedContentVersion },
         {
-          onSuccess: () => {
+          onSuccess: (file) => {
+            inFlightRef.current = false;
             lastSavedKeyRef.current = dirtyKey;
-            setDirty(false);
+            contentVersionRef.current = file.contentVersion;
             setConflict(null);
+            const latest = latestRef.current;
+            if (latest && latest.dirtyKey !== dirtyKey) {
+              persistRef.current(latest.payload, latest.dirtyKey, file.contentVersion);
+              return;
+            }
+            setDirty(false);
             onSaved?.();
           },
           onError: (error) => {
+            inFlightRef.current = false;
             if (error instanceof FileConflictError) {
               setConflict(error.conflict);
             }
@@ -96,16 +115,16 @@ export function useAutosaveCanvas({
     },
     [enabled, fileId, onSaved, updateContent],
   );
+  persistRef.current = persist;
 
   const flushSave = useDebouncedCallback((payload: JsonValue, dirtyKey: string) => {
     persist(payload, dirtyKey, contentVersionRef.current);
   }, AUTOSAVE_DELAY_MS);
 
   const saveNow = useCallback(() => {
-    flushSave.flush();
-    const latest = latestRef.current;
-    if (!latest || latest.dirtyKey === lastSavedKeyRef.current) return;
     flushSave.cancel();
+    const latest = latestRef.current;
+    if (!latest) return;
     persist(latest.payload, latest.dirtyKey, contentVersionRef.current);
   }, [flushSave, persist]);
 
@@ -156,6 +175,7 @@ export function useAutosaveCanvas({
       const latest = latestRef.current;
       if (!latest) return;
 
+      inFlightRef.current = true;
       updateContent.mutate(
         {
           id: fileId,
@@ -163,12 +183,15 @@ export function useAutosaveCanvas({
           expectedContentVersion: conflict.contentVersion,
         },
         {
-          onSuccess: () => {
+          onSuccess: (file) => {
+            inFlightRef.current = false;
             lastSavedKeyRef.current = latest.dirtyKey;
+            contentVersionRef.current = file.contentVersion;
             setDirty(false);
             setConflict(null);
           },
           onError: (error) => {
+            inFlightRef.current = false;
             if (error instanceof FileConflictError) {
               setConflict(error.conflict);
             }
