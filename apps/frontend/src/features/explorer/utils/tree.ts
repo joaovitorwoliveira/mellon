@@ -88,6 +88,19 @@ export function resolveCreateParentId(tree: TreeNode[], selectedId: string | nul
   return findParentFolderId(tree, selectedId);
 }
 
+export function siblingNames(
+  tree: TreeNode[],
+  parentId: string | null,
+  excludeId?: string,
+): string[] {
+  if (parentId === null) {
+    return tree.filter((node) => node.id !== excludeId).map((node) => node.name);
+  }
+  const parent = indexById(tree)[parentId];
+  if (!parent || parent.type !== 'folder') return [];
+  return parent.children.filter((node) => node.id !== excludeId).map((node) => node.name);
+}
+
 export function folderPathIds(tree: TreeNode[], folderId: string): string[] {
   const path: string[] = [];
   let id: string | null = folderId;

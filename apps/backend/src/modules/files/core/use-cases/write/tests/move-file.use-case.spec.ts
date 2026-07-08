@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { File } from '@prisma/client';
 
 import type { FolderDto } from '@mellon/shared';
@@ -34,9 +34,10 @@ describe('moveFileUseCase', () => {
     const findById = jest.fn().mockResolvedValue(file);
     const updateFolder = jest.fn().mockResolvedValue({ ...file, folderId: null });
     const getFolder = jest.fn();
+    const findManyByWorkspace = jest.fn().mockResolvedValue([]);
 
     await moveFileUseCase(
-      { repository: { findById, updateFolder }, getFolder },
+      { repository: { findById, updateFolder, findManyByWorkspace }, getFolder },
       {
         workspaceId: 'workspace-1',
         id: 'file-1',
@@ -53,9 +54,10 @@ describe('moveFileUseCase', () => {
     const findById = jest.fn().mockResolvedValue(file);
     const updateFolder = jest.fn().mockResolvedValue({ ...file, folderId: 'folder-2' });
     const getFolder = jest.fn().mockResolvedValue(folderDto);
+    const findManyByWorkspace = jest.fn().mockResolvedValue([]);
 
     await moveFileUseCase(
-      { repository: { findById, updateFolder }, getFolder },
+      { repository: { findById, updateFolder, findManyByWorkspace }, getFolder },
       {
         workspaceId: 'workspace-1',
         id: 'file-1',
@@ -75,6 +77,7 @@ describe('moveFileUseCase', () => {
           repository: {
             findById: jest.fn().mockResolvedValue(null),
             updateFolder: jest.fn(),
+            findManyByWorkspace: jest.fn(),
           },
           getFolder: jest.fn(),
         },
@@ -86,5 +89,27 @@ describe('moveFileUseCase', () => {
         },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('rejects a move into a folder that already has a same-named sibling', async () => {
+    const findById = jest.fn().mockResolvedValue(file);
+    const updateFolder = jest.fn();
+    const getFolder = jest.fn().mockResolvedValue(folderDto);
+    const findManyByWorkspace = jest
+      .fn()
+      .mockResolvedValue([{ ...file, id: 'other', name: 'note.txt' }]);
+
+    await expect(
+      moveFileUseCase(
+        { repository: { findById, updateFolder, findManyByWorkspace }, getFolder },
+        {
+          workspaceId: 'workspace-1',
+          id: 'file-1',
+          folderId: 'folder-2',
+          actorUserId: 'user-1',
+        },
+      ),
+    ).rejects.toBeInstanceOf(ConflictException);
+    expect(updateFolder).not.toHaveBeenCalled();
   });
 });

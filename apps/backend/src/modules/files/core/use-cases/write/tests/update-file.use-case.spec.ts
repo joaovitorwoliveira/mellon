@@ -1,4 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { File } from '@prisma/client';
 
 import { updateFileUseCase } from '../update-file.use-case';
@@ -22,9 +22,10 @@ describe('updateFileUseCase', () => {
   it('updates name and sortOrder of an owned file', async () => {
     const findById = jest.fn().mockResolvedValue(file);
     const update = jest.fn().mockResolvedValue({ ...file, name: 'renamed.txt', sortOrder: 2 });
+    const findManyByWorkspace = jest.fn().mockResolvedValue([]);
 
     const result = await updateFileUseCase(
-      { repository: { findById, update } },
+      { repository: { findById, update, findManyByWorkspace } },
       {
         workspaceId: 'workspace-1',
         id: 'file-1',
@@ -45,9 +46,10 @@ describe('updateFileUseCase', () => {
   it('updates type and recomputes searchText when the extension changes', async () => {
     const findById = jest.fn().mockResolvedValue(file);
     const update = jest.fn().mockResolvedValue({ ...file, name: 'note.md', type: 'MARKDOWN' });
+    const findManyByWorkspace = jest.fn().mockResolvedValue([]);
 
     await updateFileUseCase(
-      { repository: { findById, update } },
+      { repository: { findById, update, findManyByWorkspace } },
       {
         workspaceId: 'workspace-1',
         id: 'file-1',
@@ -70,6 +72,7 @@ describe('updateFileUseCase', () => {
           repository: {
             findById: jest.fn().mockResolvedValue(file),
             update: jest.fn(),
+            findManyByWorkspace: jest.fn().mockResolvedValue([]),
           },
         },
         {
@@ -87,7 +90,13 @@ describe('updateFileUseCase', () => {
 
     await expect(
       updateFileUseCase(
-        { repository: { findById: jest.fn().mockResolvedValue(null), update } },
+        {
+          repository: {
+            findById: jest.fn().mockResolvedValue(null),
+            update,
+            findManyByWorkspace: jest.fn(),
+          },
+        },
         {
           workspaceId: 'workspace-1',
           id: 'gone',
@@ -96,6 +105,29 @@ describe('updateFileUseCase', () => {
         },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it('rejects a name that collides with a sibling other than itself', async () => {
+    const update = jest.fn();
+    const findManyByWorkspace = jest.fn().mockResolvedValue([
+      { ...file, id: 'file-1', name: 'note.txt' },
+      { ...file, id: 'file-2', name: 'renamed.txt' },
+    ]);
+
+    await expect(
+      updateFileUseCase(
+        {
+          repository: { findById: jest.fn().mockResolvedValue(file), update, findManyByWorkspace },
+        },
+        {
+          workspaceId: 'workspace-1',
+          id: 'file-1',
+          name: 'renamed.txt',
+          actorUserId: 'user-1',
+        },
+      ),
+    ).rejects.toBeInstanceOf(ConflictException);
     expect(update).not.toHaveBeenCalled();
   });
 });

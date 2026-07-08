@@ -1,12 +1,18 @@
-import { NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 
-import type { CreateFolderRequest, FolderDto, WorkspaceEvent } from '@mellon/shared';
+import {
+  DUPLICATE_NAME_HINT,
+  nameCollides,
+  type CreateFolderRequest,
+  type FolderDto,
+  type WorkspaceEvent,
+} from '@mellon/shared';
 
 import type { FolderRepositoryContract } from '../../../types';
 import { toFolderDto } from '../../helpers/to-folder-dto.helper';
 
 export type CreateFolderDeps = {
-  repository: Pick<FolderRepositoryContract, 'findById' | 'create'>;
+  repository: Pick<FolderRepositoryContract, 'findById' | 'findManyByParent' | 'create'>;
   emitEvent?: (event: WorkspaceEvent) => void;
 };
 
@@ -25,6 +31,10 @@ export async function createFolderUseCase(
     if (!parent) {
       throw new NotFoundException('Parent folder not found');
     }
+  }
+  const siblings = await deps.repository.findManyByParent(input.workspaceId, parentId);
+  if (nameCollides({ name: input.name, siblingNames: siblings.map((sibling) => sibling.name) })) {
+    throw new ConflictException(DUPLICATE_NAME_HINT);
   }
   const folder = await deps.repository.create({
     workspaceId: input.workspaceId,

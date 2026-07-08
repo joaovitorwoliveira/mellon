@@ -38,7 +38,8 @@ function makeService(repo: Partial<FilesRepository>, folders: Partial<FoldersSer
 describe('FilesService', () => {
   it('create delegates and defaults content', async () => {
     const create = jest.fn().mockResolvedValue(file);
-    const service = makeService({ create });
+    const findManyByWorkspace = jest.fn().mockResolvedValue([]);
+    const service = makeService({ create, findManyByWorkspace });
 
     const result = await service.create('workspace-1', 'user-1', {
       name: 'note.txt',
@@ -70,5 +71,39 @@ describe('FilesService', () => {
     });
 
     await expect(service.getFile('workspace-1', 'gone')).rejects.toBeInstanceOf(NotFoundException);
+  });
+
+  it('duplicate builds a copy name and creates it beside the original', async () => {
+    const findById = jest.fn().mockResolvedValue(file);
+    const findManyByWorkspace = jest.fn().mockResolvedValue([file]);
+    const create = jest.fn().mockResolvedValue({ ...file, id: 'file-2', name: 'note_copy.txt' });
+    const service = makeService({ findById, findManyByWorkspace, create });
+
+    const result = await service.duplicate('workspace-1', 'file-1', 'user-1');
+
+    expect(result.name).toBe('note_copy.txt');
+  });
+
+  it('duplicateFolder delegates the subtree clone to FoldersService', async () => {
+    const cloneSubtreeStructure = jest.fn().mockResolvedValue({
+      root: {
+        id: 'root-copy',
+        name: 'Docs_copy',
+        parentId: null,
+        sortOrder: 0,
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+      },
+      idMap: { root: 'root-copy' },
+    });
+    const deleteSubtree = jest.fn();
+    const findManyByWorkspace = jest.fn().mockResolvedValue([]);
+    const service = makeService({ findManyByWorkspace }, { cloneSubtreeStructure, deleteSubtree });
+
+    const result = await service.duplicateFolder('workspace-1', 'root', 'user-1');
+
+    expect(cloneSubtreeStructure).toHaveBeenCalledWith('workspace-1', 'root', 'user-1');
+    expect(result.name).toBe('Docs_copy');
+    expect(deleteSubtree).not.toHaveBeenCalled();
   });
 });

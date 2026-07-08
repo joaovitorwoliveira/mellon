@@ -1,8 +1,11 @@
 import { useRef, useState } from 'react';
 
+import { MAX_OWNED_WORKSPACES } from '@mellon/shared';
+
 import { MellonLogo } from '@/common/components/MellonLogo';
 import { Button } from '@/common/components/ui';
 import { useClickOutside } from '@/common/hooks/use-click-outside';
+import { toErrorMessage } from '@/common/utils/error';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 import { useCreateWorkspace, useWorkspaces } from '@/features/workspaces/hooks/use-workspaces';
@@ -11,6 +14,7 @@ import { workspaceRoleLabel } from '@/features/workspaces/utils/workspace-role-l
 
 export function WorkspaceSwitcher() {
   const goHome = useNavigation((s) => s.goHome);
+  const setPendingStarterReveal = useNavigation((s) => s.setPendingStarterReveal);
   const theme = useAppPrefs((s) => s.theme);
   const { activeWorkspace, setActiveWorkspace } = useActiveWorkspace();
   const { data: workspaces } = useWorkspaces();
@@ -20,8 +24,10 @@ export function WorkspaceSwitcher() {
   const [createName, setCreateName] = useState('');
   const [creating, setCreating] = useState(false);
 
-  const hasMany = (workspaces?.length ?? 0) > 1;
-  const ownsWorkspace = (workspaces ?? []).some((ws) => ws.isOwner);
+  const ownedCount = (workspaces ?? []).filter((ws) => ws.isOwner).length;
+  const canCreate = ownedCount < MAX_OWNED_WORKSPACES;
+  const canOpenDropdown =
+    (workspaces?.length ?? 0) >= 1 && ((workspaces?.length ?? 0) > 1 || canCreate);
 
   useClickOutside([containerRef], () => setOpen(false), open);
 
@@ -32,7 +38,7 @@ export function WorkspaceSwitcher() {
           variant="ghost"
           onClick={() => {
             goHome();
-            if (hasMany) setOpen((o) => !o);
+            if (canOpenDropdown) setOpen((o) => !o);
           }}
           className="h-auto flex-1 justify-start gap-[10px] p-1"
         >
@@ -50,7 +56,7 @@ export function WorkspaceSwitcher() {
         </Button>
       </div>
 
-      {open && hasMany && (
+      {open && canOpenDropdown && (
         <div className="absolute left-2 right-2 top-full z-50 rounded-[10px] border border-border-default bg-bg-surface shadow-[var(--shadow-md)]">
           {workspaces?.map((ws) => (
             <Button
@@ -74,46 +80,55 @@ export function WorkspaceSwitcher() {
               </span>
             </Button>
           ))}
-          {!ownsWorkspace && (
-            <div className="border-t border-border-subtle px-2 py-2">
-              {creating ? (
-                <form
-                  className="flex flex-col gap-2"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!createName.trim()) return;
-                    void createWorkspace
-                      .mutateAsync({ name: createName.trim() })
-                      .then((workspace) => {
-                        setActiveWorkspace(workspace);
-                        setCreating(false);
-                        setCreateName('');
-                        setOpen(false);
-                        goHome();
-                      });
-                  }}
-                >
-                  <input
-                    value={createName}
-                    onChange={(e) => setCreateName(e.target.value)}
-                    placeholder="Workspace name"
-                    className="rounded-[8px] border border-border-default bg-bg-elevated px-2 py-1.5 text-[13px]"
-                  />
-                  <Button type="submit" size="sm" disabled={createWorkspace.isPending}>
-                    Create
-                  </Button>
-                </form>
-              ) : (
-                <Button
-                  variant="ghost"
-                  onClick={() => setCreating(true)}
-                  className="h-auto w-full justify-start rounded-[8px] px-3 py-2 text-[13px] text-text-secondary"
-                >
-                  Create workspace
+          <div className="border-t border-border-subtle px-2 py-2">
+            {creating ? (
+              <form
+                className="flex flex-col gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!createName.trim()) return;
+                  void createWorkspace
+                    .mutateAsync({ name: createName.trim() })
+                    .then((workspace) => {
+                      setPendingStarterReveal(true);
+                      setActiveWorkspace(workspace);
+                      setCreating(false);
+                      setCreateName('');
+                      setOpen(false);
+                      goHome();
+                    });
+                }}
+              >
+                <input
+                  value={createName}
+                  onChange={(e) => setCreateName(e.target.value)}
+                  placeholder="Workspace name"
+                  autoFocus
+                  className="rounded-[8px] border border-border-default bg-bg-elevated px-2 py-1.5 text-[13px]"
+                />
+                {createWorkspace.error && (
+                  <p className="text-[11px] text-danger-fg">
+                    {toErrorMessage(createWorkspace.error)}
+                  </p>
+                )}
+                <Button type="submit" size="sm" disabled={createWorkspace.isPending}>
+                  Create
                 </Button>
-              )}
-            </div>
-          )}
+              </form>
+            ) : canCreate ? (
+              <Button
+                variant="ghost"
+                onClick={() => setCreating(true)}
+                className="h-auto w-full justify-start rounded-[8px] px-3 py-2 text-[13px] text-text-secondary"
+              >
+                Create workspace
+              </Button>
+            ) : (
+              <p className="px-3 py-2 text-[12px] text-text-muted">
+                You've reached the limit of {MAX_OWNED_WORKSPACES} workspaces.
+              </p>
+            )}
+          </div>
         </div>
       )}
     </div>

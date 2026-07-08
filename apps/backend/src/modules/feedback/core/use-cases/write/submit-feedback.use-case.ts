@@ -1,6 +1,6 @@
 import type { FeedbackType } from '@mellon/shared';
+import { productFeedback } from '@mellon/shared';
 
-import { productFeedback } from '../../../../../mail/core/templates/product-feedback.template';
 import type { MailMessage } from '../../../../../mail/types';
 
 export type SubmitFeedbackDeps = {

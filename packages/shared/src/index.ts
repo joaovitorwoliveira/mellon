@@ -95,4 +95,20 @@ export type {
   UpdateMemberRoleRequest,
 } from './workspaces/types.js';
 
+export { MAX_OWNED_WORKSPACES } from './workspaces/constants.js';
+
 export type { FeedbackType, SubmitFeedbackRequest } from './feedback/types.js';
+
+export { DUPLICATE_NAME_HINT } from './files/constants.js';
+export { buildCopyName, nameCollides } from './files/duplicate-name.js';
+export type { BuildCopyNameInput, NameCollidesInput } from './files/duplicate-name.js';
+
+export type { EmailTemplate } from './mail/types.js';
+export type { EmailPreview } from './mail/preview.js';
+export { EMAIL_PREVIEWS } from './mail/preview.js';
+export { welcomeWithVerification, welcome } from './mail/templates/welcome.js';
+export { passwordReset } from './mail/templates/password-reset.js';
+export { oauthOnlyPasswordReset } from './mail/templates/oauth-only-password-reset.js';
+export { emailChangeVerification } from './mail/templates/email-change-verification.js';
+export { workspaceInvitation } from './mail/templates/workspace-invitation.js';
+export { productFeedback } from './mail/templates/product-feedback.js';

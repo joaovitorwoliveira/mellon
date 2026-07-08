@@ -22,7 +22,7 @@ export class FilesRepository implements FileRepositoryContract {
     return this.prisma.file.findFirst({ where: { id, workspaceId } });
   }
 
-  findManyByWorkspace(workspaceId: string, folderId?: string): Promise<FileListRecord[]> {
+  findManyByWorkspace(workspaceId: string, folderId?: string | null): Promise<FileListRecord[]> {
     return this.prisma.file.findMany({
       where: {
         workspaceId,

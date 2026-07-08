@@ -6,7 +6,7 @@ import { useClickOutside } from '@/common/hooks/use-click-outside';
 import { useShortcut } from '@/common/hooks/use-shortcut';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
-import { useDeleteNode } from '@/features/explorer/hooks/use-tree';
+import { useDeleteNode, useDuplicateNode } from '@/features/explorer/hooks/use-tree';
 import type { FlatRow } from '@/features/explorer/utils/tree';
 
 import { useExportFile, useExportZip } from '../hooks/use-export';
@@ -23,6 +23,7 @@ export function TreeRowMenu({ row, position, onClose, onRename, canEdit }: TreeR
   const menuRef = useRef<HTMLDivElement>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const deleteNode = useDeleteNode();
+  const duplicateNode = useDuplicateNode();
   const exportFile = useExportFile();
   const exportZip = useExportZip();
 
@@ -38,6 +39,15 @@ export function TreeRowMenu({ row, position, onClose, onRename, canEdit }: TreeR
     }
     if (row.type === 'folder') return;
     void exportFile(row.id, row.name, row.type);
+  };
+
+  const duplicate = async () => {
+    onClose();
+    try {
+      await duplicateNode.mutateAsync({ id: row.id, isFolder: row.isFolder });
+    } catch (err) {
+      toast.error(toErrorMessage(err) ?? 'Could not duplicate item.');
+    }
   };
 
   const confirmDelete = async () => {
@@ -67,6 +77,7 @@ export function TreeRowMenu({ row, position, onClose, onRename, canEdit }: TreeR
             Rename
           </MenuItem>
         )}
+        {canEdit && <MenuItem onClick={() => void duplicate()}>Duplicate</MenuItem>}
         <MenuItem onClick={download}>{row.isFolder ? 'Download as ZIP' : 'Download'}</MenuItem>
         {canEdit && (
           <MenuItem

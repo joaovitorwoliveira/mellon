@@ -26,3 +26,7 @@ export function moveFolder(id: string, body: MoveFolderRequest): Promise<FolderD
 export function deleteFolder(id: string): Promise<void> {
   return apiClient.delete(`/folders/${id}`);
 }
+
+export function duplicateFolder(id: string): Promise<FolderDto> {
+  return apiClient.post(`/files/duplicate-folder/${id}`);
+}

@@ -20,6 +20,8 @@ import { searchFilesUseCase } from './core/use-cases/read/search-files.use-case'
 import { confirmAssetUploadUseCase } from './core/use-cases/write/confirm-asset-upload.use-case';
 import { createFileUseCase } from './core/use-cases/write/create-file.use-case';
 import { deleteFileUseCase } from './core/use-cases/write/delete-file.use-case';
+import { duplicateFileUseCase } from './core/use-cases/write/duplicate-file.use-case';
+import { duplicateFolderUseCase } from './core/use-cases/write/duplicate-folder.use-case';
 import { moveFileUseCase } from './core/use-cases/write/move-file.use-case';
 import { presignAssetUploadUseCase } from './core/use-cases/write/presign-asset-upload.use-case';
 import { updateFileContentUseCase } from './core/use-cases/write/update-file-content.use-case';
@@ -162,6 +164,39 @@ export class FilesService {
         emitEvent: this.emitEvent(workspaceId, excludeSocketId),
       },
       { workspaceId, id, actorUserId },
+    );
+  }
+
+  duplicate(
+    workspaceId: string,
+    id: string,
+    actorUserId: string,
+    excludeSocketId?: string,
+  ): Promise<FileWithContentDto> {
+    return duplicateFileUseCase(
+      {
+        repository: this.repository,
+        emitEvent: this.emitEvent(workspaceId, excludeSocketId),
+      },
+      { workspaceId, id, actorUserId },
+    );
+  }
+
+  duplicateFolder(
+    workspaceId: string,
+    rootId: string,
+    actorUserId: string,
+    excludeSocketId?: string,
+  ): Promise<FolderDto> {
+    return duplicateFolderUseCase(
+      {
+        filesRepository: this.repository,
+        cloneSubtreeStructure: (ws, id, uid) =>
+          this.foldersService.cloneSubtreeStructure(ws, id, uid),
+        deleteFolderSubtree: (id) => this.foldersService.deleteSubtree(id),
+        emitEvent: this.emitEvent(workspaceId, excludeSocketId),
+      },
+      { workspaceId, rootId, actorUserId },
     );
   }
 

@@ -15,6 +15,7 @@ type WorkspaceWithMemberRole = Workspace & { memberRole: WorkspaceRole };
 
 export type WorkspaceRepositoryContract = {
   createWithOwner(input: { name: string; ownerId: string }): Promise<Workspace>;
+  countOwnedByUser(userId: string): Promise<number>;
   findById(id: string): Promise<Workspace | null>;
   findAllByUserId(userId: string): Promise<WorkspaceWithMemberRole[]>;
   update(id: string, data: { name: string }): Promise<Workspace>;

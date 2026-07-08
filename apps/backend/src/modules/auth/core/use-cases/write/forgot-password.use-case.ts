@@ -1,5 +1,5 @@
-import { oauthOnlyPasswordReset } from '../../../../../mail/core/templates/oauth-only-password-reset.template';
-import { passwordReset } from '../../../../../mail/core/templates/password-reset.template';
+import { oauthOnlyPasswordReset, passwordReset } from '@mellon/shared';
+
 import type { MailMessage } from '../../../../../mail/types';
 import {
   createRawToken,

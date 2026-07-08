@@ -15,8 +15,11 @@ features) for the patterns all slices follow.
 - [ ] **Transactional email templates:** restyle invite, verification, password,
   and other existing Brevo emails with branded HTML — evaluate a React-email-style
   library (e.g. `@react-email/components`) for maintainable templates.
+- [ ] **Tree duplicate + naming:** right-click **Duplicate** for files and folders
+  (recursive, `_copy` suffix); forbid same-named siblings in a folder (red inline
+  warning + API 409). Rename-from-menu already mirrors Enter.
 - _Exit:_ users can create up to three workspaces; all outbound emails share a
-  consistent Mellon look.
+  consistent Mellon look; files/folders can be duplicated and never collide on name.
 
 ## Slice 29 — Free vs. paid plans `[ ]` not started
 

@@ -1,6 +1,7 @@
 import type { User } from '@prisma/client';
 
-import { welcomeWithVerification } from '../../../../../mail/core/templates/welcome.template';
+import { welcomeWithVerification } from '@mellon/shared';
+
 import type { MailMessage } from '../../../../../mail/types';
 import {
   createRawToken,

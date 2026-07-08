@@ -1,7 +1,8 @@
 import { BadRequestException, ConflictException, UnauthorizedException } from '@nestjs/common';
 import type { User } from '@prisma/client';
 
-import { emailChangeVerification } from '../../../../../mail/core/templates/email-change-verification.template';
+import { emailChangeVerification } from '@mellon/shared';
+
 import type { MailMessage } from '../../../../../mail/types';
 import {
   createRawToken,
