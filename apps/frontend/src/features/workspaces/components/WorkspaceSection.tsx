@@ -1,12 +1,14 @@
 import { useState } from 'react';
 
+import { MAX_OWNED_WORKSPACES } from '@mellon/shared';
+
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
-import { Button } from '@/common/components/ui';
+import { Button, Field, FormError } from '@/common/components/ui';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 
-import { useLeaveWorkspace, useWorkspaces } from '../hooks/use-workspaces';
+import { useCreateWorkspace, useLeaveWorkspace, useWorkspaces } from '../hooks/use-workspaces';
 import { useActiveWorkspace } from '../store/active-workspace.store';
 import { workspaceRoleLabel } from '../utils/workspace-role-label';
 
@@ -14,10 +16,16 @@ export function WorkspaceSection() {
   const { activeWorkspace, setActiveWorkspace } = useActiveWorkspace();
   const { data: workspaces } = useWorkspaces();
   const leaveWorkspace = useLeaveWorkspace();
+  const createWorkspace = useCreateWorkspace();
   const goHome = useNavigation((s) => s.goHome);
+  const setPendingStarterReveal = useNavigation((s) => s.setPendingStarterReveal);
   const [leaveOpen, setLeaveOpen] = useState(false);
+  const [creating, setCreating] = useState(false);
+  const [createName, setCreateName] = useState('');
 
   const isOwner = activeWorkspace?.isOwner ?? false;
+  const ownedCount = (workspaces ?? []).filter((ws) => ws.isOwner).length;
+  const atCap = ownedCount >= MAX_OWNED_WORKSPACES;
 
   const handleSwitch = (workspaceId: string) => {
     const target = workspaces?.find((ws) => ws.id === workspaceId);
@@ -37,6 +45,21 @@ export function WorkspaceSection() {
     }
   };
 
+  const handleCreate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!createName.trim()) return;
+    try {
+      const workspace = await createWorkspace.mutateAsync({ name: createName.trim() });
+      setPendingStarterReveal(true);
+      setActiveWorkspace(workspace);
+      setCreating(false);
+      setCreateName('');
+      goHome();
+    } catch (err) {
+      toast.error(toErrorMessage(err) ?? 'Could not create workspace.');
+    }
+  };
+
   return (
     <>
       <div className="mb-1 text-[18px] font-semibold tracking-[-0.01em]">Workspace</div>
@@ -45,7 +68,10 @@ export function WorkspaceSection() {
       </div>
 
       <div className="mb-8">
-        <div className="mb-3 text-[13px] font-medium">Your workspaces</div>
+        <div className="mb-1 text-[13px] font-medium">Your workspaces</div>
+        <div className="mb-3 text-[12px] text-text-secondary">
+          You own {ownedCount} of {MAX_OWNED_WORKSPACES} workspaces.
+        </div>
         <div className="overflow-hidden rounded-[10px] border border-border-subtle">
           {(workspaces ?? []).map((ws) => {
             const isActive = ws.id === activeWorkspace?.id;
@@ -71,6 +97,57 @@ export function WorkspaceSection() {
               </div>
             );
           })}
+        </div>
+
+        <div className="mt-3">
+          {creating ? (
+            <form onSubmit={handleCreate} className="flex flex-col gap-2">
+              <Field
+                label="Workspace name"
+                type="text"
+                value={createName}
+                onChange={(e) => setCreateName(e.target.value)}
+                placeholder="My team"
+                autoFocus
+                required
+              />
+              {createWorkspace.error ? (
+                <FormError>{toErrorMessage(createWorkspace.error)}</FormError>
+              ) : null}
+              <div className="flex gap-2">
+                <Button type="submit" size="sm" disabled={createWorkspace.isPending}>
+                  {createWorkspace.isPending ? 'Creating…' : 'Create workspace'}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => {
+                    setCreating(false);
+                    setCreateName('');
+                  }}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={() => setCreating(true)}
+                disabled={atCap}
+              >
+                Create workspace
+              </Button>
+              {atCap && (
+                <p className="mt-2 text-[12px] text-text-muted">
+                  You've reached the limit of {MAX_OWNED_WORKSPACES} workspaces.
+                </p>
+              )}
+            </>
+          )}
         </div>
       </div>
 
