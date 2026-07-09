@@ -56,9 +56,11 @@ verification and password reset flows.
 
 `RealtimeModule` (`src/modules/realtime/`) is the same kind of infra module:
 no Prisma table, just a `socket.io` gateway (JWT-authenticated handshake,
-one room per workspace) behind `RealtimeService`. `FilesModule` and
-`FoldersModule` import it and inject `RealtimeService` to broadcast mutation
-events after a write succeeds — see "Realtime events" below.
+workspace rooms plus canvas file rooms / in-memory `CanvasSessionStore`)
+behind `RealtimeService`. `FilesModule` and `FoldersModule` import it and
+inject `RealtimeService` to broadcast mutation events after a write succeeds
+— see "Realtime events" below. Canvas live commits go through the gateway
+session path rather than competing client `PATCH`es.
 
 ## Responsibilities per layer
 

@@ -28,10 +28,32 @@ export type UserEvent = {
   workspaceName: string;
 };
 
-export type FilePresenceEntry = { userId: Id; userName: string };
+export type {
+  CanvasSessionScene,
+  CanvasJoinRequest,
+  CanvasLeaveRequest,
+  CanvasCommitRequest,
+  CanvasStatePayload,
+  CanvasUpdatePayload,
+  CanvasAwarenessPointer,
+  CanvasAwarenessRequest,
+  CanvasAwarenessPayload,
+  CanvasSessionErrorCode,
+  CanvasSessionError,
+  FilePresenceMode,
+  FilePresenceEntry,
+  FilePresenceUpdate,
+  FilePresencePayload,
+} from './canvas-session.js';
 
-export type FilePresenceUpdate = {
-  workspaceId: Id;
-  fileId: Id;
-  viewers: FilePresenceEntry[];
-};
+export type {
+  CanvasElementLike,
+} from './canvas-element.js';
+
+export {
+  isCanvasElementLike,
+  shouldPreferLocalElement,
+  orderCanvasElementsByIndex,
+  mergeCanvasElements,
+  pruneDeletedCanvasElements,
+} from './canvas-element.js';

@@ -71,7 +71,16 @@ describe('inviteMemberUseCase', () => {
     const result = await inviteMemberUseCase(deps, input);
 
     expect(result.id).toBe('inv-1');
+    expect(result.emailDelivered).toBe(false);
     expect(deps.logMailFailure).toHaveBeenCalled();
+  });
+
+  it('marks emailDelivered true when Brevo accepts the message', async () => {
+    const deps = makeDeps();
+
+    const result = await inviteMemberUseCase(deps, input);
+
+    expect(result.emailDelivered).toBe(true);
   });
 
   it('rejects inviting as owner', async () => {

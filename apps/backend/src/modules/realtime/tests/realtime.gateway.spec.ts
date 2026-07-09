@@ -5,6 +5,7 @@ import type { Server } from 'socket.io';
 
 import type { AuthRepository } from '../../auth/auth.repository';
 import type { WorkspacesService } from '../../workspaces/workspaces.service';
+import type { CanvasSessionService } from '../canvas-session.service';
 import { RealtimeGateway } from '../realtime.gateway';
 import { RealtimeService } from '../realtime.service';
 import type { SocketWithUser } from '../types/socket-with-user';
@@ -57,6 +58,12 @@ describe('RealtimeGateway', () => {
   } as unknown as WorkspacesService;
 
   const realtimeService = new RealtimeService();
+  const canvasSessionService = {
+    join: jest.fn(),
+    leave: jest.fn(),
+    commit: jest.fn(),
+    getParticipantSocketIds: jest.fn(),
+  } as unknown as CanvasSessionService;
 
   function makeGateway() {
     const gateway = new RealtimeGateway(
@@ -64,6 +71,7 @@ describe('RealtimeGateway', () => {
       authRepository,
       workspacesService,
       realtimeService,
+      canvasSessionService,
     );
     gateway.server = { to: jest.fn() } as unknown as Server;
     return gateway;
@@ -121,5 +129,46 @@ describe('RealtimeGateway', () => {
     }
 
     expect(() => gateway.handleFileEnter(client, { fileId: 'file-1' })).toThrow(WsException);
+  });
+
+  it('denies canvas commits from guests', async () => {
+    const gateway = makeGateway();
+    const { client, mocks } = makeSocket();
+    client.data.workspaceId = 'workspace-1';
+    client.data.canvasFileId = 'file-1';
+    client.data.canvasRole = 'GUEST';
+
+    await gateway.handleCanvasCommit(client, {
+      fileId: 'file-1',
+      elements: [],
+    });
+
+    expect(mocks.emit).toHaveBeenCalledWith(
+      'canvas:error',
+      expect.objectContaining({ code: 'guest_readonly' }),
+    );
+    expect(canvasSessionService.commit).not.toHaveBeenCalled();
+  });
+
+  it('sends the current session state when joining a canvas', async () => {
+    const gateway = makeGateway();
+    const { client, mocks } = makeSocket();
+    client.data.workspaceId = 'workspace-1';
+    (workspacesService.findMembership as jest.Mock).mockResolvedValue({ role: 'MEMBER' });
+    (canvasSessionService.join as jest.Mock).mockResolvedValue({
+      fileId: 'file-1',
+      elements: [],
+      files: {},
+      contentVersion: 3,
+    });
+
+    await gateway.handleCanvasJoin(client, { fileId: 'file-1' });
+
+    expect(mocks.join).toHaveBeenCalledWith('canvas:file-1');
+    expect(client.data.canvasRole).toBe('MEMBER');
+    expect(mocks.emit).toHaveBeenCalledWith(
+      'canvas:state',
+      expect.objectContaining({ contentVersion: 3 }),
+    );
   });
 });

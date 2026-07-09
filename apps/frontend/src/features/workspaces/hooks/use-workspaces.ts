@@ -18,6 +18,7 @@ export function useMyInvitations() {
   return useQuery({
     queryKey: MY_INVITATIONS_KEY,
     queryFn: invitationsApi.listMine,
+    refetchInterval: 60_000,
   });
 }
 

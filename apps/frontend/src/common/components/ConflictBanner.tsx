@@ -10,14 +10,17 @@ type ConflictBannerProps = {
 
 export function ConflictBanner({ conflict: _conflict, onReload, onKeepMine }: ConflictBannerProps) {
   return (
-    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-warning/30 bg-warning/10 px-4 py-2 text-[13px] text-warning-fg">
-      <span>This file was changed by someone else while you were editing.</span>
+    <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border-subtle bg-bg-elevated px-4 py-2 text-[13px] text-text-secondary">
+      <span>
+        Someone else saved a newer version while you were editing. You can load theirs or keep
+        yours.
+      </span>
       <div className="flex shrink-0 items-center gap-2">
-        <Button variant="warning" size="xs" onClick={onReload}>
-          Reload
+        <Button variant="secondary" size="xs" onClick={onReload}>
+          Load theirs
         </Button>
-        <Button variant="warning-solid" size="xs" onClick={onKeepMine}>
-          Keep my changes
+        <Button variant="primary" size="xs" onClick={onKeepMine}>
+          Keep mine
         </Button>
       </div>
     </div>

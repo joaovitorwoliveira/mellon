@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { forwardRef, Module } from '@nestjs/common';
 
 import { StorageModule } from '../../storage/storage.module';
 import { FoldersModule } from '../folders/folders.module';
@@ -10,8 +10,9 @@ import { FilesRepository } from './files.repository';
 import { FilesService } from './files.service';
 
 @Module({
-  imports: [FoldersModule, WorkspacesModule, StorageModule, RealtimeModule],
+  imports: [FoldersModule, WorkspacesModule, StorageModule, forwardRef(() => RealtimeModule)],
   controllers: [FilesController],
   providers: [FilesService, FilesRepository, CanvasAssetCleanupJob],
+  exports: [FilesService],
 })
 export class FilesModule {}

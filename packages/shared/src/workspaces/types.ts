@@ -29,6 +29,7 @@ export type InvitationDto = {
   invitedById: Id;
   respondedAt: string | null;
   createdAt: string;
+  emailDelivered?: boolean;
 };
 
 export type CreateWorkspaceRequest = { name: string };

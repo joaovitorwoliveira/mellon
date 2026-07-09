@@ -71,6 +71,7 @@ export async function inviteMemberUseCase(
     link: `${deps.frontendUrl}${userId ? '/login' : '/register'}`,
     recipientHasAccount: userId !== null,
   });
+  let emailDelivered = true;
   try {
     await deps.sendMail({
       to: normalizedEmail,
@@ -79,8 +80,9 @@ export async function inviteMemberUseCase(
       text: template.text,
     });
   } catch (error) {
+    emailDelivered = false;
     deps.logMailFailure(`Failed to send invitation email to ${normalizedEmail}`, error);
   }
 
-  return toInvitationDtoPlain(invitation, workspaceName);
+  return { ...toInvitationDtoPlain(invitation, workspaceName), emailDelivered };
 }

@@ -49,7 +49,17 @@ export function useAutosaveNote({
   dirtyRef.current = dirty;
 
   useEffect(
-    () => (enabled ? dirtyRegistry.register(fileId, () => dirtyRef.current) : undefined),
+    () =>
+      enabled
+        ? dirtyRegistry.register(
+            fileId,
+            () => dirtyRef.current,
+            () => {
+              const latest = latestRef.current;
+              return !latest || latest.dirtyKey === lastSavedKeyRef.current;
+            },
+          )
+        : undefined,
     [enabled, fileId],
   );
 

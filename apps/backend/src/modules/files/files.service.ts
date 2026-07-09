@@ -22,6 +22,7 @@ import { createFileUseCase } from './core/use-cases/write/create-file.use-case';
 import { deleteFileUseCase } from './core/use-cases/write/delete-file.use-case';
 import { duplicateFileUseCase } from './core/use-cases/write/duplicate-file.use-case';
 import { duplicateFolderUseCase } from './core/use-cases/write/duplicate-folder.use-case';
+import { flushCanvasContentUseCase } from './core/use-cases/write/flush-canvas-content.use-case';
 import { moveFileUseCase } from './core/use-cases/write/move-file.use-case';
 import { presignAssetUploadUseCase } from './core/use-cases/write/presign-asset-upload.use-case';
 import { updateFileContentUseCase } from './core/use-cases/write/update-file-content.use-case';
@@ -53,7 +54,7 @@ export class FilesService {
     this.foldersService.getFolder(workspaceId, id);
 
   private readonly emitEvent =
-    (workspaceId: string, excludeSocketId?: string) =>
+    (workspaceId: string, excludeSocketId?: string | string[]) =>
     (event: WorkspaceEvent): void => {
       this.realtime.emitToWorkspace(workspaceId, event, excludeSocketId);
     };
@@ -148,6 +149,28 @@ export class FilesService {
         actorUserId,
       },
     );
+  }
+
+  flushCanvasContent(
+    workspaceId: string,
+    id: string,
+    content: JsonValue,
+    actorUserId: string,
+    excludeSocketIds: string[],
+  ): Promise<FileWithContentDto> {
+    return flushCanvasContentUseCase(
+      {
+        repository: this.repository,
+        storage: this.storage,
+        logDeleteFailure: this.logDeleteFailure,
+        emitEvent: this.emitEvent(workspaceId, excludeSocketIds),
+      },
+      { workspaceId, id, content, actorUserId },
+    );
+  }
+
+  createPresignedGetUrl(key: string): Promise<string> {
+    return this.storage.createPresignedGetUrl(key);
   }
 
   remove(

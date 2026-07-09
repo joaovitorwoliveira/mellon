@@ -43,7 +43,14 @@ export function useAutosaveContent({
   dirtyRef.current = dirty;
 
   useEffect(
-    () => (enabled ? dirtyRegistry.register(fileId, () => dirtyRef.current) : undefined),
+    () =>
+      enabled
+        ? dirtyRegistry.register(
+            fileId,
+            () => dirtyRef.current,
+            () => valueRef.current === lastSavedRef.current || valueRef.current.trim() === '',
+          )
+        : undefined,
     [enabled, fileId],
   );
 

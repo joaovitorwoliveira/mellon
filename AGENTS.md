@@ -6,8 +6,9 @@ nestable folder tree. File types are `.md` (markdown), `.txt` (plain text),
 that owns the tree); a workspace has role-scoped members (`OWNER` / `MEMBER` /
 `GUEST` — guests are read-only) and pending invitations, and members
 collaborate in real time — file mutations and presence broadcast live
-over WebSocket (`RealtimeModule`), with optimistic locking and conflict
-resolution on concurrent edits.
+over WebSocket (`RealtimeModule`). Canvas files use a server-authoritative
+live session; txt / md / `.note` keep passive sync with optimistic locking
+and conflict resolution.
 
 ## Stack
 
@@ -18,7 +19,8 @@ resolution on concurrent edits.
   S3-compatible object storage (MinIO locally) for avatars, canvas, and note assets.
   `FeedbackModule` relays in-app product feedback via Brevo email.
   A `socket.io` gateway (`RealtimeModule`) broadcasts workspace mutation
-  events and file presence over WebSocket, authenticated with the same JWT.
+  events, file presence, and canvas live-session events over WebSocket,
+  authenticated with the same JWT.
 - **Frontend:** Vite + React 19 + React Router (SPA), TanStack Query (server
   state), Zustand (UI state), Tailwind v4. A `socket.io-client` connection
   (`features/realtime`) bridges those WebSocket events into the Query cache.
@@ -43,7 +45,7 @@ mellon/
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — stack rationale, key decisions
   and trade-offs, data flow, backend module boundaries, frontend structure.
 - [docs/PRODUCT.md](docs/PRODUCT.md) — product purpose, brand personality, design principles.
-- [docs/CANVAS.md](docs/CANVAS.md) — Excalidraw canvas editor (data shape, autosave, realtime).
+- [docs/CANVAS.md](docs/CANVAS.md) — Excalidraw canvas editor (data shape, live session, assets).
 - [docs/ROADMAP.md](docs/ROADMAP.md) — delivery slices and current build status.
 - [docs/DESIGN.md](docs/DESIGN.md) — UI design spec (component variants, usage rules).
 - **Data model** — the Prisma schema is the source of truth:

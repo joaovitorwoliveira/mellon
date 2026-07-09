@@ -38,12 +38,18 @@ export function MembersSection() {
     e.preventDefault();
     if (!inviteEmail.trim()) return;
     try {
-      await inviteMutation.mutateAsync({
+      const invitation = await inviteMutation.mutateAsync({
         email: inviteEmail.trim(),
         role: inviteRole,
       });
       setInviteEmail('');
-      toast.success('Invitation sent');
+      if (invitation.emailDelivered === false) {
+        toast.error(
+          'Invitation created, but the email could not be delivered. Ask them to check Notifications in Mellon.',
+        );
+      } else {
+        toast.success('Invitation sent');
+      }
     } catch (err) {
       toast.error(toErrorMessage(err) ?? 'Could not send invitation.');
     }
