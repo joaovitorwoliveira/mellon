@@ -20,6 +20,14 @@ export class AuthRepository {
     return this.prisma.user.findUnique({ where: { id } });
   }
 
+  findPlansByIds(ids: string[]): Promise<Pick<User, 'id' | 'plan'>[]> {
+    if (ids.length === 0) return Promise.resolve([]);
+    return this.prisma.user.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, plan: true },
+    });
+  }
+
   create(input: { email: string; passwordHash: string; name: string | null }): Promise<User> {
     return this.prisma.user.create({ data: input });
   }

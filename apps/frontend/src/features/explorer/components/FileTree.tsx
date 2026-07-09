@@ -29,6 +29,7 @@ import { toErrorMessage } from '@/common/utils/error';
 import { isSettingsPath } from '@/common/utils/settings-path';
 import { SHORTCUTS } from '@/common/utils/shortcuts';
 import { useAuth } from '@/features/auth/store/auth.store';
+import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 import { useImportFiles } from '@/features/explorer/hooks/use-import-files';
 import {
   fileQueryKey,
@@ -44,9 +45,11 @@ import { collectImportableFilesFromDrop } from '@/features/explorer/utils/import
 import { usePresenceStore } from '@/features/realtime/store/presence.store';
 import { useOverlays } from '@/features/shell/store/overlays.store';
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
+import { useEntitlements } from '@/features/workspaces/hooks/use-entitlements';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
 import type { FlatRow } from '../utils/tree';
+import { countFilesInTree } from '../utils/file-count';
 import { findParentFolderId, flatten, siblingNames } from '../utils/tree';
 import type { DragSource } from '../utils/tree-move';
 import { canDrop, resolveDropParent } from '../utils/tree-move';
@@ -281,6 +284,12 @@ export function FileTree() {
   const moveNode = useMoveNode();
   const importFiles = useImportFiles();
   const canEdit = useWorkspaceCanEdit();
+  const { workspace } = useEntitlements();
+  const paidPlanDialog = usePaidPlanInterestDialog();
+
+  const fileCount = countFilesInTree(tree);
+  const maxFiles = workspace.maxFilesPerWorkspace;
+  const atFileCap = fileCount >= maxFiles;
 
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
@@ -470,6 +479,14 @@ export function FileTree() {
   const rootDropActive = dropTarget?.rowId === 'root';
   const rootDropValid = rootDropActive && dropTarget.valid;
 
+  const handleNewFile = (kind: 'md' | 'note' | 'txt' | 'canvas') => {
+    if (atFileCap) {
+      paidPlanDialog.show('workspace files');
+      return;
+    }
+    void createTreeNode(kind);
+  };
+
   return (
     <>
       <div
@@ -490,37 +507,41 @@ export function FileTree() {
             {canEdit && (
               <>
                 <IconButton
-                  onClick={() => void createTreeNode('md')}
+                  onClick={() => handleNewFile('md')}
                   className="h-[22px] w-[22px]"
                   aria-label="New markdown file"
-                  tooltip="New markdown"
+                  tooltip={
+                    atFileCap
+                      ? `File limit reached (${maxFiles})`
+                      : 'New markdown'
+                  }
                   tooltipSide="bottom"
                 >
                   <NewFileMdIcon size={14} />
                 </IconButton>
                 <IconButton
-                  onClick={() => void createTreeNode('note')}
+                  onClick={() => handleNewFile('note')}
                   className="h-[22px] w-[22px]"
                   aria-label="New note"
-                  tooltip="New note"
+                  tooltip={atFileCap ? `File limit reached (${maxFiles})` : 'New note'}
                   tooltipSide="bottom"
                 >
                   <NewNoteIcon size={14} />
                 </IconButton>
                 <IconButton
-                  onClick={() => void createTreeNode('txt')}
+                  onClick={() => handleNewFile('txt')}
                   className="h-[22px] w-[22px]"
                   aria-label="New text file"
-                  tooltip="New text"
+                  tooltip={atFileCap ? `File limit reached (${maxFiles})` : 'New text'}
                   tooltipSide="bottom"
                 >
                   <NewFileTxtIcon size={14} />
                 </IconButton>
                 <IconButton
-                  onClick={() => void createTreeNode('canvas')}
+                  onClick={() => handleNewFile('canvas')}
                   className="h-[22px] w-[22px]"
                   aria-label="New canvas"
-                  tooltip="New canvas"
+                  tooltip={atFileCap ? `File limit reached (${maxFiles})` : 'New canvas'}
                   tooltipSide="bottom"
                 >
                   <NewCanvasIcon size={14} />
@@ -538,6 +559,19 @@ export function FileTree() {
             )}
           </div>
         </div>
+
+        {atFileCap && canEdit && (
+          <p className="px-3 pb-2 text-[11px] text-text-muted">
+            {fileCount} of {maxFiles} files used.{' '}
+            <button
+              type="button"
+              onClick={() => paidPlanDialog.show('workspace files')}
+              className="text-accent hover:underline"
+            >
+              Need more?
+            </button>
+          </p>
+        )}
 
         {isLoading && <TreeSkeleton />}
 
@@ -615,6 +649,10 @@ export function FileTree() {
           onClose={() => setContextMenu(null)}
           onRename={() => startEdit(contextMenu.row)}
           canEdit={canEdit}
+          tree={tree}
+          fileCount={fileCount}
+          maxFiles={maxFiles}
+          onNeedMore={() => paidPlanDialog.show('workspace files')}
         />
       )}
 
@@ -630,6 +668,7 @@ export function FileTree() {
           onCancel={() => setDeleteTarget(null)}
         />
       )}
+      {paidPlanDialog.dialog}
     </>
   );
 }

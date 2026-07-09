@@ -1,9 +1,12 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
 import type { File } from '@prisma/client';
 
 import type { FolderDto } from '@mellon/shared';
 
 import { createFileUseCase } from '../create-file.use-case';
+
+const findOwnerPlan = jest.fn().mockResolvedValue('FREE');
+const countInWorkspace = jest.fn().mockResolvedValue(0);
 
 const created: File = {
   id: 'file-1',
@@ -36,7 +39,7 @@ describe('createFileUseCase', () => {
     const findManyByWorkspace = jest.fn().mockResolvedValue([]);
 
     await createFileUseCase(
-      { repository: { create, findManyByWorkspace }, getFolder },
+      { repository: { create, findManyByWorkspace, countInWorkspace }, getFolder, findOwnerPlan },
       {
         workspaceId: 'workspace-1',
         createdById: 'user-1',
@@ -63,7 +66,7 @@ describe('createFileUseCase', () => {
     const findManyByWorkspace = jest.fn().mockResolvedValue([]);
 
     await createFileUseCase(
-      { repository: { create, findManyByWorkspace }, getFolder },
+      { repository: { create, findManyByWorkspace, countInWorkspace }, getFolder, findOwnerPlan },
       {
         workspaceId: 'workspace-1',
         createdById: 'user-1',
@@ -89,7 +92,7 @@ describe('createFileUseCase', () => {
     const findManyByWorkspace = jest.fn().mockResolvedValue([]);
 
     await createFileUseCase(
-      { repository: { create, findManyByWorkspace }, getFolder: jest.fn() },
+      { repository: { create, findManyByWorkspace, countInWorkspace }, getFolder: jest.fn(), findOwnerPlan },
       {
         workspaceId: 'workspace-1',
         createdById: 'user-1',
@@ -111,7 +114,7 @@ describe('createFileUseCase', () => {
 
     await expect(
       createFileUseCase(
-        { repository: { create, findManyByWorkspace }, getFolder },
+        { repository: { create, findManyByWorkspace, countInWorkspace }, getFolder, findOwnerPlan },
         {
           workspaceId: 'workspace-1',
           createdById: 'user-1',
@@ -131,7 +134,7 @@ describe('createFileUseCase', () => {
 
     await expect(
       createFileUseCase(
-        { repository: { create, findManyByWorkspace }, getFolder },
+        { repository: { create, findManyByWorkspace, countInWorkspace }, getFolder, findOwnerPlan },
         {
           workspaceId: 'workspace-1',
           createdById: 'user-1',
@@ -141,5 +144,23 @@ describe('createFileUseCase', () => {
       ),
     ).rejects.toBeInstanceOf(ConflictException);
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it('rejects when the workspace is at the file cap', async () => {
+    countInWorkspace.mockResolvedValueOnce(500);
+
+    await expect(
+      createFileUseCase(
+        { repository: { create: jest.fn(), findManyByWorkspace: jest.fn(), countInWorkspace }, getFolder: jest.fn(), findOwnerPlan },
+        {
+          workspaceId: 'workspace-1',
+          createdById: 'user-1',
+          name: 'note.txt',
+          type: 'TEXT',
+        },
+      ),
+    ).rejects.toMatchObject({
+      response: { code: 'PLAN_LIMIT_REACHED', entitlement: 'maxFilesPerWorkspace' },
+    });
   });
 });

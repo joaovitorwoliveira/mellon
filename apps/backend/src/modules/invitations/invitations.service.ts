@@ -38,6 +38,13 @@ export class InvitationsService {
       {
         repository: this.repository,
         getWorkspaceName: (id) => this.workspacesService.getName(id),
+        getOwnerId: async (id) => {
+          const workspace = await this.workspacesService.findById(id);
+          if (!workspace) throw new Error(`Workspace ${id} not found`);
+          return workspace.ownerId;
+        },
+        findPlanById: (userId) => this.authService.findPlanById(userId),
+        countMembers: (id) => this.workspacesService.countMembers(id),
         findUserIdByEmail: (email) => this.authService.findUserIdByEmail(email),
         findMembership: (wsId, userId) => this.workspacesService.findMembership(wsId, userId),
         sendMail: (message) => this.mail.send(message),

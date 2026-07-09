@@ -2,8 +2,10 @@ import { NotFoundException } from '@nestjs/common';
 import type { File } from '@prisma/client';
 
 import { StorageService } from '../../../storage/storage.service';
+import { AuthService } from '../../auth/auth.service';
 import { FoldersService } from '../../folders/folders.service';
 import { RealtimeService } from '../../realtime/realtime.service';
+import { WorkspacesService } from '../../workspaces/workspaces.service';
 import { FilesRepository } from '../files.repository';
 import { FilesService } from '../files.service';
 
@@ -30,9 +32,24 @@ function makeService(repo: Partial<FilesRepository>, folders: Partial<FoldersSer
     deleteObject: jest.fn(),
     rejectInvalidObject: jest.fn(),
   } as unknown as StorageService;
-  return new FilesService(repo as FilesRepository, folders as FoldersService, storage, {
-    emitToWorkspace: jest.fn(),
-  } as unknown as RealtimeService);
+  const workspacesService = {
+    findById: jest.fn().mockResolvedValue({ ownerId: 'owner-1' }),
+  } as unknown as WorkspacesService;
+  const authService = {
+    findPlanById: jest.fn().mockResolvedValue('FREE'),
+  } as unknown as AuthService;
+  return new FilesService(
+    {
+      countInWorkspace: jest.fn().mockResolvedValue(0),
+      countInFolderSubtree: jest.fn().mockResolvedValue(0),
+      ...repo,
+    } as FilesRepository,
+    folders as FoldersService,
+    storage,
+    { emitToWorkspace: jest.fn() } as unknown as RealtimeService,
+    workspacesService,
+    authService,
+  );
 }
 
 describe('FilesService', () => {

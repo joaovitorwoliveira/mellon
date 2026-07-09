@@ -1,12 +1,13 @@
 import { NotFoundException } from '@nestjs/common';
 
-import type { WorkspaceDto } from '@mellon/shared';
+import type { UserPlan, WorkspaceDto } from '@mellon/shared';
 
 import type { WorkspaceRepositoryContract } from '../../../types';
-import { toWorkspaceDto } from '../../helpers/to-workspace-dto.helper';
+import { entitlementsForOwnerPlan, toWorkspaceDto } from '../../helpers/to-workspace-dto.helper';
 
 export type UpdateWorkspaceDeps = {
   repository: Pick<WorkspaceRepositoryContract, 'findById' | 'update' | 'findMembership'>;
+  findPlansByIds: (userIds: string[]) => Promise<Map<string, UserPlan>>;
 };
 
 export type UpdateWorkspaceInput = {
@@ -28,5 +29,7 @@ export async function updateWorkspaceUseCase(
   const role = membership?.role ?? (workspace.ownerId === input.callerId ? 'OWNER' : 'MEMBER');
 
   const updated = await deps.repository.update(input.id, { name: input.name });
-  return toWorkspaceDto(updated, role);
+  const plans = await deps.findPlansByIds([workspace.ownerId]);
+  const entitlements = entitlementsForOwnerPlan(workspace.ownerId, plans);
+  return toWorkspaceDto(updated, role, entitlements);
 }

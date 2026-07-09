@@ -8,6 +8,8 @@ export type FileListRecord = Omit<File, 'content'>;
 export type FileRepositoryContract = {
   findById(workspaceId: string, id: string): Promise<File | null>;
   findManyByWorkspace(workspaceId: string, folderId?: string | null): Promise<FileListRecord[]>;
+  countInWorkspace(workspaceId: string): Promise<number>;
+  countInFolderSubtree(workspaceId: string, rootFolderId: string): Promise<number>;
   create(input: {
     workspaceId: string;
     createdById: string;

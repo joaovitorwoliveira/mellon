@@ -7,15 +7,124 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 30 — Free vs. paid plans `[ ]` not started
+Slices 31–35 come out of the 2026-07 product session. Thesis: devs now produce
+more specs/docs than code (specs feed AI agents) — Mellon should be where a
+team's specs live, readable by humans and agents, connected to the code.
+Version history was considered and explicitly deferred.
 
-- [ ] **Plan design:** define what stays free vs. what moves to paid (workspace
-  limits, seats, storage, collaboration, etc.) now that everyone is on a single
-  free tier with no payment path.
-- [ ] **Payments (spike or MVP):** pick a provider and wire up checkout +
-  subscription state so paid features can be gated later.
-- _Exit:_ documented plan tiers and a working payment hook (or a clear spike
-  outcome with next steps).
+## Slice 30 — Plan foundation (free vs. paid infra) `[~]` in progress
+
+Full implementation plan: [plans/slice-30-plan-foundation.md](plans/slice-30-plan-foundation.md).
+
+- [x] **Entitlements config:** `plan → entitlements` map in `@mellon/shared`
+  (replaces `MAX_OWNED_WORKSPACES`); `User.plan` already in schema. Day 1:
+  owned workspaces 3/10, members per workspace 5/20, files per workspace
+  500/5000 (FREE/PAID).
+- [x] **Backend enforcement:** limit checks in the create/invite/duplicate
+  use-cases; workspace-scoped limits use the OWNER's plan; typed 403 body
+  (`code: PLAN_LIMIT_REACHED`) so clients can react.
+- [x] **Frontend gating:** `useEntitlements` hook + `WorkspaceDto.entitlements`;
+  every backend-blocked action is disabled in the UI with the limit message;
+  Upgrade button and limit states open a paid-interest feedback dialog
+  (demand capture — no checkout exists).
+- _Cut:_ payments (provider, checkout, subscription state) — deferred to a
+  future slice, when there is something to sell.
+- _Exit:_ limits enforced end-to-end for FREE and PAID (seeded) users; blocked
+  UI captures paid-plan interest via the existing feedback flow. Production
+  plan flip: `UPDATE "User" SET plan = 'PAID' WHERE email = '<email>';`
+
+## Slice 31 — System-design canvas library `[ ]` not started
+
+- [ ] **Shape library:** curated Mellon set of system-design components —
+  database, cache, queue, load balancer, user/actor, service, external/cloud
+  service. Each item is a grouped set of plain Excalidraw elements (shape +
+  editable label), so the Slice 29 live session, `mergeCanvasElements`,
+  persistence, and asset flow work unchanged; no new file type, no
+  `CanvasContent` change.
+- [ ] **Insertion UI:** the native library sidebar is hidden on purpose
+  (`canvas-excalidraw.css`). Either re-enable it seeded through Excalidraw's
+  `libraryItems` initial data, or build a Mellon-styled panel that inserts
+  items programmatically — decide against [DESIGN.md](DESIGN.md); the panel
+  must follow theme tokens.
+- [ ] **Visual consistency:** shapes read correctly in dark and light themes
+  (stroke/background from tokens, no baked-in hex).
+- [ ] **Starter example:** consider an architecture example canvas in the
+  starter kit (`workspaces/core/starter-kit`) showcasing the components.
+- _Out of scope (future):_ bound/snap connectors; diagram-as-code (Mermaid/D2
+  source — synergizes with Slice 33). Reference product: Eraser.io.
+- _Exit:_ open a `.canvas`, insert pre-built system components from a Mellon
+  panel, and collaborate on them live like any other elements.
+
+## Slice 32 — Dev doc templates `[ ]` not started
+
+- [ ] **Template set:** ADR, RFC, design doc, postmortem — opinionated
+  skeletons with section headings and fill-in prompts, written for the dev
+  audience.
+- [ ] **Content home:** templates live next to the starter-kit template
+  (shared, backend-consumable — `workspaces/core/starter-kit` is the
+  precedent) so file creation can seed content server-side; decide md vs.
+  `.note` (or both) per template.
+- [ ] **Entry points:** "start from template" in the new-file flow — tree
+  context menu and command palette; picking a template creates the file
+  pre-filled via the existing create + content endpoints.
+- [ ] **Scope guard:** static curated set only; user-defined custom templates
+  stay out (future / paid-tier candidate for Slice 30 design).
+- _Exit:_ creating a file offers template selection; choosing ADR yields a
+  pre-filled ADR document.
+
+## Slice 33 — MCP server `[ ]` not started
+
+- [ ] **Goal:** agents (Claude Code, Cursor) read, search, and write workspace
+  docs via Model Context Protocol — Mellon becomes the agent's context
+  source, closing the "devs write specs for agents" thesis.
+- [ ] **API keys:** per-user personal access tokens — generate/revoke in
+  Settings, hashed at rest, workspace-scoped; MCP requests map to the user
+  and pass the existing workspace + role guards (GUEST stays read-only).
+- [ ] **Tools (thin adapter, no new business logic):** list tree, read file
+  content, full-text search (reuse the `GET /files/search` service), and
+  create/update md, txt, and note content via existing `FilesModule`
+  use-cases.
+- [ ] **Transport decision:** remote MCP endpoint on the NestJS backend
+  (Streamable HTTP) vs. a published stdio proxy package — decide in-slice;
+  remote avoids client install friction.
+- [ ] **Realtime:** MCP writes emit the same workspace mutation events so open
+  UIs update live.
+- _Exit:_ generate a key in Settings, connect Claude Code, and have the agent
+  read, search, and write workspace docs.
+
+## Slice 34 — Wiki-links & backlinks `[ ]` not started
+
+- [ ] **Link syntax:** typing `[[` in md and `.note` opens a file
+  autocomplete; the result renders as a clickable link that opens the target
+  file.
+- [ ] **Stable references:** store links by file id (with display text), not
+  by name, so links survive rename/move; decide the md serialization (e.g. a
+  `mellon://file/<id>` link target) and the `.note` inline-content shape.
+- [ ] **Backlinks index:** extract references server-side on content save into
+  a link table (new Prisma model) so "referenced by" is a query, not a scan;
+  surface backlinks in the editor UI.
+- [ ] **Lifecycle states:** broken-link rendering when the target is deleted;
+  display-text behavior on rename.
+- [ ] **Cross-type links:** linking to `.canvas` files covers the md → canvas
+  cross-link noted as future polish in [CANVAS.md](CANVAS.md).
+- _Exit:_ type `[[` to link another file, open the target from the link, and
+  see its backlinks; links survive rename.
+
+## Slice 35 — GitHub repo docs integration (spike) `[ ]` not started
+
+- [ ] **Goal:** link a workspace folder to a repo path (e.g. `/docs`) so team
+  docs live with the code. Reference model: GitBook Git Sync.
+- [ ] **Access spike:** current GitHub OAuth only authenticates login — repo
+  content needs a GitHub App (installation permissions, repo selection);
+  scope minimal permissions and the install flow.
+- [ ] **Sync model spike:** v1 one-way import (repo → Mellon) reusing the
+  Slice 16 import pipeline, refreshed manually or via webhook; v2 writeback
+  as branch + PR to avoid bidirectional merge complexity. Define the conflict
+  story when a synced file is edited in Mellon.
+- [ ] **Mapping questions:** md/txt map 1:1; decide whether `.note`/`.canvas`
+  are excluded or exported as md; path mapping, multi-repo, API rate limits.
+- _Exit (spike):_ documented decision on App permissions, sync model, and a
+  scoped v1 plan.
 
 ---
 

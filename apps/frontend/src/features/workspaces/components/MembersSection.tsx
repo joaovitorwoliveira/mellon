@@ -1,10 +1,13 @@
 import { useState } from 'react';
 
+import { isPlanLimitError } from '@/common/api/client';
 import type { WorkspaceRole } from '@mellon/shared';
 
 import { Button, Input, MembersSkeleton } from '@/common/components/ui';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
+import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
+import { useEntitlements } from '@/features/workspaces/hooks/use-entitlements';
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 import { workspaceRoleLabel } from '@/features/workspaces/utils/workspace-role-label';
 
@@ -21,6 +24,8 @@ import { useActiveWorkspace } from '../store/active-workspace.store';
 export function MembersSection() {
   const activeWorkspace = useActiveWorkspace((s) => s.activeWorkspace);
   const canEdit = useWorkspaceCanEdit();
+  const { workspace } = useEntitlements();
+  const paidPlanDialog = usePaidPlanInterestDialog();
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<WorkspaceRole>('MEMBER');
 
@@ -34,9 +39,14 @@ export function MembersSection() {
   const revokeMutation = useRevokeInvitation(workspaceId);
   const updateRoleMutation = useUpdateMemberRole(workspaceId);
 
+  const pendingInvitations = (invitations ?? []).filter((i) => i.status === 'PENDING');
+  const memberSlotsUsed = (members?.length ?? 0) + pendingInvitations.length;
+  const maxMembers = workspace.maxMembersPerWorkspace;
+  const atMemberCap = memberSlotsUsed >= maxMembers;
+
   const handleInvite = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inviteEmail.trim()) return;
+    if (!inviteEmail.trim() || atMemberCap) return;
     try {
       const invitation = await inviteMutation.mutateAsync({
         email: inviteEmail.trim(),
@@ -51,6 +61,10 @@ export function MembersSection() {
         toast.success('Invitation sent');
       }
     } catch (err) {
+      if (isPlanLimitError(err)) {
+        toast.error(err.message);
+        return;
+      }
       toast.error(toErrorMessage(err) ?? 'Could not send invitation.');
     }
   };
@@ -80,8 +94,6 @@ export function MembersSection() {
     }
   };
 
-  const pendingInvitations = (invitations ?? []).filter((i) => i.status === 'PENDING');
-
   return (
     <>
       <div className="mb-1 text-[18px] font-semibold tracking-[-0.01em]">Members</div>
@@ -91,7 +103,10 @@ export function MembersSection() {
 
       {canManage && (
         <div className="mb-8">
-          <div className="mb-3 text-[13px] font-medium">Invite by email</div>
+          <div className="mb-1 text-[13px] font-medium">Invite by email</div>
+          <div className="mb-3 text-[12px] text-text-secondary">
+            {memberSlotsUsed} of {maxMembers} member slots used.
+          </div>
           <form onSubmit={handleInvite} className="flex flex-col gap-3">
             <div className="flex gap-2">
               <Input
@@ -100,12 +115,13 @@ export function MembersSection() {
                 onChange={(e) => setInviteEmail(e.target.value)}
                 placeholder="colleague@company.com"
                 required
+                disabled={atMemberCap}
                 className="flex-1"
               />
               <Button
                 type="submit"
                 variant="accent-subtle"
-                disabled={inviteMutation.isPending}
+                disabled={inviteMutation.isPending || atMemberCap}
                 className="self-end"
               >
                 {inviteMutation.isPending ? 'Sending…' : 'Send invite'}
@@ -119,6 +135,7 @@ export function MembersSection() {
                   size="sm"
                   variant={inviteRole === role ? 'secondary' : 'ghost'}
                   onClick={() => setInviteRole(role)}
+                  disabled={atMemberCap}
                 >
                   {workspaceRoleLabel(role)}
                 </Button>
@@ -129,6 +146,18 @@ export function MembersSection() {
                 ? 'Guests can view files but cannot edit the workspace.'
                 : 'Members can create and edit files in this workspace.'}
             </p>
+            {atMemberCap && (
+              <div className="text-[12px] text-text-muted">
+                <p>This workspace has reached its member limit.</p>
+                <button
+                  type="button"
+                  onClick={() => paidPlanDialog.show('workspace members')}
+                  className="mt-1 text-accent hover:underline"
+                >
+                  Need more?
+                </button>
+              </div>
+            )}
           </form>
         </div>
       )}
@@ -220,6 +249,7 @@ export function MembersSection() {
           </div>
         </div>
       )}
+      {paidPlanDialog.dialog}
     </>
   );
 }

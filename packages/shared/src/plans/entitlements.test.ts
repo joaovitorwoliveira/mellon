@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  entitlementsForPlan,
+  maxFilesPerWorkspaceMessage,
+  maxMembersPerWorkspaceMessage,
+  maxOwnedWorkspacesMessage,
+  PLAN_ENTITLEMENTS,
+} from './entitlements.js';
+
+describe('entitlementsForPlan', () => {
+  it('returns FREE limits', () => {
+    expect(entitlementsForPlan('FREE')).toEqual(PLAN_ENTITLEMENTS.FREE);
+  });
+
+  it('returns PAID limits', () => {
+    expect(entitlementsForPlan('PAID')).toEqual(PLAN_ENTITLEMENTS.PAID);
+  });
+});
+
+describe('plan limit messages', () => {
+  it('includes the plan name and limit', () => {
+    expect(maxOwnedWorkspacesMessage('FREE', 3)).toBe(
+      'You can own at most 3 workspaces on the free plan.',
+    );
+    expect(maxMembersPerWorkspaceMessage('PAID', 20)).toBe(
+      'This workspace can have at most 20 members on the paid plan.',
+    );
+    expect(maxFilesPerWorkspaceMessage('FREE', 500)).toBe(
+      'This workspace can have at most 500 files on the free plan.',
+    );
+  });
+});

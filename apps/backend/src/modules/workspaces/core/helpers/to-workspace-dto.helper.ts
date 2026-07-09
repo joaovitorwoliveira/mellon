@@ -1,21 +1,35 @@
-import type { Workspace, WorkspaceMember } from '@prisma/client';
+import type { Workspace, WorkspaceMember, WorkspaceRole } from '@prisma/client';
 
-import type { WorkspaceDto, WorkspaceMemberDto, WorkspaceRole } from '@mellon/shared';
+import type { PlanEntitlements, WorkspaceDto, WorkspaceMemberDto, WorkspaceRole as SharedWorkspaceRole } from '@mellon/shared';
+import { entitlementsForPlan } from '@mellon/shared';
 
 type MemberWithUser = WorkspaceMember & {
   user: { id: string; email: string };
 };
 
-export function toWorkspaceDto(workspace: Workspace, callerRole: WorkspaceRole): WorkspaceDto {
+export function toWorkspaceDto(
+  workspace: Workspace,
+  callerRole: SharedWorkspaceRole,
+  entitlements: PlanEntitlements,
+): WorkspaceDto {
   return {
     id: workspace.id,
     name: workspace.name,
     ownerId: workspace.ownerId,
     role: callerRole,
     isOwner: callerRole === 'OWNER',
+    entitlements,
     createdAt: workspace.createdAt.toISOString(),
     updatedAt: workspace.updatedAt.toISOString(),
   };
+}
+
+export function entitlementsForOwnerPlan(
+  ownerId: string,
+  plans: Map<string, import('@mellon/shared').UserPlan>,
+): PlanEntitlements {
+  const plan = plans.get(ownerId) ?? 'FREE';
+  return entitlementsForPlan(plan);
 }
 
 export function toWorkspaceMemberDto(member: MemberWithUser, ownerId: string): WorkspaceMemberDto {

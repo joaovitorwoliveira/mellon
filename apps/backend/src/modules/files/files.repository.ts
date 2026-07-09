@@ -33,6 +33,27 @@ export class FilesRepository implements FileRepositoryContract {
     });
   }
 
+  countInWorkspace(workspaceId: string): Promise<number> {
+    return this.prisma.file.count({ where: { workspaceId } });
+  }
+
+  countInFolderSubtree(workspaceId: string, rootFolderId: string): Promise<number> {
+    return this.prisma.$queryRaw<{ count: bigint }[]>(Prisma.sql`
+      WITH RECURSIVE subtree AS (
+        SELECT id FROM "Folder"
+        WHERE id = ${rootFolderId}::uuid AND "workspaceId" = ${workspaceId}::uuid
+        UNION ALL
+        SELECT f.id FROM "Folder" f
+        JOIN subtree s ON f."parentId" = s.id
+        WHERE f."workspaceId" = ${workspaceId}::uuid
+      )
+      SELECT COUNT(*)::bigint AS count
+      FROM "File"
+      WHERE "workspaceId" = ${workspaceId}::uuid
+        AND "folderId" IN (SELECT id FROM subtree)
+    `).then((rows) => Number(rows[0]?.count ?? 0));
+  }
+
   create(input: {
     workspaceId: string;
     createdById: string;
