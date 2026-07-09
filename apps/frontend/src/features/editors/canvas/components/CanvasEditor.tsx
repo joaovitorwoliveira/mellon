@@ -1,9 +1,14 @@
-import { Excalidraw } from '@excalidraw/excalidraw';
+import { CaptureUpdateAction, Excalidraw } from '@excalidraw/excalidraw';
 import type { OrderedExcalidrawElement } from '@excalidraw/excalidraw/element/types';
-import type { AppState, BinaryFiles, ExcalidrawImperativeAPI } from '@excalidraw/excalidraw/types';
+import type {
+  AppState,
+  BinaryFiles,
+  ExcalidrawImperativeAPI,
+  PointerDownState,
+} from '@excalidraw/excalidraw/types';
 import { memo, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 
-import type { JsonValue } from '@mellon/shared';
+import type { CanvasAwarenessPayload, CanvasElementLike, JsonValue } from '@mellon/shared';
 
 import '@excalidraw/excalidraw/index.css';
 import '../styles/canvas-excalidraw.css';
@@ -24,12 +29,22 @@ type CanvasEditorProps = {
   fileId: string;
   content: JsonValue;
   hydratedFiles: BinaryFiles;
-  isDirty: boolean;
+  liveElements?: CanvasElementLike[] | null;
+  peers?: CanvasAwarenessPayload[];
   onChange: (
     elements: readonly OrderedExcalidrawElement[],
     appState: AppState,
     files: BinaryFiles,
   ) => void;
+  onPointerUp?: (
+    activeTool: AppState['activeTool'],
+    pointerDownState: PointerDownState,
+  ) => void;
+  onPointerUpdate?: (payload: {
+    pointer: { x: number; y: number; tool: 'pointer' | 'laser' };
+    button: 'down' | 'up';
+    pointersMap: Map<number, { x: number; y: number }>;
+  }) => void;
   viewModeEnabled?: boolean;
 };
 
@@ -38,6 +53,7 @@ function applyCanvasBackground(api: ExcalidrawImperativeAPI) {
     appState: {
       viewBackgroundColor: mellonCanvasBackground(),
     },
+    captureUpdate: CaptureUpdateAction.NEVER,
   });
 }
 
@@ -51,20 +67,32 @@ function scheduleCanvasBackground(api: ExcalidrawImperativeAPI) {
 function CanvasEditorInner({
   content,
   hydratedFiles,
-  isDirty,
+  liveElements,
+  peers = [],
   onChange,
+  onPointerUp,
+  onPointerUpdate,
   viewModeEnabled,
 }: CanvasEditorProps) {
   const theme = useAppPrefs((s) => s.theme);
   const initialDataRef = useRef(canvasInitialData(content, theme, hydratedFiles));
   const apiRef = useRef<ExcalidrawImperativeAPI | null>(null);
   const onChangeRef = useRef(onChange);
-  const contentKeyRef = useRef(JSON.stringify(content));
+  const onPointerUpRef = useRef(onPointerUp);
+  const liveKeyRef = useRef('');
   onChangeRef.current = onChange;
+  onPointerUpRef.current = onPointerUp;
 
   const stableOnChange = useCallback(
     (elements: readonly OrderedExcalidrawElement[], appState: AppState, files: BinaryFiles) => {
       onChangeRef.current(elements, appState, files);
+    },
+    [],
+  );
+
+  const stableOnPointerUp = useCallback(
+    (activeTool: AppState['activeTool'], pointerDownState: PointerDownState) => {
+      onPointerUpRef.current?.(activeTool, pointerDownState);
     },
     [],
   );
@@ -84,20 +112,49 @@ function CanvasEditorInner({
   }, [hydratedFiles]);
 
   useEffect(() => {
-    if (isDirty) return;
-    const contentKey = JSON.stringify(content);
-    if (contentKey === contentKeyRef.current) return;
-    contentKeyRef.current = contentKey;
+    if (!liveElements) return;
+    const liveKey = JSON.stringify(liveElements);
+    if (liveKey === liveKeyRef.current) return;
+    liveKeyRef.current = liveKey;
 
     const api = apiRef.current;
     if (!api) return;
 
+    api.updateScene({
+      elements: liveElements as unknown as readonly OrderedExcalidrawElement[],
+      captureUpdate: CaptureUpdateAction.NEVER,
+    });
+    scheduleCanvasBackground(api);
+  }, [liveElements]);
+
+  useEffect(() => {
+    if (liveElements) return;
+    const api = apiRef.current;
+    if (!api) return;
     const parsed = canvasContentFromJson(content);
     api.updateScene({
       elements: parsed.elements as unknown as readonly OrderedExcalidrawElement[],
+      captureUpdate: CaptureUpdateAction.NEVER,
     });
     scheduleCanvasBackground(api);
-  }, [content, isDirty]);
+  }, [content, liveElements]);
+
+  useEffect(() => {
+    const api = apiRef.current;
+    if (!api) return;
+    const collaborators = new Map();
+    for (const peer of peers) {
+      if (!peer.pointer) continue;
+      collaborators.set(peer.userId, {
+        username: peer.userName,
+        pointer: { x: peer.pointer.x, y: peer.pointer.y, tool: 'pointer' as const },
+      });
+    }
+    api.updateScene({
+      collaborators,
+      captureUpdate: CaptureUpdateAction.NEVER,
+    });
+  }, [peers]);
 
   const handleApi = useCallback((api: ExcalidrawImperativeAPI) => {
     apiRef.current = api;
@@ -113,6 +170,9 @@ function CanvasEditorInner({
         excalidrawAPI={handleApi}
         initialData={initialDataRef.current}
         onChange={stableOnChange}
+        onPointerUp={stableOnPointerUp}
+        onPointerUpdate={onPointerUpdate}
+        isCollaborating={peers.length > 0}
         theme={theme}
         UIOptions={MELLON_EXCALIDRAW_UI_OPTIONS}
         aiEnabled={false}

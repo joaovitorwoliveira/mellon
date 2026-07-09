@@ -85,6 +85,17 @@ export class FilesRepository implements FileRepositoryContract {
     return rows[0] ?? null;
   }
 
+  updateCanvasContent(id: string, content: JsonValue, searchText: string): Promise<File> {
+    return this.prisma.file.update({
+      where: { id },
+      data: {
+        content: content as Prisma.InputJsonValue,
+        searchText,
+        contentVersion: { increment: 1 },
+      },
+    });
+  }
+
   async delete(id: string): Promise<void> {
     await this.prisma.file.delete({ where: { id } });
   }

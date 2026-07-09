@@ -32,8 +32,6 @@ export function TextEditorPane({
   updatedAt,
 }: TextEditorPaneProps) {
   const viewers = useFilePresence(fileId);
-  useFilePresenceEmitter(fileId);
-
   const canEdit = useWorkspaceCanEdit();
   const autosave = useAutosaveContent({
     fileId,
@@ -43,6 +41,7 @@ export function TextEditorPane({
     build: textContentPayload,
     enabled: canEdit,
   });
+  useFilePresenceEmitter(fileId, autosave.isDirty ? 'editing' : 'viewing');
 
   const saveStatus = autosave.conflict
     ? 'error'

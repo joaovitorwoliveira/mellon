@@ -40,8 +40,6 @@ export function NoteEditorPane({
   const viewers = useFilePresence(fileId);
   const canEdit = useWorkspaceCanEdit();
 
-  useFilePresenceEmitter(fileId);
-
   const getResolvedAssetsRef = useRef<() => Record<string, NoteAssetRef>>(() => ({}));
   const getUrlToAssetIdRef = useRef<() => Record<string, string>>(() => ({}));
 
@@ -58,6 +56,8 @@ export function NoteEditorPane({
     getUrlToAssetId: () => getUrlToAssetIdRef.current(),
     enabled: canEdit,
   });
+
+  useFilePresenceEmitter(fileId, autosave.isDirty ? 'editing' : 'viewing');
 
   const uploads = useNoteAssetUploads(fileId, content, autosave.queueSave);
   getResolvedAssetsRef.current = uploads.getResolvedAssets;

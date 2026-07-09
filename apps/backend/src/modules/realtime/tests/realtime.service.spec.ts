@@ -27,4 +27,26 @@ describe('RealtimeService', () => {
     expect(except).toHaveBeenCalledWith('socket-1');
     expect(emit).toHaveBeenCalledWith('workspace:event', event);
   });
+
+  it('excludes every requested socket from workspace events', () => {
+    const emit = jest.fn();
+    const emitter = { except: jest.fn(), emit };
+    emitter.except.mockReturnValue(emitter);
+    const to = jest.fn().mockReturnValue(emitter);
+    const server = { to } as unknown as Server;
+    const service = new RealtimeService();
+    service.setServer(server);
+    const event: WorkspaceEvent = {
+      type: 'file.deleted',
+      workspaceId: 'workspace-1',
+      fileId: 'file-1',
+      actorUserId: 'user-1',
+    };
+
+    service.emitToWorkspace('workspace-1', event, ['socket-1', 'socket-2']);
+
+    expect(emitter.except).toHaveBeenNthCalledWith(1, 'socket-1');
+    expect(emitter.except).toHaveBeenNthCalledWith(2, 'socket-2');
+    expect(emit).toHaveBeenCalledWith('workspace:event', event);
+  });
 });

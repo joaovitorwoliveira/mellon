@@ -7,7 +7,7 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 29 — Free vs. paid plans `[ ]` not started
+## Slice 30 — Free vs. paid plans `[ ]` not started
 
 - [ ] **Plan design:** define what stays free vs. what moves to paid (workspace
   limits, seats, storage, collaboration, etc.) now that everyone is on a single
@@ -77,10 +77,12 @@ commits for detail instead of growing the summary here.
 - [x] **Slice 24 — Public vs. internal roadmap split:** `docs/PUBLIC_ROADMAP.md` for Settings ›
       Roadmap; `docs/ROADMAP.md` stays internal-only planning.
 - [x] **Slice 25 — Security review + bug fixes:** fixed avatar-key IDOR (`PATCH /auth/me` null-only),
-      login/register throttle, 1d JWT, WS event rate limit; findings in `docs/plans/REPORT_SECURITY_PLAN.md`.
+      login/register throttle, 1d JWT, WS event rate limit.
 - [x] **Slice 26 — Publication prep & deploy:** starter kit + onboarding UX fixes, third-party
       licenses (`THIRD-PARTY-NOTICES.txt`), production deploy on Railway + Cloudflare R2.
 - [x] **Slice 27 — Infrastructure & performance:** tree mutations cut to 1 RTT (direct cache
       patches), `GET /files` omits content, parallel guard, single-flight autosave. Findings in [INFRA.md](INFRA.md).
 - [x] **Slice 28 — Workspace creation & email styling:** 3 owned workspaces max; branded Brevo
       templates in `@mellon/shared` + design-system preview; tree Duplicate + sibling name 409.
+- [x] **Slice 29 — Canvas live co-edit + text collab polish:** server-authoritative
+      `socket.io` canvas sessions with element merging, cursors, and durable flushes; text presence and conflict UX refined.

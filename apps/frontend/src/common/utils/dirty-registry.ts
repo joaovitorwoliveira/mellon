@@ -1,15 +1,24 @@
 type DirtyCheck = () => boolean;
+type TrivialCheck = () => boolean;
 
-const registry = new Map<string, DirtyCheck>();
+const dirtyChecks = new Map<string, DirtyCheck>();
+const trivialChecks = new Map<string, TrivialCheck>();
 
 export const dirtyRegistry = {
-  register(fileId: string, isDirty: DirtyCheck): () => void {
-    registry.set(fileId, isDirty);
+  register(fileId: string, isDirty: DirtyCheck, isTrivial?: TrivialCheck): () => void {
+    dirtyChecks.set(fileId, isDirty);
+    if (isTrivial) trivialChecks.set(fileId, isTrivial);
     return () => {
-      if (registry.get(fileId) === isDirty) registry.delete(fileId);
+      if (dirtyChecks.get(fileId) === isDirty) dirtyChecks.delete(fileId);
+      if (isTrivial && trivialChecks.get(fileId) === isTrivial) trivialChecks.delete(fileId);
     };
   },
   isDirty(fileId: string): boolean {
-    return registry.get(fileId)?.() ?? false;
+    return dirtyChecks.get(fileId)?.() ?? false;
+  },
+  shouldHoldRemote(fileId: string): boolean {
+    if (!(dirtyChecks.get(fileId)?.() ?? false)) return false;
+    if (trivialChecks.get(fileId)?.() ?? false) return false;
+    return true;
   },
 };

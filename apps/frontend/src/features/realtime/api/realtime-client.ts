@@ -13,6 +13,7 @@ function resolveRealtimeUrl(): string {
 let socket: Socket | null = null;
 let pendingWorkspaceId: string | null = null;
 let pendingFileId: string | null = null;
+let pendingFileMode: 'viewing' | 'editing' | undefined;
 let workspaceJoined = false;
 let connectionEpoch = 0;
 
@@ -48,8 +49,8 @@ export function isRealtimeReady(): boolean {
   return Boolean(socket?.connected && workspaceJoined);
 }
 
-function emitFileEnter(fileId: string): void {
-  socket?.emit('file:enter', { fileId });
+function emitFileEnter(fileId: string, mode?: 'viewing' | 'editing'): void {
+  socket?.emit('file:enter', { fileId, ...(mode ? { mode } : {}) });
 }
 
 function flushWorkspaceJoin(): void {
@@ -61,7 +62,7 @@ function flushWorkspaceJoin(): void {
     workspaceJoined = true;
     notifyConnectionChange();
     if (pendingFileId) {
-      emitFileEnter(pendingFileId);
+      emitFileEnter(pendingFileId, pendingFileMode);
     }
   });
 }
@@ -114,6 +115,7 @@ export function disconnectRealtime(): void {
   socket = null;
   pendingWorkspaceId = null;
   pendingFileId = null;
+  pendingFileMode = undefined;
   workspaceJoined = false;
   notifyConnectionChange();
 }
@@ -134,16 +136,18 @@ export function leaveWorkspace(workspaceId: string): void {
   socket?.emit('workspace:leave', { workspaceId });
 }
 
-export function enterFile(fileId: string): void {
+export function enterFile(fileId: string, mode?: 'viewing' | 'editing'): void {
   pendingFileId = fileId;
+  pendingFileMode = mode;
   if (workspaceJoined) {
-    emitFileEnter(fileId);
+    emitFileEnter(fileId, mode);
   }
 }
 
 export function leaveFile(fileId: string): void {
   if (pendingFileId === fileId) {
     pendingFileId = null;
+    pendingFileMode = undefined;
   }
   socket?.emit('file:leave', { fileId });
 }

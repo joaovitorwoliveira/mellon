@@ -83,6 +83,28 @@ export type {
   UserEvent,
   FilePresenceEntry,
   FilePresenceUpdate,
+  FilePresenceMode,
+  FilePresencePayload,
+  CanvasElementLike,
+  CanvasSessionScene,
+  CanvasJoinRequest,
+  CanvasLeaveRequest,
+  CanvasCommitRequest,
+  CanvasStatePayload,
+  CanvasUpdatePayload,
+  CanvasAwarenessPointer,
+  CanvasAwarenessRequest,
+  CanvasAwarenessPayload,
+  CanvasSessionErrorCode,
+  CanvasSessionError,
+} from './realtime/types.js';
+
+export {
+  isCanvasElementLike,
+  shouldPreferLocalElement,
+  orderCanvasElementsByIndex,
+  mergeCanvasElements,
+  pruneDeletedCanvasElements,
 } from './realtime/types.js';
 
 export type {

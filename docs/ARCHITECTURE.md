@@ -59,15 +59,14 @@
 - **Full-text search over document content.** Postgres `tsvector`/GIN indexes
   md/txt/NOTE body text; `GET /files/search` returns ranked snippets. The command
   palette debounces queries into an "In documents" group.
-- **Realtime is passive sync + optimistic locking, not live co-editing**
-  (Slice 14, see [ROADMAP.md](ROADMAP.md)). `RealtimeModule` broadcasts
-  mutation events to a `socket.io` room per
-  workspace; clients apply remote content only when their editor isn't dirty,
-  and `File.contentVersion` + `409` responses replace silent last-write-wins
-  overwrites with an explicit reload-or-keep-mine choice. _Trade-off:_ no
-  character-level simultaneous editing (would need Yjs for text or a ported
-  reconciliation layer for Excalidraw) — deferred until passive sync + locking
-  prove insufficient in practice.
+- **Canvas has a live session; txt/md/note retain passive sync.** Slice 29 adds
+  a server-authoritative in-memory canvas scene over `socket.io`, merging
+  committed Excalidraw elements and broadcasting state, awareness, and cursors
+  in `canvas:<fileId>` rooms. The canvas session flushes to Postgres after a
+  short debounce and on its last leave; no Yjs or Redis is used. Txt, markdown,
+  and notes still use workspace mutation events plus `File.contentVersion` and
+  `409` conflict resolution, with viewing/editing presence and trivial-dirty
+  remote apply polish rather than simultaneous editing.
 - **In-memory event fan-out, no Redis.** `RealtimeService` holds the
   `socket.io` server instance directly and emits to rooms in-process.
   _Trade-off:_ only correct for a single backend instance; swapping to Redis
@@ -122,7 +121,11 @@
 - `FoldersModule` — folder CRUD, move (cycle check), tree read (recursive CTE), workspace-scoped.
 - `FilesModule` — file CRUD, move, per-type content read/update, canvas/note asset upload, full-text search (`GET /files/search`), workspace-scoped.
 - `FeedbackModule` — `POST /feedback`; relays product feedback to a configured inbox via `MailModule`.
-- `RealtimeModule` — `socket.io` gateway (JWT-authenticated handshake, one room per workspace, in-memory file presence); exports `RealtimeService.emitToWorkspace`/`emitPresence`. No Prisma table — infra consumed by `FilesModule` and `FoldersModule` via an optional `emitEvent` use-case dependency.
+- `RealtimeModule` — `socket.io` gateway (JWT-authenticated handshake,
+  workspace rooms, in-memory file presence, and in-memory live canvas sessions
+  in `canvas:<fileId>` rooms); exports `RealtimeService.emitToWorkspace`/
+  `emitPresence`. No Prisma table — infra consumed by `FilesModule` and
+  `FoldersModule` via an optional `emitEvent` use-case dependency.
 
 ## Frontend structure
 

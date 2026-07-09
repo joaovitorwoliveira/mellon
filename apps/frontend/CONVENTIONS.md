@@ -41,7 +41,7 @@ src/
     feedback/                   # product feedback form (Settings › Roadmap)
     prefs/                      # persisted user preferences (theme, editor)
     shell/                      # layout compositor (sidebar, palette, settings)
-    realtime/                   # socket.io connection, workspace event bridge, presence
+    realtime/                   # socket.io connection, workspace event bridge, presence, canvas live session
   styles/                       # theme tokens
 ```
 

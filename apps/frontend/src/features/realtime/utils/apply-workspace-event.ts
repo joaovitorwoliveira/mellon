@@ -5,6 +5,8 @@ import type { WorkspaceEvent } from '@mellon/shared';
 import { dirtyRegistry } from '@/common/utils/dirty-registry';
 import { fileQueryKey, treeQueryKey } from '@/features/explorer/hooks/use-tree';
 
+import { liveCanvasSessionRegistry } from './live-canvas-session-registry';
+
 export function applyWorkspaceEvent(
   event: WorkspaceEvent,
   qc: QueryClient,
@@ -12,7 +14,8 @@ export function applyWorkspaceEvent(
 ): void {
   switch (event.type) {
     case 'file.content.updated': {
-      if (dirtyRegistry.isDirty(event.fileId)) return;
+      if (liveCanvasSessionRegistry.has(event.fileId)) return;
+      if (dirtyRegistry.shouldHoldRemote(event.fileId)) return;
       qc.setQueryData(fileQueryKey(workspaceId, event.fileId), (prev) =>
         prev
           ? {

@@ -28,6 +28,7 @@ export type FileRepositoryContract = {
     expectedContentVersion: number,
     searchText: string,
   ): Promise<File | null>;
+  updateCanvasContent(id: string, content: JsonValue, searchText: string): Promise<File>;
   delete(id: string): Promise<void>;
   findAllAssetBearingContents(): Promise<{ content: JsonValue }[]>;
   searchByWorkspace(workspaceId: string, query: string, limit: number): Promise<FileSearchResult[]>;
