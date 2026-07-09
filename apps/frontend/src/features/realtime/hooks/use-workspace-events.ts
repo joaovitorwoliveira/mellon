@@ -11,6 +11,7 @@ import { getRealtimeSocket } from '../api/realtime-client';
 import { usePresenceStore } from '../store/presence.store';
 import { applyWorkspaceEvent } from '../utils/apply-workspace-event';
 import { useRealtimeConnection } from './use-realtime-connection';
+import { useSocketConnected } from './use-socket-connected';
 
 export function useWorkspaceEvents(): void {
   const qc = useQueryClient();
@@ -35,11 +36,11 @@ export function useWorkspaceEvents(): void {
 
 export function useUserEvents(): void {
   const qc = useQueryClient();
-  const connected = useRealtimeConnection();
+  const socketConnected = useSocketConnected();
 
   useEffect(() => {
     const socket = getRealtimeSocket();
-    if (!socket || !connected) return;
+    if (!socket || !socketConnected) return;
 
     const onUserEvent = (event: UserEvent) => {
       void qc.invalidateQueries({ queryKey: MY_INVITATIONS_KEY });
@@ -52,7 +53,7 @@ export function useUserEvents(): void {
     return () => {
       socket.off('user:event', onUserEvent);
     };
-  }, [connected, qc]);
+  }, [socketConnected, qc]);
 }
 
 export function usePresenceUpdates(): void {

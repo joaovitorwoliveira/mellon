@@ -40,6 +40,10 @@ export function getRealtimeConnectionEpoch(): number {
   return getConnectionEpoch();
 }
 
+export function isSocketConnected(): boolean {
+  return Boolean(socket?.connected);
+}
+
 export function isRealtimeReady(): boolean {
   return Boolean(socket?.connected && workspaceJoined);
 }

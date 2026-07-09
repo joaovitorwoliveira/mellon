@@ -75,5 +75,25 @@ describe('MailService', () => {
         text: 'Hello',
       }),
     ).rejects.toThrow('Brevo mail delivery failed: Key not found');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries transient fetch failures before succeeding', async () => {
+    const service = makeService();
+    fetchMock
+      .mockRejectedValueOnce(new TypeError('fetch failed'))
+      .mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({}),
+      });
+
+    await service.send({
+      to: 'user@example.com',
+      subject: 'Hello',
+      html: '<p>Hello</p>',
+      text: 'Hello',
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

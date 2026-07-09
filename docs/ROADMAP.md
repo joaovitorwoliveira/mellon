@@ -7,20 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 28 — Workspace creation & email styling `[ ]` not started
-
-- [ ] **Multi-workspace creation:** let users create their own workspaces, capped
-  at three owned workspaces per account; enforce on the API and surface the limit
-  clearly in the UI.
-- [ ] **Transactional email templates:** restyle invite, verification, password,
-  and other existing Brevo emails with branded HTML — evaluate a React-email-style
-  library (e.g. `@react-email/components`) for maintainable templates.
-- [ ] **Tree duplicate + naming:** right-click **Duplicate** for files and folders
-  (recursive, `_copy` suffix); forbid same-named siblings in a folder (red inline
-  warning + API 409). Rename-from-menu already mirrors Enter.
-- _Exit:_ users can create up to three workspaces; all outbound emails share a
-  consistent Mellon look; files/folders can be duplicated and never collide on name.
-
 ## Slice 29 — Free vs. paid plans `[ ]` not started
 
 - [ ] **Plan design:** define what stays free vs. what moves to paid (workspace
@@ -96,3 +82,5 @@ commits for detail instead of growing the summary here.
       licenses (`THIRD-PARTY-NOTICES.txt`), production deploy on Railway + Cloudflare R2.
 - [x] **Slice 27 — Infrastructure & performance:** tree mutations cut to 1 RTT (direct cache
       patches), `GET /files` omits content, parallel guard, single-flight autosave. Findings in [INFRA.md](INFRA.md).
+- [x] **Slice 28 — Workspace creation & email styling:** 3 owned workspaces max; branded Brevo
+      templates in `@mellon/shared` + design-system preview; tree Duplicate + sibling name 409.
