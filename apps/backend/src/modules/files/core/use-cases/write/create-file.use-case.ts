@@ -3,21 +3,26 @@ import { ConflictException } from '@nestjs/common';
 import {
   computeSearchText,
   DUPLICATE_NAME_HINT,
+  entitlementsForPlan,
+  maxFilesPerWorkspaceMessage,
   nameCollides,
   type CreateFileRequest,
   type FileWithContentDto,
   type FolderDto,
+  type UserPlan,
   type WorkspaceEvent,
 } from '@mellon/shared';
 
+import { resolvePlan, throwPlanLimitReached } from '../../../../../common/helpers/plan-limit.helper';
 import type { FileRepositoryContract } from '../../../types';
 import { defaultContentFor } from '../../helpers/default-content.helper';
 import { toFileWithContentDto } from '../../helpers/to-file-dto.helper';
 import { requireMatchingFileType } from '../../helpers/validate-file-name.helper';
 
 export type CreateFileDeps = {
-  repository: Pick<FileRepositoryContract, 'create' | 'findManyByWorkspace'>;
+  repository: Pick<FileRepositoryContract, 'create' | 'findManyByWorkspace' | 'countInWorkspace'>;
   getFolder: (workspaceId: string, id: string) => Promise<FolderDto>;
+  findOwnerPlan: (workspaceId: string) => Promise<UserPlan | null>;
   emitEvent?: (event: WorkspaceEvent) => void;
 };
 
@@ -30,6 +35,16 @@ export async function createFileUseCase(
   deps: CreateFileDeps,
   input: CreateFileInput,
 ): Promise<FileWithContentDto> {
+  const plan = resolvePlan(await deps.findOwnerPlan(input.workspaceId));
+  const entitlements = entitlementsForPlan(plan);
+  const fileCount = await deps.repository.countInWorkspace(input.workspaceId);
+  if (fileCount >= entitlements.maxFilesPerWorkspace) {
+    throwPlanLimitReached(
+      'maxFilesPerWorkspace',
+      maxFilesPerWorkspaceMessage(plan, entitlements.maxFilesPerWorkspace),
+    );
+  }
+
   const folderId = input.folderId ?? null;
   if (folderId) {
     await deps.getFolder(input.workspaceId, folderId);

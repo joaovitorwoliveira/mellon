@@ -14,6 +14,7 @@ import {
 } from '@/features/auth/hooks/use-auth';
 import { useAuth } from '@/features/auth/store/auth.store';
 import { createAvatarPreviewUrl } from '@/features/auth/utils/avatar';
+import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 
 import { SectionTitle } from './SectionTitle';
 import { SettingsSaveBar } from './SettingsSaveBar';
@@ -24,6 +25,7 @@ export function AccountSection() {
   const updateProfile = useUpdateProfile();
   const requestEmailChange = useRequestEmailChange();
   const setPassword = useSetPassword();
+  const paidPlanDialog = usePaidPlanInterestDialog();
   const fileRef = useRef<HTMLInputElement>(null);
   const previewUrlRef = useRef<string | null>(null);
   const [draftName, setDraftName] = useState(user?.name ?? '');
@@ -294,7 +296,11 @@ export function AccountSection() {
               {user?.plan === 'PAID' ? 'Full access' : 'Basic access'}
             </div>
           </div>
-          {user?.plan === 'FREE' && <Button size="sm">Upgrade</Button>}
+          {user?.plan === 'FREE' && (
+            <Button size="sm" onClick={() => paidPlanDialog.show('account upgrade')}>
+              Upgrade
+            </Button>
+          )}
         </div>
       </div>
       <SettingsSaveBar
@@ -304,6 +310,7 @@ export function AccountSection() {
         onSave={() => void save()}
         onReset={reset}
       />
+      {paidPlanDialog.dialog}
     </>
   );
 }

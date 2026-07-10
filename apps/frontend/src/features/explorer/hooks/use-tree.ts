@@ -6,10 +6,11 @@ import type {
   FileContentConflict,
   FileSearchResult,
   FileWithContentDto,
+  FolderDto,
   JsonValue,
 } from '@mellon/shared';
 
-import { ApiError } from '@/common/api/client';
+import { ApiError, isPlanLimitError } from '@/common/api/client';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
@@ -149,6 +150,10 @@ export function useCreateTreeNode() {
       select(file.id);
       setPendingRename({ id: file.id, name: file.name });
     } catch (err) {
+      if (isPlanLimitError(err)) {
+        toast.error(err.message);
+        return;
+      }
       toast.error(toErrorMessage(err) ?? 'Could not create item.');
     }
   };
@@ -197,6 +202,10 @@ export function useDeleteNode() {
   });
 }
 
+type DuplicateNodeResult =
+  | { isFolder: true; node: FolderDto }
+  | { isFolder: false; node: FileWithContentDto };
+
 export function useDuplicateNode() {
   const qc = useQueryClient();
   const { activeWorkspaceId } = useActiveWorkspace();
@@ -205,23 +214,30 @@ export function useDuplicateNode() {
   const { data: tree = [] } = useTree();
 
   return useMutation({
-    mutationFn: async ({ id, isFolder }: { id: string; isFolder: boolean }) => {
-      if (isFolder) return { isFolder: true as const, node: await foldersApi.duplicateFolder(id) };
-      return { isFolder: false as const, node: await filesApi.duplicateFile(id) };
+    mutationFn: async ({
+      id,
+      isFolder,
+    }: {
+      id: string;
+      isFolder: boolean;
+    }): Promise<DuplicateNodeResult> => {
+      if (isFolder) return { isFolder: true, node: await foldersApi.duplicateFolder(id) };
+      return { isFolder: false, node: await filesApi.duplicateFile(id) };
     },
     onSuccess: (result) => {
       if (result.isFolder) {
         void qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
         select(result.node.id);
         if (result.node.parentId) expandFolders(folderPathIds(tree, result.node.parentId));
-        return;
+      } else {
+        const file = result.node;
+        qc.setQueryData<TreeNode[]>(treeQueryKey(activeWorkspaceId), (prev) =>
+          insertFileNode(prev ?? [], file),
+        );
+        qc.setQueryData(fileQueryKey(activeWorkspaceId, file.id), file);
+        select(file.id);
+        if (file.folderId) expandFolders(folderPathIds(tree, file.folderId));
       }
-      qc.setQueryData<TreeNode[]>(treeQueryKey(activeWorkspaceId), (prev) =>
-        insertFileNode(prev ?? [], result.node),
-      );
-      qc.setQueryData(fileQueryKey(activeWorkspaceId, result.node.id), result.node);
-      select(result.node.id);
-      if (result.node.folderId) expandFolders(folderPathIds(tree, result.node.folderId));
     },
   });
 }

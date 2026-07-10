@@ -3,6 +3,9 @@ import type { File } from '@prisma/client';
 
 import { duplicateFileUseCase } from '../duplicate-file.use-case';
 
+const findOwnerPlan = jest.fn().mockResolvedValue('FREE');
+const countInWorkspace = jest.fn().mockResolvedValue(0);
+
 const source: File = {
   id: 'file-1',
   name: 'report.md',
@@ -18,6 +21,13 @@ const source: File = {
   updatedAt: new Date('2026-01-01T00:00:00.000Z'),
 };
 
+const baseRepository = {
+  findById: jest.fn().mockResolvedValue(source),
+  findManyByWorkspace: jest.fn().mockResolvedValue([source]),
+  create: jest.fn().mockResolvedValue({ ...source, id: 'file-2', name: 'report_copy.md' }),
+  countInWorkspace,
+};
+
 describe('duplicateFileUseCase', () => {
   it('duplicates content and type with a _copy suffix beside the original', async () => {
     const findById = jest.fn().mockResolvedValue(source);
@@ -26,7 +36,11 @@ describe('duplicateFileUseCase', () => {
     const emitEvent = jest.fn();
 
     const result = await duplicateFileUseCase(
-      { repository: { findById, findManyByWorkspace, create }, emitEvent },
+      {
+        repository: { findById, findManyByWorkspace, create, countInWorkspace },
+        findOwnerPlan,
+        emitEvent,
+      },
       { workspaceId: 'workspace-1', id: 'file-1', actorUserId: 'user-2' },
     );
 
@@ -59,7 +73,10 @@ describe('duplicateFileUseCase', () => {
       .mockResolvedValue({ ...source, id: 'file-3', name: 'report_copy 2.md' });
 
     await duplicateFileUseCase(
-      { repository: { findById, findManyByWorkspace, create } },
+      {
+        repository: { findById, findManyByWorkspace, create, countInWorkspace },
+        findOwnerPlan,
+      },
       { workspaceId: 'workspace-1', id: 'file-1', actorUserId: 'user-1' },
     );
 
@@ -76,11 +93,26 @@ describe('duplicateFileUseCase', () => {
             findById: jest.fn().mockResolvedValue(null),
             findManyByWorkspace: jest.fn(),
             create,
+            countInWorkspace,
           },
+          findOwnerPlan,
         },
         { workspaceId: 'workspace-1', id: 'gone', actorUserId: 'user-1' },
       ),
     ).rejects.toBeInstanceOf(NotFoundException);
     expect(create).not.toHaveBeenCalled();
+  });
+
+  it('rejects when the workspace is at the file cap', async () => {
+    countInWorkspace.mockResolvedValueOnce(500);
+
+    await expect(
+      duplicateFileUseCase(
+        { repository: baseRepository, findOwnerPlan },
+        { workspaceId: 'workspace-1', id: 'file-1', actorUserId: 'user-1' },
+      ),
+    ).rejects.toMatchObject({
+      response: { code: 'PLAN_LIMIT_REACHED', entitlement: 'maxFilesPerWorkspace' },
+    });
   });
 });

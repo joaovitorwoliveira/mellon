@@ -1,15 +1,26 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
-import type { InvitationDto, UserEvent, WorkspaceRole } from '@mellon/shared';
-import { workspaceInvitation } from '@mellon/shared';
+import type { InvitationDto, UserEvent, UserPlan, WorkspaceRole } from '@mellon/shared';
+import {
+  entitlementsForPlan,
+  maxMembersPerWorkspaceMessage,
+  workspaceInvitation,
+} from '@mellon/shared';
 
+import { resolvePlan, throwPlanLimitReached } from '../../../../../common/helpers/plan-limit.helper';
 import type { MailMessage } from '../../../../../mail/types';
 import type { InvitationRepositoryContract } from '../../../types';
 import { toInvitationDtoPlain } from '../../helpers/to-invitation-dto.helper';
 
 export type InviteMemberDeps = {
-  repository: Pick<InvitationRepositoryContract, 'findPendingByWorkspaceAndEmail' | 'create'>;
+  repository: Pick<
+    InvitationRepositoryContract,
+    'findPendingByWorkspaceAndEmail' | 'create' | 'countPendingByWorkspace'
+  >;
   getWorkspaceName: (workspaceId: string) => Promise<string>;
+  getOwnerId: (workspaceId: string) => Promise<string>;
+  findPlanById: (userId: string) => Promise<UserPlan | null>;
+  countMembers: (workspaceId: string) => Promise<number>;
   findUserIdByEmail: (email: string) => Promise<string | null>;
   findMembership: (workspaceId: string, userId: string) => Promise<{ id: string } | null>;
   sendMail: (message: MailMessage) => Promise<void>;
@@ -50,6 +61,20 @@ export async function inviteMemberUseCase(
     if (membership) {
       throw new ConflictException('This user is already a member of this workspace');
     }
+  }
+
+  const ownerId = await deps.getOwnerId(input.workspaceId);
+  const plan = resolvePlan(await deps.findPlanById(ownerId));
+  const entitlements = entitlementsForPlan(plan);
+  const [memberCount, pendingCount] = await Promise.all([
+    deps.countMembers(input.workspaceId),
+    deps.repository.countPendingByWorkspace(input.workspaceId),
+  ]);
+  if (memberCount + pendingCount >= entitlements.maxMembersPerWorkspace) {
+    throwPlanLimitReached(
+      'maxMembersPerWorkspace',
+      maxMembersPerWorkspaceMessage(plan, entitlements.maxMembersPerWorkspace),
+    );
   }
 
   const invitation = await deps.repository.create({

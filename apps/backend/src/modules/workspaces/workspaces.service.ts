@@ -3,6 +3,7 @@ import type { WorkspaceRole } from '@prisma/client';
 
 import type { WorkspaceDto, WorkspaceMemberDto } from '@mellon/shared';
 
+import { AuthService } from '../auth/auth.service';
 import { getWorkspaceUseCase } from './core/use-cases/read/get-workspace.use-case';
 import { listMembersUseCase } from './core/use-cases/read/list-members.use-case';
 import { listWorkspacesUseCase } from './core/use-cases/read/list-workspaces.use-case';
@@ -19,26 +20,47 @@ import { WorkspacesRepository } from './workspaces.repository';
 
 @Injectable()
 export class WorkspacesService {
-  constructor(private readonly repository: WorkspacesRepository) {}
+  constructor(
+    private readonly repository: WorkspacesRepository,
+    private readonly authService: AuthService,
+  ) {}
 
   create(callerId: string, dto: CreateWorkspaceDto): Promise<WorkspaceDto> {
     return createWorkspaceUseCase(
-      { repository: this.repository },
+      {
+        repository: this.repository,
+        findPlanById: (userId) => this.authService.findPlanById(userId),
+      },
       { name: dto.name, ownerId: callerId },
     );
   }
 
   list(callerId: string): Promise<WorkspaceDto[]> {
-    return listWorkspacesUseCase({ repository: this.repository }, callerId);
+    return listWorkspacesUseCase(
+      {
+        repository: this.repository,
+        findPlansByIds: (userIds) => this.authService.findPlansByIds(userIds),
+      },
+      callerId,
+    );
   }
 
   get(id: string, callerId: string): Promise<WorkspaceDto> {
-    return getWorkspaceUseCase({ repository: this.repository }, { id, callerId });
+    return getWorkspaceUseCase(
+      {
+        repository: this.repository,
+        findPlansByIds: (userIds) => this.authService.findPlansByIds(userIds),
+      },
+      { id, callerId },
+    );
   }
 
   update(id: string, callerId: string, dto: UpdateWorkspaceDto): Promise<WorkspaceDto> {
     return updateWorkspaceUseCase(
-      { repository: this.repository },
+      {
+        repository: this.repository,
+        findPlansByIds: (userIds) => this.authService.findPlansByIds(userIds),
+      },
       { id, callerId, name: dto.name },
     );
   }
@@ -68,6 +90,10 @@ export class WorkspacesService {
     userId: string,
   ): Promise<{ id: string; role: WorkspaceRole } | null> {
     return this.repository.findMembership(workspaceId, userId);
+  }
+
+  countMembers(workspaceId: string): Promise<number> {
+    return this.repository.countMembers(workspaceId);
   }
 
   addMember(workspaceId: string, userId: string, role?: WorkspaceRole): Promise<void> {

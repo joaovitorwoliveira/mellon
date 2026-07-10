@@ -28,5 +28,6 @@ export function mellonCanvasDefaults(_theme: 'dark' | 'light'): Partial<AppState
     viewBackgroundColor: mellonCanvasBackground(),
     currentItemStrokeColor: readCssVar('--accent', '#6571e3'),
     currentItemBackgroundColor: 'transparent',
+    activeTool: { type: 'selection', customType: null, lastActiveTool: null, locked: false },
   };
 }

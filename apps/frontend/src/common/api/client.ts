@@ -1,3 +1,5 @@
+import { PLAN_LIMIT_ERROR_CODE } from '@mellon/shared';
+
 import { getAuthToken } from '@/features/auth/utils/auth-token';
 import { getSocketId } from '@/features/realtime/api/realtime-client';
 import { getActiveWorkspaceId } from '@/features/workspaces/utils/active-workspace-persistence';
@@ -9,12 +11,14 @@ const NO_CONTENT = 204;
 export class ApiError extends Error {
   readonly status: number;
   readonly body?: unknown;
+  readonly code?: string;
 
-  constructor(status: number, message: string, body?: unknown) {
+  constructor(status: number, message: string, body?: unknown, code?: string) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.body = body;
+    this.code = code;
   }
 }
 
@@ -35,7 +39,12 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
   if (!response.ok) {
     const body = await parseErrorBody(response);
-    throw new ApiError(response.status, formatErrorMessage(response.status, body), body);
+    throw new ApiError(
+      response.status,
+      formatErrorMessage(response.status, body),
+      body,
+      extractErrorCode(body),
+    );
   }
   if (response.status === NO_CONTENT) return undefined as T;
   return (await response.json()) as T;
@@ -59,6 +68,16 @@ function formatErrorMessage(status: number, data: unknown): string {
   if (typeof record.message === 'string') return record.message;
   if (Array.isArray(record.message)) return record.message.join(', ');
   return fallback;
+}
+
+function extractErrorCode(data: unknown): string | undefined {
+  if (!data || typeof data !== 'object') return undefined;
+  const record = data as { code?: unknown };
+  return typeof record.code === 'string' ? record.code : undefined;
+}
+
+export function isPlanLimitError(error: unknown): error is ApiError {
+  return error instanceof ApiError && error.code === PLAN_LIMIT_ERROR_CODE;
 }
 
 export const apiClient = {

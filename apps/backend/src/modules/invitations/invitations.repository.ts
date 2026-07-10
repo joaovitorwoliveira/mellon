@@ -54,6 +54,12 @@ export class InvitationsRepository implements InvitationRepositoryContract {
     });
   }
 
+  countPendingByWorkspace(workspaceId: string): Promise<number> {
+    return this.prisma.invitation.count({
+      where: { workspaceId, status: 'PENDING' },
+    });
+  }
+
   updateStatus(id: string, status: 'ACCEPTED' | 'DECLINED' | 'REVOKED'): Promise<Invitation> {
     const respondedAt = status === 'ACCEPTED' || status === 'DECLINED' ? new Date() : null;
     return this.prisma.invitation.update({

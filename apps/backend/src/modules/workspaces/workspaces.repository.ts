@@ -39,6 +39,10 @@ export class WorkspacesRepository implements WorkspaceRepositoryContract {
     return this.prisma.workspace.count({ where: { ownerId: userId } });
   }
 
+  countMembers(workspaceId: string): Promise<number> {
+    return this.prisma.workspaceMember.count({ where: { workspaceId } });
+  }
+
   findById(id: string): Promise<Workspace | null> {
     return this.prisma.workspace.findUnique({ where: { id } });
   }

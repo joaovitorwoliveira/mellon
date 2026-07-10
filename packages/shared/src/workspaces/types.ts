@@ -1,4 +1,5 @@
 import type { Id, InvitationStatus, WorkspaceRole } from '../common/types.js';
+import type { PlanEntitlements } from '../plans/entitlements.js';
 
 export type WorkspaceDto = {
   id: Id;
@@ -6,6 +7,7 @@ export type WorkspaceDto = {
   ownerId: Id;
   role: WorkspaceRole;
   isOwner: boolean;
+  entitlements: PlanEntitlements;
   createdAt: string;
   updatedAt: string;
 };

@@ -12,8 +12,10 @@ import type {
 } from '@mellon/shared';
 
 import { StorageService } from '../../storage/storage.service';
+import { AuthService } from '../auth/auth.service';
 import { FoldersService } from '../folders/folders.service';
 import { RealtimeService } from '../realtime/realtime.service';
+import { WorkspacesService } from '../workspaces/workspaces.service';
 import { getFileUseCase } from './core/use-cases/read/get-file.use-case';
 import { listFilesUseCase } from './core/use-cases/read/list-files.use-case';
 import { searchFilesUseCase } from './core/use-cases/read/search-files.use-case';
@@ -44,7 +46,15 @@ export class FilesService {
     private readonly foldersService: FoldersService,
     private readonly storage: StorageService,
     private readonly realtime: RealtimeService,
+    private readonly workspacesService: WorkspacesService,
+    private readonly authService: AuthService,
   ) {}
+
+  private readonly findOwnerPlan = async (workspaceId: string) => {
+    const workspace = await this.workspacesService.findById(workspaceId);
+    if (!workspace) return null;
+    return this.authService.findPlanById(workspace.ownerId);
+  };
 
   private readonly logDeleteFailure = (key: string, error: unknown): void => {
     this.logger.warn(`Failed to delete object ${key}`, error);
@@ -69,6 +79,7 @@ export class FilesService {
       {
         repository: this.repository,
         getFolder: this.getFolder,
+        findOwnerPlan: this.findOwnerPlan,
         emitEvent: this.emitEvent(workspaceId, excludeSocketId),
       },
       { workspaceId, createdById, ...dto },
@@ -199,6 +210,7 @@ export class FilesService {
     return duplicateFileUseCase(
       {
         repository: this.repository,
+        findOwnerPlan: this.findOwnerPlan,
         emitEvent: this.emitEvent(workspaceId, excludeSocketId),
       },
       { workspaceId, id, actorUserId },
@@ -214,6 +226,7 @@ export class FilesService {
     return duplicateFolderUseCase(
       {
         filesRepository: this.repository,
+        findOwnerPlan: this.findOwnerPlan,
         cloneSubtreeStructure: (ws, id, uid) =>
           this.foldersService.cloneSubtreeStructure(ws, id, uid),
         deleteFolderSubtree: (id) => this.foldersService.deleteSubtree(id),

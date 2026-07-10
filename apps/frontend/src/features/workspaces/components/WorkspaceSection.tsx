@@ -1,13 +1,14 @@
 import { useState } from 'react';
 
-import { MAX_OWNED_WORKSPACES } from '@mellon/shared';
-
+import { isPlanLimitError } from '@/common/api/client';
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import { Button, Field, FormError } from '@/common/components/ui';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
+import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 
+import { useEntitlements } from '../hooks/use-entitlements';
 import { useCreateWorkspace, useLeaveWorkspace, useWorkspaces } from '../hooks/use-workspaces';
 import { useActiveWorkspace } from '../store/active-workspace.store';
 import { workspaceRoleLabel } from '../utils/workspace-role-label';
@@ -17,6 +18,8 @@ export function WorkspaceSection() {
   const { data: workspaces } = useWorkspaces();
   const leaveWorkspace = useLeaveWorkspace();
   const createWorkspace = useCreateWorkspace();
+  const { personal } = useEntitlements();
+  const paidPlanDialog = usePaidPlanInterestDialog();
   const goHome = useNavigation((s) => s.goHome);
   const setPendingStarterReveal = useNavigation((s) => s.setPendingStarterReveal);
   const [leaveOpen, setLeaveOpen] = useState(false);
@@ -25,7 +28,8 @@ export function WorkspaceSection() {
 
   const isOwner = activeWorkspace?.isOwner ?? false;
   const ownedCount = (workspaces ?? []).filter((ws) => ws.isOwner).length;
-  const atCap = ownedCount >= MAX_OWNED_WORKSPACES;
+  const maxOwned = personal.maxOwnedWorkspaces;
+  const atCap = ownedCount >= maxOwned;
 
   const handleSwitch = (workspaceId: string) => {
     const target = workspaces?.find((ws) => ws.id === workspaceId);
@@ -56,6 +60,10 @@ export function WorkspaceSection() {
       setCreateName('');
       goHome();
     } catch (err) {
+      if (isPlanLimitError(err)) {
+        toast.error(err.message);
+        return;
+      }
       toast.error(toErrorMessage(err) ?? 'Could not create workspace.');
     }
   };
@@ -70,7 +78,7 @@ export function WorkspaceSection() {
       <div className="mb-8">
         <div className="mb-1 text-[13px] font-medium">Your workspaces</div>
         <div className="mb-3 text-[12px] text-text-secondary">
-          You own {ownedCount} of {MAX_OWNED_WORKSPACES} workspaces.
+          You own {ownedCount} of {maxOwned} workspaces.
         </div>
         <div className="overflow-hidden rounded-[10px] border border-border-subtle">
           {(workspaces ?? []).map((ws) => {
@@ -131,22 +139,21 @@ export function WorkspaceSection() {
                 </Button>
               </div>
             </form>
-          ) : (
-            <>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => setCreating(true)}
-                disabled={atCap}
+          ) : atCap ? (
+            <div className="text-[12px] text-text-muted">
+              <p>You've reached the limit of {maxOwned} workspaces.</p>
+              <button
+                type="button"
+                onClick={() => paidPlanDialog.show('owned workspaces')}
+                className="mt-1 text-accent hover:underline"
               >
-                Create workspace
-              </Button>
-              {atCap && (
-                <p className="mt-2 text-[12px] text-text-muted">
-                  You've reached the limit of {MAX_OWNED_WORKSPACES} workspaces.
-                </p>
-              )}
-            </>
+                Need more?
+              </button>
+            </div>
+          ) : (
+            <Button size="sm" variant="secondary" onClick={() => setCreating(true)}>
+              Create workspace
+            </Button>
           )}
         </div>
       </div>
@@ -183,6 +190,7 @@ export function WorkspaceSection() {
           onCancel={() => setLeaveOpen(false)}
         />
       )}
+      {paidPlanDialog.dialog}
     </>
   );
 }

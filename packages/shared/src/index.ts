@@ -117,7 +117,15 @@ export type {
   UpdateMemberRoleRequest,
 } from './workspaces/types.js';
 
-export { MAX_OWNED_WORKSPACES } from './workspaces/constants.js';
+export type { PlanEntitlements, PlanLimitErrorBody } from './plans/entitlements.js';
+export {
+  PLAN_ENTITLEMENTS,
+  PLAN_LIMIT_ERROR_CODE,
+  entitlementsForPlan,
+  maxOwnedWorkspacesMessage,
+  maxMembersPerWorkspaceMessage,
+  maxFilesPerWorkspaceMessage,
+} from './plans/entitlements.js';
 
 export type { FeedbackType, SubmitFeedbackRequest } from './feedback/types.js';
 

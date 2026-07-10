@@ -1,10 +1,14 @@
 import {
   computeSearchText,
+  entitlementsForPlan,
+  maxFilesPerWorkspaceMessage,
   type FolderDto,
   type JsonValue,
+  type UserPlan,
   type WorkspaceEvent,
 } from '@mellon/shared';
 
+import { resolvePlan, throwPlanLimitReached } from '../../../../../common/helpers/plan-limit.helper';
 import type { FileRepositoryContract } from '../../../types';
 
 export type CloneSubtreeStructureResult = {
@@ -13,7 +17,11 @@ export type CloneSubtreeStructureResult = {
 };
 
 export type DuplicateFolderDeps = {
-  filesRepository: Pick<FileRepositoryContract, 'findManyByWorkspace' | 'findById' | 'create'>;
+  filesRepository: Pick<
+    FileRepositoryContract,
+    'findManyByWorkspace' | 'findById' | 'create' | 'countInWorkspace' | 'countInFolderSubtree'
+  >;
+  findOwnerPlan: (workspaceId: string) => Promise<UserPlan | null>;
   cloneSubtreeStructure: (
     workspaceId: string,
     rootId: string,
@@ -33,6 +41,19 @@ export async function duplicateFolderUseCase(
   deps: DuplicateFolderDeps,
   input: DuplicateFolderInput,
 ): Promise<FolderDto> {
+  const plan = resolvePlan(await deps.findOwnerPlan(input.workspaceId));
+  const entitlements = entitlementsForPlan(plan);
+  const [workspaceFileCount, subtreeFileCount] = await Promise.all([
+    deps.filesRepository.countInWorkspace(input.workspaceId),
+    deps.filesRepository.countInFolderSubtree(input.workspaceId, input.rootId),
+  ]);
+  if (workspaceFileCount + subtreeFileCount > entitlements.maxFilesPerWorkspace) {
+    throwPlanLimitReached(
+      'maxFilesPerWorkspace',
+      maxFilesPerWorkspaceMessage(plan, entitlements.maxFilesPerWorkspace),
+    );
+  }
+
   const { root, idMap } = await deps.cloneSubtreeStructure(
     input.workspaceId,
     input.rootId,

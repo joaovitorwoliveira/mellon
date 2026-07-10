@@ -4,6 +4,10 @@ import type { FolderDto } from '@mellon/shared';
 
 import { duplicateFolderUseCase } from '../duplicate-folder.use-case';
 
+const findOwnerPlan = jest.fn().mockResolvedValue('FREE');
+const countInWorkspace = jest.fn().mockResolvedValue(0);
+const countInFolderSubtree = jest.fn().mockResolvedValue(2);
+
 const rootDto: FolderDto = {
   id: 'root-copy',
   name: 'Notes_copy',
@@ -52,7 +56,8 @@ describe('duplicateFolderUseCase', () => {
 
     const result = await duplicateFolderUseCase(
       {
-        filesRepository: { findManyByWorkspace, findById, create },
+        filesRepository: { findManyByWorkspace, findById, create, countInWorkspace, countInFolderSubtree },
+        findOwnerPlan,
         cloneSubtreeStructure,
         deleteFolderSubtree,
         emitEvent,
@@ -90,7 +95,8 @@ describe('duplicateFolderUseCase', () => {
     await expect(
       duplicateFolderUseCase(
         {
-          filesRepository: { findManyByWorkspace, findById, create },
+          filesRepository: { findManyByWorkspace, findById, create, countInWorkspace, countInFolderSubtree },
+          findOwnerPlan,
           cloneSubtreeStructure,
           deleteFolderSubtree,
         },
@@ -99,5 +105,30 @@ describe('duplicateFolderUseCase', () => {
     ).rejects.toThrow('boom');
 
     expect(deleteFolderSubtree).toHaveBeenCalledWith('root-copy');
+  });
+
+  it('rejects when duplicating the folder would exceed the file cap', async () => {
+    countInWorkspace.mockResolvedValueOnce(499);
+    countInFolderSubtree.mockResolvedValueOnce(2);
+
+    await expect(
+      duplicateFolderUseCase(
+        {
+          filesRepository: {
+            findManyByWorkspace: jest.fn(),
+            findById: jest.fn(),
+            create: jest.fn(),
+            countInWorkspace,
+            countInFolderSubtree,
+          },
+          findOwnerPlan,
+          cloneSubtreeStructure: jest.fn(),
+          deleteFolderSubtree: jest.fn(),
+        },
+        { workspaceId: 'workspace-1', rootId: 'root', actorUserId: 'user-1' },
+      ),
+    ).rejects.toMatchObject({
+      response: { code: 'PLAN_LIMIT_REACHED', entitlement: 'maxFilesPerWorkspace' },
+    });
   });
 });

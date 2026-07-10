@@ -3,16 +3,24 @@ import { NotFoundException } from '@nestjs/common';
 import {
   buildCopyName,
   computeSearchText,
+  entitlementsForPlan,
+  maxFilesPerWorkspaceMessage,
   type FileWithContentDto,
   type JsonValue,
+  type UserPlan,
   type WorkspaceEvent,
 } from '@mellon/shared';
 
+import { resolvePlan, throwPlanLimitReached } from '../../../../../common/helpers/plan-limit.helper';
 import type { FileRepositoryContract } from '../../../types';
 import { toFileWithContentDto } from '../../helpers/to-file-dto.helper';
 
 export type DuplicateFileDeps = {
-  repository: Pick<FileRepositoryContract, 'findById' | 'findManyByWorkspace' | 'create'>;
+  repository: Pick<
+    FileRepositoryContract,
+    'findById' | 'findManyByWorkspace' | 'create' | 'countInWorkspace'
+  >;
+  findOwnerPlan: (workspaceId: string) => Promise<UserPlan | null>;
   emitEvent?: (event: WorkspaceEvent) => void;
 };
 
@@ -26,6 +34,16 @@ export async function duplicateFileUseCase(
   deps: DuplicateFileDeps,
   input: DuplicateFileInput,
 ): Promise<FileWithContentDto> {
+  const plan = resolvePlan(await deps.findOwnerPlan(input.workspaceId));
+  const entitlements = entitlementsForPlan(plan);
+  const fileCount = await deps.repository.countInWorkspace(input.workspaceId);
+  if (fileCount >= entitlements.maxFilesPerWorkspace) {
+    throwPlanLimitReached(
+      'maxFilesPerWorkspace',
+      maxFilesPerWorkspaceMessage(plan, entitlements.maxFilesPerWorkspace),
+    );
+  }
+
   const source = await deps.repository.findById(input.workspaceId, input.id);
   if (!source) {
     throw new NotFoundException('File not found');

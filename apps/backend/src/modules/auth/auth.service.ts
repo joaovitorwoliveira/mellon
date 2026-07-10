@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 
-import type { AuthResponse, AuthUser, PresignAvatarUploadResponse } from '@mellon/shared';
+import type { AuthResponse, AuthUser, PresignAvatarUploadResponse, UserPlan } from '@mellon/shared';
 
 import { MailService } from '../../mail/mail.service';
 import { StorageService } from '../../storage/storage.service';
@@ -266,5 +266,15 @@ export class AuthService {
   async findRoleById(userId: string): Promise<'ADMIN' | 'USER' | null> {
     const user = await this.repository.findById(userId);
     return user?.role ?? null;
+  }
+
+  async findPlanById(userId: string): Promise<UserPlan | null> {
+    const user = await this.repository.findById(userId);
+    return user?.plan ?? null;
+  }
+
+  async findPlansByIds(userIds: string[]): Promise<Map<string, UserPlan>> {
+    const rows = await this.repository.findPlansByIds(userIds);
+    return new Map(rows.map((row) => [row.id, row.plan]));
   }
 }

@@ -22,6 +22,8 @@ const DEMO_PASSWORD = 'demo1234';
 const ALEX_EMAIL = 'alex@mellon.dev';
 const ALEX_PASSWORD = 'alex1234';
 const INVITED_EMAIL = 'invited@mellon.dev';
+const PAID_EMAIL = 'paid@mellon.dev';
+const PAID_PASSWORD = 'paid1234';
 const BCRYPT_ROUNDS = 12;
 
 const WORKSPACES = {
@@ -208,10 +210,11 @@ async function main() {
     adapter: new PrismaPg({ connectionString }),
   });
 
-  const [adminHash, demoHash, alexHash] = await Promise.all([
+  const [adminHash, demoHash, alexHash, paidHash] = await Promise.all([
     bcrypt.hash(ADMIN_PASSWORD, BCRYPT_ROUNDS),
     bcrypt.hash(DEMO_PASSWORD, BCRYPT_ROUNDS),
     bcrypt.hash(ALEX_PASSWORD, BCRYPT_ROUNDS),
+    bcrypt.hash(PAID_PASSWORD, BCRYPT_ROUNDS),
   ]);
 
   const admin = await prisma.user.upsert({
@@ -246,6 +249,18 @@ async function main() {
       passwordHash: alexHash,
       role: 'USER',
       plan: 'FREE',
+      emailVerifiedAt: new Date(),
+    },
+  });
+
+  await prisma.user.upsert({
+    where: { email: PAID_EMAIL },
+    update: { plan: 'PAID', emailVerifiedAt: new Date() },
+    create: {
+      email: PAID_EMAIL,
+      passwordHash: paidHash,
+      role: 'USER',
+      plan: 'PAID',
       emailVerifiedAt: new Date(),
     },
   });
@@ -285,6 +300,9 @@ async function main() {
   console.log('├─────────────────────────────────────────┤');
   console.log('│ Alex   ' + ALEX_EMAIL.padEnd(33) + '│');
   console.log('│        password: ' + ALEX_PASSWORD.padEnd(23) + '│');
+  console.log('├─────────────────────────────────────────┤');
+  console.log('│ Paid   ' + PAID_EMAIL.padEnd(33) + '│');
+  console.log('│        password: ' + PAID_PASSWORD.padEnd(23) + '│');
   console.log('├─────────────────────────────────────────┤');
   console.log('│ Pending invite → ' + INVITED_EMAIL.padEnd(22) + '│');
   console.log('└─────────────────────────────────────────┘\n');

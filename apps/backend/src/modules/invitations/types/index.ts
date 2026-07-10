@@ -11,5 +11,6 @@ export type InvitationRepositoryContract = {
   findPendingByWorkspaceAndEmail(workspaceId: string, email: string): Promise<Invitation | null>;
   findAllByWorkspace(workspaceId: string): Promise<Invitation[]>;
   findPendingByEmail(email: string): Promise<(Invitation & { workspace: Workspace })[]>;
+  countPendingByWorkspace(workspaceId: string): Promise<number>;
   updateStatus(id: string, status: 'ACCEPTED' | 'DECLINED' | 'REVOKED'): Promise<Invitation>;
 };

@@ -21,8 +21,12 @@ function makeDeps(overrides: Partial<InviteMemberDeps> = {}): InviteMemberDeps {
     repository: {
       findPendingByWorkspaceAndEmail: jest.fn().mockResolvedValue(null),
       create: jest.fn().mockResolvedValue(invitationRow),
+      countPendingByWorkspace: jest.fn().mockResolvedValue(0),
     },
     getWorkspaceName: jest.fn().mockResolvedValue('Acme Corp'),
+    getOwnerId: jest.fn().mockResolvedValue('owner-1'),
+    findPlanById: jest.fn().mockResolvedValue('FREE'),
+    countMembers: jest.fn().mockResolvedValue(1),
     findUserIdByEmail: jest.fn().mockResolvedValue(null),
     findMembership: jest.fn().mockResolvedValue(null),
     sendMail: jest.fn().mockResolvedValue(undefined),
@@ -96,10 +100,27 @@ describe('inviteMemberUseCase', () => {
       repository: {
         findPendingByWorkspaceAndEmail: jest.fn().mockResolvedValue(invitationRow),
         create: jest.fn(),
+        countPendingByWorkspace: jest.fn().mockResolvedValue(0),
       },
     });
 
     await expect(inviteMemberUseCase(deps, input)).rejects.toBeInstanceOf(ConflictException);
     expect(deps.sendMail).not.toHaveBeenCalled();
+  });
+
+  it('rejects when members plus pending invitations reach the cap', async () => {
+    const deps = makeDeps({
+      countMembers: jest.fn().mockResolvedValue(3),
+      repository: {
+        findPendingByWorkspaceAndEmail: jest.fn().mockResolvedValue(null),
+        create: jest.fn(),
+        countPendingByWorkspace: jest.fn().mockResolvedValue(2),
+      },
+    });
+
+    await expect(inviteMemberUseCase(deps, input)).rejects.toMatchObject({
+      response: { code: 'PLAN_LIMIT_REACHED', entitlement: 'maxMembersPerWorkspace' },
+    });
+    expect(deps.repository.create).not.toHaveBeenCalled();
   });
 });
