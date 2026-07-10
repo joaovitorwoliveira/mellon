@@ -33,7 +33,8 @@ import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace
 
 import * as filesApi from '../api/files.api';
 import * as foldersApi from '../api/folders.api';
-import { buildTree, defaultNameFor, kindToFileType } from '../utils/build-tree';
+import { buildTree, kindToFileType } from '../utils/build-tree';
+import { defaultNodeNameKey } from '../utils/default-node-name';
 
 const TREE_STALE_TIME_MS = Infinity;
 const FILE_STALE_TIME_BELOW_PRESIGN_EXPIRY_MS = 50 * 60_000;
@@ -142,7 +143,7 @@ export function useCreateTreeNode() {
 
       if (kind === 'folder') {
         const folder = await createFolder.mutateAsync({
-          name: defaultNameFor('folder'),
+          name: t(defaultNodeNameKey('folder')),
           parentId: parent,
         });
         expandFolders([...(parent ? folderPathIds(tree, parent) : []), folder.id]);
@@ -152,7 +153,7 @@ export function useCreateTreeNode() {
       }
 
       const file = await createFile.mutateAsync({
-        name: defaultNameFor(kind),
+        name: t(defaultNodeNameKey(kind)),
         type: kindToFileType(kind),
         folderId: parent,
       });

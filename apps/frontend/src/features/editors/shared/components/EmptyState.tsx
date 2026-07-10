@@ -14,6 +14,7 @@ import {
 } from '@/features/explorer/hooks/use-tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import type { FileKind } from '@/features/explorer/types/tree.types';
+import { devDocTemplateLabelKey } from '@/features/explorer/utils/dev-doc-template-i18n';
 import { allFiles } from '@/features/explorer/utils/tree';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
@@ -96,7 +97,7 @@ export function EmptyState() {
                 className="justify-start gap-[7px]"
               >
                 <FileMdIcon size={14} className="text-text-secondary" />
-                {template.label}
+                {t(devDocTemplateLabelKey(template.id))}
               </Button>
             ))}
           </div>

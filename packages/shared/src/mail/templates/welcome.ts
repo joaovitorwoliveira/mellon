@@ -75,6 +75,7 @@ export function welcomeWithVerification(
     html: renderEmail({
       previewText: copy.previewText,
       heading: copy.heading,
+      locale,
       bodyBlocks: [
         paragraph(copy.intro),
         paragraph(copy.confirmPrompt),
@@ -95,6 +96,7 @@ export function welcome(appUrl: string, locale: Locale = DEFAULT_LOCALE): EmailT
     html: renderEmail({
       previewText: copy.previewText,
       heading: copy.heading,
+      locale,
       bodyBlocks: [
         paragraph(copy.intro),
         paragraph(copy.resumePrompt),

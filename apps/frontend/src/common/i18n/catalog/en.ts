@@ -145,6 +145,31 @@ export const en = {
       createFailed: 'Could not create item.',
       createFromTemplateFailed: 'Could not create from template.',
       unknownTemplate: 'Unknown template.',
+      defaultFolderName: 'New folder',
+    },
+    defaultFileNames: {
+      md: 'Untitled.md',
+      txt: 'Untitled.txt',
+      canvas: 'Untitled.canvas',
+      note: 'Untitled.note',
+    },
+    templates: {
+      adr: {
+        label: 'ADR',
+        description: 'Record an architecture decision',
+      },
+      rfc: {
+        label: 'RFC',
+        description: 'Propose a change for review',
+      },
+      designDoc: {
+        label: 'Design doc',
+        description: 'Plan a feature before building',
+      },
+      postmortem: {
+        label: 'Postmortem',
+        description: 'Capture an incident blamelessly',
+      },
     },
     fileKind: {
       markdown: 'Markdown',
@@ -181,6 +206,7 @@ export const en = {
       deleteFailed: 'Could not delete file.',
     },
     markdown: {
+      placeholder: '# Start writing in markdown…',
       mermaidInvalid: 'Invalid Mermaid diagram',
       nothingToPreview: 'Nothing to preview yet.',
       viewMode: {
@@ -322,6 +348,17 @@ export const en = {
       freePlan: 'Free plan',
       resizeSidebar: 'Resize sidebar',
     },
+    designSystem: {
+      title: 'Design system',
+      subtitle:
+        'Live catalog of Mellon UI primitives and email templates. Admin only — for development review.',
+      componentsTab: 'Components',
+      emailsTab: 'Emails',
+      emailPreviewLocale: 'Preview language',
+      emailPreviewLocaleDescription: 'Switch the locale used to render each email template below.',
+      viewHtml: 'View HTML',
+      viewPlaintext: 'View plaintext',
+    },
   },
   settings: {
     account: {
@@ -368,7 +405,7 @@ export const en = {
       languageLabel: 'Language',
       languageDescription: 'The language used across menus, buttons, and messages in Mellon.',
       languageEnglish: 'English',
-      languagePortuguese: 'Português (Brasil)',
+      languagePortuguese: 'Português',
       accentLabel: 'Accent color',
       accentDescription: 'One discreet signal color, used across selections and actions.',
       saved: 'Appearance updated',
@@ -468,6 +505,7 @@ export const en = {
       joinWorkspace: 'Join workspace',
       askOwnerHint: 'Ask a workspace owner to invite your email to join.',
     },
+    invitationReceived: 'You\'ve been invited to "{name}".',
   },
   errors: {
     generic: 'Something went wrong. Please try again.',

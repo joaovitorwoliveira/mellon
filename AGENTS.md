@@ -22,11 +22,13 @@ and conflict resolution.
   events, file presence, and canvas live-session events over WebSocket,
   authenticated with the same JWT.
 - **Frontend:** Vite + React 19 + React Router (SPA), TanStack Query (server
-  state), Zustand (UI state), Tailwind v4. A `socket.io-client` connection
+  state), Zustand (UI state), Tailwind v4. UI i18n: typed catalog in
+  `common/i18n` (`en` + `pt-BR`). A `socket.io-client` connection
   (`features/realtime`) bridges those WebSocket events into the Query cache.
   The command palette debounces full-text file search (`GET /files/search`).
 - **Shared:** `@mellon/shared` holds the TS types that API contracts (backend
-  DTOs and frontend transport) both implement.
+  DTOs and frontend transport) both implement, plus transactional email
+  templates and locale constants (`SUPPORTED_LOCALES`).
 
 ## Repository layout
 

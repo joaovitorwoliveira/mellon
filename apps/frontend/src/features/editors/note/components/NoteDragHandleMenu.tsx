@@ -2,12 +2,14 @@ import { SideMenuExtension } from '@blocknote/core/extensions';
 import { useComponentsContext, useExtensionState } from '@blocknote/react';
 
 import { TrashIcon } from '@/common/components/icons';
+import { useTranslation } from '@/common/i18n';
 
 import { NoteBlockColorPicker } from '../utils/note-block-color-picker';
 import { useNoteBlockColorState } from '../utils/note-block-colors';
 import { asNoteBlock, useNoteEditor } from '../utils/note-editor';
 
 export function NoteDragHandleMenu() {
+  const { t } = useTranslation();
   const Components = useComponentsContext()!;
   const editor = useNoteEditor();
   const block = useExtensionState(SideMenuExtension, {
@@ -35,7 +37,7 @@ export function NoteDragHandleMenu() {
       >
         <span className="note-drag-handle-delete-content">
           <TrashIcon size={15} />
-          Delete block
+          {t('editors.note.deleteBlock')}
         </span>
       </Components.Generic.Menu.Item>
     </Components.Generic.Menu.Dropdown>

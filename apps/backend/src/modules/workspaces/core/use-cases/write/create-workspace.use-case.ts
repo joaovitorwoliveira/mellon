@@ -1,6 +1,7 @@
 import {
   entitlementsForPlan,
   maxOwnedWorkspacesMessage,
+  type Locale,
   type UserPlan,
   type WorkspaceDto,
 } from '@mellon/shared';
@@ -17,7 +18,7 @@ export type CreateWorkspaceDeps = {
   findPlanById: (userId: string) => Promise<UserPlan | null>;
 };
 
-export type CreateWorkspaceInput = { name: string; ownerId: string };
+export type CreateWorkspaceInput = { name: string; ownerId: string; locale?: Locale };
 
 export async function createWorkspaceUseCase(
   deps: CreateWorkspaceDeps,
@@ -36,6 +37,7 @@ export async function createWorkspaceUseCase(
   const workspace = await deps.repository.createWithOwner({
     name: input.name,
     ownerId: input.ownerId,
+    locale: input.locale,
   });
   return toWorkspaceDto(workspace, 'OWNER', entitlements);
 }

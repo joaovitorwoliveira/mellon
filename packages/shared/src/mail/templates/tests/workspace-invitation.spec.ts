@@ -56,6 +56,8 @@ describe('workspaceInvitation', () => {
     expect(template.subject).toBe('Você foi convidado para Acme Docs no Mellon');
     expect(template.html).toContain('convidado (somente leitura)');
     expect(template.html).toContain('Criar conta');
+    expect(template.html).toContain('conta do Mellon');
+    expect(template.html).not.toContain("You're receiving this email");
     expect(template.text).toContain('https://app.example/invitations/abc');
   });
 });

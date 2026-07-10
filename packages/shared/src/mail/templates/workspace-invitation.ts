@@ -81,6 +81,7 @@ export function workspaceInvitation(input: {
     html: renderEmail({
       previewText: `${subject}.`,
       heading: copy.heading,
+      locale: input.locale ?? DEFAULT_LOCALE,
       bodyBlocks: [
         paragraph(copy.invitedIntro(safeWorkspaceName, roleDescription)),
         paragraph(ctaPrompt),

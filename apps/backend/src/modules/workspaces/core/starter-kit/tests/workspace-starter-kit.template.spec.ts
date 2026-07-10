@@ -2,8 +2,10 @@ import { buildArchitectureCanvasContent } from '../architecture-canvas';
 import {
   buildStarterKitCanvasContent,
   buildStarterKitNoteContent,
+  getWorkspaceStarterKit,
   STARTER_KIT_FILES,
   STARTER_KIT_FOLDER_NAME,
+  STARTER_KIT_FOLDER_NAME_PT_BR,
   STARTER_KIT_WELCOME_MARKDOWN,
 } from '../workspace-starter-kit.template';
 
@@ -15,6 +17,16 @@ describe('workspace starter kit template', () => {
       'Welcome.md',
       'Board.canvas',
       'Getting started.note',
+    ]);
+  });
+
+  it('defines a Portuguese starter kit for pt-BR workspaces', () => {
+    const kit = getWorkspaceStarterKit('pt-BR');
+    expect(kit.folderName).toBe(STARTER_KIT_FOLDER_NAME_PT_BR);
+    expect(kit.files.map((file) => file.name)).toEqual([
+      'Bem-vindo.md',
+      'Quadro.canvas',
+      'Primeiros passos.note',
     ]);
   });
 

@@ -27,6 +27,7 @@ src/
     api/                        # REST client base + shared TanStack Query client
       client.ts
       query-client.ts
+    i18n/                       # typed catalog, t(), useTranslation, format helpers
     utils/                      # framework-agnostic utils (pure fns)
   features/
     auth/                       # login, register, session, OAuth callback, password/email flows
@@ -242,3 +243,51 @@ the `common/i18n/format` helpers instead of ad-hoc `Intl` calls or string
 templates, so they stay locale-aware. Content that is user **data** (file
 contents, workspace names, canvas library shapes) is never translated — only
 UI chrome.
+
+### Locale plumbing
+
+- **UI locale** lives in `features/prefs/store/app-prefs.store.ts` (`locale`,
+  persisted in `mellon-prefs`). `I18nProvider` supplies it to `useTranslation()`.
+- **API locale** — `common/api/client.ts` sends `Accept-Language` on every
+  request from the same pref. Backend `@RequestLocale()` reads it for
+  transactional email and locale-sensitive writes (e.g. workspace starter kit).
+- **Supported locales** — `en` and `pt-BR`, defined in `@mellon/shared`
+  (`SUPPORTED_LOCALES`, `DEFAULT_LOCALE`).
+
+### pt-BR loanwords (do not translate)
+
+Brazilian Portuguese copy mixes natural Portuguese with English product terms
+that developers already use untranslated. In `pt-BR.ts`, keep these **identical
+to the English catalog** (or to the established English form), even when a
+literal Portuguese translation exists:
+
+| Term                        | Example (keep)                                   | Avoid                        |
+| --------------------------- | ------------------------------------------------ | ---------------------------- |
+| workspace                   | "Criar workspace"                                | "espaço de trabalho"         |
+| design system               | Settings nav: "Design system"                    | "sistema de design"          |
+| roadmap                     | Settings nav: "Roadmap"                          | "roteiro"                    |
+| template                    | "Novo a partir de template", section "Templates" | "modelo"                     |
+| canvas                      | file kind, "Novo canvas"                         | "quadro"                     |
+| markdown                    | file kind, editor labels                         | —                            |
+| preview                     | view mode, appearance preview                    | "pré-visualização"           |
+| design doc                  | dev-doc template label                           | "doc de design"              |
+| feature / improvement / bug | feedback type labels                             | "funcionalidade", "melhoria" |
+| feedback                    | "Enviar feedback"                                | —                            |
+| login                       | "Voltar ao login"                                | —                            |
+| upgrade                     | plan CTAs                                        | —                            |
+| editor                      | settings section                                 | —                            |
+| ADR / RFC / postmortem      | template labels (acronyms)                       | —                            |
+
+When adding a new key, ask: is this a **product noun** the audience already
+says in English? If yes, keep English in `pt-BR.ts`. Surrounding grammar stays
+Portuguese ("Novo canvas", not "New canvas" wholesale).
+
+### What stays English-only
+
+- **Third-party editor UI** (BlockNote slash menu, Excalidraw toolbar) — library
+  defaults; localization would need per-library locale config.
+- **Design system catalog** (`DesignSystemCatalog.tsx`) — admin dev tool; section
+  chrome is translated, showcase labels stay English.
+- **Internal product-feedback email** to the Mellon team — always English.
+- **Dev-doc template bodies** (ADR/RFC markdown skeletons) — English technical
+  prose; only UI labels/descriptions around them are localized.

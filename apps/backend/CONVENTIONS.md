@@ -52,7 +52,8 @@ exports `StorageService` for presigned S3 operations. `AuthModule` and
 `MailModule` (`src/mail/`) is the same kind of infra: it exports `MailService`
 with a provider-agnostic `send({ to, subject, html, text })` contract backed by
 a Brevo adapter (`core/adapters/`). `AuthModule` imports it for email change
-verification and password reset flows.
+verification and password reset flows. **Email HTML** is built in
+`packages/shared/src/mail/` (templates + layout), not inline in use-cases.
 
 `RealtimeModule` (`src/modules/realtime/`) is the same kind of infra module:
 no Prisma table, just a `socket.io` gateway (JWT-authenticated handshake,
@@ -104,10 +105,7 @@ export type RegisterDeps = {
   hashPassword: (plain: string) => Promise<string>;
 };
 
-export async function registerUseCase(
-  deps: RegisterDeps,
-  input: RegisterDto,
-): Promise<AuthUser> {
+export async function registerUseCase(deps: RegisterDeps, input: RegisterDto): Promise<AuthUser> {
   const existing = await deps.repository.findByEmail(input.email);
   if (existing) throw new ConflictException('Email already registered');
   const passwordHash = await deps.hashPassword(input.password);
@@ -142,8 +140,13 @@ export type CreateFileDeps = {
 };
 
 export async function createFileUseCase(deps: CreateFileDeps, input: CreateFileInput) {
-  const file = await deps.repository.create({ /* ... */ });
-  deps.emitEvent?.({ type: 'file.created', workspaceId: input.workspaceId, fileId: file.id, actorUserId: input.createdById });
+  const file = await deps.repository.create({/* ... */});
+  deps.emitEvent?.({
+    type: 'file.created',
+    workspaceId: input.workspaceId,
+    fileId: file.id,
+    actorUserId: input.createdById,
+  });
   return toFileWithContentDto(file);
 }
 ```
@@ -200,7 +203,7 @@ API surface grows.
    behind that module's service. Crossing this line couples you to another
    domain's storage shape.
 3. **A repository and its use-cases touch only their own domain's tables.** A
-   write that belongs to another domain is performed by *that* domain's service.
+   write that belongs to another domain is performed by _that_ domain's service.
    `InvitationsService` does not write `WorkspaceMember`; it asks
    `WorkspacesService` to add the member. One table has exactly one module that
    mutates it.
@@ -259,6 +262,28 @@ workspaces module.
   `pnpm --filter backend test:e2e` (matches only `*.e2e-spec.ts`). Both recurse,
   so file location does not affect discovery.
 - The unit runner ignores `*.e2e-spec.ts`; the e2e runner matches only them.
+
+## Internationalization
+
+- **Request locale** — `src/common/decorators/request-locale.decorator.ts` reads
+  `Accept-Language` (sent by the frontend from user prefs) and resolves to
+  `en` or `pt-BR` via `resolveLocale` (`src/common/helpers/resolve-locale.helper.ts`).
+  Inject `@RequestLocale() locale: Locale` on controller actions that trigger
+  localized side effects.
+- **Transactional email** — templates live in `packages/shared/src/mail/templates/`.
+  Each template function takes an optional `locale` and passes it to `renderEmail`
+  (heading, body, and footer are all locale-aware). Use-cases call the template
+  with the request locale; `MailService` only sends the rendered `subject` /
+  `html` / `text`. Preview catalog: `EMAIL_PREVIEWS` in `packages/shared/src/mail/preview.ts`
+  (surfaced in Settings → Design system → Emails, admin only).
+- **Locale-sensitive writes** — e.g. `createWorkspace` applies a localized starter
+  kit (`getWorkspaceStarterKit(locale)` in the workspaces starter-kit module).
+  Pattern: thread `locale` from controller → service → use-case → repository.
+
+Loanword rules for **frontend** UI copy are documented in
+[../frontend/CONVENTIONS.md](../frontend/CONVENTIONS.md) (pt-BR catalog). Email
+templates follow the same spirit: product terms like _workspace_ stay English in
+pt-BR body copy.
 
 ## Rules (inherited from global conventions)
 

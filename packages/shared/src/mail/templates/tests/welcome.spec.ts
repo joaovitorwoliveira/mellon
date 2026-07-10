@@ -30,6 +30,7 @@ describe('welcomeWithVerification', () => {
 
     expect(template.subject).toBe('Bem-vindo ao Mellon — confirme seu e-mail');
     expect(template.html).toContain('Confirme seu endereço de e-mail');
+    expect(template.html).toContain('conta do Mellon');
     expect(template.text).toContain('https://app.example/verify');
   });
 });

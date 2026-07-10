@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 
 import { MarkdownPreviewSkeleton } from '@/common/components/ui';
+import { useTranslation } from '@/common/i18n';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 import { EditorSurface } from '../../shared/components/EditorSurface';
@@ -24,7 +25,9 @@ function PreviewPane({ markdown, wide }: { markdown: string; wide?: boolean }) {
 }
 
 export function MarkdownEditor({ value, onChange, readOnly }: MarkdownEditorProps) {
+  const { t } = useTranslation();
   const viewMode = useAppPrefs((s) => s.mdViewMode);
+  const placeholder = t('editors.markdown.placeholder');
 
   if (viewMode === 'preview') {
     return <PreviewPane markdown={value} wide />;
@@ -37,7 +40,7 @@ export function MarkdownEditor({ value, onChange, readOnly }: MarkdownEditorProp
           <EditorSurface
             value={value}
             onChange={onChange}
-            placeholder="# Start writing in markdown…"
+            placeholder={placeholder}
             readOnly={readOnly}
           />
         </div>
@@ -51,7 +54,7 @@ export function MarkdownEditor({ value, onChange, readOnly }: MarkdownEditorProp
       <EditorSurface
         value={value}
         onChange={onChange}
-        placeholder="# Start writing in markdown…"
+        placeholder={placeholder}
         readOnly={readOnly}
       />
     </div>

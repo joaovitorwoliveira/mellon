@@ -39,6 +39,7 @@ export function oauthOnlyPasswordReset(locale: Locale = DEFAULT_LOCALE): EmailTe
     html: renderEmail({
       previewText: copy.previewText,
       heading: copy.heading,
+      locale,
       bodyBlocks: [
         paragraph(`${copy.bodyBeforeCta} ${strong(copy.githubCta)} ${copy.bodyAfterCta}`),
       ],

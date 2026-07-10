@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 
 import type { FilePresenceUpdate, UserEvent, WorkspaceEvent } from '@mellon/shared';
 
+import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
 import { MY_INVITATIONS_KEY } from '@/features/workspaces/hooks/use-workspaces';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
@@ -35,6 +36,7 @@ export function useWorkspaceEvents(): void {
 }
 
 export function useUserEvents(): void {
+  const { t } = useTranslation();
   const qc = useQueryClient();
   const socketConnected = useSocketConnected();
 
@@ -45,7 +47,7 @@ export function useUserEvents(): void {
     const onUserEvent = (event: UserEvent) => {
       void qc.invalidateQueries({ queryKey: MY_INVITATIONS_KEY });
       if (event.type === 'invitation.created') {
-        toast.success(`You've been invited to "${event.workspaceName}".`);
+        toast.success(t('workspaces.invitationReceived', { name: event.workspaceName }));
       }
     };
 
@@ -53,7 +55,7 @@ export function useUserEvents(): void {
     return () => {
       socket.off('user:event', onUserEvent);
     };
-  }, [socketConnected, qc]);
+  }, [socketConnected, qc, t]);
 }
 
 export function usePresenceUpdates(): void {

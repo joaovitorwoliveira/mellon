@@ -98,6 +98,13 @@ describe('mutedFooter', () => {
     expect(html).toContain(`color:${EMAIL_TOKENS.textMuted};`);
     expect(html).toContain(`font-family:${EMAIL_TOKENS.fontBody};`);
   });
+
+  it('renders pt-BR copy when requested', () => {
+    const html = mutedFooter('pt-BR');
+
+    expect(html).toContain('conta do Mellon');
+    expect(html).not.toContain("You're receiving this email");
+  });
 });
 
 describe('ctaButton', () => {

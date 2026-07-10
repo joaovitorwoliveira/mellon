@@ -40,6 +40,7 @@ export function passwordReset(link: string, locale: Locale = DEFAULT_LOCALE): Em
     html: renderEmail({
       previewText: copy.previewText,
       heading: copy.heading,
+      locale,
       bodyBlocks: [
         paragraph(copy.prompt),
         ctaButton(copy.ctaLabel, link),

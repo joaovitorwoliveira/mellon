@@ -22,6 +22,10 @@ import {
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import type { FileKind, NodeKind } from '@/features/explorer/types/tree.types';
 import { fileTypeToKind } from '@/features/explorer/utils/build-tree';
+import {
+  devDocTemplateDescriptionKey,
+  devDocTemplateLabelKey,
+} from '@/features/explorer/utils/dev-doc-template-i18n';
 import { allFiles, indexById } from '@/features/explorer/utils/tree';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
@@ -125,8 +129,8 @@ export function CommandPalette() {
   }));
 
   const templates: PaletteItem[] = DEV_DOC_TEMPLATES.map((template) => ({
-    label: t('shell.commandPalette.newTemplate', { name: template.label }),
-    hint: template.description,
+    label: t('shell.commandPalette.newTemplate', { name: t(devDocTemplateLabelKey(template.id)) }),
+    hint: t(devDocTemplateDescriptionKey(template.id)),
     icon: 'md' as const,
     run: () => {
       void createFromTemplate(template.id).then((file) => finishWorkspaceAction(file?.id));

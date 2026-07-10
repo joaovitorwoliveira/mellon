@@ -1,3 +1,4 @@
+import type { Locale } from '../common/locale.js';
 import { emailChangeVerification } from './templates/email-change-verification.js';
 import { oauthOnlyPasswordReset } from './templates/oauth-only-password-reset.js';
 import { passwordReset } from './templates/password-reset.js';
@@ -16,94 +17,51 @@ export type EmailPreview = {
   id: string;
   name: string;
   description: string;
-  render: () => EmailTemplate;
+  render: (locale: Locale) => EmailTemplate;
 };
 
 export const EMAIL_PREVIEWS: EmailPreview[] = [
   {
     id: 'welcome-with-verification',
-    name: 'Welcome — verify email (en)',
+    name: 'Welcome — verify email',
     description: 'Sent on registration and when a verification email is resent.',
-    render: () => welcomeWithVerification(PREVIEW_LINK, 'en'),
-  },
-  {
-    id: 'welcome-with-verification-pt-br',
-    name: 'Welcome — verify email (pt-BR)',
-    description: 'Sent on registration and when a verification email is resent.',
-    render: () => welcomeWithVerification(PREVIEW_LINK, 'pt-BR'),
+    render: (locale) => welcomeWithVerification(PREVIEW_LINK, locale),
   },
   {
     id: 'welcome',
-    name: 'Welcome — GitHub sign-in (en)',
+    name: 'Welcome — GitHub sign-in',
     description: "Sent on a new user's first GitHub OAuth login.",
-    render: () => welcome(PREVIEW_APP_URL, 'en'),
-  },
-  {
-    id: 'welcome-pt-br',
-    name: 'Welcome — GitHub sign-in (pt-BR)',
-    description: "Sent on a new user's first GitHub OAuth login.",
-    render: () => welcome(PREVIEW_APP_URL, 'pt-BR'),
+    render: (locale) => welcome(PREVIEW_APP_URL, locale),
   },
   {
     id: 'password-reset',
-    name: 'Password reset (en)',
+    name: 'Password reset',
     description: 'Sent when a user requests a password reset link.',
-    render: () => passwordReset(PREVIEW_RESET_LINK, 'en'),
-  },
-  {
-    id: 'password-reset-pt-br',
-    name: 'Password reset (pt-BR)',
-    description: 'Sent when a user requests a password reset link.',
-    render: () => passwordReset(PREVIEW_RESET_LINK, 'pt-BR'),
+    render: (locale) => passwordReset(PREVIEW_RESET_LINK, locale),
   },
   {
     id: 'oauth-only-password-reset',
-    name: 'GitHub-only account (en)',
+    name: 'GitHub-only account',
     description: 'Sent instead of a reset link when the account only has GitHub sign-in.',
-    render: () => oauthOnlyPasswordReset('en'),
-  },
-  {
-    id: 'oauth-only-password-reset-pt-br',
-    name: 'GitHub-only account (pt-BR)',
-    description: 'Sent instead of a reset link when the account only has GitHub sign-in.',
-    render: () => oauthOnlyPasswordReset('pt-BR'),
+    render: (locale) => oauthOnlyPasswordReset(locale),
   },
   {
     id: 'email-change-verification',
-    name: 'Confirm new email (en)',
+    name: 'Confirm new email',
     description: 'Sent to the new address when a user changes their account email.',
-    render: () => emailChangeVerification(PREVIEW_EMAIL_CHANGE_LINK, 'en'),
-  },
-  {
-    id: 'email-change-verification-pt-br',
-    name: 'Confirm new email (pt-BR)',
-    description: 'Sent to the new address when a user changes their account email.',
-    render: () => emailChangeVerification(PREVIEW_EMAIL_CHANGE_LINK, 'pt-BR'),
+    render: (locale) => emailChangeVerification(PREVIEW_EMAIL_CHANGE_LINK, locale),
   },
   {
     id: 'workspace-invitation',
-    name: 'Workspace invitation (en)',
+    name: 'Workspace invitation',
     description: 'Sent when a member invites someone to a workspace.',
-    render: () =>
+    render: (locale) =>
       workspaceInvitation({
         workspaceName: 'Acme Docs',
         role: 'MEMBER',
         link: PREVIEW_INVITATION_LINK,
         recipientHasAccount: false,
-        locale: 'en',
-      }),
-  },
-  {
-    id: 'workspace-invitation-pt-br',
-    name: 'Workspace invitation (pt-BR)',
-    description: 'Sent when a member invites someone to a workspace.',
-    render: () =>
-      workspaceInvitation({
-        workspaceName: 'Acme Docs',
-        role: 'MEMBER',
-        link: PREVIEW_INVITATION_LINK,
-        recipientHasAccount: false,
-        locale: 'pt-BR',
+        locale,
       }),
   },
   {

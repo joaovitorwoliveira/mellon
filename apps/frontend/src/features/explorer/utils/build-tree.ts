@@ -1,5 +1,4 @@
 import type { FileDto, FileType, FolderDto, Locale } from '@mellon/shared';
-import { defaultFileNameForKind } from '@mellon/shared';
 
 import { formatRelativeTime } from '@/common/i18n';
 import type {
@@ -33,11 +32,6 @@ export function kindToFileType(kind: FileKind): FileType {
     case 'note':
       return 'NOTE';
   }
-}
-
-export function defaultNameFor(kind: FileKind | 'folder'): string {
-  if (kind === 'folder') return 'New folder';
-  return defaultFileNameForKind(kind);
 }
 
 export function folderToNode(folder: FolderDto): FolderNode {

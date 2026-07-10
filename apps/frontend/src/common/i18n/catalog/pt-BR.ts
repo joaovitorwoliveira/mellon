@@ -127,8 +127,8 @@ export const ptBR: CatalogShape<typeof en> = {
       fileLimitReached: 'Limite de arquivos atingido ({count})',
       newFolder: 'Nova pasta',
       newFile: 'Novo arquivo',
-      newFromTemplate: 'Novo a partir de modelo',
-      newFromTemplateEllipsis: 'Novo a partir de modelo…',
+      newFromTemplate: 'Novo a partir de template',
+      newFromTemplateEllipsis: 'Novo a partir de template…',
       duplicate: 'Duplicar',
       downloadAsZip: 'Baixar como ZIP',
       download: 'Baixar',
@@ -146,14 +146,39 @@ export const ptBR: CatalogShape<typeof en> = {
       loadFailed: 'Não foi possível carregar os arquivos.',
       noFilesYet: 'Nenhum arquivo ainda.',
       createFailed: 'Não foi possível criar o item.',
-      createFromTemplateFailed: 'Não foi possível criar a partir do modelo.',
-      unknownTemplate: 'Modelo desconhecido.',
+      createFromTemplateFailed: 'Não foi possível criar a partir do template.',
+      unknownTemplate: 'Template desconhecido.',
+      defaultFolderName: 'Nova pasta',
+    },
+    defaultFileNames: {
+      md: 'Sem título.md',
+      txt: 'Sem título.txt',
+      canvas: 'Sem título.canvas',
+      note: 'Sem título.note',
+    },
+    templates: {
+      adr: {
+        label: 'ADR',
+        description: 'Registrar uma decisão de arquitetura',
+      },
+      rfc: {
+        label: 'RFC',
+        description: 'Propor uma mudança para revisão',
+      },
+      designDoc: {
+        label: 'Design doc',
+        description: 'Planejar uma feature antes de construir',
+      },
+      postmortem: {
+        label: 'Postmortem',
+        description: 'Documentar um incidente sem culpar',
+      },
     },
     fileKind: {
       markdown: 'Markdown',
       note: 'Nota',
       text: 'Texto',
-      canvas: 'Quadro',
+      canvas: 'Canvas',
     },
     export: {
       downloadFailed: 'Não foi possível baixar o arquivo.',
@@ -184,16 +209,17 @@ export const ptBR: CatalogShape<typeof en> = {
       deleteFailed: 'Não foi possível excluir o arquivo.',
     },
     markdown: {
+      placeholder: '# Comece a escrever em markdown…',
       mermaidInvalid: 'Diagrama Mermaid inválido',
-      nothingToPreview: 'Nada para pré-visualizar ainda.',
+      nothingToPreview: 'Nada para preview ainda.',
       viewMode: {
         ariaLabel: 'Modo de visualização do markdown',
         source: 'Origem',
         split: 'Dividido',
-        preview: 'Pré-visualização',
+        preview: 'Preview',
         sourceTooltip: 'Editar markdown',
-        splitTooltip: 'Origem e pré-visualização',
-        previewTooltip: 'Pré-visualização somente leitura',
+        splitTooltip: 'Origem e preview',
+        previewTooltip: 'Preview somente leitura',
       },
     },
     text: {
@@ -209,18 +235,18 @@ export const ptBR: CatalogShape<typeof en> = {
       },
     },
     canvas: {
-      imagesLoadFailed: 'Falha ao carregar as imagens do quadro',
+      imagesLoadFailed: 'Falha ao carregar as imagens do canvas',
       insertComponent: 'Inserir componente',
-      uploadFailed: 'Falha no upload da imagem. Ela não foi adicionada ao quadro.',
-      sessionError: 'Algo deu errado na sessão ao vivo do quadro. Tente recarregar.',
+      uploadFailed: 'Falha no upload da imagem. Ela não foi adicionada ao canvas.',
+      sessionError: 'Algo deu errado na sessão ao vivo do canvas. Tente recarregar.',
     },
     emptyState: {
       welcomeNew: 'Bem-vindo ao Mellon',
       welcomeBack: 'Bem-vindo de volta, {name}',
       description:
-        'Um lugar tranquilo para suas anotações, rascunhos e quadros. Continue de onde parou ou comece algo novo.',
+        'Um lugar tranquilo para suas anotações, rascunhos e canvases. Continue de onde parou ou comece algo novo.',
       filesSection: 'Arquivos',
-      templatesSection: 'Modelos',
+      templatesSection: 'Templates',
       recentSection: 'Recentes',
     },
   },
@@ -229,7 +255,7 @@ export const ptBR: CatalogShape<typeof en> = {
       newMarkdown: 'Novo markdown',
       newNote: 'Nova nota',
       newText: 'Novo texto',
-      newCanvas: 'Novo quadro',
+      newCanvas: 'Novo canvas',
       newFolder: 'Nova pasta',
       newTemplate: 'Novo {name}',
       openSettings: 'Abrir configurações',
@@ -238,7 +264,7 @@ export const ptBR: CatalogShape<typeof en> = {
       groupGoTo: 'Ir para',
       groupInDocuments: 'Nos documentos',
       groupCreate: 'Criar',
-      groupTemplates: 'Modelos',
+      groupTemplates: 'Templates',
       groupActions: 'Ações',
       groupRecent: 'Recentes',
       searching: 'Buscando…',
@@ -270,7 +296,7 @@ export const ptBR: CatalogShape<typeof en> = {
     },
     about: {
       description:
-        'Um espaço de trabalho pessoal e tranquilo para desenvolvedores. Organize conhecimento em pastas e trabalhe com texto, markdown, notas e um quadro visual.',
+        'Um espaço de trabalho pessoal e tranquilo para desenvolvedores. Organize conhecimento em pastas e trabalhe com texto, markdown, notas e canvas.',
       madeBy: 'Feito por {name}',
     },
     settingsNav: {
@@ -284,8 +310,8 @@ export const ptBR: CatalogShape<typeof en> = {
       members: 'Membros',
       groupApp: 'Aplicativo',
       about: 'Sobre',
-      roadmap: 'Roteiro',
-      designSystem: 'Sistema de design',
+      roadmap: 'Roadmap',
+      designSystem: 'Design system',
     },
     shortcuts: {
       commandPalette: 'Paleta de comandos',
@@ -305,7 +331,7 @@ export const ptBR: CatalogShape<typeof en> = {
       title: 'Atalhos de teclado',
       subtitle: 'Um pequeno conjunto de atalhos globais; o resto vive na paleta de comandos.',
       descriptionPrefix:
-        'Crie notas, arquivos de texto, quadros e pastas pela paleta de comandos (',
+        'Crie notas, arquivos de texto, canvases e pastas pela paleta de comandos (',
       descriptionSuffix: '). Digite "new" para ver as opções.',
     },
     sidebar: {
@@ -324,6 +350,18 @@ export const ptBR: CatalogShape<typeof en> = {
       paidPlan: 'Plano pago',
       freePlan: 'Plano gratuito',
       resizeSidebar: 'Redimensionar barra lateral',
+    },
+    designSystem: {
+      title: 'Design system',
+      subtitle:
+        'Catálogo ao vivo dos componentes de UI e templates de e-mail do Mellon. Somente admin — para revisão de desenvolvimento.',
+      componentsTab: 'Componentes',
+      emailsTab: 'E-mails',
+      emailPreviewLocale: 'Idioma do preview',
+      emailPreviewLocaleDescription:
+        'Alterne o idioma usado para renderizar cada template de e-mail abaixo.',
+      viewHtml: 'Ver HTML',
+      viewPlaintext: 'Ver texto simples',
     },
   },
   settings: {
@@ -361,7 +399,7 @@ export const ptBR: CatalogShape<typeof en> = {
     appearance: {
       title: 'Aparência',
       subtitle: 'Veja como suas escolhas ficam abaixo e salve para aplicá-las em todo o Mellon.',
-      preview: 'Pré-visualização',
+      preview: 'Preview',
       previewPrimaryAction: 'Ação principal',
       previewSelectedItem: 'Item selecionado',
       previewBodyText: 'Exemplo de texto',
@@ -371,19 +409,19 @@ export const ptBR: CatalogShape<typeof en> = {
       languageLabel: 'Idioma',
       languageDescription: 'O idioma usado nos menus, botões e mensagens do Mellon.',
       languageEnglish: 'English',
-      languagePortuguese: 'Português (Brasil)',
+      languagePortuguese: 'Português',
       accentLabel: 'Cor de destaque',
       accentDescription: 'Uma cor discreta usada em seleções e ações.',
       saved: 'Aparência atualizada',
     },
   },
   feedback: {
-    typeFeature: 'Funcionalidade',
-    typeImprovement: 'Melhoria',
+    typeFeature: 'Feature',
+    typeImprovement: 'Improvement',
     typeBug: 'Bug',
     shareFeedback: 'Enviar feedback',
     shareFeedbackHint:
-      'Sugira uma funcionalidade, uma melhoria ou relate um bug. O e-mail da sua conta é incluído para que possamos retornar o contato se necessário.',
+      'Sugira uma feature, um improvement ou um bug. O e-mail da sua conta é incluído para que possamos retornar o contato se necessário.',
     type: 'Tipo',
     message: 'Mensagem',
     messagePlaceholder: 'O que você está pensando?',
@@ -471,6 +509,7 @@ export const ptBR: CatalogShape<typeof en> = {
       joinWorkspace: 'Entrar em workspace',
       askOwnerHint: 'Peça a um proprietário de workspace para convidar seu e-mail.',
     },
+    invitationReceived: 'Você foi convidado para "{name}".',
   },
   errors: {
     generic: 'Algo deu errado. Tente novamente.',

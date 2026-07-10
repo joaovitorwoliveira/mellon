@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { Invitation, Workspace, WorkspaceMember, WorkspaceRole } from '@prisma/client';
 
+import type { Locale } from '@mellon/shared';
+
 import { PrismaService } from '../../prisma/prisma.service';
 import { applyWorkspaceStarterKit } from './core/starter-kit/apply-workspace-starter-kit';
 import type { WorkspaceRepositoryContract } from './types';
@@ -15,7 +17,11 @@ type WorkspaceWithMemberRole = Workspace & { memberRole: WorkspaceRole };
 export class WorkspacesRepository implements WorkspaceRepositoryContract {
   constructor(private readonly prisma: PrismaService) {}
 
-  async createWithOwner(input: { name: string; ownerId: string }): Promise<Workspace> {
+  async createWithOwner(input: {
+    name: string;
+    ownerId: string;
+    locale?: Locale;
+  }): Promise<Workspace> {
     return this.prisma.$transaction(async (tx) => {
       const workspace = await tx.workspace.create({
         data: { name: input.name, ownerId: input.ownerId },
@@ -30,6 +36,7 @@ export class WorkspacesRepository implements WorkspaceRepositoryContract {
       await applyWorkspaceStarterKit(tx, {
         workspaceId: workspace.id,
         createdById: input.ownerId,
+        locale: input.locale,
       });
       return workspace;
     });
