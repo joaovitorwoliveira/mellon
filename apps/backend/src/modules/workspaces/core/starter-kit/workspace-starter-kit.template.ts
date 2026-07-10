@@ -1,3 +1,4 @@
+import { buildArchitectureCanvasContent } from './architecture-canvas';
 import { canvasRect, canvasText } from './canvas-elements.helper';
 
 export const STARTER_KIT_FOLDER_NAME = 'Getting started';
@@ -17,6 +18,7 @@ automatically — and press **Ctrl/⌘ K** to jump anywhere quickly.
 **The files in this folder show what each format can do:**
 - **Getting started.note** — block doc with slash commands, checklists, and toggles
 - **Board.canvas** — visual board for sketching and connecting ideas
+- **Architecture.canvas** — system-design components: database, cache, queue, and more
 - **Quick capture.txt** — plain text for fast, unstructured notes
 - This file is markdown — headings, lists, links, and code blocks
 
@@ -105,6 +107,11 @@ export const STARTER_KIT_FILES: StarterKitFileTemplate[] = [
     name: 'Board.canvas',
     type: 'CANVAS',
     content: buildStarterKitCanvasContent(),
+  },
+  {
+    name: 'Architecture.canvas',
+    type: 'CANVAS',
+    content: buildArchitectureCanvasContent(),
   },
   {
     name: 'Getting started.note',

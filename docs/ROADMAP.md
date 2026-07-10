@@ -12,49 +12,6 @@ more specs/docs than code (specs feed AI agents) — Mellon should be where a
 team's specs live, readable by humans and agents, connected to the code.
 Version history was considered and explicitly deferred.
 
-## Slice 30 — Plan foundation (free vs. paid infra) `[~]` in progress
-
-Full implementation plan: [plans/slice-30-plan-foundation.md](plans/slice-30-plan-foundation.md).
-
-- [x] **Entitlements config:** `plan → entitlements` map in `@mellon/shared`
-  (replaces `MAX_OWNED_WORKSPACES`); `User.plan` already in schema. Day 1:
-  owned workspaces 3/10, members per workspace 5/20, files per workspace
-  500/5000 (FREE/PAID).
-- [x] **Backend enforcement:** limit checks in the create/invite/duplicate
-  use-cases; workspace-scoped limits use the OWNER's plan; typed 403 body
-  (`code: PLAN_LIMIT_REACHED`) so clients can react.
-- [x] **Frontend gating:** `useEntitlements` hook + `WorkspaceDto.entitlements`;
-  every backend-blocked action is disabled in the UI with the limit message;
-  Upgrade button and limit states open a paid-interest feedback dialog
-  (demand capture — no checkout exists).
-- _Cut:_ payments (provider, checkout, subscription state) — deferred to a
-  future slice, when there is something to sell.
-- _Exit:_ limits enforced end-to-end for FREE and PAID (seeded) users; blocked
-  UI captures paid-plan interest via the existing feedback flow. Production
-  plan flip: `UPDATE "User" SET plan = 'PAID' WHERE email = '<email>';`
-
-## Slice 31 — System-design canvas library `[ ]` not started
-
-- [ ] **Shape library:** curated Mellon set of system-design components —
-  database, cache, queue, load balancer, user/actor, service, external/cloud
-  service. Each item is a grouped set of plain Excalidraw elements (shape +
-  editable label), so the Slice 29 live session, `mergeCanvasElements`,
-  persistence, and asset flow work unchanged; no new file type, no
-  `CanvasContent` change.
-- [ ] **Insertion UI:** the native library sidebar is hidden on purpose
-  (`canvas-excalidraw.css`). Either re-enable it seeded through Excalidraw's
-  `libraryItems` initial data, or build a Mellon-styled panel that inserts
-  items programmatically — decide against [DESIGN.md](DESIGN.md); the panel
-  must follow theme tokens.
-- [ ] **Visual consistency:** shapes read correctly in dark and light themes
-  (stroke/background from tokens, no baked-in hex).
-- [ ] **Starter example:** consider an architecture example canvas in the
-  starter kit (`workspaces/core/starter-kit`) showcasing the components.
-- _Out of scope (future):_ bound/snap connectors; diagram-as-code (Mermaid/D2
-  source — synergizes with Slice 33). Reference product: Eraser.io.
-- _Exit:_ open a `.canvas`, insert pre-built system components from a Mellon
-  panel, and collaborate on them live like any other elements.
-
 ## Slice 32 — Dev doc templates `[ ]` not started
 
 - [ ] **Template set:** ADR, RFC, design doc, postmortem — opinionated
@@ -195,3 +152,7 @@ commits for detail instead of growing the summary here.
       templates in `@mellon/shared` + design-system preview; tree Duplicate + sibling name 409.
 - [x] **Slice 29 — Canvas live co-edit + text collab polish:** server-authoritative
       `socket.io` canvas sessions with element merging, cursors, and durable flushes; text presence and conflict UX refined.
+- [x] **Slice 30 — Plan foundation:** FREE/PAID entitlements in `@mellon/shared`, backend
+      limit checks (403 `PLAN_LIMIT_REACHED`), UI gating + paid-interest capture. Plan: [plans/slice-30-plan-foundation.md](plans/slice-30-plan-foundation.md).
+- [x] **Slice 31 — System-design canvas library:** Mellon panel with 7 curated components,
+      viewport-center insert + live session; architecture starter canvas. Plan: [plans/slice-31-system-design-canvas-library.md](plans/slice-31-system-design-canvas-library.md).

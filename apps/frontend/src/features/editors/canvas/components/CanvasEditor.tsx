@@ -15,6 +15,7 @@ import '../styles/canvas-excalidraw.css';
 
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
+import { LibraryPanel } from '../library/components/LibraryPanel';
 import { canvasContentFromJson, canvasInitialData } from '../utils/canvas-content';
 import {
   MELLON_EXCALIDRAW_UI_OPTIONS,
@@ -46,6 +47,7 @@ type CanvasEditorProps = {
     pointersMap: Map<number, { x: number; y: number }>;
   }) => void;
   viewModeEnabled?: boolean;
+  queueCommit: () => void;
 };
 
 function applyCanvasBackground(api: ExcalidrawImperativeAPI) {
@@ -73,6 +75,7 @@ function CanvasEditorInner({
   onPointerUp,
   onPointerUpdate,
   viewModeEnabled,
+  queueCommit,
 }: CanvasEditorProps) {
   const theme = useAppPrefs((s) => s.theme);
   const initialDataRef = useRef(canvasInitialData(content, theme, hydratedFiles));
@@ -178,6 +181,9 @@ function CanvasEditorInner({
         aiEnabled={false}
         viewModeEnabled={viewModeEnabled}
       />
+      <div className="absolute right-3 top-3 z-40">
+        <LibraryPanel apiRef={apiRef} queueCommit={queueCommit} disabled={!!viewModeEnabled} />
+      </div>
     </div>
   );
 }

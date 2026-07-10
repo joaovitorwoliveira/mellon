@@ -157,6 +157,7 @@ export function CanvasEditorPane({
             onPointerUp={() => live.onPointerUp()}
             onPointerUpdate={live.onPointerUpdate}
             viewModeEnabled={!canEdit}
+            queueCommit={live.queueCommit}
           />
         </Suspense>
       )}

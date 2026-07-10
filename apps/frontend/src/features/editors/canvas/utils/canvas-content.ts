@@ -130,6 +130,7 @@ export function cleanAppState(appState: AppState): JsonValue {
     selectedElementIds: _selectedElementIds,
     selectedGroupIds: _selectedGroupIds,
     editingGroupId: _editingGroupId,
+    activeTool: _activeTool,
     ...rest
   } = appState;
   return JSON.parse(JSON.stringify(rest)) as JsonValue;
