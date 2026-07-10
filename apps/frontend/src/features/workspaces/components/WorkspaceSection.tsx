@@ -1,19 +1,21 @@
 import { useState } from 'react';
 
-import { isPlanLimitError } from '@/common/api/client';
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import { Button, Field, FormError } from '@/common/components/ui';
+import { useErrorMessage } from '@/common/hooks/use-error-message';
+import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
-import { toErrorMessage } from '@/common/utils/error';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 
 import { useEntitlements } from '../hooks/use-entitlements';
 import { useCreateWorkspace, useLeaveWorkspace, useWorkspaces } from '../hooks/use-workspaces';
 import { useActiveWorkspace } from '../store/active-workspace.store';
-import { workspaceRoleLabel } from '../utils/workspace-role-label';
+import { workspaceRoleLabelKey } from '../utils/workspace-role-label';
 
 export function WorkspaceSection() {
+  const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
   const { activeWorkspace, setActiveWorkspace } = useActiveWorkspace();
   const { data: workspaces } = useWorkspaces();
   const leaveWorkspace = useLeaveWorkspace();
@@ -43,9 +45,9 @@ export function WorkspaceSection() {
     if (!activeWorkspace) return;
     try {
       await leaveWorkspace.mutateAsync(activeWorkspace.id);
-      toast.success(`You left "${activeWorkspace.name}"`);
+      toast.success(t('workspaces.leftWorkspace', { name: activeWorkspace.name }));
     } catch (err) {
-      toast.error(toErrorMessage(err) ?? 'Could not leave workspace.');
+      toast.error(errorMessage(err) ?? t('workspaces.leaveFailed'));
     }
   };
 
@@ -60,25 +62,23 @@ export function WorkspaceSection() {
       setCreateName('');
       goHome();
     } catch (err) {
-      if (isPlanLimitError(err)) {
-        toast.error(err.message);
-        return;
-      }
-      toast.error(toErrorMessage(err) ?? 'Could not create workspace.');
+      toast.error(errorMessage(err) ?? t('workspaces.createFailed'));
     }
   };
 
   return (
     <>
-      <div className="mb-1 text-[18px] font-semibold tracking-[-0.01em]">Workspace</div>
+      <div className="mb-1 text-[18px] font-semibold tracking-[-0.01em]">
+        {t('workspaces.section.title')}
+      </div>
       <div className="mb-[30px] text-[13px] text-text-secondary">
-        See which workspace you are in, switch between workspaces, and manage your membership.
+        {t('workspaces.section.description')}
       </div>
 
       <div className="mb-8">
-        <div className="mb-1 text-[13px] font-medium">Your workspaces</div>
+        <div className="mb-1 text-[13px] font-medium">{t('workspaces.section.yourWorkspaces')}</div>
         <div className="mb-3 text-[12px] text-text-secondary">
-          You own {ownedCount} of {maxOwned} workspaces.
+          {t('workspaces.section.ownedCount', { count: ownedCount, max: maxOwned })}
         </div>
         <div className="overflow-hidden rounded-[10px] border border-border-subtle">
           {(workspaces ?? []).map((ws) => {
@@ -93,13 +93,13 @@ export function WorkspaceSection() {
                     {ws.name}
                   </div>
                   <div className="text-[12px] text-text-muted">
-                    {workspaceRoleLabel(ws.role)}
-                    {isActive ? ' · Current' : ''}
+                    {t(workspaceRoleLabelKey(ws.role))}
+                    {isActive ? ` · ${t('workspaces.section.current')}` : ''}
                   </div>
                 </div>
                 {!isActive && (
                   <Button size="sm" variant="secondary" onClick={() => handleSwitch(ws.id)}>
-                    Switch
+                    {t('workspaces.section.switch')}
                   </Button>
                 )}
               </div>
@@ -111,20 +111,22 @@ export function WorkspaceSection() {
           {creating ? (
             <form onSubmit={handleCreate} className="flex flex-col gap-2">
               <Field
-                label="Workspace name"
+                label={t('workspaces.namePlaceholder')}
                 type="text"
                 value={createName}
                 onChange={(e) => setCreateName(e.target.value)}
-                placeholder="My team"
+                placeholder={t('workspaces.section.nameExample')}
                 autoFocus
                 required
               />
               {createWorkspace.error ? (
-                <FormError>{toErrorMessage(createWorkspace.error)}</FormError>
+                <FormError>{errorMessage(createWorkspace.error)}</FormError>
               ) : null}
               <div className="flex gap-2">
                 <Button type="submit" size="sm" disabled={createWorkspace.isPending}>
-                  {createWorkspace.isPending ? 'Creating…' : 'Create workspace'}
+                  {createWorkspace.isPending
+                    ? t('workspaces.section.creating')
+                    : t('workspaces.createWorkspace')}
                 </Button>
                 <Button
                   type="button"
@@ -135,24 +137,24 @@ export function WorkspaceSection() {
                     setCreateName('');
                   }}
                 >
-                  Cancel
+                  {t('common.actions.cancel')}
                 </Button>
               </div>
             </form>
           ) : atCap ? (
             <div className="text-[12px] text-text-muted">
-              <p>You've reached the limit of {maxOwned} workspaces.</p>
+              <p>{t('workspaces.ownedLimitReached', { count: maxOwned })}</p>
               <button
                 type="button"
                 onClick={() => paidPlanDialog.show('owned workspaces')}
                 className="mt-1 text-accent hover:underline"
               >
-                Need more?
+                {t('explorer.tree.needMore')}
               </button>
             </div>
           ) : (
             <Button size="sm" variant="secondary" onClick={() => setCreating(true)}>
-              Create workspace
+              {t('workspaces.createWorkspace')}
             </Button>
           )}
         </div>
@@ -160,12 +162,14 @@ export function WorkspaceSection() {
 
       {activeWorkspace && !isOwner && (
         <div>
-          <div className="mb-3 text-[13px] font-medium">Membership</div>
+          <div className="mb-3 text-[13px] font-medium">{t('workspaces.section.membership')}</div>
           <div className="flex items-start justify-between gap-4 rounded-[10px] border border-border-subtle bg-bg-surface px-4 py-3">
             <div className="min-w-0 flex-1 text-[13px] text-text-secondary">
-              You are a {workspaceRoleLabel(activeWorkspace.role).toLowerCase()} of{' '}
-              <strong className="text-text-primary">{activeWorkspace.name}</strong>. Leaving removes
-              your access until you are invited again.
+              {t('workspaces.section.membershipPrefix', {
+                role: t(workspaceRoleLabelKey(activeWorkspace.role)).toLowerCase(),
+              })}{' '}
+              <strong className="text-text-primary">{activeWorkspace.name}</strong>.{' '}
+              {t('workspaces.section.membershipSuffix')}
             </div>
             <Button
               size="sm"
@@ -174,7 +178,7 @@ export function WorkspaceSection() {
               onClick={() => setLeaveOpen(true)}
               disabled={leaveWorkspace.isPending}
             >
-              Leave
+              {t('workspaces.section.leave')}
             </Button>
           </div>
         </div>
@@ -182,9 +186,9 @@ export function WorkspaceSection() {
 
       {leaveOpen && activeWorkspace && (
         <ConfirmDialog
-          title="Leave workspace?"
-          message={`You will lose access to "${activeWorkspace.name}" until someone invites you again.`}
-          confirmLabel="Leave"
+          title={t('workspaces.section.leaveTitle')}
+          message={t('workspaces.section.leaveMessage', { name: activeWorkspace.name })}
+          confirmLabel={t('workspaces.section.leave')}
           variant="danger"
           onConfirm={() => void confirmLeave()}
           onCancel={() => setLeaveOpen(false)}

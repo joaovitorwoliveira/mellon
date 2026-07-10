@@ -4,8 +4,9 @@ import { Outlet } from 'react-router-dom';
 
 import { MellonLogo } from '@/common/components/MellonLogo';
 import { Button } from '@/common/components/ui';
+import { useErrorMessage } from '@/common/hooks/use-error-message';
+import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
-import { toErrorMessage } from '@/common/utils/error';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 import { CURRENT_USER_KEY, useLogout, useResendVerificationEmail } from '../../hooks/use-auth';
@@ -22,6 +23,8 @@ export function EmailVerificationGate() {
 }
 
 function VerifyEmailPendingScreen({ email }: { email: string }) {
+  const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
   const theme = useAppPrefs((s) => s.theme);
   const logout = useLogout();
   const resendMutation = useResendVerificationEmail();
@@ -31,9 +34,9 @@ function VerifyEmailPendingScreen({ email }: { email: string }) {
   const handleResend = async () => {
     try {
       await resendMutation.mutateAsync();
-      toast.success(`Verification email sent to ${email}.`);
+      toast.success(t('auth.verifyEmail.resendSuccess', { email }));
     } catch (err) {
-      toast.error(toErrorMessage(err) ?? 'Could not resend the email. Try again in a few minutes.');
+      toast.error(errorMessage(err) ?? t('auth.verifyEmail.resendFailed'));
     }
   };
 
@@ -53,15 +56,15 @@ function VerifyEmailPendingScreen({ email }: { email: string }) {
         <div className="mb-3 inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-[12px] border border-border-default bg-bg-elevated">
           <MellonLogo size={40} theme={theme} />
         </div>
-        <h1 className="text-[18px] font-semibold">Confirm your email</h1>
+        <h1 className="text-[18px] font-semibold">{t('auth.verifyEmail.title')}</h1>
         <p className="mt-1 text-text-muted">
-          We sent a confirmation link to <span className="text-text-primary">{email}</span>. Open it
-          to start using Mellon.
+          {t('auth.verifyEmail.description')} <span className="text-text-primary">{email}</span>.{' '}
+          {t('auth.verifyEmail.openLinkHint')}
         </p>
 
         <div className="mt-6 flex flex-col gap-2">
           <Button onClick={() => void handleCheckAgain()} disabled={checking} className="w-full">
-            {checking ? 'Checking…' : "I've confirmed my email"}
+            {checking ? t('auth.verifyEmail.checking') : t('auth.verifyEmail.checkAgain')}
           </Button>
           <Button
             variant="secondary"
@@ -69,14 +72,16 @@ function VerifyEmailPendingScreen({ email }: { email: string }) {
             disabled={resendMutation.isPending}
             className="w-full"
           >
-            {resendMutation.isPending ? 'Sending…' : 'Resend email'}
+            {resendMutation.isPending
+              ? t('auth.verifyEmail.sending')
+              : t('auth.verifyEmail.resend')}
           </Button>
         </div>
 
         <p className="mt-4 text-[12px] text-text-muted">
-          Wrong account?{' '}
+          {t('auth.verifyEmail.wrongAccount')}{' '}
           <button type="button" onClick={logout} className="text-accent hover:underline">
-            Log out
+            {t('auth.verifyEmail.logOut')}
           </button>
         </p>
       </div>

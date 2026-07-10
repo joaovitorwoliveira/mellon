@@ -62,26 +62,26 @@ Reusable building blocks for buttons, inputs, toggles, badges, navigation items,
 loading skeletons, and query error states. **Import from the barrel:**
 
 ```ts
-import { Button, Input, Field, Skeleton } from '@/common/components/ui';
+import { Button, Field, Input, Skeleton } from '@/common/components/ui';
 ```
 
 Available primitives (see live catalog in Settings → Design system, admin only):
 
-| Component | Role |
-| --------- | ---- |
-| `Button` | Primary actions — variants: primary, secondary, ghost, danger, … |
-| `IconButton` | Icon-only control with optional tooltip |
-| `Input`, `ReadOnlyField`, `Field` | Text fields and labeled form groups |
-| `Label`, `FieldLabel`, `FormError` | Form labels and inline errors |
-| `Toggle` | Binary on/off switch |
-| `Badge` | Status and count markers |
-| `NavItem` | Sidebar-style navigation button |
-| `SegmentedControl` | Single-choice option group |
-| `MenuItem` | Dropdown menu action |
-| `Kbd` | Keyboard shortcut hint |
-| `Tooltip` | Hover label for controls |
-| `Skeleton`, `TreeSkeleton`, `EditorSkeleton`, … | Loading placeholders |
-| `QueryError`, `QueryErrorPane` | Failed query retry UI |
+| Component                                       | Role                                                             |
+| ----------------------------------------------- | ---------------------------------------------------------------- |
+| `Button`                                        | Primary actions — variants: primary, secondary, ghost, danger, … |
+| `IconButton`                                    | Icon-only control with optional tooltip                          |
+| `Input`, `ReadOnlyField`, `Field`               | Text fields and labeled form groups                              |
+| `Label`, `FieldLabel`, `FormError`              | Form labels and inline errors                                    |
+| `Toggle`                                        | Binary on/off switch                                             |
+| `Badge`                                         | Status and count markers                                         |
+| `NavItem`                                       | Sidebar-style navigation button                                  |
+| `SegmentedControl`                              | Single-choice option group                                       |
+| `MenuItem`                                      | Dropdown menu action                                             |
+| `Kbd`                                           | Keyboard shortcut hint                                           |
+| `Tooltip`                                       | Hover label for controls                                         |
+| `Skeleton`, `TreeSkeleton`, `EditorSkeleton`, … | Loading placeholders                                             |
+| `QueryError`, `QueryErrorPane`                  | Failed query retry UI                                            |
 
 **Rules:**
 
@@ -103,20 +103,20 @@ Feature-specific chrome stays in the feature's own `components/`.
 Routes are declared in `app/App.tsx`. Auth gates wrap protected segments;
 `WorkspaceGate` resolves the active workspace before rendering the shell.
 
-| Path | Screen |
-| ---- | ------ |
-| `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/callback` | Auth (public-only when signed out) |
-| `/verify-email`, `/verify-email-change` | Email verification (token links from Brevo) |
-| `/workspace` | Workspace home — tree + editors |
-| `/workspace/settings/account` | Account |
-| `/workspace/settings/appearance` | Theme and accent |
-| `/workspace/settings/keyboard` | Keyboard shortcuts reference |
-| `/workspace/settings/editor` | Editor preferences |
-| `/workspace/settings/workspace` | Workspace name and details |
-| `/workspace/settings/members` | Members and invitations |
-| `/workspace/settings/about` | About Mellon |
-| `/workspace/settings/roadmap` | Public roadmap + feedback form |
-| `/workspace/settings/design-system` | Design system catalog (**admin only**) |
+| Path                                                                           | Screen                                      |
+| ------------------------------------------------------------------------------ | ------------------------------------------- |
+| `/login`, `/register`, `/forgot-password`, `/reset-password`, `/auth/callback` | Auth (public-only when signed out)          |
+| `/verify-email`, `/verify-email-change`                                        | Email verification (token links from Brevo) |
+| `/workspace`                                                                   | Workspace home — tree + editors             |
+| `/workspace/settings/account`                                                  | Account                                     |
+| `/workspace/settings/appearance`                                               | Theme and accent                            |
+| `/workspace/settings/keyboard`                                                 | Keyboard shortcuts reference                |
+| `/workspace/settings/editor`                                                   | Editor preferences                          |
+| `/workspace/settings/workspace`                                                | Workspace name and details                  |
+| `/workspace/settings/members`                                                  | Members and invitations                     |
+| `/workspace/settings/about`                                                    | About Mellon                                |
+| `/workspace/settings/roadmap`                                                  | Public roadmap + feedback form              |
+| `/workspace/settings/design-system`                                            | Design system catalog (**admin only**)      |
 
 Settings is **URL-driven**, not Zustand overlay state: the active section
 comes from the path (`common/utils/settings-path.ts`); navigation helpers live
@@ -153,7 +153,7 @@ to `/workspace`.
 `features/explorer/api/folders.api.ts`:
 
 ```ts
-import type { Folder, CreateFolderRequest } from '@mellon/shared';
+import type { CreateFolderRequest, Folder } from '@mellon/shared';
 
 import { apiClient } from '@/common/api/client';
 
@@ -226,3 +226,19 @@ export function useFolders() {
   piece of code needs a comment to be understood, rename or restructure it
   instead. (Functional directives like `eslint-disable` are not comments in this
   sense and may stay when genuinely required.)
+
+## User-facing text
+
+No rendered string literals in features — always `t('namespace.key')` from
+`useTranslation()` (`common/i18n`). Namespacing mirrors feature folders
+(`explorer.tree.newFolder`, `settings.account.title`, `auth.login.submit`).
+Every new key goes into **both** `common/i18n/catalog/en.ts` (source of truth)
+and `common/i18n/catalog/pt-BR.ts` — TypeScript enforces parity, so a missing
+or extra key in either file is a compile error. Pure utils and non-React data
+(`common/utils/`, feature `constants/`) that feed translated UI take or return
+a `TranslationKey` / accept a `t` function rather than hardcoding an English
+string themselves. Route every date, number, and relative-time string through
+the `common/i18n/format` helpers instead of ad-hoc `Intl` calls or string
+templates, so they stay locale-aware. Content that is user **data** (file
+contents, workspace names, canvas library shapes) is never translated — only
+UI chrome.

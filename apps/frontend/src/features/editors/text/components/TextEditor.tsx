@@ -1,3 +1,5 @@
+import { useTranslation } from '@/common/i18n';
+
 import { EditorSurface } from '../../shared/components/EditorSurface';
 
 type TextEditorProps = {
@@ -7,12 +9,14 @@ type TextEditorProps = {
 };
 
 export function TextEditor({ value, onChange, readOnly }: TextEditorProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="min-h-0 flex-1 overflow-y-auto">
       <EditorSurface
         value={value}
         onChange={onChange}
-        placeholder="Start writing…"
+        placeholder={t('editors.text.placeholder')}
         readOnly={readOnly}
       />
     </div>

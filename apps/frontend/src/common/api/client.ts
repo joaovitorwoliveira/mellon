@@ -1,4 +1,4 @@
-import { PLAN_LIMIT_ERROR_CODE } from '@mellon/shared';
+import { DEFAULT_LOCALE, PLAN_LIMIT_ERROR_CODE, type Locale } from '@mellon/shared';
 
 import { getActiveWorkspaceId } from '@/common/utils/active-workspace-persistence';
 import { getAuthToken } from '@/common/utils/auth-token';
@@ -6,6 +6,8 @@ import { getAuthToken } from '@/common/utils/auth-token';
 const DEFAULT_API_URL = 'http://localhost:3000';
 export const API_BASE_URL = import.meta.env.VITE_API_URL ?? DEFAULT_API_URL;
 const NO_CONTENT = 204;
+const PAYLOAD_TOO_LARGE = 413;
+export const UPLOAD_TOO_LARGE_ERROR_CODE = 'UPLOAD_TOO_LARGE';
 
 type SocketIdProvider = () => string | undefined;
 
@@ -13,6 +15,14 @@ let socketIdProvider: SocketIdProvider = () => undefined;
 
 export function setSocketIdProvider(provider: SocketIdProvider): void {
   socketIdProvider = provider;
+}
+
+type LocaleProvider = () => Locale;
+
+let localeProvider: LocaleProvider = () => DEFAULT_LOCALE;
+
+export function setLocaleProvider(provider: LocaleProvider): void {
+  localeProvider = provider;
 }
 
 export class ApiError extends Error {
@@ -30,7 +40,10 @@ export class ApiError extends Error {
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'Accept-Language': localeProvider(),
+  };
   const token = getAuthToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   const workspaceId = getActiveWorkspaceId();
@@ -50,7 +63,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       response.status,
       formatErrorMessage(response.status, body),
       body,
-      extractErrorCode(body),
+      extractErrorCode(response.status, body),
     );
   }
   if (response.status === NO_CONTENT) return undefined as T;
@@ -64,7 +77,7 @@ async function parseErrorBody(response: Response): Promise<unknown> {
 }
 
 function formatErrorMessage(status: number, data: unknown): string {
-  if (status === 413) {
+  if (status === PAYLOAD_TOO_LARGE) {
     return 'Upload is too large. Try a smaller image.';
   }
 
@@ -77,7 +90,8 @@ function formatErrorMessage(status: number, data: unknown): string {
   return fallback;
 }
 
-function extractErrorCode(data: unknown): string | undefined {
+function extractErrorCode(status: number, data: unknown): string | undefined {
+  if (status === PAYLOAD_TOO_LARGE) return UPLOAD_TOO_LARGE_ERROR_CODE;
   if (!data || typeof data !== 'object') return undefined;
   const record = data as { code?: unknown };
   return typeof record.code === 'string' ? record.code : undefined;

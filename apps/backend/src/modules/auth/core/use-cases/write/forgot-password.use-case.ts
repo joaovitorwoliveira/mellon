@@ -1,3 +1,4 @@
+import type { Locale } from '@mellon/shared';
 import { oauthOnlyPasswordReset, passwordReset } from '@mellon/shared';
 
 import type { MailMessage } from '../../../../../mail/types';
@@ -25,7 +26,7 @@ export type ForgotPasswordDeps = {
   frontendUrl: string;
 };
 
-export type ForgotPasswordInput = { email: string };
+export type ForgotPasswordInput = { email: string; locale: Locale };
 
 export async function forgotPasswordUseCase(
   deps: ForgotPasswordDeps,
@@ -37,7 +38,7 @@ export async function forgotPasswordUseCase(
   }
 
   if (!user.passwordHash) {
-    const template = oauthOnlyPasswordReset();
+    const template = oauthOnlyPasswordReset(input.locale);
     await deps.sendMail({
       to: input.email.toLowerCase(),
       subject: template.subject,
@@ -57,7 +58,7 @@ export async function forgotPasswordUseCase(
   });
 
   const link = `${deps.frontendUrl}/reset-password?token=${rawToken}`;
-  const template = passwordReset(link);
+  const template = passwordReset(link, input.locale);
   await deps.sendMail({
     to: input.email.toLowerCase(),
     subject: template.subject,

@@ -13,6 +13,7 @@ import type {
   JsonValue,
 } from '@mellon/shared';
 
+import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
 import {
   commitCanvasSession,
@@ -72,6 +73,7 @@ export function useCanvasLiveSession({
   enabled = true,
   canEdit = true,
 }: UseCanvasLiveSessionOptions) {
+  const { t } = useTranslation();
   const connected = useRealtimeConnection();
   const [scene, setScene] = useState<SessionScene>(() => {
     const parsed = canvasContentFromJson(content);
@@ -184,7 +186,7 @@ export function useCanvasLiveSession({
         return;
       }
       if (payload.code === 'internal') {
-        toast.error(payload.message);
+        toast.error(t('editors.canvas.sessionError'));
       }
     };
 
@@ -203,7 +205,7 @@ export function useCanvasLiveSession({
       setSessionReady(false);
       setPeers(new Map());
     };
-  }, [connected, enabled, fileId]);
+  }, [connected, enabled, fileId, t]);
 
   const emitCommit = useCallback(() => {
     if (!canEdit || !sessionReady) return;

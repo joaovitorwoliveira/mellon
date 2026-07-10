@@ -52,7 +52,10 @@ export function breadcrumb(tree: TreeNode[], id: string): string[] {
   return path;
 }
 
-export function allFiles(tree: TreeNode[]): { node: FileNode; parent: string }[] {
+export function allFiles(
+  tree: TreeNode[],
+  rootLabel: string,
+): { node: FileNode; parent: string }[] {
   const out: { node: FileNode; parent: string }[] = [];
   const walk = (nodes: TreeNode[], parent: string) => {
     for (const n of nodes) {
@@ -60,7 +63,7 @@ export function allFiles(tree: TreeNode[]): { node: FileNode; parent: string }[]
       else out.push({ node: n, parent });
     }
   };
-  walk(tree, 'Workspace');
+  walk(tree, rootLabel);
   return out;
 }
 

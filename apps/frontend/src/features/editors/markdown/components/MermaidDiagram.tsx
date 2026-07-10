@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 
+import { useTranslation } from '@/common/i18n';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 let mermaidModule: Promise<typeof import('mermaid')> | null = null;
@@ -16,6 +17,7 @@ type MermaidDiagramProps = {
 };
 
 export function MermaidDiagram({ code }: MermaidDiagramProps) {
+  const { t } = useTranslation();
   const theme = useAppPrefs((s) => s.theme);
   const rawId = useId();
   const renderId = `mermaid-${rawId.replace(/:/g, '')}`;
@@ -47,7 +49,7 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
         }
       } catch (err) {
         if (!cancelled) {
-          setError(err instanceof Error ? err.message : 'Invalid Mermaid diagram');
+          setError(err instanceof Error ? err.message : t('editors.markdown.mermaidInvalid'));
           setLoading(false);
         }
       }
@@ -58,7 +60,7 @@ export function MermaidDiagram({ code }: MermaidDiagramProps) {
     return () => {
       cancelled = true;
     };
-  }, [code, theme, renderId]);
+  }, [code, theme, renderId, t]);
 
   if (error) {
     return (

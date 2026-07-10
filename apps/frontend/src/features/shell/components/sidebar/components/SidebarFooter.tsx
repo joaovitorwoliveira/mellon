@@ -6,6 +6,7 @@ import { BellIcon, PanelLeftIcon, SettingsIcon } from '@/common/components/icons
 import { IconButton, MenuItem, Tooltip } from '@/common/components/ui';
 import { UserAvatar } from '@/common/components/UserAvatar';
 import { useClickOutside } from '@/common/hooks/use-click-outside';
+import { useTranslation } from '@/common/i18n';
 import { formatBinding } from '@/common/utils/platform';
 import { isSettingsPath } from '@/common/utils/settings-path';
 import { SHORTCUTS } from '@/common/utils/shortcuts';
@@ -25,6 +26,7 @@ const accountMenuPanelClass =
   'absolute bottom-[calc(100%+8px)] left-0 z-50 min-w-[176px] overflow-hidden rounded-[9px] border border-border-default bg-bg-surface py-1 shadow-[var(--shadow-md)]';
 
 export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
+  const { t } = useTranslation();
   const location = useLocation();
   const { openSettings, closeSettings } = useSettingsNavigation();
   const logout = useLogout();
@@ -50,8 +52,8 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
   );
 
   const email = user?.email ?? '';
-  const displayName = userDisplayName(user);
-  const plan = user?.plan === 'PAID' ? 'Paid plan' : 'Free plan';
+  const displayName = userDisplayName(user, t('common.fallbackName'));
+  const plan = user?.plan === 'PAID' ? t('shell.sidebar.paidPlan') : t('shell.sidebar.freePlan');
   const pendingCount = myInvitations?.length ?? 0;
 
   const openAccountMenu = () => {
@@ -72,7 +74,7 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
             <IconButton
               onClick={openBell}
               className="h-[36px] w-[36px]"
-              aria-label="Notifications"
+              aria-label={t('shell.sidebar.notifications')}
               aria-expanded={bellOpen}
             >
               <BellIcon size={15} />
@@ -94,7 +96,7 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
             <IconButton
               onClick={openAccountMenu}
               className="h-[36px] w-[36px]"
-              aria-label="Settings"
+              aria-label={t('shell.sidebar.settings')}
               aria-expanded={accountMenuOpen}
               aria-haspopup="menu"
             >
@@ -110,7 +112,7 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
                       closeSettings();
                     }}
                   >
-                    Back to workspace
+                    {t('shell.settings.backToWorkspace')}
                   </MenuItem>
                 ) : (
                   <MenuItem
@@ -120,7 +122,7 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
                       openSettings();
                     }}
                   >
-                    Go to settings
+                    {t('shell.sidebar.goToSettings')}
                   </MenuItem>
                 )}
                 <MenuItem
@@ -131,16 +133,19 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
                     setLogoutOpen(true);
                   }}
                 >
-                  Log out
+                  {t('shell.sidebar.logOut')}
                 </MenuItem>
               </div>
             )}
           </div>
-          <Tooltip label={`Toggle sidebar (${sidebarShortcut})`} side="right">
+          <Tooltip
+            label={t('shell.sidebar.toggleSidebarWithShortcut', { shortcut: sidebarShortcut })}
+            side="right"
+          >
             <IconButton
               onClick={toggleSidebar}
               className="h-[36px] w-[36px]"
-              aria-label="Toggle sidebar"
+              aria-label={t('shell.sidebar.toggleSidebar')}
             >
               <PanelLeftIcon size={15} />
             </IconButton>
@@ -149,10 +154,10 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
 
         {logoutOpen && (
           <ConfirmDialog
-            title="Log out?"
-            message="You'll need to sign in again to access your workspace."
-            confirmLabel="Log out"
-            cancelLabel="Cancel"
+            title={t('shell.sidebar.logOutTitle')}
+            message={t('shell.sidebar.logOutMessage')}
+            confirmLabel={t('shell.sidebar.logOut')}
+            cancelLabel={t('common.actions.cancel')}
             variant="default"
             onCancel={() => setLogoutOpen(false)}
             onConfirm={() => {
@@ -182,9 +187,9 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
           <IconButton
             onClick={openBell}
             className="h-[28px] w-[28px]"
-            aria-label="Notifications"
+            aria-label={t('shell.sidebar.notifications')}
             aria-expanded={bellOpen}
-            tooltip="Notifications"
+            tooltip={t('shell.sidebar.notifications')}
           >
             <BellIcon size={15} />
           </IconButton>
@@ -201,10 +206,10 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
           <IconButton
             onClick={openAccountMenu}
             className="h-[28px] w-[28px]"
-            aria-label="Account menu"
+            aria-label={t('shell.sidebar.accountMenu')}
             aria-expanded={accountMenuOpen}
             aria-haspopup="menu"
-            tooltip={`Settings (${settingsShortcut})`}
+            tooltip={t('shell.sidebar.settingsWithShortcut', { shortcut: settingsShortcut })}
           >
             <SettingsIcon size={15} />
           </IconButton>
@@ -218,7 +223,7 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
                     closeSettings();
                   }}
                 >
-                  Back to workspace
+                  {t('shell.settings.backToWorkspace')}
                 </MenuItem>
               ) : (
                 <MenuItem
@@ -228,7 +233,7 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
                     openSettings();
                   }}
                 >
-                  Go to settings
+                  {t('shell.sidebar.goToSettings')}
                 </MenuItem>
               )}
               <MenuItem
@@ -239,7 +244,7 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
                   setLogoutOpen(true);
                 }}
               >
-                Log out
+                {t('shell.sidebar.logOut')}
               </MenuItem>
             </div>
           )}
@@ -247,8 +252,8 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
         <IconButton
           onClick={toggleSidebar}
           className="h-[28px] w-[28px]"
-          aria-label="Toggle sidebar"
-          tooltip={`Toggle sidebar (${sidebarShortcut})`}
+          aria-label={t('shell.sidebar.toggleSidebar')}
+          tooltip={t('shell.sidebar.toggleSidebarWithShortcut', { shortcut: sidebarShortcut })}
         >
           <PanelLeftIcon size={15} />
         </IconButton>
@@ -256,10 +261,10 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
 
       {logoutOpen && (
         <ConfirmDialog
-          title="Log out?"
-          message="You'll need to sign in again to access your workspace."
-          confirmLabel="Log out"
-          cancelLabel="Cancel"
+          title={t('shell.sidebar.logOutTitle')}
+          message={t('shell.sidebar.logOutMessage')}
+          confirmLabel={t('shell.sidebar.logOut')}
+          cancelLabel={t('common.actions.cancel')}
           variant="default"
           onCancel={() => setLogoutOpen(false)}
           onConfirm={() => {

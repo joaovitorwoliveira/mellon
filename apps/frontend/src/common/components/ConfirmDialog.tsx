@@ -3,6 +3,7 @@ import { useRef } from 'react';
 import { Button } from '@/common/components/ui';
 import { useFocusTrap } from '@/common/hooks/use-focus-trap';
 import { useShortcut } from '@/common/hooks/use-shortcut';
+import { useTranslation } from '@/common/i18n';
 
 type ConfirmDialogProps = {
   title: string;
@@ -17,12 +18,13 @@ type ConfirmDialogProps = {
 export function ConfirmDialog({
   title,
   message,
-  confirmLabel = 'Delete',
-  cancelLabel = 'Cancel',
+  confirmLabel,
+  cancelLabel,
   variant = 'danger',
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
+  const { t } = useTranslation();
   const dialogRef = useRef<HTMLDivElement>(null);
   useFocusTrap(dialogRef, true);
 
@@ -51,14 +53,14 @@ export function ConfirmDialog({
         <div className="mb-6 text-[13px] leading-relaxed text-text-secondary">{message}</div>
         <div className="flex justify-end gap-2">
           <Button variant="secondary" size="lg" onClick={onCancel}>
-            {cancelLabel}
+            {cancelLabel ?? t('common.actions.cancel')}
           </Button>
           <Button
             variant={variant === 'danger' ? 'danger' : 'accent-subtle'}
             size="lg"
             onClick={onConfirm}
           >
-            {confirmLabel}
+            {confirmLabel ?? t('common.actions.delete')}
           </Button>
         </div>
       </div>

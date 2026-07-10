@@ -1,14 +1,13 @@
-import type { FileDto, FileType, FolderDto } from '@mellon/shared';
+import type { FileDto, FileType, FolderDto, Locale } from '@mellon/shared';
 import { defaultFileNameForKind } from '@mellon/shared';
 
+import { formatRelativeTime } from '@/common/i18n';
 import type {
   FileKind,
   FileNode,
   FolderNode,
   TreeNode,
 } from '@/features/explorer/types/tree.types';
-
-import { formatRelativeTime } from './format-relative-time';
 
 export function fileTypeToKind(type: FileType): FileKind {
   switch (type) {
@@ -50,9 +49,9 @@ export function folderToNode(folder: FolderDto): FolderNode {
   };
 }
 
-export function fileToNode(file: FileDto): FileNode {
+export function fileToNode(file: FileDto, locale: Locale): FileNode {
   const kind = fileTypeToKind(file.type);
-  const edited = formatRelativeTime(file.updatedAt);
+  const edited = formatRelativeTime(file.updatedAt, locale);
 
   if (kind === 'md') {
     return {
@@ -94,7 +93,7 @@ function sortSiblings(items: (FolderBuilder | FileBuilder)[]): TreeNode[] {
   return [...items].sort((a, b) => a.sortOrder - b.sortOrder).map((item) => item.node);
 }
 
-export function buildTree(folders: FolderDto[], files: FileDto[]): TreeNode[] {
+export function buildTree(folders: FolderDto[], files: FileDto[], locale: Locale): TreeNode[] {
   const folderById = new Map<string, FolderBuilder>();
 
   for (const folder of folders) {
@@ -123,7 +122,7 @@ export function buildTree(folders: FolderDto[], files: FileDto[]): TreeNode[] {
   }
 
   for (const file of files) {
-    const entry: FileBuilder = { sortOrder: file.sortOrder, node: fileToNode(file) };
+    const entry: FileBuilder = { sortOrder: file.sortOrder, node: fileToNode(file, locale) };
     if (file.folderId) childBucket(file.folderId).push(entry);
     else root.push(entry);
   }

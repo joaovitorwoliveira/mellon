@@ -14,7 +14,12 @@ const invitationRow: Invitation = {
   createdAt: new Date('2026-01-01T00:00:00.000Z'),
 };
 
-const input = { workspaceId: 'ws-1', email: 'New@User.dev', invitedById: 'owner-1' };
+const input = {
+  workspaceId: 'ws-1',
+  email: 'New@User.dev',
+  invitedById: 'owner-1',
+  inviterLocale: 'en' as const,
+};
 
 function makeDeps(overrides: Partial<InviteMemberDeps> = {}): InviteMemberDeps {
   return {

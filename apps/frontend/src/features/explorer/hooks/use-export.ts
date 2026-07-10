@@ -1,8 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
+import { useErrorMessage } from '@/common/hooks/use-error-message';
+import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
-import { toErrorMessage } from '@/common/utils/error';
 import {
   canvasContentFromJson,
   extractHydratedCanvasFiles,
@@ -26,6 +27,8 @@ import {
 import { fileQueryKey, useTree } from './use-tree';
 
 export function useExportFile() {
+  const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
   const qc = useQueryClient();
   const { activeWorkspaceId } = useActiveWorkspace();
 
@@ -81,14 +84,16 @@ export function useExportFile() {
         const blob = new Blob([json], { type: 'application/json' });
         triggerDownload(blob, exportDownloadName(fileName));
       } catch (err) {
-        toast.error(toErrorMessage(err) ?? 'Could not download file.');
+        toast.error(errorMessage(err) ?? t('explorer.export.downloadFailed'));
       }
     },
-    [activeWorkspaceId, qc],
+    [activeWorkspaceId, qc, errorMessage, t],
   );
 }
 
 export function useExportZip() {
+  const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
   const { data: tree = [] } = useTree();
 
   return useCallback(
@@ -96,15 +101,15 @@ export function useExportZip() {
       try {
         const entries = collectZipEntries(tree, folderId);
         if (entries.length === 0) {
-          toast.error('Nothing to export.');
+          toast.error(t('explorer.export.nothingToExport'));
           return;
         }
         const blob = await buildZipBlob(entries);
         triggerDownload(blob, `${zipName}.zip`);
       } catch (err) {
-        toast.error(toErrorMessage(err) ?? 'Could not create ZIP.');
+        toast.error(errorMessage(err) ?? t('explorer.export.zipFailed'));
       }
     },
-    [tree],
+    [tree, errorMessage, t],
   );
 }

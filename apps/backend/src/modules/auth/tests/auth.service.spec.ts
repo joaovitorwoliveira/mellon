@@ -3,6 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import type { User } from '@prisma/client';
 
+import type { Locale } from '@mellon/shared';
+
 import { MailService } from '../../../mail/mail.service';
 import { StorageService } from '../../../storage/storage.service';
 import { AuthRepository } from '../auth.repository';
@@ -51,6 +53,8 @@ describe('AuthService', () => {
     return new AuthService(repo as AuthRepository, jwt, storage, mail, config);
   }
 
+  const locale: Locale = 'en';
+
   it('register delegates to the register use-case', async () => {
     const service = makeService({
       findByEmail: jest.fn().mockResolvedValue(null),
@@ -58,10 +62,13 @@ describe('AuthService', () => {
       createVerificationToken: jest.fn().mockResolvedValue({}),
     });
 
-    const result = await service.register({
-      email: 'a@b.com',
-      password: 'plaintext1',
-    });
+    const result = await service.register(
+      {
+        email: 'a@b.com',
+        password: 'plaintext1',
+      },
+      locale,
+    );
 
     expect(result.accessToken).toBe('jwt-token');
     expect(result.user.email).toBe('a@b.com');
@@ -73,7 +80,7 @@ describe('AuthService', () => {
     });
 
     await expect(
-      service.register({ email: 'a@b.com', password: 'plaintext1' }),
+      service.register({ email: 'a@b.com', password: 'plaintext1' }, locale),
     ).rejects.toBeInstanceOf(ConflictException);
   });
 

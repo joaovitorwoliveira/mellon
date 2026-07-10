@@ -2,15 +2,16 @@ import type { RefObject } from 'react';
 
 import { CloseIcon } from '@/common/components/icons';
 import { Button, IconButton, Skeleton } from '@/common/components/ui';
+import { useErrorMessage } from '@/common/hooks/use-error-message';
+import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
-import { toErrorMessage } from '@/common/utils/error';
 
 import {
   useAcceptInvitation,
   useDeclineInvitation,
   useMyInvitations,
 } from '../hooks/use-workspaces';
-import { invitationRoleLabel } from '../utils/invitation-role';
+import { invitationRoleLabelKey } from '../utils/invitation-role';
 
 type NotificationsPanelProps = {
   panelRef: RefObject<HTMLDivElement | null>;
@@ -23,6 +24,8 @@ export function NotificationsPanel({
   onClose,
   placement = 'above',
 }: NotificationsPanelProps) {
+  const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
   const { data: invitations, isLoading } = useMyInvitations();
   const acceptMutation = useAcceptInvitation();
   const declineMutation = useDeclineInvitation();
@@ -34,7 +37,7 @@ export function NotificationsPanel({
       await acceptMutation.mutateAsync(invId);
       onClose();
     } catch (err) {
-      toast.error(toErrorMessage(err) ?? 'Could not accept invitation.');
+      toast.error(errorMessage(err) ?? t('workspaces.invitation.acceptFailed'));
     }
   };
 
@@ -42,7 +45,7 @@ export function NotificationsPanel({
     try {
       await declineMutation.mutateAsync(invId);
     } catch (err) {
-      toast.error(toErrorMessage(err) ?? 'Could not decline invitation.');
+      toast.error(errorMessage(err) ?? t('workspaces.invitation.declineFailed'));
     }
   };
 
@@ -54,12 +57,14 @@ export function NotificationsPanel({
   return (
     <div ref={panelRef} className={panelClass}>
       <div className="flex items-center justify-between border-b border-border-subtle px-3 py-2">
-        <span className="text-[12px] font-medium text-text-primary">Invitations</span>
+        <span className="text-[12px] font-medium text-text-primary">
+          {t('workspaces.invitation.title')}
+        </span>
         <IconButton
           type="button"
           onClick={onClose}
-          aria-label="Close"
-          tooltip="Close"
+          aria-label={t('common.actions.close')}
+          tooltip={t('common.actions.close')}
           className="h-[22px] w-[22px]"
         >
           <CloseIcon size={13} />
@@ -77,7 +82,9 @@ export function NotificationsPanel({
             ))}
           </div>
         ) : pending.length === 0 ? (
-          <p className="px-3 py-4 text-[12px] text-text-muted">No pending invitations.</p>
+          <p className="px-3 py-4 text-[12px] text-text-muted">
+            {t('workspaces.invitation.noneYet')}
+          </p>
         ) : (
           pending.map((inv) => (
             <div
@@ -88,7 +95,7 @@ export function NotificationsPanel({
                 <p className="truncate text-[12.5px] font-medium text-text-primary">
                   {inv.workspaceName}
                 </p>
-                <p className="text-[11px] text-text-muted">{invitationRoleLabel(inv)}</p>
+                <p className="text-[11px] text-text-muted">{t(invitationRoleLabelKey(inv))}</p>
               </div>
               <div className="flex gap-1.5">
                 <Button
@@ -97,14 +104,14 @@ export function NotificationsPanel({
                   onClick={() => void handleDecline(inv.id)}
                   disabled={declineMutation.isPending}
                 >
-                  Decline
+                  {t('workspaces.invitation.decline')}
                 </Button>
                 <Button
                   size="xs"
                   onClick={() => void handleAccept(inv.id)}
                   disabled={acceptMutation.isPending}
                 >
-                  Accept
+                  {t('workspaces.invitation.accept')}
                 </Button>
               </div>
             </div>

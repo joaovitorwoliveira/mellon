@@ -51,7 +51,7 @@ describe('tree-cache', () => {
 
   it('inserts a file into a nested folder', () => {
     const tree: TreeNode[] = [folderNode('d1', 'Docs', [fileNode('f1', 'Alpha.md')])];
-    const result = insertFileNode(tree, file('f2', 'Beta.md', 'd1'));
+    const result = insertFileNode(tree, file('f2', 'Beta.md', 'd1'), 'en');
 
     const docs = result[0];
     expect(docs.type).toBe('folder');

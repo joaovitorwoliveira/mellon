@@ -1,6 +1,10 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
+import { DEFAULT_LOCALE, type Locale } from '@mellon/shared';
+
+import { setLocaleProvider } from '@/common/api/client';
+
 import type { AccentKey, MarkdownViewMode, Theme } from '../types/app-prefs.types';
 
 const MIN_EDITOR_SIZE = 12;
@@ -10,6 +14,15 @@ const SIDEBAR_MAX_WIDTH = 264;
 const SIDEBAR_MIN_WIDTH = 200;
 const SIDEBAR_COLLAPSE_THRESHOLD = 170;
 const SIDEBAR_RAIL_WIDTH = 52;
+const PORTUGUESE_LANGUAGE_PREFIX = 'pt';
+const PORTUGUESE_BRAZIL_LOCALE: Locale = 'pt-BR';
+
+function resolveDefaultLocale(): Locale {
+  if (typeof navigator === 'undefined') return DEFAULT_LOCALE;
+  return navigator.language.toLowerCase().startsWith(PORTUGUESE_LANGUAGE_PREFIX)
+    ? PORTUGUESE_BRAZIL_LOCALE
+    : DEFAULT_LOCALE;
+}
 
 type AppPrefsState = {
   theme: Theme;
@@ -19,6 +32,7 @@ type AppPrefsState = {
   mdViewMode: MarkdownViewMode;
   sidebarWidth: number;
   sidebarCollapsed: boolean;
+  locale: Locale;
   toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
   setAccent: (accent: AccentKey) => void;
@@ -29,6 +43,7 @@ type AppPrefsState = {
   setSidebarWidth: (width: number) => void;
   toggleSidebar: () => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
+  setLocale: (locale: Locale) => void;
 };
 
 export const useAppPrefs = create<AppPrefsState>()(
@@ -41,6 +56,7 @@ export const useAppPrefs = create<AppPrefsState>()(
       mdViewMode: 'source' as MarkdownViewMode,
       sidebarWidth: SIDEBAR_DEFAULT_WIDTH,
       sidebarCollapsed: false,
+      locale: resolveDefaultLocale(),
 
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
       setTheme: (theme) => set({ theme }),
@@ -57,6 +73,7 @@ export const useAppPrefs = create<AppPrefsState>()(
         }),
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
       setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
+      setLocale: (locale) => set({ locale }),
     }),
     {
       name: 'mellon-prefs',
@@ -68,10 +85,13 @@ export const useAppPrefs = create<AppPrefsState>()(
         mdViewMode: s.mdViewMode,
         sidebarWidth: s.sidebarWidth,
         sidebarCollapsed: s.sidebarCollapsed,
+        locale: s.locale,
       }),
     },
   ),
 );
+
+setLocaleProvider(() => useAppPrefs.getState().locale);
 
 export {
   MIN_EDITOR_SIZE,

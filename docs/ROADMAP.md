@@ -12,29 +12,6 @@ more specs/docs than code (specs feed AI agents) — Mellon should be where a
 team's specs live, readable by humans and agents, connected to the code.
 Version history was considered and explicitly deferred.
 
-## Slice 33 — Internationalization `[ ]` not started
-
-- [ ] **Goal:** ship the whole product in English and Brazilian Portuguese.
-      English stays the default and the source locale; `pt-BR` is the first
-      translation and proves the seam generalizes to a third locale.
-- [ ] **Planning slice:** the deliverable is a decided approach, not a full
-      translation. Pick the library (or hand-rolled seam), the message-catalog
-      format, and the key-naming convention before touching feature code.
-- [ ] **Locale resolution:** decide the precedence between an explicit user
-      preference (persisted where the other `prefs` live), the `Accept-Language`
-      header, and the browser default; decide whether the locale belongs in the
-      URL.
-- [ ] **Scope boundaries:** the SPA is the obvious surface, but so are the
-      Brevo transactional email templates in `@mellon/shared` (they render
-      server-side, per recipient) and backend error messages that reach the UI.
-      Decide which of these are in scope for v1.
-- [ ] **Formatting:** dates, relative times ("edited 3 minutes ago"), and
-      file-size units currently assume English — route them through `Intl`.
-- [ ] **Starter-kit content:** decide whether the seeded Welcome / Board /
-      note files are translated or stay English-only.
-- _Exit:_ a written decision on library, catalog format, locale resolution,
-  and scope, plus a scoped implementation plan for `pt-BR`.
-
 ## Slice 34 — MCP server `[ ]` not started
 
 - [ ] **Goal:** agents (Claude Code, Cursor) read, search, and write workspace
@@ -164,3 +141,5 @@ commits for detail instead of growing the summary here.
       viewport-center insert + live session; architecture starter canvas.
 - [x] **Slice 32 — Dev doc templates:** ADR, RFC, design doc, postmortem markdown skeletons;
       palette / tree / home entry points; starter kit trimmed to Welcome + Board + note.
+- [x] **Slice 33 — Internationalization (en + pt-BR):** hand-rolled seam (typed TS catalog + `t()` +
+      `Intl`); locale in `mellon-prefs` (localStorage) threads via `Accept-Language` to localized Brevo emails.

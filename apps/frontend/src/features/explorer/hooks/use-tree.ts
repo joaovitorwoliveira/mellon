@@ -9,12 +9,14 @@ import type {
   FileWithContentDto,
   FolderDto,
   JsonValue,
+  Locale,
 } from '@mellon/shared';
 import { contentForDevDocTemplate, getDevDocTemplate } from '@mellon/shared';
 
-import { ApiError, isPlanLimitError } from '@/common/api/client';
+import { ApiError } from '@/common/api/client';
+import { useErrorMessage } from '@/common/hooks/use-error-message';
+import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
-import { toErrorMessage } from '@/common/utils/error';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import type { FileKind, TreeNode } from '@/features/explorer/types/tree.types';
 import { FileConflictError } from '@/features/explorer/utils/file-conflict-error';
@@ -50,17 +52,18 @@ export function fileSearchQueryKey(workspaceId: string | null, query: string) {
   return ['file-search', workspaceId, query] as const;
 }
 
-async function fetchTree() {
+async function fetchTree(locale: Locale) {
   const [folders, files] = await Promise.all([foldersApi.listFolders(), filesApi.listFiles()]);
-  return buildTree(folders, files);
+  return buildTree(folders, files, locale);
 }
 
 export function useTree() {
   const { activeWorkspaceId } = useActiveWorkspace();
+  const { locale } = useTranslation();
 
   return useQuery({
     queryKey: treeQueryKey(activeWorkspaceId),
-    queryFn: fetchTree,
+    queryFn: () => fetchTree(locale),
     enabled: !!activeWorkspaceId,
     staleTime: TREE_STALE_TIME_MS,
   });
@@ -94,12 +97,13 @@ export function useFileSearch(query: string) {
 export function useCreateFile() {
   const qc = useQueryClient();
   const { activeWorkspaceId } = useActiveWorkspace();
+  const { locale } = useTranslation();
 
   return useMutation({
     mutationFn: (body: CreateFileRequest) => filesApi.createFile(body),
     onSuccess: (file) => {
       qc.setQueryData<TreeNode[]>(treeQueryKey(activeWorkspaceId), (prev) =>
-        insertFileNode(prev ?? [], file),
+        insertFileNode(prev ?? [], file, locale),
       );
       qc.setQueryData(fileQueryKey(activeWorkspaceId, file.id), file);
     },
@@ -120,6 +124,8 @@ export function useCreateFolder() {
 }
 
 export function useCreateTreeNode() {
+  const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
   const createFile = useCreateFile();
   const createFolder = useCreateFolder();
   const select = useNavigation((s) => s.select);
@@ -153,16 +159,14 @@ export function useCreateTreeNode() {
       select(file.id);
       setPendingRename({ id: file.id, name: file.name });
     } catch (err) {
-      if (isPlanLimitError(err)) {
-        toast.error(err.message);
-        return;
-      }
-      toast.error(toErrorMessage(err) ?? 'Could not create item.');
+      toast.error(errorMessage(err) ?? t('explorer.tree.createFailed'));
     }
   };
 }
 
 export function useCreateFromTemplate() {
+  const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
   const createFile = useCreateFile();
   const select = useNavigation((s) => s.select);
   const expandFolders = useNavigation((s) => s.expandFolders);
@@ -173,7 +177,7 @@ export function useCreateFromTemplate() {
   return async (templateId: DevDocTemplateId, folderId?: string | null) => {
     const template = getDevDocTemplate(templateId);
     if (!template) {
-      toast.error('Unknown template.');
+      toast.error(t('explorer.tree.unknownTemplate'));
       return;
     }
 
@@ -194,11 +198,7 @@ export function useCreateFromTemplate() {
       setPendingRename({ id: file.id, name: file.name });
       return file;
     } catch (err) {
-      if (isPlanLimitError(err)) {
-        toast.error(err.message);
-        return;
-      }
-      toast.error(toErrorMessage(err) ?? 'Could not create from template.');
+      toast.error(errorMessage(err) ?? t('explorer.tree.createFromTemplateFailed'));
     }
   };
 }
@@ -255,6 +255,7 @@ export function useDuplicateNode() {
   const select = useNavigation((s) => s.select);
   const expandFolders = useNavigation((s) => s.expandFolders);
   const { data: tree = [] } = useTree();
+  const { locale } = useTranslation();
 
   return useMutation({
     mutationFn: async ({
@@ -275,7 +276,7 @@ export function useDuplicateNode() {
       } else {
         const file = result.node;
         qc.setQueryData<TreeNode[]>(treeQueryKey(activeWorkspaceId), (prev) =>
-          insertFileNode(prev ?? [], file),
+          insertFileNode(prev ?? [], file, locale),
         );
         qc.setQueryData(fileQueryKey(activeWorkspaceId, file.id), file);
         select(file.id);

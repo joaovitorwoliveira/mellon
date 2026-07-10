@@ -1,4 +1,5 @@
 import { ChevronRightIcon } from '@/common/components/icons';
+import { useTranslation } from '@/common/i18n';
 import { useTree } from '@/features/explorer/hooks/use-tree';
 import type { FileNode } from '@/features/explorer/types/tree.types';
 import { breadcrumb } from '@/features/explorer/utils/tree';
@@ -20,6 +21,7 @@ export function EditorHeader({
   lineCount?: number;
   saveStatus?: 'idle' | 'dirty' | 'saving' | 'error';
 }) {
+  const { t } = useTranslation();
   const { data: tree = [] } = useTree();
   const segments = breadcrumb(tree, file.id);
   const mdViewMode = useAppPrefs((s) => s.mdViewMode);
@@ -27,17 +29,19 @@ export function EditorHeader({
 
   const statusLabel =
     saveStatus === 'saving'
-      ? 'Saving…'
+      ? t('common.status.saving')
       : saveStatus === 'dirty'
-        ? 'Unsaved'
+        ? t('editors.header.statusUnsaved')
         : saveStatus === 'error'
-          ? "Couldn't save"
+          ? t('editors.header.statusError')
           : null;
 
   const metaParts: string[] = [];
-  if (lineCount !== undefined) metaParts.push(`${lineCount} lines`);
-  if (file.type === 'md' && wordCount !== undefined) metaParts.push(`${wordCount} words`);
-  metaParts.push(`edited ${edited}`);
+  if (lineCount !== undefined) metaParts.push(t('editors.header.lineCount', { count: lineCount }));
+  if (file.type === 'md' && wordCount !== undefined) {
+    metaParts.push(t('editors.header.wordCount', { count: wordCount }));
+  }
+  metaParts.push(t('editors.header.editedAt', { edited }));
   const meta = metaParts.join(' · ');
 
   return (

@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, UnauthorizedException } from '@nestjs/common';
 import type { User } from '@prisma/client';
 
+import type { Locale } from '@mellon/shared';
 import { emailChangeVerification } from '@mellon/shared';
 
 import type { MailMessage } from '../../../../../mail/types';
@@ -31,6 +32,7 @@ export type RequestEmailChangeInput = {
   userId: string;
   newEmail: string;
   currentPassword?: string;
+  locale: Locale;
 };
 
 export async function requestEmailChangeUseCase(
@@ -72,7 +74,7 @@ export async function requestEmailChangeUseCase(
   });
 
   const link = `${deps.frontendUrl}/verify-email-change?token=${rawToken}`;
-  const template = emailChangeVerification(link);
+  const template = emailChangeVerification(link, input.locale);
   await deps.sendMail({
     to: newEmail,
     subject: template.subject,

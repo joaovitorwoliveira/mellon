@@ -9,6 +9,9 @@ export type {
   WorkspaceRole,
 } from './common/types.js';
 
+export type { Locale } from './common/locale.js';
+export { SUPPORTED_LOCALES, DEFAULT_LOCALE } from './common/locale.js';
+
 export type {
   AuthUser,
   RegisterRequest,

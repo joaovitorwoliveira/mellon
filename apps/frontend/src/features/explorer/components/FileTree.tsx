@@ -14,10 +14,11 @@ import {
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import { ChevronRightIcon, TrashIcon } from '@/common/components/icons';
 import { IconButton, QueryError, TreeSkeleton } from '@/common/components/ui';
+import { useErrorMessage } from '@/common/hooks/use-error-message';
 import { useShortcut } from '@/common/hooks/use-shortcut';
 import { useSidebarFocused } from '@/common/hooks/use-sidebar-focused';
+import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
-import { toErrorMessage } from '@/common/utils/error';
 import { isSettingsPath } from '@/common/utils/settings-path';
 import { SHORTCUTS } from '@/common/utils/shortcuts';
 import { useAuth } from '@/features/auth/store/auth.store';
@@ -102,6 +103,7 @@ function TreeRow({
   hasViewers = false,
   canEdit = true,
 }: TreeRowProps) {
+  const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const nameStrong = isSelected || row.isFolder;
   const iconColor = isSelected
@@ -215,7 +217,7 @@ function TreeRow({
           {hasViewers && (
             <span
               className="h-1.5 w-1.5 flex-none rounded-full bg-accent"
-              aria-label="Someone is viewing this file"
+              aria-label={t('explorer.tree.someoneViewing')}
             />
           )}
           {canEdit && (
@@ -225,8 +227,8 @@ function TreeRow({
                 onDelete();
               }}
               className="h-[22px] w-[22px] flex-none text-text-muted opacity-0 transition-opacity hover:text-red-400 group-hover:opacity-100"
-              aria-label="Delete"
-              tooltip="Delete"
+              aria-label={t('common.actions.delete')}
+              tooltip={t('common.actions.delete')}
               tooltipSide="bottom"
             >
               <TrashIcon size={12} />
@@ -259,6 +261,8 @@ type FileTreeProps = {
 };
 
 export function FileTree({ paletteOpen }: FileTreeProps) {
+  const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
   const qc = useQueryClient();
   const { activeWorkspaceId } = useActiveWorkspace();
   const { data: tree = [], isLoading, isError, refetch } = useTree();
@@ -336,7 +340,7 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
     try {
       await deleteNode.mutateAsync({ id: target.id, isFolder: target.isFolder });
     } catch (err) {
-      toast.error(toErrorMessage(err) ?? 'Could not delete item.');
+      toast.error(errorMessage(err) ?? t('explorer.tree.deleteFailed'));
     }
   };
 
@@ -420,7 +424,7 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
         parentId,
       });
     } catch (err) {
-      toast.error(toErrorMessage(err) ?? 'Could not move item.');
+      toast.error(errorMessage(err) ?? t('explorer.tree.moveFailed'));
     }
   };
 
@@ -486,7 +490,7 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
           }`}
         >
           <span className="font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-text-muted">
-            Files
+            {t('explorer.tree.filesSectionLabel')}
           </span>
           {canEdit && (
             <TreeCreateActions
@@ -501,23 +505,27 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
         <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
           {atFileCap && canEdit && (
             <p className="px-3 pb-2 text-[11px] text-text-muted">
-              {fileCount} of {maxFiles} files used.{' '}
+              {t('explorer.tree.filesUsed', { count: fileCount, max: maxFiles })}{' '}
               <button
                 type="button"
                 onClick={() => paidPlanDialog.show('workspace files')}
                 className="text-accent hover:underline"
               >
-                Need more?
+                {t('explorer.tree.needMore')}
               </button>
             </p>
           )}
 
           {isLoading && <TreeSkeleton />}
 
-          {isError && <QueryError message="Could not load files." onRetry={() => void refetch()} />}
+          {isError && (
+            <QueryError message={t('explorer.tree.loadFailed')} onRetry={() => void refetch()} />
+          )}
 
           {!isLoading && !isError && rows.length === 0 && (
-            <div className="px-3 py-4 text-[12px] text-text-muted">No files yet.</div>
+            <div className="px-3 py-4 text-[12px] text-text-muted">
+              {t('explorer.tree.noFilesYet')}
+            </div>
           )}
 
           {rows.map((row) => {
@@ -601,11 +609,15 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
 
       {deleteTarget && (
         <ConfirmDialog
-          title={`Delete ${deleteTarget.isFolder ? 'folder' : 'file'}?`}
+          title={
+            deleteTarget.isFolder
+              ? t('explorer.tree.deleteFolderTitle')
+              : t('explorer.tree.deleteFileTitle')
+          }
           message={
             deleteTarget.isFolder
-              ? `"${deleteTarget.name}" and everything inside it will be permanently deleted.`
-              : `"${deleteTarget.name}" will be permanently deleted.`
+              ? t('explorer.tree.deleteFolderMessage', { name: deleteTarget.name })
+              : t('explorer.tree.deleteFileMessage', { name: deleteTarget.name })
           }
           onConfirm={() => void confirmDelete()}
           onCancel={() => setDeleteTarget(null)}

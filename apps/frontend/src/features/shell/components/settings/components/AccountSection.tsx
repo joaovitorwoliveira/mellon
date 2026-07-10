@@ -3,23 +3,26 @@ import { useEffect, useRef, useState } from 'react';
 import { queryClient } from '@/common/api/query-client';
 import { Button, Input, Label, ReadOnlyField } from '@/common/components/ui';
 import { UserAvatar } from '@/common/components/UserAvatar';
+import { useErrorMessage } from '@/common/hooks/use-error-message';
+import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
-import { toErrorMessage } from '@/common/utils/error';
 import { userDisplayName } from '@/common/utils/user-display';
-import { uploadAvatarFile } from '@/features/auth/api/avatar.api';
+import { AvatarUploadError, uploadAvatarFile } from '@/features/auth/api/avatar.api';
 import {
   useRequestEmailChange,
   useSetPassword,
   useUpdateProfile,
 } from '@/features/auth/hooks/use-auth';
 import { useAuth } from '@/features/auth/store/auth.store';
-import { createAvatarPreviewUrl } from '@/features/auth/utils/avatar';
+import { AvatarValidationError, createAvatarPreviewUrl } from '@/features/auth/utils/avatar';
 import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 
 import { SectionTitle } from './SectionTitle';
 import { SettingsSaveBar } from './SettingsSaveBar';
 
 export function AccountSection() {
+  const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
   const user = useAuth((s) => s.user);
   const setUser = useAuth((s) => s.setUser);
   const updateProfile = useUpdateProfile();
@@ -42,6 +45,18 @@ export function AccountSection() {
   const [passwordCurrent, setPasswordCurrent] = useState('');
   const [passwordNew, setPasswordNew] = useState('');
   const [passwordError, setPasswordError] = useState<string | null>(null);
+
+  const avatarErrorMessage = (err: unknown): string | null => {
+    if (err instanceof AvatarValidationError) {
+      return err.code === 'too_large'
+        ? t('settings.account.avatarTooLarge')
+        : t('settings.account.avatarInvalidType');
+    }
+    if (err instanceof AvatarUploadError) {
+      return t('settings.account.avatarUploadFailed');
+    }
+    return errorMessage(err);
+  };
 
   const revokePreview = () => {
     if (previewUrlRef.current?.startsWith('blob:')) {
@@ -99,9 +114,9 @@ export function AccountSection() {
         await updateProfile.mutateAsync({ name: draftName.trim() });
       }
 
-      toast.success('Profile updated');
+      toast.success(t('settings.account.profileUpdated'));
     } catch (err) {
-      setError(toErrorMessage(err));
+      setError(avatarErrorMessage(err));
     }
   };
 
@@ -117,7 +132,7 @@ export function AccountSection() {
       setDraftAvatarFile(file);
       setAvatarCleared(false);
     } catch (err) {
-      setError(toErrorMessage(err));
+      setError(avatarErrorMessage(err));
     }
   };
 
@@ -131,9 +146,9 @@ export function AccountSection() {
       setEmailFormOpen(false);
       setNewEmail('');
       setEmailCurrentPassword('');
-      toast.success('Verification link sent');
+      toast.success(t('settings.account.verificationLinkSent'));
     } catch (err) {
-      toast.error(toErrorMessage(err) ?? 'Could not request email change');
+      toast.error(errorMessage(err) ?? t('settings.account.emailChangeFailed'));
     }
   };
 
@@ -146,14 +161,18 @@ export function AccountSection() {
       });
       setPasswordCurrent('');
       setPasswordNew('');
-      toast.success(user?.hasPassword ? 'Password updated' : 'Password set');
+      toast.success(
+        user?.hasPassword
+          ? t('settings.account.passwordUpdated')
+          : t('settings.account.passwordSet'),
+      );
     } catch (err) {
-      setPasswordError(toErrorMessage(err) ?? 'Could not update password');
+      setPasswordError(errorMessage(err) ?? t('settings.account.passwordUpdateFailed'));
     }
   };
 
   const email = user?.email ?? '';
-  const plan = user?.plan === 'PAID' ? 'Paid plan' : 'Free plan';
+  const plan = user?.plan === 'PAID' ? t('shell.sidebar.paidPlan') : t('shell.sidebar.freePlan');
   const previewUser = user
     ? { ...user, name: draftName || user.name, avatarUrl: draftAvatarPreview }
     : null;
@@ -161,7 +180,7 @@ export function AccountSection() {
 
   return (
     <>
-      <SectionTitle title="Account" subtitle="Update your profile, then save when you're ready." />
+      <SectionTitle title={t('settings.account.title')} subtitle={t('settings.account.subtitle')} />
       <div className="mb-[30px] flex items-center gap-4">
         <UserAvatar user={previewUser} size={56} />
         <div className="flex flex-col gap-2">
@@ -178,7 +197,7 @@ export function AccountSection() {
             onClick={() => fileRef.current?.click()}
             disabled={updateProfile.isPending}
           >
-            Choose photo
+            {t('settings.account.choosePhoto')}
           </Button>
           {(draftAvatarPreview || savedAvatarUrl) && (
             <Button
@@ -193,14 +212,14 @@ export function AccountSection() {
               }}
               disabled={updateProfile.isPending}
             >
-              Remove photo
+              {t('settings.account.removePhoto')}
             </Button>
           )}
         </div>
       </div>
       <div className="flex max-w-[380px] flex-col gap-[18px]">
         <div>
-          <Label>Display name</Label>
+          <Label>{t('settings.account.displayName')}</Label>
           <Input
             inputSize="md"
             value={draftName}
@@ -208,15 +227,15 @@ export function AccountSection() {
               setDraftName(e.target.value);
               setError(null);
             }}
-            placeholder={userDisplayName(user)}
+            placeholder={userDisplayName(user, t('common.fallbackName'))}
             maxLength={100}
           />
         </div>
         <div>
-          <Label>Email</Label>
+          <Label>{t('auth.form.emailLabel')}</Label>
           {emailSentTo ? (
-            <ReadOnlyField title="Verification sent">
-              Check {emailSentTo} for a confirmation link.
+            <ReadOnlyField title={t('settings.account.verificationSent')}>
+              {t('settings.account.checkEmailForLink', { email: emailSentTo })}
             </ReadOnlyField>
           ) : emailFormOpen ? (
             <div className="space-y-3 rounded-[10px] border border-border-subtle bg-bg-surface p-4">
@@ -224,14 +243,14 @@ export function AccountSection() {
                 type="email"
                 value={newEmail}
                 onChange={(e) => setNewEmail(e.target.value)}
-                placeholder="new@email.com"
+                placeholder={t('settings.account.newEmailPlaceholder')}
               />
               {user?.hasPassword && (
                 <Input
                   type="password"
                   value={emailCurrentPassword}
                   onChange={(e) => setEmailCurrentPassword(e.target.value)}
-                  placeholder="Current password"
+                  placeholder={t('settings.account.currentPasswordPlaceholder')}
                 />
               )}
               <div className="flex gap-2">
@@ -240,38 +259,46 @@ export function AccountSection() {
                   onClick={() => void submitEmailChange()}
                   disabled={requestEmailChange.isPending}
                 >
-                  Send verification link
+                  {t('settings.account.sendVerificationLink')}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setEmailFormOpen(false)}>
-                  Cancel
+                  {t('common.actions.cancel')}
                 </Button>
               </div>
             </div>
           ) : (
             <div className="flex items-center justify-between gap-3">
-              <ReadOnlyField title="Email">{email}</ReadOnlyField>
+              <ReadOnlyField title={t('auth.form.emailLabel')}>{email}</ReadOnlyField>
               <Button size="sm" variant="secondary" onClick={() => setEmailFormOpen(true)}>
-                Change email
+                {t('settings.account.changeEmail')}
               </Button>
             </div>
           )}
         </div>
         <div>
-          <Label>{user?.hasPassword ? 'Password' : 'Set a password'}</Label>
+          <Label>
+            {user?.hasPassword
+              ? t('auth.form.passwordLabel')
+              : t('settings.account.setPasswordLabel')}
+          </Label>
           <div className="space-y-3 rounded-[10px] border border-border-subtle bg-bg-surface p-4">
             {user?.hasPassword && (
               <Input
                 type="password"
                 value={passwordCurrent}
                 onChange={(e) => setPasswordCurrent(e.target.value)}
-                placeholder="Current password"
+                placeholder={t('settings.account.currentPasswordPlaceholder')}
               />
             )}
             <Input
               type="password"
               value={passwordNew}
               onChange={(e) => setPasswordNew(e.target.value)}
-              placeholder={user?.hasPassword ? 'New password' : 'Password'}
+              placeholder={
+                user?.hasPassword
+                  ? t('settings.account.newPasswordPlaceholder')
+                  : t('auth.form.passwordLabel')
+              }
             />
             {passwordError ? <p className="text-[12px] text-red-400">{passwordError}</p> : null}
             <Button
@@ -279,26 +306,32 @@ export function AccountSection() {
               onClick={() => void submitPassword()}
               disabled={setPassword.isPending || passwordNew.length < 8}
             >
-              {user?.hasPassword ? 'Update password' : 'Set password'}
+              {user?.hasPassword
+                ? t('auth.resetPassword.submit')
+                : t('settings.account.setPasswordButton')}
             </Button>
           </div>
         </div>
         <div>
-          <Label>Connected accounts</Label>
+          <Label>{t('settings.account.connectedAccounts')}</Label>
           <ReadOnlyField title="GitHub">
-            {githubLinked ? 'Connected' : 'Not connected — sign in with GitHub to link'}
+            {githubLinked
+              ? t('settings.account.githubConnected')
+              : t('settings.account.githubNotConnected')}
           </ReadOnlyField>
         </div>
         <div className="flex items-center justify-between rounded-[10px] border border-border-subtle bg-bg-surface p-4">
           <div>
             <div className="text-[13px] font-medium">{plan}</div>
             <div className="mt-[2px] text-[11.5px] text-text-muted">
-              {user?.plan === 'PAID' ? 'Full access' : 'Basic access'}
+              {user?.plan === 'PAID'
+                ? t('settings.account.fullAccess')
+                : t('settings.account.basicAccess')}
             </div>
           </div>
           {user?.plan === 'FREE' && (
             <Button size="sm" onClick={() => paidPlanDialog.show('account upgrade')}>
-              Upgrade
+              {t('settings.account.upgrade')}
             </Button>
           )}
         </div>

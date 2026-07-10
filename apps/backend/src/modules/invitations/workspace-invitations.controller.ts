@@ -11,8 +11,9 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import type { InvitationDto } from '@mellon/shared';
+import type { InvitationDto, Locale } from '@mellon/shared';
 
+import { RequestLocale } from '../../common/decorators/request-locale.decorator';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { AuthenticatedUser } from '../auth/types';
@@ -33,8 +34,9 @@ export class WorkspaceInvitationsController {
     @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
     @Body() dto: InviteMemberDto,
+    @RequestLocale() locale: Locale,
   ): Promise<InvitationDto> {
-    return this.invitationsService.invite(workspace.workspaceId, user.userId, dto);
+    return this.invitationsService.invite(workspace.workspaceId, user.userId, dto, locale);
   }
 
   @Get()

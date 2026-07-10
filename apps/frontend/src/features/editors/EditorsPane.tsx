@@ -1,4 +1,5 @@
 import { EditorSkeleton, QueryErrorPane } from '@/common/components/ui';
+import { useTranslation } from '@/common/i18n';
 import { useFile, useTree } from '@/features/explorer/hooks/use-tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { indexById } from '@/features/explorer/utils/tree';
@@ -11,6 +12,7 @@ import { EmptyState } from './shared/components/EmptyState';
 import { TextEditorPane } from './text/components/TextEditorPane';
 
 export function EditorsPane() {
+  const { t } = useTranslation();
   const { data: tree = [] } = useTree();
   const selected = useNavigation((s) => s.selected);
 
@@ -33,7 +35,10 @@ export function EditorsPane() {
           {isError && (
             <>
               <EditorHeader file={file} edited={file.edited} />
-              <QueryErrorPane message="Could not load this file." onRetry={() => void refetch()} />
+              <QueryErrorPane
+                message={t('editors.loadFileFailed')}
+                onRetry={() => void refetch()}
+              />
             </>
           )}
           {fileData && file.type === 'txt' && (

@@ -5,6 +5,7 @@ import { LayoutGridIcon } from '@/common/components/icons';
 import { Tooltip } from '@/common/components/ui';
 import { useClickOutside } from '@/common/hooks/use-click-outside';
 import { useShortcut } from '@/common/hooks/use-shortcut';
+import { useTranslation } from '@/common/i18n';
 
 import { LIBRARY_MANIFEST } from '../data/library-manifest';
 import { insertAtViewportCenter } from '../utils/insert-at-viewport-center';
@@ -17,6 +18,7 @@ type LibraryPanelProps = {
 };
 
 export function LibraryPanel({ apiRef, queueCommit, disabled }: LibraryPanelProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -35,11 +37,11 @@ export function LibraryPanel({ apiRef, queueCommit, disabled }: LibraryPanelProp
 
   return (
     <div ref={panelRef} className="relative">
-      <Tooltip label="Insert component" side="left">
+      <Tooltip label={t('editors.canvas.insertComponent')} side="left">
         <button
           type="button"
           className="flex h-10 w-10 items-center justify-center rounded-[7px] border border-accent bg-bg-overlay text-accent shadow-[var(--shadow-md)] transition-colors hover:bg-accent-subtle"
-          aria-label="Insert component"
+          aria-label={t('editors.canvas.insertComponent')}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >

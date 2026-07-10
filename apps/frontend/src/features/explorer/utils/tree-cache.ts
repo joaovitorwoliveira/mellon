@@ -1,4 +1,4 @@
-import type { FileDto, FolderDto } from '@mellon/shared';
+import type { FileDto, FolderDto, Locale } from '@mellon/shared';
 
 import type { TreeNode } from '@/features/explorer/types/tree.types';
 
@@ -52,8 +52,8 @@ export function insertFolderNode(tree: TreeNode[], folder: FolderDto): TreeNode[
   return insertUnderParent(tree, folder.parentId, folderToNode(folder), folder.sortOrder);
 }
 
-export function insertFileNode(tree: TreeNode[], file: FileDto): TreeNode[] {
-  return insertUnderParent(tree, file.folderId, fileToNode(file), file.sortOrder);
+export function insertFileNode(tree: TreeNode[], file: FileDto, locale: Locale): TreeNode[] {
+  return insertUnderParent(tree, file.folderId, fileToNode(file, locale), file.sortOrder);
 }
 
 export function renameNode(tree: TreeNode[], id: string, name: string): TreeNode[] {

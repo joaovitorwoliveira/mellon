@@ -1,28 +1,31 @@
 import { Link, useNavigate } from 'react-router-dom';
 
-import { toErrorMessage } from '@/common/utils/error';
+import { useErrorMessage } from '@/common/hooks/use-error-message';
+import { useTranslation } from '@/common/i18n';
 
 import { useLogin } from '../../hooks/use-auth';
 import { AuthForm } from '../AuthForm';
 import { AuthOAuthSection } from '../AuthOAuthSection';
 
 export function LoginScreen() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
+  const errorMessage = useErrorMessage();
   const { mutate, isPending, error } = useLogin();
 
   return (
     <div className="flex h-screen w-full items-center justify-center bg-bg-base px-4 font-sans text-[13px] text-text-primary">
       <div className="w-full max-w-[360px]">
         <div className="mb-6 text-center">
-          <h1 className="text-[18px] font-semibold text-text-primary">Welcome back</h1>
-          <p className="mt-1 text-text-muted">Sign in to your workspace</p>
+          <h1 className="text-[18px] font-semibold text-text-primary">{t('auth.login.title')}</h1>
+          <p className="mt-1 text-text-muted">{t('auth.login.subtitle')}</p>
         </div>
 
         <AuthOAuthSection>
           <AuthForm
-            submitLabel="Sign in"
+            submitLabel={t('auth.login.submit')}
             pending={isPending}
-            errorMessage={toErrorMessage(error)}
+            errorMessage={errorMessage(error)}
             onSubmit={(credentials) =>
               mutate(credentials, {
                 onSuccess: () => navigate('/workspace', { replace: true }),
@@ -32,9 +35,9 @@ export function LoginScreen() {
             forgotPasswordHref="/forgot-password"
             footer={
               <>
-                No account?{' '}
+                {t('auth.login.noAccount')}{' '}
                 <Link to="/register" className="text-accent hover:underline">
-                  Create one
+                  {t('auth.login.createOne')}
                 </Link>
               </>
             }

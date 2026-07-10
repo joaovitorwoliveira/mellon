@@ -1,4 +1,5 @@
 import { Button, FormError } from '@/common/components/ui';
+import { useTranslation } from '@/common/i18n';
 
 type SettingsSaveBarProps = {
   dirty: boolean;
@@ -15,6 +16,7 @@ export function SettingsSaveBar({
   onSave,
   onReset,
 }: SettingsSaveBarProps) {
+  const { t } = useTranslation();
   if (!dirty && !error) return null;
 
   return (
@@ -22,10 +24,10 @@ export function SettingsSaveBar({
       {error && <FormError>{error}</FormError>}
       <div className="flex items-center justify-end gap-2">
         <Button variant="secondary" size="lg" onClick={onReset} disabled={!dirty || saving}>
-          Reset
+          {t('shell.settings.reset')}
         </Button>
         <Button size="lg" variant="accent-subtle" onClick={onSave} disabled={!dirty || saving}>
-          {saving ? 'Saving…' : 'Save changes'}
+          {saving ? t('common.status.saving') : t('shell.settings.saveChanges')}
         </Button>
       </div>
     </div>
