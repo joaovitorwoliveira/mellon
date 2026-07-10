@@ -10,7 +10,7 @@
   "scripts": {
     "predev": "pnpm --filter @mellon/shared build && docker compose up -d db minio minio-init && pnpm --filter backend exec prisma generate",
     "dev": "turbo run dev",
-    "docker:dev": "docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile app up --build",
+    "docker:dev": "docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile app up --build --renew-anon-volumes",
     "docker:down": "docker compose -f docker-compose.yml -f docker-compose.dev.yml --profile app down",
     "build": "turbo run build",
     "format": "prettier --config .prettierrc.json --write \"apps/**/*.{ts,tsx}\" \"packages/**/*.{ts,tsx}\"",
