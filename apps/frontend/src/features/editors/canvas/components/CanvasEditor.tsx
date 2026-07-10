@@ -66,6 +66,14 @@ function scheduleCanvasBackground(api: ExcalidrawImperativeAPI) {
   });
 }
 
+function fitSceneToContent(api: ExcalidrawImperativeAPI) {
+  const targets = api
+    .getSceneElements()
+    .filter((element) => !element.id.startsWith('starter-library-'));
+  if (targets.length === 0) return;
+  api.scrollToContent(targets, { fitToContent: true });
+}
+
 function CanvasEditorInner({
   content,
   hydratedFiles,
@@ -163,6 +171,7 @@ function CanvasEditorInner({
     apiRef.current = api;
     requestAnimationFrame(() => {
       if (apiRef.current !== api) return;
+      fitSceneToContent(api);
       scheduleCanvasBackground(api);
     });
   }, []);

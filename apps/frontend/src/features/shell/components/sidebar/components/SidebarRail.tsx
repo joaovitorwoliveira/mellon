@@ -1,14 +1,11 @@
-import {
-  NewCanvasIcon,
-  NewFileMdIcon,
-  NewFileTxtIcon,
-  NewFolderIcon,
-  NewNoteIcon,
-  SearchIcon,
-} from '@/common/components/icons';
+import { SearchIcon } from '@/common/components/icons';
 import { IconButton, Tooltip } from '@/common/components/ui';
-import { useCreateTreeNode } from '@/features/explorer/hooks/use-tree';
+import { TreeCreateActions } from '@/features/explorer/components/TreeCreateActions';
+import { countFilesInTree } from '@/features/explorer/utils/file-count';
+import { useTree } from '@/features/explorer/hooks/use-tree';
+import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 import { useOverlays } from '@/features/shell/store/overlays.store';
+import { useEntitlements } from '@/features/workspaces/hooks/use-entitlements';
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 
 import { SidebarFooter } from './SidebarFooter';
@@ -16,7 +13,13 @@ import { SidebarFooter } from './SidebarFooter';
 export function SidebarRail() {
   const openPalette = useOverlays((s) => s.openPalette);
   const canEdit = useWorkspaceCanEdit();
-  const createTreeNode = useCreateTreeNode();
+  const { data: tree = [] } = useTree();
+  const { workspace } = useEntitlements();
+  const paidPlanDialog = usePaidPlanInterestDialog();
+
+  const fileCount = countFilesInTree(tree);
+  const maxFiles = workspace.maxFilesPerWorkspace;
+  const atFileCap = fileCount >= maxFiles;
 
   return (
     <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-2 py-2">
@@ -27,57 +30,21 @@ export function SidebarRail() {
       </Tooltip>
 
       {canEdit && (
-        <>
-          <Tooltip label="New markdown" side="right">
-            <IconButton
-              onClick={() => void createTreeNode('md')}
-              className="h-[36px] w-[36px]"
-              aria-label="New markdown file"
-            >
-              <NewFileMdIcon size={15} />
-            </IconButton>
-          </Tooltip>
-          <Tooltip label="New note" side="right">
-            <IconButton
-              onClick={() => void createTreeNode('note')}
-              className="h-[36px] w-[36px]"
-              aria-label="New note"
-            >
-              <NewNoteIcon size={15} />
-            </IconButton>
-          </Tooltip>
-          <Tooltip label="New text" side="right">
-            <IconButton
-              onClick={() => void createTreeNode('txt')}
-              className="h-[36px] w-[36px]"
-              aria-label="New text file"
-            >
-              <NewFileTxtIcon size={15} />
-            </IconButton>
-          </Tooltip>
-          <Tooltip label="New canvas" side="right">
-            <IconButton
-              onClick={() => void createTreeNode('canvas')}
-              className="h-[36px] w-[36px]"
-              aria-label="New canvas"
-            >
-              <NewCanvasIcon size={15} />
-            </IconButton>
-          </Tooltip>
-          <Tooltip label="New folder" side="right">
-            <IconButton
-              onClick={() => void createTreeNode('folder')}
-              className="h-[36px] w-[36px]"
-              aria-label="New folder"
-            >
-              <NewFolderIcon size={15} />
-            </IconButton>
-          </Tooltip>
-        </>
+        <TreeCreateActions
+          atFileCap={atFileCap}
+          maxFiles={maxFiles}
+          onNeedMore={() => paidPlanDialog.show('workspace files')}
+          buttonClassName="h-[36px] w-[36px]"
+          iconSize={15}
+          tooltipSide="right"
+          menuPlacement="right-start"
+          orientation="vertical"
+        />
       )}
 
       <div className="flex-1" />
       <SidebarFooter collapsed />
+      {paidPlanDialog.dialog}
     </div>
   );
 }

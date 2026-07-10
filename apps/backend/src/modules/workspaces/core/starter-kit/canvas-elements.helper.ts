@@ -15,7 +15,7 @@ export function canvasText(id: string, x: number, y: number, text: string, fontS
     y,
     strokeColor: '#1e1e1e',
     backgroundColor: 'transparent',
-    width: 220,
+    width: Math.max(220, text.length * fontSize * 0.55),
     height: fontSize + 8,
     seed: 1,
     groupIds: [] as string[],
@@ -70,5 +70,53 @@ export function canvasRect(
     updated: 1,
     link: null,
     locked: false,
+  };
+}
+
+export function canvasArrow(
+  id: string,
+  x: number,
+  y: number,
+  endX: number,
+  endY: number,
+  options?: { strokeColor?: string },
+) {
+  const width = endX - x;
+  const height = endY - y;
+  return {
+    type: 'arrow',
+    version: 1,
+    versionNonce: 1,
+    isDeleted: false,
+    id,
+    fillStyle: 'solid',
+    strokeWidth: 2,
+    strokeStyle: 'solid',
+    roughness: 1,
+    opacity: 100,
+    angle: 0,
+    x,
+    y,
+    strokeColor: options?.strokeColor ?? '#1e1e1e',
+    backgroundColor: 'transparent',
+    width: Math.abs(width),
+    height: Math.abs(height),
+    seed: 1,
+    groupIds: [] as string[],
+    frameId: null,
+    roundness: { type: 2 },
+    boundElements: null,
+    updated: 1,
+    link: null,
+    locked: false,
+    points: [
+      [0, 0],
+      [width, height],
+    ],
+    lastCommittedPoint: null,
+    startBinding: null,
+    endBinding: null,
+    startArrowhead: null,
+    endArrowhead: 'arrow',
   };
 }

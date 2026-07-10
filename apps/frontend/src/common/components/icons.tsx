@@ -70,7 +70,14 @@ export const ChevronDownIcon = (p: IconProps) => (
 );
 
 const folderPaths = (
-  <path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-7.9a1 1 0 0 1-.8-.4l-1-1.3a1 1 0 0 0-.8-.4H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1Z" />
+  <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+);
+
+const filePaths = (
+  <>
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+    <path d="M14 2v5h5" />
+  </>
 );
 
 const fileMdPaths = (
@@ -78,6 +85,15 @@ const fileMdPaths = (
     <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
     <path d="M14 2v5h5" />
     <path d="M8 13h6M8 17h5" />
+  </>
+);
+
+const templatePaths = (
+  <>
+    <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+    <path d="M14 2v5h5" />
+    <path d="M8 12h8M8 16h5" />
+    <path d="M8 8h3" />
   </>
 );
 
@@ -137,6 +153,18 @@ export const NoteIcon = (p: IconProps) => (
 export const NewFolderIcon = (p: IconProps) => (
   <CreateBadgeIcon strokeWidth={1.6} {...p}>
     {folderPaths}
+  </CreateBadgeIcon>
+);
+
+export const NewFileIcon = (p: IconProps) => (
+  <CreateBadgeIcon strokeWidth={1.6} {...p}>
+    {filePaths}
+  </CreateBadgeIcon>
+);
+
+export const NewTemplateIcon = (p: IconProps) => (
+  <CreateBadgeIcon strokeWidth={1.6} {...p}>
+    {templatePaths}
   </CreateBadgeIcon>
 );
 

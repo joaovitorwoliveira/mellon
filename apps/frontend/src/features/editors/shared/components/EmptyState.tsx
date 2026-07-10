@@ -1,10 +1,16 @@
+import { DEV_DOC_TEMPLATES } from '@mellon/shared';
+
 import { CanvasIcon, FileMdIcon, FileTxtIcon, NoteIcon } from '@/common/components/icons';
 import { MellonLogo } from '@/common/components/MellonLogo';
 import { Button } from '@/common/components/ui';
 import { userDisplayName } from '@/common/utils/user-display';
 import { useAuth } from '@/features/auth/store/auth.store';
 import { FileTypeIcon } from '@/features/explorer/components/FileTypeIcon';
-import { useCreateTreeNode, useTree } from '@/features/explorer/hooks/use-tree';
+import {
+  useCreateFromTemplate,
+  useCreateTreeNode,
+  useTree,
+} from '@/features/explorer/hooks/use-tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import type { FileKind } from '@/features/explorer/types/tree.types';
 import { allFiles } from '@/features/explorer/utils/tree';
@@ -12,20 +18,21 @@ import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 const NEW_USER_WINDOW_MS = 24 * 60 * 60 * 1000;
 
-const QUICK_ACTIONS: {
-  kind: FileKind | 'folder';
+const FILE_ACTIONS: {
+  kind: FileKind;
   label: string;
   Icon: typeof FileMdIcon;
 }[] = [
-  { kind: 'md', label: '+ Markdown', Icon: FileMdIcon },
-  { kind: 'note', label: '+ Note', Icon: NoteIcon },
-  { kind: 'txt', label: '+ Text', Icon: FileTxtIcon },
-  { kind: 'canvas', label: '+ Canvas', Icon: CanvasIcon },
+  { kind: 'md', label: 'Markdown', Icon: FileMdIcon },
+  { kind: 'note', label: 'Note', Icon: NoteIcon },
+  { kind: 'txt', label: 'Text', Icon: FileTxtIcon },
+  { kind: 'canvas', label: 'Canvas', Icon: CanvasIcon },
 ];
 
 export function EmptyState() {
   const { data: tree = [] } = useTree();
   const createTreeNode = useCreateTreeNode();
+  const createFromTemplate = useCreateFromTemplate();
   const select = useNavigation((s) => s.select);
   const theme = useAppPrefs((s) => s.theme);
   const user = useAuth((s) => s.user);
@@ -51,23 +58,50 @@ export function EmptyState() {
         something new.
       </div>
 
-      <div className="mb-10 grid grid-cols-2 justify-center gap-2">
-        {QUICK_ACTIONS.map(({ kind, label, Icon }) => (
-          <Button
-            key={kind}
-            variant="secondary"
-            size="sm"
-            onClick={() => void createTreeNode(kind)}
-            className="gap-[7px]"
-          >
-            <Icon size={14} className="text-text-secondary" />
-            {label}
-          </Button>
-        ))}
+      <div className="mb-10 flex w-[400px] max-w-full flex-col gap-5 text-left">
+        <div>
+          <div className="mb-2 pl-[2px] font-mono text-[10px] font-medium uppercase tracking-widest text-text-muted">
+            Files
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {FILE_ACTIONS.map(({ kind, label, Icon }) => (
+              <Button
+                key={kind}
+                variant="secondary"
+                size="sm"
+                onClick={() => void createTreeNode(kind)}
+                className="justify-start gap-[7px]"
+              >
+                <Icon size={14} className="text-text-secondary" />
+                {label}
+              </Button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <div className="mb-2 pl-[2px] font-mono text-[10px] font-medium uppercase tracking-widest text-text-muted">
+            Templates
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {DEV_DOC_TEMPLATES.map((template) => (
+              <Button
+                key={template.id}
+                variant="secondary"
+                size="sm"
+                onClick={() => void createFromTemplate(template.id)}
+                className="justify-start gap-[7px]"
+              >
+                <FileMdIcon size={14} className="text-text-secondary" />
+                {template.label}
+              </Button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {recents.length > 0 && (
-        <div className="w-[400px] text-left">
+        <div className="w-[400px] max-w-full text-left">
           <div className="mb-2 pl-[2px] font-mono text-[10px] font-medium uppercase tracking-widest text-text-muted">
             Recent
           </div>

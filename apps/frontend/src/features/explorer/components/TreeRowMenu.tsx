@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
 
+import { DEV_DOC_TEMPLATES, type DevDocTemplateId } from '@mellon/shared';
+
 import { isPlanLimitError } from '@/common/api/client';
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import { MenuItem } from '@/common/components/ui';
@@ -7,10 +9,15 @@ import { useClickOutside } from '@/common/hooks/use-click-outside';
 import { useShortcut } from '@/common/hooks/use-shortcut';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
-import { useDeleteNode, useDuplicateNode } from '@/features/explorer/hooks/use-tree';
+import {
+  useCreateFromTemplate,
+  useDeleteNode,
+  useDuplicateNode,
+} from '@/features/explorer/hooks/use-tree';
 import type { TreeNode } from '@/features/explorer/types/tree.types';
 import type { FlatRow } from '@/features/explorer/utils/tree';
 import { countFilesInSubtree } from '@/features/explorer/utils/file-count';
+import { findParentFolderId } from '@/features/explorer/utils/tree';
 
 import { useExportFile, useExportZip } from '../hooks/use-export';
 
@@ -39,17 +46,33 @@ export function TreeRowMenu({
 }: TreeRowMenuProps) {
   const menuRef = useRef<HTMLDivElement>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [templateMenu, setTemplateMenu] = useState(false);
   const deleteNode = useDeleteNode();
   const duplicateNode = useDuplicateNode();
+  const createFromTemplate = useCreateFromTemplate();
   const exportFile = useExportFile();
   const exportZip = useExportZip();
 
   const subtreeFiles = row.isFolder ? countFilesInSubtree(tree, row.id) : 1;
   const duplicateBlocked = fileCount + subtreeFiles > maxFiles;
+  const atFileCap = fileCount >= maxFiles;
 
-  useClickOutside([menuRef], onClose, true);
+  useClickOutside([menuRef], () => {
+    if (!deleteOpen) onClose();
+  }, true);
 
-  useShortcut('escape', onClose);
+  useShortcut(
+    'escape',
+    () => {
+      if (deleteOpen) return;
+      if (templateMenu) {
+        setTemplateMenu(false);
+        return;
+      }
+      onClose();
+    },
+    { enabled: !deleteOpen },
+  );
 
   const download = () => {
     onClose();
@@ -89,41 +112,81 @@ export function TreeRowMenu({
     }
   };
 
+  const createTemplate = async (templateId: DevDocTemplateId) => {
+    if (atFileCap) {
+      onClose();
+      onNeedMore();
+      return;
+    }
+    const folderId = row.isFolder ? row.id : findParentFolderId(tree, row.id);
+    onClose();
+    await createFromTemplate(templateId, folderId);
+  };
+
   return (
     <>
-      <div
-        ref={menuRef}
-        style={{ left: position.x, top: position.y }}
-        className="fixed z-50 min-w-[168px] overflow-hidden rounded-[9px] border border-border-default bg-bg-overlay py-1 shadow-[var(--shadow-md)]"
-      >
-        {canEdit && (
-          <MenuItem
-            onClick={() => {
-              onRename();
-              onClose();
-            }}
-          >
-            Rename
-          </MenuItem>
-        )}
-        {canEdit && (
-          <MenuItem onClick={() => void duplicate()} disabled={duplicateBlocked}>
-            Duplicate
-          </MenuItem>
-        )}
-        <MenuItem onClick={download}>{row.isFolder ? 'Download as ZIP' : 'Download'}</MenuItem>
-        {canEdit && (
-          <MenuItem
-            variant="danger"
-            onClick={() => {
-              onClose();
-              setDeleteOpen(true);
-            }}
-          >
-            Delete
-          </MenuItem>
-        )}
-      </div>
+      {!deleteOpen && (
+        <div
+          ref={menuRef}
+          style={{ left: position.x, top: position.y }}
+          className="fixed z-50 min-w-[168px] overflow-hidden rounded-[9px] border border-border-default bg-bg-overlay py-1 shadow-[var(--shadow-md)]"
+        >
+          {templateMenu ? (
+            <>
+              <MenuItem onClick={() => setTemplateMenu(false)}>Back</MenuItem>
+              {DEV_DOC_TEMPLATES.map((template) => (
+                <MenuItem
+                  key={template.id}
+                  onClick={() => void createTemplate(template.id)}
+                  disabled={atFileCap}
+                >
+                  {template.label}
+                </MenuItem>
+              ))}
+            </>
+          ) : (
+            <>
+              {canEdit && (
+                <MenuItem
+                  onClick={() => {
+                    if (atFileCap) {
+                      onClose();
+                      onNeedMore();
+                      return;
+                    }
+                    setTemplateMenu(true);
+                  }}
+                >
+                  New from template…
+                </MenuItem>
+              )}
+              {canEdit && (
+                <MenuItem
+                  onClick={() => {
+                    onRename();
+                    onClose();
+                  }}
+                >
+                  Rename
+                </MenuItem>
+              )}
+              {canEdit && (
+                <MenuItem onClick={() => void duplicate()} disabled={duplicateBlocked}>
+                  Duplicate
+                </MenuItem>
+              )}
+              <MenuItem onClick={download}>
+                {row.isFolder ? 'Download as ZIP' : 'Download'}
+              </MenuItem>
+              {canEdit && (
+                <MenuItem variant="danger" onClick={() => setDeleteOpen(true)}>
+                  Delete
+                </MenuItem>
+              )}
+            </>
+          )}
+        </div>
+      )}
 
       {deleteOpen && (
         <ConfirmDialog
@@ -134,7 +197,10 @@ export function TreeRowMenu({
               : `"${row.name}" will be permanently deleted.`
           }
           onConfirm={() => void confirmDelete()}
-          onCancel={() => setDeleteOpen(false)}
+          onCancel={() => {
+            setDeleteOpen(false);
+            onClose();
+          }}
         />
       )}
     </>

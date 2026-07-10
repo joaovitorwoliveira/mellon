@@ -1,5 +1,4 @@
-import { buildArchitectureCanvasContent } from './architecture-canvas';
-import { canvasRect, canvasText } from './canvas-elements.helper';
+import { canvasArrow, canvasRect, canvasText } from './canvas-elements.helper';
 
 export const STARTER_KIT_FOLDER_NAME = 'Getting started';
 
@@ -17,9 +16,7 @@ automatically — and press **Ctrl/⌘ K** to jump anywhere quickly.
 
 **The files in this folder show what each format can do:**
 - **Getting started.note** — block doc with slash commands, checklists, and toggles
-- **Board.canvas** — visual board for sketching and connecting ideas
-- **Architecture.canvas** — system-design components: database, cache, queue, and more
-- **Quick capture.txt** — plain text for fast, unstructured notes
+- **Board.canvas** — visual board; open the library (top right) for system-design components
 - This file is markdown — headings, lists, links, and code blocks
 
 **Work as a team:**
@@ -28,25 +25,25 @@ guests can only read.
 
 This folder is yours to rename or delete.`;
 
-export const STARTER_KIT_QUICK_CAPTURE_TEXT = `Quick capture
-
-Jot ideas here before sorting them into markdown or a canvas.
-
-- Try renaming this file from the editor menu
-- Create new files from the + button in the tree`;
-
 export function buildStarterKitCanvasContent() {
   return {
     elements: [
-      canvasText('starter-title', 120, 60, 'Canvas boards', 28),
-      canvasRect('starter-box-idea', 80, 140, 220, 80, {
+      canvasText('starter-title', -40, -140, 'Canvas board', 28),
+      canvasRect('starter-box-shapes', -300, -20, 200, 80, {
         strokeColor: '#2f9e44',
         backgroundColor: '#d3f9d8',
       }),
-      canvasText('starter-label-idea', 108, 168, 'Drag shapes'),
-      canvasRect('starter-box-plan', 340, 140, 220, 80),
-      canvasText('starter-label-plan', 368, 168, 'Connect ideas'),
-      canvasText('starter-hint', 80, 260, 'Scroll to zoom · Space + drag to pan'),
+      canvasText('starter-label-shapes', -268, 8, 'Drag shapes'),
+      canvasRect('starter-box-ideas', -60, -20, 200, 80),
+      canvasText('starter-label-ideas', -28, 8, 'Connect ideas'),
+      canvasRect('starter-box-design', 180, -20, 200, 80, {
+        strokeColor: '#e8590c',
+        backgroundColor: '#ffe8cc',
+      }),
+      canvasText('starter-label-design', 208, 8, 'System design'),
+      canvasArrow('starter-library-arrow', 360, -50, 720, -320),
+      canvasText('starter-library-hint', 440, -220, 'Library', 18),
+      canvasText('starter-hint', -300, 100, 'Scroll to zoom · Space + drag to pan', 16),
     ],
     appState: { viewBackgroundColor: '#ffffff' },
     files: {},
@@ -99,19 +96,9 @@ export const STARTER_KIT_FILES: StarterKitFileTemplate[] = [
     content: { markdown: STARTER_KIT_WELCOME_MARKDOWN },
   },
   {
-    name: 'Quick capture.txt',
-    type: 'TEXT',
-    content: { text: STARTER_KIT_QUICK_CAPTURE_TEXT },
-  },
-  {
     name: 'Board.canvas',
     type: 'CANVAS',
     content: buildStarterKitCanvasContent(),
-  },
-  {
-    name: 'Architecture.canvas',
-    type: 'CANVAS',
-    content: buildArchitectureCanvasContent(),
   },
   {
     name: 'Getting started.note',
