@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { useLocation } from 'react-router-dom';
 
-import { SEARCH_HIGHLIGHT_START, SEARCH_HIGHLIGHT_STOP } from '@mellon/shared';
+import { DEV_DOC_TEMPLATES, SEARCH_HIGHLIGHT_START, SEARCH_HIGHLIGHT_STOP } from '@mellon/shared';
 
 import { PlusIcon, SearchIcon, SettingsIcon, SunIcon } from '@/common/components/icons';
 import { Kbd } from '@/common/components/ui';
@@ -13,6 +13,7 @@ import { SHORTCUTS } from '@/common/utils/shortcuts';
 import { FileTypeIcon } from '@/features/explorer/components/FileTypeIcon';
 import {
   SEARCH_MIN_QUERY_LENGTH,
+  useCreateFromTemplate,
   useCreateTreeNode,
   useFileSearch,
   useTree,
@@ -90,6 +91,7 @@ export function CommandPalette() {
   const close = useOverlays((s) => s.closePalette);
   const select = useNavigation((s) => s.select);
   const createTreeNode = useCreateTreeNode();
+  const createFromTemplate = useCreateFromTemplate();
   const { openSettings, closeSettings } = useSettingsNavigation();
   const toggleTheme = useAppPrefs((s) => s.toggleTheme);
 
@@ -115,6 +117,15 @@ export function CommandPalette() {
     icon: 'plus' as const,
     run: () => {
       void createTreeNode(kind).then(() => finishWorkspaceAction());
+    },
+  }));
+
+  const templates: PaletteItem[] = DEV_DOC_TEMPLATES.map((template) => ({
+    label: `New ${template.label}`,
+    hint: template.description,
+    icon: 'md' as const,
+    run: () => {
+      void createFromTemplate(template.id).then((file) => finishWorkspaceAction(file?.id));
     },
   }));
 
@@ -171,6 +182,10 @@ export function CommandPalette() {
     }
     candidateGroups.push(
       { name: 'Create', items: create.filter((i) => match(i.label)) },
+      {
+        name: 'Templates',
+        items: templates.filter((i) => match(i.label) || (i.hint ? match(i.hint) : false)),
+      },
       { name: 'Actions', items: actions.filter((i) => match(i.label)) },
     );
     groups = candidateGroups.filter((g) => g.items.length > 0 || g.status);
@@ -186,6 +201,7 @@ export function CommandPalette() {
     groups = [
       { name: 'Recent', items: recent },
       { name: 'Create', items: create },
+      { name: 'Templates', items: templates },
       { name: 'Actions', items: actions },
     ];
   }

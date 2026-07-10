@@ -12,15 +12,7 @@ import {
 } from '@mellon/shared';
 
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
-import {
-  ChevronRightIcon,
-  NewCanvasIcon,
-  NewFileMdIcon,
-  NewFileTxtIcon,
-  NewFolderIcon,
-  NewNoteIcon,
-  TrashIcon,
-} from '@/common/components/icons';
+import { ChevronRightIcon, TrashIcon } from '@/common/components/icons';
 import { IconButton, QueryError, TreeSkeleton } from '@/common/components/ui';
 import { useShortcut } from '@/common/hooks/use-shortcut';
 import { useSidebarFocused } from '@/common/hooks/use-sidebar-focused';
@@ -33,7 +25,6 @@ import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-pl
 import { useImportFiles } from '@/features/explorer/hooks/use-import-files';
 import {
   fileQueryKey,
-  useCreateTreeNode,
   useDeleteNode,
   useMoveNode,
   useRenameNode,
@@ -54,6 +45,7 @@ import { findParentFolderId, flatten, siblingNames } from '../utils/tree';
 import type { DragSource } from '../utils/tree-move';
 import { canDrop, resolveDropParent } from '../utils/tree-move';
 import { FileTypeIcon } from './FileTypeIcon';
+import { TreeCreateActions } from './TreeCreateActions';
 import { TreeRowMenu } from './TreeRowMenu';
 
 const INDENT_BASE = 10;
@@ -278,7 +270,6 @@ export function FileTree() {
   const select = useNavigation((s) => s.select);
   const pendingRename = useNavigation((s) => s.pendingRename);
   const setPendingRename = useNavigation((s) => s.setPendingRename);
-  const createTreeNode = useCreateTreeNode();
   const renameNode = useRenameNode();
   const deleteNode = useDeleteNode();
   const moveNode = useMoveNode();
@@ -479,14 +470,6 @@ export function FileTree() {
   const rootDropActive = dropTarget?.rowId === 'root';
   const rootDropValid = rootDropActive && dropTarget.valid;
 
-  const handleNewFile = (kind: 'md' | 'note' | 'txt' | 'canvas') => {
-    if (atFileCap) {
-      paidPlanDialog.show('workspace files');
-      return;
-    }
-    void createTreeNode(kind);
-  };
-
   return (
     <>
       <div
@@ -503,61 +486,13 @@ export function FileTree() {
           <span className="font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-text-muted">
             Files
           </span>
-          <div className="flex items-center gap-0.5">
-            {canEdit && (
-              <>
-                <IconButton
-                  onClick={() => handleNewFile('md')}
-                  className="h-[22px] w-[22px]"
-                  aria-label="New markdown file"
-                  tooltip={
-                    atFileCap
-                      ? `File limit reached (${maxFiles})`
-                      : 'New markdown'
-                  }
-                  tooltipSide="bottom"
-                >
-                  <NewFileMdIcon size={14} />
-                </IconButton>
-                <IconButton
-                  onClick={() => handleNewFile('note')}
-                  className="h-[22px] w-[22px]"
-                  aria-label="New note"
-                  tooltip={atFileCap ? `File limit reached (${maxFiles})` : 'New note'}
-                  tooltipSide="bottom"
-                >
-                  <NewNoteIcon size={14} />
-                </IconButton>
-                <IconButton
-                  onClick={() => handleNewFile('txt')}
-                  className="h-[22px] w-[22px]"
-                  aria-label="New text file"
-                  tooltip={atFileCap ? `File limit reached (${maxFiles})` : 'New text'}
-                  tooltipSide="bottom"
-                >
-                  <NewFileTxtIcon size={14} />
-                </IconButton>
-                <IconButton
-                  onClick={() => handleNewFile('canvas')}
-                  className="h-[22px] w-[22px]"
-                  aria-label="New canvas"
-                  tooltip={atFileCap ? `File limit reached (${maxFiles})` : 'New canvas'}
-                  tooltipSide="bottom"
-                >
-                  <NewCanvasIcon size={14} />
-                </IconButton>
-                <IconButton
-                  onClick={() => void createTreeNode('folder')}
-                  className="h-[22px] w-[22px]"
-                  aria-label="New folder"
-                  tooltip="New folder"
-                  tooltipSide="bottom"
-                >
-                  <NewFolderIcon size={14} />
-                </IconButton>
-              </>
-            )}
-          </div>
+          {canEdit && (
+            <TreeCreateActions
+              atFileCap={atFileCap}
+              maxFiles={maxFiles}
+              onNeedMore={() => paidPlanDialog.show('workspace files')}
+            />
+          )}
         </div>
 
         {atFileCap && canEdit && (

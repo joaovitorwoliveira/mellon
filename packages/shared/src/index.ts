@@ -129,6 +129,13 @@ export {
 
 export type { FeedbackType, SubmitFeedbackRequest } from './feedback/types.js';
 
+export type { DevDocTemplate, DevDocTemplateId } from './templates/dev-doc-templates.js';
+export {
+  DEV_DOC_TEMPLATES,
+  getDevDocTemplate,
+  contentForDevDocTemplate,
+} from './templates/dev-doc-templates.js';
+
 export { DUPLICATE_NAME_HINT } from './files/constants.js';
 export { buildCopyName, nameCollides } from './files/duplicate-name.js';
 export type { BuildCopyNameInput, NameCollidesInput } from './files/duplicate-name.js';

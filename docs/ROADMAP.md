@@ -12,23 +12,6 @@ more specs/docs than code (specs feed AI agents) — Mellon should be where a
 team's specs live, readable by humans and agents, connected to the code.
 Version history was considered and explicitly deferred.
 
-## Slice 32 — Dev doc templates `[ ]` not started
-
-- [ ] **Template set:** ADR, RFC, design doc, postmortem — opinionated
-  skeletons with section headings and fill-in prompts, written for the dev
-  audience.
-- [ ] **Content home:** templates live next to the starter-kit template
-  (shared, backend-consumable — `workspaces/core/starter-kit` is the
-  precedent) so file creation can seed content server-side; decide md vs.
-  `.note` (or both) per template.
-- [ ] **Entry points:** "start from template" in the new-file flow — tree
-  context menu and command palette; picking a template creates the file
-  pre-filled via the existing create + content endpoints.
-- [ ] **Scope guard:** static curated set only; user-defined custom templates
-  stay out (future / paid-tier candidate for Slice 30 design).
-- _Exit:_ creating a file offers template selection; choosing ADR yields a
-  pre-filled ADR document.
-
 ## Slice 33 — MCP server `[ ]` not started
 
 - [ ] **Goal:** agents (Claude Code, Cursor) read, search, and write workspace
@@ -156,3 +139,5 @@ commits for detail instead of growing the summary here.
       limit checks (403 `PLAN_LIMIT_REACHED`), UI gating + paid-interest capture. Plan: [plans/slice-30-plan-foundation.md](plans/slice-30-plan-foundation.md).
 - [x] **Slice 31 — System-design canvas library:** Mellon panel with 7 curated components,
       viewport-center insert + live session; architecture starter canvas. Plan: [plans/slice-31-system-design-canvas-library.md](plans/slice-31-system-design-canvas-library.md).
+- [x] **Slice 32 — Dev doc templates:** ADR, RFC, design doc, postmortem markdown skeletons;
+      palette / tree / home entry points; starter kit trimmed to Welcome + Board + note. Plan: [plans/slice-32-dev-doc-templates.md](plans/slice-32-dev-doc-templates.md).

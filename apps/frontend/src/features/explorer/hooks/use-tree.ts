@@ -3,12 +3,14 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import type {
   CreateFileRequest,
   CreateFolderRequest,
+  DevDocTemplateId,
   FileContentConflict,
   FileSearchResult,
   FileWithContentDto,
   FolderDto,
   JsonValue,
 } from '@mellon/shared';
+import { contentForDevDocTemplate, getDevDocTemplate } from '@mellon/shared';
 
 import { ApiError, isPlanLimitError } from '@/common/api/client';
 import { toast } from '@/common/store/toast.store';
@@ -16,6 +18,7 @@ import { toErrorMessage } from '@/common/utils/error';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import type { FileKind, TreeNode } from '@/features/explorer/types/tree.types';
 import { FileConflictError } from '@/features/explorer/utils/file-conflict-error';
+import { resolveCollision, siblingFileNames } from '@/features/explorer/utils/import-files';
 import { folderPathIds, resolveCreateParentId } from '@/features/explorer/utils/tree';
 import {
   insertFileNode,
@@ -155,6 +158,47 @@ export function useCreateTreeNode() {
         return;
       }
       toast.error(toErrorMessage(err) ?? 'Could not create item.');
+    }
+  };
+}
+
+export function useCreateFromTemplate() {
+  const createFile = useCreateFile();
+  const select = useNavigation((s) => s.select);
+  const expandFolders = useNavigation((s) => s.expandFolders);
+  const setPendingRename = useNavigation((s) => s.setPendingRename);
+  const selected = useNavigation((s) => s.selected);
+  const { data: tree = [] } = useTree();
+
+  return async (templateId: DevDocTemplateId, folderId?: string | null) => {
+    const template = getDevDocTemplate(templateId);
+    if (!template) {
+      toast.error('Unknown template.');
+      return;
+    }
+
+    try {
+      const parent = folderId !== undefined ? folderId : resolveCreateParentId(tree, selected);
+      if (parent) expandFolders(folderPathIds(tree, parent));
+
+      const siblings = siblingFileNames(tree, parent);
+      const name = resolveCollision(template.defaultFileName, siblings);
+
+      const file = await createFile.mutateAsync({
+        name,
+        type: template.type,
+        folderId: parent,
+        content: contentForDevDocTemplate(template),
+      });
+      select(file.id);
+      setPendingRename({ id: file.id, name: file.name });
+      return file;
+    } catch (err) {
+      if (isPlanLimitError(err)) {
+        toast.error(err.message);
+        return;
+      }
+      toast.error(toErrorMessage(err) ?? 'Could not create from template.');
     }
   };
 }

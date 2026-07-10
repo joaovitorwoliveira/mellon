@@ -8,14 +8,12 @@ import {
 } from '../workspace-starter-kit.template';
 
 describe('workspace starter kit template', () => {
-  it('defines the Getting started folder and five starter files', () => {
+  it('defines the Getting started folder and three starter files', () => {
     expect(STARTER_KIT_FOLDER_NAME).toBe('Getting started');
-    expect(STARTER_KIT_FILES).toHaveLength(5);
+    expect(STARTER_KIT_FILES).toHaveLength(3);
     expect(STARTER_KIT_FILES.map((file) => file.name)).toEqual([
       'Welcome.md',
-      'Quick capture.txt',
       'Board.canvas',
-      'Architecture.canvas',
       'Getting started.note',
     ]);
   });
@@ -23,20 +21,37 @@ describe('workspace starter kit template', () => {
   it('keeps onboarding copy actionable and platform-neutral', () => {
     expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('Ctrl/⌘ K');
     expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('Board.canvas');
-    expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('Architecture.canvas');
     expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('Getting started.note');
-    expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('Quick capture.txt');
+    expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('library');
     expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('Settings → Members');
+    expect(STARTER_KIT_WELCOME_MARKDOWN).not.toContain('Architecture.canvas');
+    expect(STARTER_KIT_WELCOME_MARKDOWN).not.toContain('Quick capture.txt');
     expect(STARTER_KIT_WELCOME_MARKDOWN.length).toBeLessThan(1000);
   });
 
-  it('builds a minimal canvas payload', () => {
+  it('builds a board canvas with library hint and three action boxes', () => {
     const canvas = buildStarterKitCanvasContent();
-    expect(canvas.elements.length).toBeGreaterThan(0);
     expect(canvas.files).toEqual({});
+
+    const types = canvas.elements.map((el) => (el as { type: string }).type);
+    expect(types.filter((type) => type === 'rectangle')).toHaveLength(3);
+    expect(types.filter((type) => type === 'arrow')).toHaveLength(1);
+
+    const texts = canvas.elements
+      .filter((el) => (el as { type: string }).type === 'text')
+      .map((el) => (el as { text: string }).text);
+    expect(texts).toEqual(
+      expect.arrayContaining([
+        'Canvas board',
+        'Drag shapes',
+        'Connect ideas',
+        'System design',
+        'Library',
+      ]),
+    );
   });
 
-  it('builds an architecture canvas showcasing 12 grouped components', () => {
+  it('keeps the architecture canvas template available for reuse', () => {
     type LooseCanvasElement = {
       id: string;
       type: string;
@@ -50,11 +65,6 @@ describe('workspace starter kit template', () => {
     const grouped = elements.filter((el) => el.groupIds.length > 0);
     const groupIds = new Set(grouped.map((el) => el.groupIds[0]));
     expect(groupIds.size).toBe(12);
-
-    for (const groupId of groupIds) {
-      const members = elements.filter((el) => el.groupIds[0] === groupId);
-      expect(members.length).toBeGreaterThan(0);
-    }
 
     const ids = elements.map((el) => el.id);
     expect(new Set(ids).size).toBe(ids.length);
