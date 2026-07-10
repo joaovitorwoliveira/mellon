@@ -1,4 +1,4 @@
-import { ForbiddenException } from '@nestjs/common';
+import { ForbiddenException, Logger } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { WsException } from '@nestjs/websockets';
 import type { Server } from 'socket.io';
@@ -6,6 +6,7 @@ import type { Server } from 'socket.io';
 import type { AuthRepository } from '../../auth/auth.repository';
 import type { WorkspacesService } from '../../workspaces/workspaces.service';
 import type { CanvasSessionService } from '../canvas-session.service';
+import { CanvasSessionNotLoadedError } from '../canvas-session.store';
 import { RealtimeGateway } from '../realtime.gateway';
 import { RealtimeService } from '../realtime.service';
 import type { SocketWithUser } from '../types/socket-with-user';
@@ -148,6 +149,49 @@ describe('RealtimeGateway', () => {
       expect.objectContaining({ code: 'guest_readonly' }),
     );
     expect(canvasSessionService.commit).not.toHaveBeenCalled();
+  });
+
+  it('emits no_session when a commit targets an unloaded canvas session', async () => {
+    const gateway = makeGateway();
+    const { client, mocks } = makeSocket();
+    client.data.workspaceId = 'workspace-1';
+    client.data.canvasFileId = 'file-1';
+    client.data.canvasRole = 'MEMBER';
+    (canvasSessionService.commit as jest.Mock).mockRejectedValue(
+      new CanvasSessionNotLoadedError('file-1'),
+    );
+
+    await gateway.handleCanvasCommit(client, { fileId: 'file-1', elements: [] });
+
+    expect(mocks.emit).toHaveBeenCalledWith(
+      'canvas:error',
+      expect.objectContaining({ code: 'no_session' }),
+    );
+  });
+
+  it('logs the real error and emits internal for unexpected commit failures', async () => {
+    const gateway = makeGateway();
+    const { client, mocks } = makeSocket();
+    client.data.workspaceId = 'workspace-1';
+    client.data.canvasFileId = 'file-1';
+    client.data.canvasRole = 'MEMBER';
+    const commitError = new Error('S3 presign failed');
+    (canvasSessionService.commit as jest.Mock).mockRejectedValue(commitError);
+    const loggerErrorSpy = jest
+      .spyOn(Logger.prototype, 'error')
+      .mockImplementation(() => undefined);
+
+    await gateway.handleCanvasCommit(client, { fileId: 'file-1', elements: [] });
+
+    expect(mocks.emit).toHaveBeenCalledWith(
+      'canvas:error',
+      expect.objectContaining({ code: 'internal' }),
+    );
+    expect(loggerErrorSpy).toHaveBeenCalledWith(
+      expect.stringContaining('file-1'),
+      commitError.stack,
+    );
+    loggerErrorSpy.mockRestore();
   });
 
   it('sends the current session state when joining a canvas', async () => {

@@ -1,8 +1,8 @@
 import { SearchIcon } from '@/common/components/icons';
 import { IconButton, Tooltip } from '@/common/components/ui';
 import { TreeCreateActions } from '@/features/explorer/components/TreeCreateActions';
-import { countFilesInTree } from '@/features/explorer/utils/file-count';
 import { useTree } from '@/features/explorer/hooks/use-tree';
+import { countFilesInTree } from '@/features/explorer/utils/file-count';
 import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 import { useOverlays } from '@/features/shell/store/overlays.store';
 import { useEntitlements } from '@/features/workspaces/hooks/use-entitlements';

@@ -3,8 +3,13 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import type { CanvasFileRef, JsonValue } from '@mellon/shared';
 
+import { toast } from '@/common/store/toast.store';
+import { toErrorMessage } from '@/common/utils/error';
+
 import { uploadCanvasAsset } from '../api/assets.api';
 import { seedUploadRefsFromContent } from '../utils/canvas-content';
+
+const UPLOAD_FAILED_MESSAGE = 'Image upload failed. It was not added to the canvas.';
 
 type UploadEntry = {
   status: 'uploading' | 'done' | 'error';
@@ -65,8 +70,9 @@ export function useCanvasAssetUploads(
                 key: confirmed.key,
               },
             });
-          } catch {
+          } catch (error) {
             uploadMapRef.current.set(assetId, { status: 'error' });
+            toast.error(toErrorMessage(error) ?? UPLOAD_FAILED_MESSAGE);
           } finally {
             onUploadSettledRef.current?.();
           }

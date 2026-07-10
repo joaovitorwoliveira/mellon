@@ -15,8 +15,8 @@ import {
   useDuplicateNode,
 } from '@/features/explorer/hooks/use-tree';
 import type { TreeNode } from '@/features/explorer/types/tree.types';
-import type { FlatRow } from '@/features/explorer/utils/tree';
 import { countFilesInSubtree } from '@/features/explorer/utils/file-count';
+import type { FlatRow } from '@/features/explorer/utils/tree';
 import { findParentFolderId } from '@/features/explorer/utils/tree';
 
 import { useExportFile, useExportZip } from '../hooks/use-export';
@@ -57,9 +57,13 @@ export function TreeRowMenu({
   const duplicateBlocked = fileCount + subtreeFiles > maxFiles;
   const atFileCap = fileCount >= maxFiles;
 
-  useClickOutside([menuRef], () => {
-    if (!deleteOpen) onClose();
-  }, true);
+  useClickOutside(
+    [menuRef],
+    () => {
+      if (!deleteOpen) onClose();
+    },
+    true,
+  );
 
   useShortcut(
     'escape',

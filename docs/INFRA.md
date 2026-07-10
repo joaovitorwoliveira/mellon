@@ -5,14 +5,14 @@ investigate performance ([ROADMAP.md](ROADMAP.md) — Slice 27).
 
 ## Overview
 
-| Piece | Provider | Role |
-| --- | --- | --- |
-| Database | Railway (PostgreSQL) | Primary data store (Prisma 7 + pg adapter) |
-| Backend API | Railway (Docker) | NestJS REST + `socket.io` realtime |
-| Frontend SPA | Railway (Docker + nginx) | Static Vite build served on port 80 |
-| Object storage | Cloudflare R2 | Avatars + canvas assets (S3-compatible API) |
-| Transactional email | Brevo | Verification, invites, password flows |
-| OAuth | GitHub OAuth App | Social login |
+| Piece               | Provider                 | Role                                        |
+| ------------------- | ------------------------ | ------------------------------------------- |
+| Database            | Railway (PostgreSQL)     | Primary data store (Prisma 7 + pg adapter)  |
+| Backend API         | Railway (Docker)         | NestJS REST + `socket.io` realtime          |
+| Frontend SPA        | Railway (Docker + nginx) | Static Vite build served on port 80         |
+| Object storage      | Cloudflare R2            | Avatars + canvas assets (S3-compatible API) |
+| Transactional email | Brevo                    | Verification, invites, password flows       |
+| OAuth               | GitHub OAuth App         | Social login                                |
 
 **TLS / domains:** Railway-generated subdomains (`.up.railway.app`), HTTPS
 automatic. No custom domain yet.
@@ -71,12 +71,12 @@ Both services use **Root Directory = `/`** (monorepo root), not the app subfolde
 
 ### Public URLs (current)
 
-| Service | URL |
-| --- | --- |
-| Frontend | `https://mellonapp.up.railway.app` |
-| Backend | `https://mellon-production.up.railway.app` |
+| Service  | URL                                        |
+| -------- | ------------------------------------------ |
+| Frontend | `https://mellonapp.up.railway.app`         |
+| Backend  | `https://mellon-production.up.railway.app` |
 
-These three URLs are cross-linked in env vars — generate Railway domains for
+These two URLs are cross-linked in env vars — generate Railway domains for
 backend and frontend **before** filling `FRONTEND_URL`, `VITE_API_URL`, and
 `GITHUB_CALLBACK_URL`.
 
@@ -118,14 +118,14 @@ Bucket name: **`mellon`**.
 
 The backend uses the same S3 env var names everywhere (MinIO locally, R2 in prod):
 
-| Variable | Production value |
-| --- | --- |
-| `S3_ENDPOINT` | `https://<ACCOUNT_ID>.r2.cloudflarestorage.com` |
-| `S3_PUBLIC_ENDPOINT` | same as `S3_ENDPOINT` (presigned URLs use this host) |
-| `S3_REGION` | `auto` |
-| `S3_BUCKET` | `mellon` |
-| `S3_FORCE_PATH_STYLE` | `true` |
-| `S3_ACCESS_KEY` / `S3_SECRET_KEY` | R2 API token (Object Read & Write, bucket scope) |
+| Variable                          | Production value                                     |
+| --------------------------------- | ---------------------------------------------------- |
+| `S3_ENDPOINT`                     | `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`      |
+| `S3_PUBLIC_ENDPOINT`              | same as `S3_ENDPOINT` (presigned URLs use this host) |
+| `S3_REGION`                       | `auto`                                               |
+| `S3_BUCKET`                       | `mellon`                                             |
+| `S3_FORCE_PATH_STYLE`             | `true`                                               |
+| `S3_ACCESS_KEY` / `S3_SECRET_KEY` | R2 API token (Object Read & Write, bucket scope)     |
 
 **CORS policy** on the bucket must allow the frontend origin with `GET`, `PUT`,
 `HEAD`. Without it, browser uploads (avatar, canvas assets) fail silently.
@@ -149,9 +149,9 @@ Sender is currently a verified individual address (no custom domain yet).
 
 OAuth App settings:
 
-| Field | Value |
-| --- | --- |
-| Homepage URL | frontend public URL |
+| Field                      | Value                            |
+| -------------------------- | -------------------------------- |
+| Homepage URL               | frontend public URL              |
 | Authorization callback URL | `{backend}/auth/github/callback` |
 
 Backend vars: `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_CALLBACK_URL`.
@@ -166,21 +166,21 @@ Canonical templates:
 
 ### Backend (Railway)
 
-| Variable | Notes |
-| --- | --- |
-| `DATABASE_URL` | `${{Postgres.DATABASE_URL}}` |
-| `JWT_SECRET` | strong random (`openssl rand -base64 48`) |
-| `JWT_EXPIRES_IN` | `1d` |
-| `FRONTEND_URL` | frontend origin, no trailing slash (CORS + email links) |
-| `S3_*` | R2 credentials (see above) |
-| `GITHUB_*` | OAuth app |
-| `BREVO_API_KEY`, `MAIL_*`, `FEEDBACK_TO_EMAIL` | email |
-| `PORT` | **do not set** — Railway injects |
+| Variable                                       | Notes                                                   |
+| ---------------------------------------------- | ------------------------------------------------------- |
+| `DATABASE_URL`                                 | `${{Postgres.DATABASE_URL}}`                            |
+| `JWT_SECRET`                                   | strong random (`openssl rand -base64 48`)               |
+| `JWT_EXPIRES_IN`                               | `1d`                                                    |
+| `FRONTEND_URL`                                 | frontend origin, no trailing slash (CORS + email links) |
+| `S3_*`                                         | R2 credentials (see above)                              |
+| `GITHUB_*`                                     | OAuth app                                               |
+| `BREVO_API_KEY`, `MAIL_*`, `FEEDBACK_TO_EMAIL` | email                                                   |
+| `PORT`                                         | **do not set** — Railway injects                        |
 
 ### Frontend (Railway build)
 
-| Variable | Notes |
-| --- | --- |
+| Variable       | Notes                           |
+| -------------- | ------------------------------- |
 | `VITE_API_URL` | public backend URL (build-time) |
 
 ## Production bootstrap
@@ -203,12 +203,12 @@ Production is **not** docker-compose. Local dev uses:
   `app` profile for full containerized stack).
 - Host `pnpm dev` with MinIO/Postgres in Docker.
 
-| Concern | Local | Production |
-| --- | --- | --- |
-| Database | Docker Postgres | Railway Postgres |
-| Object storage | MinIO (`localhost:9000`) | Cloudflare R2 |
-| API base URL | `http://localhost:3000` or `/api` proxy | absolute backend URL |
-| Migrations | `prisma migrate dev` | `prisma migrate deploy` on container start |
+| Concern        | Local                                   | Production                                 |
+| -------------- | --------------------------------------- | ------------------------------------------ |
+| Database       | Docker Postgres                         | Railway Postgres                           |
+| Object storage | MinIO (`localhost:9000`)                | Cloudflare R2                              |
+| API base URL   | `http://localhost:3000` or `/api` proxy | absolute backend URL                       |
+| Migrations     | `prisma migrate dev`                    | `prisma migrate deploy` on container start |
 
 ## Architectural constraints (relevant to perf)
 
@@ -236,11 +236,11 @@ From [ARCHITECTURE.md](ARCHITECTURE.md):
 Investigation into file/folder mutation latency (especially from Brazil to Railway US):
 
 - [x] Whether mutation slowness is API, DB, or post-mutation realtime/cache work — **mostly
-  frontend refetch amplification** (2 extra `GET /folders` + `GET /files` per action after
-  every mutation) plus **`GET /files` reading full JSONB `content`** from Postgres, on top of
-  Brazil↔US RTT (~150ms each way). Backend mutations themselves are already lean.
+      frontend refetch amplification** (2 extra `GET /folders` + `GET /files` per action after
+      every mutation) plus **`GET /files` reading full JSONB `content`** from Postgres, on top of
+      Brazil↔US RTT (~150ms each way). Backend mutations themselves are already lean.
 - [x] Frontend TanStack Query invalidation / refetch patterns after tree mutations — **fixed**:
-  direct `setQueryData` cache patches from mutation responses (no post-mutation tree refetch).
+      direct `setQueryData` cache patches from mutation responses (no post-mutation tree refetch).
 - [x] `GET /files` payload — **fixed**: list query omits `content`.
 - [x] Workspace guard DB round trips — **fixed**: three independent lookups run in parallel.
 - [ ] End-to-end timing: browser → Railway backend → Postgres (p50/p95).

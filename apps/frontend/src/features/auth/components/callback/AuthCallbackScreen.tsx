@@ -2,10 +2,10 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { toast } from '@/common/store/toast.store';
+import { setAuthToken } from '@/common/utils/auth-token';
 
 import { getMe } from '../../api/auth.api';
 import { useAuth } from '../../store/auth.store';
-import { setAuthToken } from '../../utils/auth-token';
 
 function readTokenFromHash(): string | null {
   const hash = window.location.hash.startsWith('#')

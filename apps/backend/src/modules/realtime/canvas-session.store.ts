@@ -25,7 +25,7 @@ export type CreateCanvasSession = Omit<
   'dirty' | 'revision' | 'firstDirtyAt' | 'flushTimer' | 'participantSocketIds' | 'fileId'
 > & { fileId?: string };
 
-export interface CanvasSessionStore {
+export type CanvasSessionStore = {
   get(fileId: string): CanvasSession | undefined;
   ensureLoaded(fileId: string, load: () => Promise<CreateCanvasSession>): Promise<CanvasSession>;
   applyCommit(
@@ -40,6 +40,13 @@ export interface CanvasSessionStore {
   markFlushed(fileId: string, revision: number, contentVersion: number): void;
   dispose(fileId: string): void;
   listDirtySessions(): CanvasSession[];
+};
+
+export class CanvasSessionNotLoadedError extends Error {
+  constructor(fileId: string) {
+    super(`Canvas session ${fileId} is not loaded`);
+    this.name = 'CanvasSessionNotLoadedError';
+  }
 }
 
 export class InMemoryCanvasSessionStore implements CanvasSessionStore {
@@ -137,7 +144,7 @@ export class InMemoryCanvasSessionStore implements CanvasSessionStore {
 
   private requireSession(fileId: string): CanvasSession {
     const session = this.sessions.get(fileId);
-    if (!session) throw new Error(`Canvas session ${fileId} is not loaded`);
+    if (!session) throw new CanvasSessionNotLoadedError(fileId);
     return session;
   }
 }

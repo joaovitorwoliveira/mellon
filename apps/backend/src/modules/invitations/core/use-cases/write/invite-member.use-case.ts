@@ -7,7 +7,10 @@ import {
   workspaceInvitation,
 } from '@mellon/shared';
 
-import { resolvePlan, throwPlanLimitReached } from '../../../../../common/helpers/plan-limit.helper';
+import {
+  resolvePlan,
+  throwPlanLimitReached,
+} from '../../../../../common/helpers/plan-limit.helper';
 import type { MailMessage } from '../../../../../mail/types';
 import type { InvitationRepositoryContract } from '../../../types';
 import { toInvitationDtoPlain } from '../../helpers/to-invitation-dto.helper';

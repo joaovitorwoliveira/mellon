@@ -25,12 +25,6 @@ export function entitlementsForPlan(plan: UserPlan): PlanEntitlements {
 
 export const PLAN_LIMIT_ERROR_CODE = 'PLAN_LIMIT_REACHED' as const;
 
-export type PlanLimitErrorBody = {
-  message: string;
-  code: typeof PLAN_LIMIT_ERROR_CODE;
-  entitlement: keyof PlanEntitlements;
-};
-
 function planLabel(plan: UserPlan): string {
   return plan === 'PAID' ? 'paid' : 'free';
 }

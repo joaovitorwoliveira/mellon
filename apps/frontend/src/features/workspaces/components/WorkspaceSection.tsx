@@ -5,8 +5,8 @@ import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import { Button, Field, FormError } from '@/common/components/ui';
 import { toast } from '@/common/store/toast.store';
 import { toErrorMessage } from '@/common/utils/error';
-import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
+import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 
 import { useEntitlements } from '../hooks/use-entitlements';
 import { useCreateWorkspace, useLeaveWorkspace, useWorkspaces } from '../hooks/use-workspaces';

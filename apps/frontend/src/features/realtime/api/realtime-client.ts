@@ -1,5 +1,7 @@
 import { io, type Socket } from 'socket.io-client';
 
+import { setSocketIdProvider } from '@/common/api/client';
+
 const DEFAULT_API_URL = 'http://localhost:3000';
 
 function resolveRealtimeUrl(): string {
@@ -90,6 +92,8 @@ export function getRealtimeSocket(): Socket | null {
 export function getSocketId(): string | undefined {
   return socket?.connected ? socket.id : undefined;
 }
+
+setSocketIdProvider(getSocketId);
 
 export function connectRealtime(token: string): Socket {
   if (socket?.connected) return socket;

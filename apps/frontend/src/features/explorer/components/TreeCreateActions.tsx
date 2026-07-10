@@ -13,10 +13,7 @@ import {
 } from '@/common/components/icons';
 import { IconButton, MenuItem } from '@/common/components/ui';
 import { useClickOutside } from '@/common/hooks/use-click-outside';
-import {
-  useCreateFromTemplate,
-  useCreateTreeNode,
-} from '@/features/explorer/hooks/use-tree';
+import { useCreateFromTemplate, useCreateTreeNode } from '@/features/explorer/hooks/use-tree';
 import type { FileKind } from '@/features/explorer/types/tree.types';
 
 type MenuId = 'file' | 'template' | null;
@@ -99,7 +96,9 @@ export function TreeCreateActions({
   return (
     <div
       className={
-        orientation === 'vertical' ? 'flex flex-col items-center gap-0.5' : 'flex items-center gap-0.5'
+        orientation === 'vertical'
+          ? 'flex flex-col items-center gap-0.5'
+          : 'flex items-center gap-0.5'
       }
     >
       <IconButton

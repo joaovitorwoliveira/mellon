@@ -7,62 +7,85 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-Slices 31–35 come out of the 2026-07 product session. Thesis: devs now produce
+Slices 31–36 come out of the 2026-07 product session. Thesis: devs now produce
 more specs/docs than code (specs feed AI agents) — Mellon should be where a
 team's specs live, readable by humans and agents, connected to the code.
 Version history was considered and explicitly deferred.
 
-## Slice 33 — MCP server `[ ]` not started
+## Slice 33 — Internationalization `[ ]` not started
+
+- [ ] **Goal:** ship the whole product in English and Brazilian Portuguese.
+      English stays the default and the source locale; `pt-BR` is the first
+      translation and proves the seam generalizes to a third locale.
+- [ ] **Planning slice:** the deliverable is a decided approach, not a full
+      translation. Pick the library (or hand-rolled seam), the message-catalog
+      format, and the key-naming convention before touching feature code.
+- [ ] **Locale resolution:** decide the precedence between an explicit user
+      preference (persisted where the other `prefs` live), the `Accept-Language`
+      header, and the browser default; decide whether the locale belongs in the
+      URL.
+- [ ] **Scope boundaries:** the SPA is the obvious surface, but so are the
+      Brevo transactional email templates in `@mellon/shared` (they render
+      server-side, per recipient) and backend error messages that reach the UI.
+      Decide which of these are in scope for v1.
+- [ ] **Formatting:** dates, relative times ("edited 3 minutes ago"), and
+      file-size units currently assume English — route them through `Intl`.
+- [ ] **Starter-kit content:** decide whether the seeded Welcome / Board /
+      note files are translated or stay English-only.
+- _Exit:_ a written decision on library, catalog format, locale resolution,
+  and scope, plus a scoped implementation plan for `pt-BR`.
+
+## Slice 34 — MCP server `[ ]` not started
 
 - [ ] **Goal:** agents (Claude Code, Cursor) read, search, and write workspace
-  docs via Model Context Protocol — Mellon becomes the agent's context
-  source, closing the "devs write specs for agents" thesis.
+      docs via Model Context Protocol — Mellon becomes the agent's context
+      source, closing the "devs write specs for agents" thesis.
 - [ ] **API keys:** per-user personal access tokens — generate/revoke in
-  Settings, hashed at rest, workspace-scoped; MCP requests map to the user
-  and pass the existing workspace + role guards (GUEST stays read-only).
+      Settings, hashed at rest, workspace-scoped; MCP requests map to the user
+      and pass the existing workspace + role guards (GUEST stays read-only).
 - [ ] **Tools (thin adapter, no new business logic):** list tree, read file
-  content, full-text search (reuse the `GET /files/search` service), and
-  create/update md, txt, and note content via existing `FilesModule`
-  use-cases.
+      content, full-text search (reuse the `GET /files/search` service), and
+      create/update md, txt, and note content via existing `FilesModule`
+      use-cases.
 - [ ] **Transport decision:** remote MCP endpoint on the NestJS backend
-  (Streamable HTTP) vs. a published stdio proxy package — decide in-slice;
-  remote avoids client install friction.
+      (Streamable HTTP) vs. a published stdio proxy package — decide in-slice;
+      remote avoids client install friction.
 - [ ] **Realtime:** MCP writes emit the same workspace mutation events so open
-  UIs update live.
+      UIs update live.
 - _Exit:_ generate a key in Settings, connect Claude Code, and have the agent
   read, search, and write workspace docs.
 
-## Slice 34 — Wiki-links & backlinks `[ ]` not started
+## Slice 35 — Wiki-links & backlinks `[ ]` not started
 
 - [ ] **Link syntax:** typing `[[` in md and `.note` opens a file
-  autocomplete; the result renders as a clickable link that opens the target
-  file.
+      autocomplete; the result renders as a clickable link that opens the target
+      file.
 - [ ] **Stable references:** store links by file id (with display text), not
-  by name, so links survive rename/move; decide the md serialization (e.g. a
-  `mellon://file/<id>` link target) and the `.note` inline-content shape.
+      by name, so links survive rename/move; decide the md serialization (e.g. a
+      `mellon://file/<id>` link target) and the `.note` inline-content shape.
 - [ ] **Backlinks index:** extract references server-side on content save into
-  a link table (new Prisma model) so "referenced by" is a query, not a scan;
-  surface backlinks in the editor UI.
+      a link table (new Prisma model) so "referenced by" is a query, not a scan;
+      surface backlinks in the editor UI.
 - [ ] **Lifecycle states:** broken-link rendering when the target is deleted;
-  display-text behavior on rename.
+      display-text behavior on rename.
 - [ ] **Cross-type links:** linking to `.canvas` files covers the md → canvas
-  cross-link noted as future polish in [CANVAS.md](CANVAS.md).
+      cross-link noted as future polish in [CANVAS.md](CANVAS.md).
 - _Exit:_ type `[[` to link another file, open the target from the link, and
   see its backlinks; links survive rename.
 
-## Slice 35 — GitHub repo docs integration (spike) `[ ]` not started
+## Slice 36 — GitHub repo docs integration (spike) `[ ]` not started
 
 - [ ] **Goal:** link a workspace folder to a repo path (e.g. `/docs`) so team
-  docs live with the code. Reference model: GitBook Git Sync.
+      docs live with the code. Reference model: GitBook Git Sync.
 - [ ] **Access spike:** current GitHub OAuth only authenticates login — repo
-  content needs a GitHub App (installation permissions, repo selection);
-  scope minimal permissions and the install flow.
+      content needs a GitHub App (installation permissions, repo selection);
+      scope minimal permissions and the install flow.
 - [ ] **Sync model spike:** v1 one-way import (repo → Mellon) reusing the
-  Slice 16 import pipeline, refreshed manually or via webhook; v2 writeback
-  as branch + PR to avoid bidirectional merge complexity. Define the conflict
-  story when a synced file is edited in Mellon.
+      Slice 16 import pipeline, refreshed manually or via webhook; v2 writeback
+      as branch + PR to avoid bidirectional merge complexity. Define the conflict
+      story when a synced file is edited in Mellon.
 - [ ] **Mapping questions:** md/txt map 1:1; decide whether `.note`/`.canvas`
-  are excluded or exported as md; path mapping, multi-repo, API rate limits.
+      are excluded or exported as md; path mapping, multi-repo, API rate limits.
 - _Exit (spike):_ documented decision on App permissions, sync model, and a
   scoped v1 plan.
 
@@ -136,8 +159,8 @@ commits for detail instead of growing the summary here.
 - [x] **Slice 29 — Canvas live co-edit + text collab polish:** server-authoritative
       `socket.io` canvas sessions with element merging, cursors, and durable flushes; text presence and conflict UX refined.
 - [x] **Slice 30 — Plan foundation:** FREE/PAID entitlements in `@mellon/shared`, backend
-      limit checks (403 `PLAN_LIMIT_REACHED`), UI gating + paid-interest capture. Plan: [plans/slice-30-plan-foundation.md](plans/slice-30-plan-foundation.md).
+      limit checks (403 `PLAN_LIMIT_REACHED`), UI gating + paid-interest capture.
 - [x] **Slice 31 — System-design canvas library:** Mellon panel with 7 curated components,
-      viewport-center insert + live session; architecture starter canvas. Plan: [plans/slice-31-system-design-canvas-library.md](plans/slice-31-system-design-canvas-library.md).
+      viewport-center insert + live session; architecture starter canvas.
 - [x] **Slice 32 — Dev doc templates:** ADR, RFC, design doc, postmortem markdown skeletons;
-      palette / tree / home entry points; starter kit trimmed to Welcome + Board + note. Plan: [plans/slice-32-dev-doc-templates.md](plans/slice-32-dev-doc-templates.md).
+      palette / tree / home entry points; starter kit trimmed to Welcome + Board + note.

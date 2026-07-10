@@ -14,7 +14,8 @@ export function usePaidPlanInterestDialog() {
       setOpen(true);
     },
     hide: () => setOpen(false),
-    dialog:
-      open ? <PaidPlanInterestDialog context={context} onClose={() => setOpen(false)} /> : null,
+    dialog: open ? (
+      <PaidPlanInterestDialog context={context} onClose={() => setOpen(false)} />
+    ) : null,
   };
 }

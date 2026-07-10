@@ -1,4 +1,4 @@
-import { ConflictException, ForbiddenException, NotFoundException } from '@nestjs/common';
+import { ConflictException, NotFoundException } from '@nestjs/common';
 import type { File } from '@prisma/client';
 
 import type { FolderDto } from '@mellon/shared';
@@ -92,7 +92,11 @@ describe('createFileUseCase', () => {
     const findManyByWorkspace = jest.fn().mockResolvedValue([]);
 
     await createFileUseCase(
-      { repository: { create, findManyByWorkspace, countInWorkspace }, getFolder: jest.fn(), findOwnerPlan },
+      {
+        repository: { create, findManyByWorkspace, countInWorkspace },
+        getFolder: jest.fn(),
+        findOwnerPlan,
+      },
       {
         workspaceId: 'workspace-1',
         createdById: 'user-1',
@@ -151,7 +155,11 @@ describe('createFileUseCase', () => {
 
     await expect(
       createFileUseCase(
-        { repository: { create: jest.fn(), findManyByWorkspace: jest.fn(), countInWorkspace }, getFolder: jest.fn(), findOwnerPlan },
+        {
+          repository: { create: jest.fn(), findManyByWorkspace: jest.fn(), countInWorkspace },
+          getFolder: jest.fn(),
+          findOwnerPlan,
+        },
         {
           workspaceId: 'workspace-1',
           createdById: 'user-1',

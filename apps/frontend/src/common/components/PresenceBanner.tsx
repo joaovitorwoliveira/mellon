@@ -4,7 +4,11 @@ type PresenceBannerProps = {
   viewers: FilePresenceEntry[];
 };
 
-function formatNames(people: FilePresenceEntry[], verbSingular: string, verbPlural: string): string {
+function formatNames(
+  people: FilePresenceEntry[],
+  verbSingular: string,
+  verbPlural: string,
+): string {
   const first = people[0];
   if (!first) return '';
   if (people.length === 1) return `${first.userName} ${verbSingular}`;

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 
-import { EMAIL_TOKENS } from '../email-tokens.js';
 import {
   ctaButton,
   escapeHtml,
@@ -9,6 +8,7 @@ import {
   rawLink,
   renderEmail,
 } from '../email-layout.js';
+import { EMAIL_TOKENS } from '../email-tokens.js';
 
 describe('escapeHtml', () => {
   it('escapes ampersands, angle brackets, and quotes', () => {

@@ -53,11 +53,7 @@ export type CanvasAwarenessPayload = {
 };
 
 export type CanvasSessionErrorCode =
-  | 'not_a_canvas'
-  | 'not_a_member'
-  | 'guest_readonly'
-  | 'no_session'
-  | 'rate_limited';
+  'not_a_canvas' | 'not_a_member' | 'guest_readonly' | 'no_session' | 'rate_limited' | 'internal';
 
 export type CanvasSessionError = {
   fileId?: Id;

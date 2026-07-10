@@ -1,12 +1,19 @@
 import { PLAN_LIMIT_ERROR_CODE } from '@mellon/shared';
 
-import { getAuthToken } from '@/features/auth/utils/auth-token';
-import { getSocketId } from '@/features/realtime/api/realtime-client';
-import { getActiveWorkspaceId } from '@/features/workspaces/utils/active-workspace-persistence';
+import { getActiveWorkspaceId } from '@/common/utils/active-workspace-persistence';
+import { getAuthToken } from '@/common/utils/auth-token';
 
 const DEFAULT_API_URL = 'http://localhost:3000';
 export const API_BASE_URL = import.meta.env.VITE_API_URL ?? DEFAULT_API_URL;
 const NO_CONTENT = 204;
+
+type SocketIdProvider = () => string | undefined;
+
+let socketIdProvider: SocketIdProvider = () => undefined;
+
+export function setSocketIdProvider(provider: SocketIdProvider): void {
+  socketIdProvider = provider;
+}
 
 export class ApiError extends Error {
   readonly status: number;
@@ -28,7 +35,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   if (token) headers.Authorization = `Bearer ${token}`;
   const workspaceId = getActiveWorkspaceId();
   if (workspaceId) headers['X-Workspace-Id'] = workspaceId;
-  const socketId = getSocketId();
+  const socketId = socketIdProvider();
   if (socketId) headers['X-Socket-Id'] = socketId;
 
   const response = await fetch(`${API_BASE_URL}${path}`, {

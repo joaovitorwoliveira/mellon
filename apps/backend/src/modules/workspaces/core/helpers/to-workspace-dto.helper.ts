@@ -1,6 +1,11 @@
-import type { Workspace, WorkspaceMember, WorkspaceRole } from '@prisma/client';
+import type { Workspace, WorkspaceMember } from '@prisma/client';
 
-import type { PlanEntitlements, WorkspaceDto, WorkspaceMemberDto, WorkspaceRole as SharedWorkspaceRole } from '@mellon/shared';
+import type {
+  PlanEntitlements,
+  WorkspaceRole as SharedWorkspaceRole,
+  WorkspaceDto,
+  WorkspaceMemberDto,
+} from '@mellon/shared';
 import { entitlementsForPlan } from '@mellon/shared';
 
 type MemberWithUser = WorkspaceMember & {

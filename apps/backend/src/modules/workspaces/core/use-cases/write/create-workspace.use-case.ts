@@ -5,7 +5,10 @@ import {
   type WorkspaceDto,
 } from '@mellon/shared';
 
-import { resolvePlan, throwPlanLimitReached } from '../../../../../common/helpers/plan-limit.helper';
+import {
+  resolvePlan,
+  throwPlanLimitReached,
+} from '../../../../../common/helpers/plan-limit.helper';
 import type { WorkspaceRepositoryContract } from '../../../types';
 import { toWorkspaceDto } from '../../helpers/to-workspace-dto.helper';
 

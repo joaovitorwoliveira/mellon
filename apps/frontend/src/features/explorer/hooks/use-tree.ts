@@ -247,8 +247,7 @@ export function useDeleteNode() {
 }
 
 type DuplicateNodeResult =
-  | { isFolder: true; node: FolderDto }
-  | { isFolder: false; node: FileWithContentDto };
+  { isFolder: true; node: FolderDto } | { isFolder: false; node: FileWithContentDto };
 
 export function useDuplicateNode() {
   const qc = useQueryClient();

@@ -68,9 +68,9 @@ export function useNoteAssetUploads(
         });
         onUploadSettledRef.current?.();
         return confirmed.url;
-      } catch {
+      } catch (error) {
         uploadMapRef.current.set(assetId, { status: 'error' });
-        throw new Error('Image upload failed');
+        throw new Error('Image upload failed', { cause: error });
       }
     },
     [mellonFileId],

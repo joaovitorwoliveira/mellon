@@ -63,7 +63,10 @@ export function PaidPlanInterestDialog({ context, onClose }: PaidPlanInterestDia
           Mellon does not offer paid plans yet. Tell us what you need and we will let you know when
           upgrades are available.
         </p>
-        <label className="mb-2 block text-[12px] font-medium text-text-muted" htmlFor="paid-plan-message">
+        <label
+          className="mb-2 block text-[12px] font-medium text-text-muted"
+          htmlFor="paid-plan-message"
+        >
           Message (optional)
         </label>
         <textarea

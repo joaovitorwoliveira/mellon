@@ -13,6 +13,7 @@ import type {
   JsonValue,
 } from '@mellon/shared';
 
+import { toast } from '@/common/store/toast.store';
 import {
   commitCanvasSession,
   emitCanvasAwareness,
@@ -89,10 +90,7 @@ export function useCanvasLiveSession({
   const getResolvedFileRefsRef = useRef(getResolvedFileRefs);
   getResolvedFileRefsRef.current = getResolvedFileRefs;
   const localDirtyKeyRef = useRef(
-    canvasDirtyKey(
-      scene.elements as unknown as readonly OrderedExcalidrawElement[],
-      scene.files,
-    ),
+    canvasDirtyKey(scene.elements as unknown as readonly OrderedExcalidrawElement[], scene.files),
   );
   const pendingCommitRef = useRef(false);
   const pendingDirtyKeyRef = useRef<string | null>(null);
@@ -183,6 +181,10 @@ export function useCanvasLiveSession({
       if (payload.code === 'no_session') {
         setSessionReady(false);
         joinCanvasSession(fileId);
+        return;
+      }
+      if (payload.code === 'internal') {
+        toast.error(payload.message);
       }
     };
 

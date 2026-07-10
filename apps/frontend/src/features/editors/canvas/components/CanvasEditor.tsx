@@ -37,10 +37,7 @@ type CanvasEditorProps = {
     appState: AppState,
     files: BinaryFiles,
   ) => void;
-  onPointerUp?: (
-    activeTool: AppState['activeTool'],
-    pointerDownState: PointerDownState,
-  ) => void;
+  onPointerUp?: (activeTool: AppState['activeTool'], pointerDownState: PointerDownState) => void;
   onPointerUpdate?: (payload: {
     pointer: { x: number; y: number; tool: 'pointer' | 'laser' };
     button: 'down' | 'up';
