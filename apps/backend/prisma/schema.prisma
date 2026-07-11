@@ -51,6 +51,19 @@ enum WorkspaceRole {
   GUEST
 }
 
+enum RepoConnectionStatus {
+  ACTIVE
+  ERROR
+}
+
+enum DivergenceKind {
+  NONE
+  EDITED
+  ADDED
+  DELETED
+  BEHIND
+}
+
 model User {
   id              String    @id @default(uuid()) @db.Uuid
   email           String    @unique
@@ -109,11 +122,62 @@ model Workspace {
   createdAt DateTime @default(now()) @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @db.Timestamptz(6)
 
-  owner       User              @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  members     WorkspaceMember[]
-  invitations Invitation[]
-  folders     Folder[]
-  files       File[]
+  owner           User              @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members         WorkspaceMember[]
+  invitations     Invitation[]
+  folders         Folder[]
+  files           File[]
+  repoConnections RepoConnection[]
+}
+
+model RepoConnection {
+  id             String               @id @default(uuid()) @db.Uuid
+  workspaceId    String               @db.Uuid
+  installationId Int
+  accountLogin   String
+  repoFullName   String
+  branch         String
+  status         RepoConnectionStatus @default(ACTIVE)
+  createdAt      DateTime             @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime             @updatedAt @db.Timestamptz(6)
+
+  workspace Workspace             @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  bindings  SyncedFolderBinding[]
+
+  @@unique([workspaceId, repoFullName])
+  @@index([workspaceId])
+  @@index([installationId])
+}
+
+model SyncedFolderBinding {
+  id               String   @id @default(uuid()) @db.Uuid
+  repoConnectionId String   @db.Uuid
+  folderId         String   @unique @db.Uuid
+  repoPath         String
+  createdAt        DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt        DateTime @updatedAt @db.Timestamptz(6)
+
+  connection RepoConnection    @relation(fields: [repoConnectionId], references: [id], onDelete: Cascade)
+  folder     Folder            @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  files      SyncedFileState[]
+
+  @@index([repoConnectionId])
+}
+
+model SyncedFileState {
+  id         String         @id @default(uuid()) @db.Uuid
+  bindingId  String         @db.Uuid
+  fileId     String         @unique @db.Uuid
+  repoPath   String
+  tipSha     String
+  divergence DivergenceKind @default(NONE)
+  createdAt  DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt  DateTime       @updatedAt @db.Timestamptz(6)
+
+  binding SyncedFolderBinding @relation(fields: [bindingId], references: [id], onDelete: Cascade)
+  file    File                @relation(fields: [fileId], references: [id], onDelete: Cascade)
+
+  @@unique([bindingId, repoPath])
 }
 
 model WorkspaceMember {
@@ -163,6 +227,8 @@ model Folder {
   createdBy User      @relation("FolderCreator", fields: [createdById], references: [id])
   files     File[]
 
+  syncBinding SyncedFolderBinding?
+
   @@index([workspaceId, parentId])
   @@index([parentId])
 }
@@ -185,6 +251,8 @@ model File {
   folder    Folder?   @relation(fields: [folderId], references: [id], onDelete: Cascade)
   workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
   createdBy User      @relation("FileCreator", fields: [createdById], references: [id])
+
+  syncState SyncedFileState?
 
   @@index([workspaceId, folderId])
   @@index([folderId])

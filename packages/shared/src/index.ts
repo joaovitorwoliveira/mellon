@@ -125,6 +125,21 @@ export {
 
 export type { FeedbackType, SubmitFeedbackRequest } from './feedback/types.js';
 
+export type {
+  RepoConnectionStatus,
+  RepoConnectionDto,
+  CreateRepoConnectionRequest,
+  GithubAppInfoDto,
+  GithubRepositoryOption,
+  GithubBranchOption,
+  DivergenceKind,
+  SyncedFolderBindingDto,
+  CreateSyncedFolderBindingRequest,
+  SyncImportSummary,
+  CreateSyncedFolderBindingResponse,
+  SyncedFileStateDto,
+} from './sync/types.js';
+
 export type { DevDocTemplate, DevDocTemplateId } from './templates/dev-doc-templates.js';
 export {
   DEV_DOC_TEMPLATES,

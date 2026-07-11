@@ -20,6 +20,7 @@ import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 import { RealtimeProvider } from '@/features/realtime/RealtimeProvider';
 import { AppShell } from '@/features/shell/AppShell';
 import { useThemeAttributes } from '@/features/shell/hooks/use-theme-attributes';
+import { GithubSetupScreen } from '@/features/sync/components/GithubSetupScreen';
 import { WorkspaceGate } from '@/features/workspaces/components/WorkspaceGate';
 
 function LoginWithOAuthError() {
@@ -59,6 +60,7 @@ function App() {
                 <Route element={<EmailVerificationGate />}>
                   <Route element={<WorkspaceGate />}>
                     <Route path="/workspace/*" element={<AppShell />} />
+                    <Route path="/github/setup" element={<GithubSetupScreen />} />
                   </Route>
                 </Route>
               </Route>

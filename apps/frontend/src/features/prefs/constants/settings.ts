@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 
 import {
   BriefcaseIcon,
+  GithubIcon,
   InfoIcon,
   KeyboardIcon,
   LayoutGridIcon,
@@ -56,6 +57,11 @@ export function getSettingsNavGroups(options: {
                 key: 'members' as const,
                 labelKey: 'shell.settingsNav.members' as const,
                 icon: UsersIcon,
+              },
+              {
+                key: 'integrations' as const,
+                labelKey: 'shell.settingsNav.integrations' as const,
+                icon: GithubIcon,
               },
             ],
           },

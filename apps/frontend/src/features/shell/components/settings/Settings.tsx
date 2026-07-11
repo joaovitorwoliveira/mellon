@@ -16,6 +16,7 @@ import type { SettingsSection } from '@/features/prefs/types/app-prefs.types';
 import { SidebarFooter, SidebarResizeHandle } from '@/features/shell/components/sidebar/components';
 import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
 import { useSidebarResize } from '@/features/shell/hooks/use-sidebar-resize';
+import { IntegrationsSection } from '@/features/sync/components/IntegrationsSection';
 import { MembersSection } from '@/features/workspaces/components/MembersSection';
 import { WorkspaceSection } from '@/features/workspaces/components/WorkspaceSection';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
@@ -194,6 +195,7 @@ export function Settings() {
               {section === 'about' && <AboutSection />}
               {section === 'workspace' && <WorkspaceSection />}
               {section === 'members' && <MembersSection />}
+              {section === 'integrations' && <IntegrationsSection />}
               {section === 'roadmap' && <RoadmapSection />}
               {section === 'design-system' && <DesignSystemSection />}
             </div>

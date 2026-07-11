@@ -4,6 +4,15 @@ Vertical slices for the full package in
 [docs/specs/github-docs-sync.md](docs/specs/github-docs-sync.md) (Slice 34).
 Work the **frontier**: any ticket whose blockers are all done.
 
+> **Status (2026-07-11):** in progress on branch `feat/github-integration`.
+> Done: Repo Connection via GitHub App (backend module `sync` + infra
+> `github-app`, Integrations settings section, install/connect/disconnect
+> flow — verified end-to-end against the real GitHub API).
+> In progress: Bind Synced Folder + import inicial.
+> Local setup: GitHub App `mellon-sync-dev-joao` (env `GITHUB_APP_*` in
+> `apps/backend/.env`), webhook via smee channel (needed from the inbound
+> refresh ticket on).
+
 ## Repo Connection via GitHub App
 
 **What to build:** OWNER can install the Mellon GitHub App, pick a repo and
@@ -12,10 +21,10 @@ stays separate — this is App installation for repo content access.
 
 **Blocked by:** None — can start immediately.
 
-- [ ] OWNER can complete GitHub App install and select a repository (and branch)
-- [ ] Workspace shows the Repo Connection and OWNER can disconnect it
-- [ ] MEMBER/GUEST cannot create or change Repo Connections
-- [ ] Existing GitHub login OAuth is unchanged and not used as the sync credential
+- [x] OWNER can complete GitHub App install and select a repository (and branch)
+- [x] Workspace shows the Repo Connection and OWNER can disconnect it
+- [x] MEMBER/GUEST cannot create or change Repo Connections
+- [x] Existing GitHub login OAuth is unchanged and not used as the sync credential
 
 ## Bind Synced Folder + import inicial
 

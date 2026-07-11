@@ -6,6 +6,7 @@ export type SettingsSection =
   | 'about'
   | 'workspace'
   | 'members'
+  | 'integrations'
   | 'roadmap'
   | 'design-system';
 

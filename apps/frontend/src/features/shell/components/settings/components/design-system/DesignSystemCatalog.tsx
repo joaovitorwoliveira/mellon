@@ -132,6 +132,7 @@ export function DesignSystemCatalog() {
           <Badge variant="accent">Accent</Badge>
           <Badge variant="muted">Muted</Badge>
           <Badge variant="count">3</Badge>
+          <Badge variant="danger">Danger</Badge>
         </CatalogRow>
       </CatalogBlock>
 
