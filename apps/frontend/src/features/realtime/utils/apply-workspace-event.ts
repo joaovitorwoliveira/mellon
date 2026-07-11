@@ -4,6 +4,10 @@ import type { WorkspaceEvent } from '@mellon/shared';
 
 import { dirtyRegistry } from '@/common/utils/dirty-registry';
 import { fileQueryKey, treeQueryKey } from '@/features/explorer/hooks/use-tree';
+import {
+  syncedFileStatesQueryKey,
+  syncedFolderBindingsQueryKey,
+} from '@/features/sync/hooks/use-github-sync';
 
 import { liveCanvasSessionRegistry } from './live-canvas-session-registry';
 
@@ -31,5 +35,7 @@ export function applyWorkspaceEvent(
     }
     default:
       qc.invalidateQueries({ queryKey: treeQueryKey(workspaceId) });
+      qc.invalidateQueries({ queryKey: syncedFolderBindingsQueryKey(workspaceId) });
+      qc.invalidateQueries({ queryKey: syncedFileStatesQueryKey(workspaceId) });
   }
 }

@@ -1,9 +1,13 @@
 import type {
   CreateRepoConnectionRequest,
+  CreateSyncedFolderBindingRequest,
+  CreateSyncedFolderBindingResponse,
   GithubAppInfoDto,
   GithubBranchOption,
   GithubRepositoryOption,
   RepoConnectionDto,
+  SyncedFileStateDto,
+  SyncedFolderBindingDto,
 } from '@mellon/shared';
 
 import { apiClient } from '@/common/api/client';
@@ -40,4 +44,18 @@ export function listInstallationBranches(
   return apiClient.get(
     `/github-sync/installations/${installationId}/repositories/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/branches`,
   );
+}
+
+export function createSyncedFolderBinding(
+  body: CreateSyncedFolderBindingRequest,
+): Promise<CreateSyncedFolderBindingResponse> {
+  return apiClient.post('/github-sync/bindings', body);
+}
+
+export function listSyncedFolderBindings(): Promise<SyncedFolderBindingDto[]> {
+  return apiClient.get('/github-sync/bindings');
+}
+
+export function listSyncedFileStates(): Promise<SyncedFileStateDto[]> {
+  return apiClient.get('/github-sync/file-states');
 }

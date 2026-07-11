@@ -122,4 +122,47 @@ describe('GithubAppService', () => {
       { name: 'feature', isDefault: false },
     ]);
   });
+
+  it('returns the tree entries for a branch', async () => {
+    const service = makeService();
+    const tree = [
+      { path: 'docs', type: 'tree', sha: 'tree-sha' },
+      { path: 'docs/readme.md', type: 'blob', sha: 'blob-sha', size: 12 },
+    ];
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(201, { token: 'ghs_abc', expires_at: FAR_FUTURE }))
+      .mockResolvedValueOnce(jsonResponse(200, { truncated: false, tree }));
+
+    const result = await service.getBranchTree(42, 'acme', 'repo', 'main');
+
+    expect(result).toEqual(tree);
+  });
+
+  it('throws when the branch tree is truncated', async () => {
+    const service = makeService();
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(201, { token: 'ghs_abc', expires_at: FAR_FUTURE }))
+      .mockResolvedValueOnce(jsonResponse(200, { truncated: true, tree: [] }));
+
+    await expect(service.getBranchTree(42, 'acme', 'repo', 'main')).rejects.toThrow(/truncated/i);
+  });
+
+  it('decodes a base64 blob to a utf-8 string', async () => {
+    const service = makeService();
+    const content = Buffer.from('# Title', 'utf-8').toString('base64');
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(201, { token: 'ghs_abc', expires_at: FAR_FUTURE }))
+      .mockResolvedValueOnce(jsonResponse(200, { content, encoding: 'base64' }));
+
+    expect(await service.getBlobText(42, 'acme', 'repo', 'blob-sha')).toBe('# Title');
+  });
+
+  it('throws when a blob uses an unexpected encoding', async () => {
+    const service = makeService();
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(201, { token: 'ghs_abc', expires_at: FAR_FUTURE }))
+      .mockResolvedValueOnce(jsonResponse(200, { content: 'x', encoding: 'utf-8' }));
+
+    await expect(service.getBlobText(42, 'acme', 'repo', 'blob-sha')).rejects.toThrow(/encoding/i);
+  });
 });

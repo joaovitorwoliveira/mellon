@@ -37,3 +37,20 @@ export type GithubInstallationRepositoriesResponse = {
 export type GithubBranchResponse = {
   name: string;
 };
+
+export type GithubTreeEntry = {
+  path: string;
+  type: string;
+  sha: string;
+  size?: number;
+};
+
+export type GithubTreeResponse = {
+  truncated: boolean;
+  tree: GithubTreeEntry[];
+};
+
+export type GithubBlobResponse = {
+  content: string;
+  encoding: string;
+};

@@ -204,6 +204,9 @@ export const ptBR: CatalogShape<typeof en> = {
       wordCount_other: '{count} palavras',
       editedAt: 'editado {edited}',
     },
+    synced: {
+      readOnlyBanner: 'Este arquivo é sincronizado do GitHub e é somente leitura nesta versão.',
+    },
     fileMenu: {
       actions: 'Ações do arquivo',
       deleteFailed: 'Não foi possível excluir o arquivo.',
@@ -472,6 +475,25 @@ export const ptBR: CatalogShape<typeof en> = {
         connectFailed: 'Não foi possível conectar o repositório.',
         noRepositories: 'Nenhum repositório disponível para esta instalação.',
       },
+    },
+    binding: {
+      menuLabel: 'Sincronizar com repositório…',
+      dialogTitle: 'Sincronizar pasta com repositório',
+      dialogDescription:
+        'Escolha uma conexão de repositório e um caminho para importar em "{folder}".',
+      connectionLabel: 'Conexão de repositório',
+      noConnections: 'Nenhuma conexão de repositório ainda.',
+      repoPathLabel: 'Caminho no repositório',
+      repoPathPlaceholder: 'docs',
+      repoPathHint: 'Deixe em branco para sincronizar a raiz do repositório.',
+      submit: 'Sincronizar pasta',
+      importing: 'Importando…',
+      cancel: 'Cancelar',
+      importSummary:
+        '{filesImported} arquivo(s) importado(s), {foldersCreated} pasta(s) criada(s), {filesSkipped} ignorado(s).',
+      createFailed: 'Não foi possível sincronizar esta pasta.',
+      syncedFolderBadge: 'Pasta sincronizada',
+      syncedFileBadge: 'Arquivo sincronizado — somente leitura via GitHub',
     },
   },
   workspaces: {

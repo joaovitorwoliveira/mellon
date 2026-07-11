@@ -5,13 +5,18 @@ Vertical slices for the full package in
 Work the **frontier**: any ticket whose blockers are all done.
 
 > **Status (2026-07-11):** in progress on branch `feat/github-integration`.
-> Done: Repo Connection via GitHub App (backend module `sync` + infra
-> `github-app`, Integrations settings section, install/connect/disconnect
-> flow — verified end-to-end against the real GitHub API).
-> In progress: Bind Synced Folder + import inicial.
+> Done: Repo Connection via GitHub App; Bind Synced Folder + import inicial
+> (both verified end-to-end against the real GitHub API — 9 md files imported
+> from this repo's `docs/` with mirrored sub-folders, read-only editors,
+> tree badges).
+> Next: Inbound refresh (manual + webhook), then Unlink.
+> Deferred within done tickets: ignore rules on bindings; nested-binding
+> guard (binding inside/above an already-bound subtree is not blocked yet).
 > Local setup: GitHub App `mellon-sync-dev-joao` (env `GITHUB_APP_*` in
-> `apps/backend/.env`), webhook via smee channel (needed from the inbound
-> refresh ticket on).
+> `apps/backend/.env`), webhook via smee channel
+> `https://smee.io/IC2srUH22Bkdg1kn` (needed from the inbound refresh
+> ticket on: `npx smee-client --url <channel> --target
+http://localhost:3000/github-sync/webhook`).
 
 ## Repo Connection via GitHub App
 
@@ -35,10 +40,10 @@ are ignored by sync.
 
 **Blocked by:** Repo Connection via GitHub App
 
-- [ ] OWNER can bind a folder to a Repo Connection + repo path (optional ignore)
-- [ ] md/txt under the path are imported as Synced Files with visible Synced state
-- [ ] Synced Files are read-only in the editor in this ticket
-- [ ] `.note` / `.canvas` under the Synced Folder remain Native and are not imported from Git
+- [x] OWNER can bind a folder to a Repo Connection + repo path (optional ignore)
+- [x] md/txt under the path are imported as Synced Files with visible Synced state
+- [x] Synced Files are read-only in the editor in this ticket
+- [x] `.note` / `.canvas` under the Synced Folder remain Native and are not imported from Git
 
 ## Inbound refresh (manual + webhook)
 

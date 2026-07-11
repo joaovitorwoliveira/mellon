@@ -13,18 +13,25 @@ import {
 } from '@nestjs/common';
 
 import type {
+  CreateSyncedFolderBindingResponse,
   GithubAppInfoDto,
   GithubBranchOption,
   GithubRepositoryOption,
   RepoConnectionDto,
+  SyncedFileStateDto,
+  SyncedFolderBindingDto,
 } from '@mellon/shared';
 
+import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { SocketId } from '../auth/socket-id.decorator';
+import type { AuthenticatedUser } from '../auth/types';
 import { CurrentWorkspace } from '../workspaces/decorators/current-workspace.decorator';
 import { RequireOwnerGuard } from '../workspaces/guards/require-owner.guard';
 import { WorkspaceMemberGuard } from '../workspaces/guards/workspace-member.guard';
 import type { WorkspaceContext } from '../workspaces/types';
 import { CreateRepoConnectionDto } from './dtos/create-repo-connection.dto';
+import { CreateSyncedFolderBindingDto } from './dtos/create-synced-folder-binding.dto';
 import { SyncService } from './sync.service';
 
 @Controller('github-sync')
@@ -77,5 +84,26 @@ export class SyncController {
     @Param('repo') repo: string,
   ): Promise<GithubBranchOption[]> {
     return this.syncService.listBranches(installationId, owner, repo);
+  }
+
+  @Post('bindings')
+  @UseGuards(RequireOwnerGuard)
+  createBinding(
+    @CurrentUser() user: AuthenticatedUser,
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Body() dto: CreateSyncedFolderBindingDto,
+    @SocketId() socketId?: string,
+  ): Promise<CreateSyncedFolderBindingResponse> {
+    return this.syncService.createBinding(workspace.workspaceId, user.userId, dto, socketId);
+  }
+
+  @Get('bindings')
+  listBindings(@CurrentWorkspace() workspace: WorkspaceContext): Promise<SyncedFolderBindingDto[]> {
+    return this.syncService.listBindings(workspace.workspaceId);
+  }
+
+  @Get('file-states')
+  listFileStates(@CurrentWorkspace() workspace: WorkspaceContext): Promise<SyncedFileStateDto[]> {
+    return this.syncService.listFileStates(workspace.workspaceId);
   }
 }

@@ -1,11 +1,19 @@
 import { Injectable } from '@nestjs/common';
-import type { RepoConnection } from '@prisma/client';
+import type { RepoConnection, SyncedFileState, SyncedFolderBinding } from '@prisma/client';
 
 import { PrismaService } from '../../prisma/prisma.service';
-import type { CreateRepoConnectionRecord, RepoConnectionRepositoryContract } from './types';
+import type {
+  CreateRepoConnectionRecord,
+  CreateSyncedFileStateRecord,
+  CreateSyncedFolderBindingRecord,
+  RepoConnectionRepositoryContract,
+  SyncedFolderBindingRepositoryContract,
+} from './types';
 
 @Injectable()
-export class SyncRepository implements RepoConnectionRepositoryContract {
+export class SyncRepository
+  implements RepoConnectionRepositoryContract, SyncedFolderBindingRepositoryContract
+{
   constructor(private readonly prisma: PrismaService) {}
 
   findManyByWorkspace(workspaceId: string): Promise<RepoConnection[]> {
@@ -32,5 +40,31 @@ export class SyncRepository implements RepoConnectionRepositoryContract {
 
   async delete(id: string): Promise<void> {
     await this.prisma.repoConnection.delete({ where: { id } });
+  }
+
+  findBindingByFolderId(folderId: string): Promise<SyncedFolderBinding | null> {
+    return this.prisma.syncedFolderBinding.findUnique({ where: { folderId } });
+  }
+
+  findBindingsByWorkspace(workspaceId: string): Promise<SyncedFolderBinding[]> {
+    return this.prisma.syncedFolderBinding.findMany({
+      where: { connection: { workspaceId } },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
+  findFileStatesByWorkspace(workspaceId: string): Promise<SyncedFileState[]> {
+    return this.prisma.syncedFileState.findMany({
+      where: { binding: { connection: { workspaceId } } },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
+  createBinding(input: CreateSyncedFolderBindingRecord): Promise<SyncedFolderBinding> {
+    return this.prisma.syncedFolderBinding.create({ data: input });
+  }
+
+  createFileState(input: CreateSyncedFileStateRecord): Promise<SyncedFileState> {
+    return this.prisma.syncedFileState.create({ data: input });
   }
 }

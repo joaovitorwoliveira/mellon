@@ -12,8 +12,8 @@ import {
 } from '@mellon/shared';
 
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
-import { ChevronRightIcon, TrashIcon } from '@/common/components/icons';
-import { IconButton, QueryError, TreeSkeleton } from '@/common/components/ui';
+import { ChevronRightIcon, GithubIcon, TrashIcon } from '@/common/components/icons';
+import { IconButton, QueryError, Tooltip, TreeSkeleton } from '@/common/components/ui';
 import { useErrorMessage } from '@/common/hooks/use-error-message';
 import { useShortcut } from '@/common/hooks/use-shortcut';
 import { useSidebarFocused } from '@/common/hooks/use-sidebar-focused';
@@ -35,6 +35,7 @@ import { downloadUrlData } from '@/features/explorer/utils/export-files';
 import { collectImportableFilesFromDrop } from '@/features/explorer/utils/import-files';
 import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 import { usePresenceStore } from '@/features/realtime/store/presence.store';
+import { useSyncBadgeSets } from '@/features/sync/hooks/use-sync-badge-sets';
 import { useEntitlements } from '@/features/workspaces/hooks/use-entitlements';
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
@@ -77,6 +78,7 @@ type TreeRowProps = {
   editInvalidReason?: 'extension' | 'duplicate';
   hasViewers?: boolean;
   canEdit?: boolean;
+  isSynced?: boolean;
 };
 
 function TreeRow({
@@ -102,6 +104,7 @@ function TreeRow({
   editInvalidReason = 'extension',
   hasViewers = false,
   canEdit = true,
+  isSynced = false,
 }: TreeRowProps) {
   const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -214,6 +217,19 @@ function TreeRow({
           >
             {row.name}
           </span>
+          {isSynced && (
+            <Tooltip
+              label={
+                row.isFolder
+                  ? t('sync.binding.syncedFolderBadge')
+                  : t('sync.binding.syncedFileBadge')
+              }
+              side="bottom"
+              className="inline-flex flex-none"
+            >
+              <GithubIcon size={11} className="text-text-muted" />
+            </Tooltip>
+          )}
           {hasViewers && (
             <span
               className="h-1.5 w-1.5 flex-none rounded-full bg-accent"
@@ -283,6 +299,7 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
   const canEdit = useWorkspaceCanEdit();
   const { workspace } = useEntitlements();
   const paidPlanDialog = usePaidPlanInterestDialog();
+  const { syncedFolderIds, syncedFileIds } = useSyncBadgeSets();
 
   const fileCount = countFilesInTree(tree);
   const maxFiles = workspace.maxFilesPerWorkspace;
@@ -587,6 +604,7 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
                   (presenceByFileId.get(row.id)?.some((v) => v.userId !== currentUserId) ?? false)
                 }
                 canEdit={canEdit}
+                isSynced={row.isFolder ? syncedFolderIds.has(row.id) : syncedFileIds.has(row.id)}
               />
             );
           })}

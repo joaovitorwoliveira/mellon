@@ -9,11 +9,14 @@ import { signGithubAppJwt } from './core/helpers/github-app-jwt.helper';
 import type {
   CachedInstallationToken,
   GithubAppConfig,
+  GithubBlobResponse,
   GithubBranchResponse,
   GithubInstallationRepositoriesResponse,
   GithubInstallationResponse,
   GithubInstallationTokenResponse,
   GithubRepositoryResponse,
+  GithubTreeEntry,
+  GithubTreeResponse,
   InstallationInfo,
 } from './types';
 
@@ -25,6 +28,7 @@ const GITHUB_API_HEADERS = {
 const PER_PAGE = 100;
 const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1000;
 const NOT_FOUND_STATUS = 404;
+const BASE64_ENCODING = 'base64';
 
 function toRepositoryOption(repo: GithubRepositoryResponse): GithubRepositoryOption {
   return {
@@ -140,6 +144,56 @@ export class GithubAppService {
       }
       page += 1;
     }
+  }
+
+  async getBranchTree(
+    installationId: number,
+    owner: string,
+    repo: string,
+    branch: string,
+  ): Promise<GithubTreeEntry[]> {
+    const token = await this.getInstallationToken(installationId);
+    const repoPath = `${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+    const response = await this.tokenRequest(
+      `/repos/${repoPath}/git/trees/${encodeURIComponent(branch)}?recursive=1`,
+      token,
+    );
+    if (!response.ok) {
+      throw await toApiError(response);
+    }
+
+    const body = (await response.json()) as GithubTreeResponse;
+    if (body.truncated) {
+      throw new Error(
+        `GitHub returned a truncated tree for ${owner}/${repo}@${branch}. The repository is too large for recursive tree listing, which is not supported yet.`,
+      );
+    }
+    return body.tree;
+  }
+
+  async getBlobText(
+    installationId: number,
+    owner: string,
+    repo: string,
+    sha: string,
+  ): Promise<string> {
+    const token = await this.getInstallationToken(installationId);
+    const repoPath = `${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+    const response = await this.tokenRequest(
+      `/repos/${repoPath}/git/blobs/${encodeURIComponent(sha)}`,
+      token,
+    );
+    if (!response.ok) {
+      throw await toApiError(response);
+    }
+
+    const body = (await response.json()) as GithubBlobResponse;
+    if (body.encoding !== BASE64_ENCODING) {
+      throw new Error(
+        `GitHub blob ${sha} in ${owner}/${repo} used unexpected encoding "${body.encoding}"; expected ${BASE64_ENCODING}.`,
+      );
+    }
+    return Buffer.from(body.content, BASE64_ENCODING).toString('utf-8');
   }
 
   private async getDefaultBranch(token: string, owner: string, repo: string): Promise<string> {

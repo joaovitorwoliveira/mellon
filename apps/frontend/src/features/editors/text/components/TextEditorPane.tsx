@@ -8,6 +8,8 @@ import {
   useFilePresence,
   useFilePresenceEmitter,
 } from '@/features/realtime/hooks/use-file-presence';
+import { SyncedFileBanner } from '@/features/sync/components/SyncedFileBanner';
+import { useIsFileSynced } from '@/features/sync/hooks/use-sync-badge-sets';
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 
 import { EditorHeader } from '../../shared/components/EditorHeader';
@@ -33,7 +35,9 @@ export function TextEditorPane({
 }: TextEditorPaneProps) {
   const { locale } = useTranslation();
   const viewers = useFilePresence(fileId);
-  const canEdit = useWorkspaceCanEdit();
+  const workspaceCanEdit = useWorkspaceCanEdit();
+  const fileSynced = useIsFileSynced(fileId);
+  const canEdit = workspaceCanEdit && !fileSynced;
   const autosave = useAutosaveContent({
     fileId,
     content,
@@ -62,6 +66,7 @@ export function TextEditorPane({
         lineCount={countLines(autosave.value)}
         saveStatus={saveStatus}
       />
+      {fileSynced && <SyncedFileBanner />}
       <PresenceBanner viewers={viewers} />
       {autosave.conflict && (
         <ConflictBanner

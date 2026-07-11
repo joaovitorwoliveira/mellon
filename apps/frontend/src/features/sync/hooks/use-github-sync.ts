@@ -1,7 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { CreateRepoConnectionRequest } from '@mellon/shared';
+import type { CreateRepoConnectionRequest, CreateSyncedFolderBindingRequest } from '@mellon/shared';
 
+import { treeQueryKey } from '@/features/explorer/hooks/use-tree';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
 import * as githubSyncApi from '../api/github-sync.api';
@@ -20,6 +21,14 @@ export function installationRepositoriesQueryKey(
   installationId: number | null,
 ) {
   return ['github-sync', 'installations', workspaceId, installationId, 'repositories'] as const;
+}
+
+export function syncedFolderBindingsQueryKey(workspaceId: string | null) {
+  return ['github-sync', 'bindings', workspaceId] as const;
+}
+
+export function syncedFileStatesQueryKey(workspaceId: string | null) {
+  return ['github-sync', 'file-states', workspaceId] as const;
 }
 
 export function installationBranchesQueryKey(
@@ -107,5 +116,40 @@ export function useInstallationBranches(
       return githubSyncApi.listInstallationBranches(installationId, owner, repo);
     },
     enabled: !!activeWorkspaceId && installationId !== null && !!repoFullName,
+  });
+}
+
+export function useSyncedFolderBindings() {
+  const { activeWorkspaceId } = useActiveWorkspace();
+
+  return useQuery({
+    queryKey: syncedFolderBindingsQueryKey(activeWorkspaceId),
+    queryFn: githubSyncApi.listSyncedFolderBindings,
+    enabled: !!activeWorkspaceId,
+  });
+}
+
+export function useSyncedFileStates() {
+  const { activeWorkspaceId } = useActiveWorkspace();
+
+  return useQuery({
+    queryKey: syncedFileStatesQueryKey(activeWorkspaceId),
+    queryFn: githubSyncApi.listSyncedFileStates,
+    enabled: !!activeWorkspaceId,
+  });
+}
+
+export function useCreateSyncedFolderBinding() {
+  const qc = useQueryClient();
+  const { activeWorkspaceId } = useActiveWorkspace();
+
+  return useMutation({
+    mutationFn: (body: CreateSyncedFolderBindingRequest) =>
+      githubSyncApi.createSyncedFolderBinding(body),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: syncedFolderBindingsQueryKey(activeWorkspaceId) });
+      void qc.invalidateQueries({ queryKey: syncedFileStatesQueryKey(activeWorkspaceId) });
+      void qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
+    },
   });
 }

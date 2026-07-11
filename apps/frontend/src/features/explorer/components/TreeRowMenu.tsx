@@ -18,6 +18,10 @@ import type { TreeNode } from '@/features/explorer/types/tree.types';
 import { countFilesInSubtree } from '@/features/explorer/utils/file-count';
 import type { FlatRow } from '@/features/explorer/utils/tree';
 import { findParentFolderId } from '@/features/explorer/utils/tree';
+import { SyncFolderDialog } from '@/features/sync/components/SyncFolderDialog';
+import { useRepoConnections } from '@/features/sync/hooks/use-github-sync';
+import { useSyncBadgeSets } from '@/features/sync/hooks/use-sync-badge-sets';
+import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
 import { useExportFile, useExportZip } from '../hooks/use-export';
 
@@ -49,20 +53,31 @@ export function TreeRowMenu({
   const menuRef = useRef<HTMLDivElement>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [templateMenu, setTemplateMenu] = useState(false);
+  const [syncOpen, setSyncOpen] = useState(false);
   const deleteNode = useDeleteNode();
   const duplicateNode = useDuplicateNode();
   const createFromTemplate = useCreateFromTemplate();
   const exportFile = useExportFile();
   const exportZip = useExportZip();
+  const isOwner = useActiveWorkspace((s) => s.activeWorkspace?.isOwner ?? false);
+  const repoConnections = useRepoConnections();
+  const { syncedFolderIds } = useSyncBadgeSets();
 
   const subtreeFiles = row.isFolder ? countFilesInSubtree(tree, row.id) : 1;
   const duplicateBlocked = fileCount + subtreeFiles > maxFiles;
   const atFileCap = fileCount >= maxFiles;
+  const folderAlreadySynced = row.isFolder && syncedFolderIds.has(row.id);
+  const showSyncMenuItem =
+    canEdit &&
+    isOwner &&
+    row.isFolder &&
+    (repoConnections.data ?? []).length > 0 &&
+    !folderAlreadySynced;
 
   useClickOutside(
     [menuRef],
     () => {
-      if (!deleteOpen) onClose();
+      if (!deleteOpen && !syncOpen) onClose();
     },
     true,
   );
@@ -70,14 +85,14 @@ export function TreeRowMenu({
   useShortcut(
     'escape',
     () => {
-      if (deleteOpen) return;
+      if (deleteOpen || syncOpen) return;
       if (templateMenu) {
         setTemplateMenu(false);
         return;
       }
       onClose();
     },
-    { enabled: !deleteOpen },
+    { enabled: !deleteOpen && !syncOpen },
   );
 
   const download = () => {
@@ -127,7 +142,7 @@ export function TreeRowMenu({
 
   return (
     <>
-      {!deleteOpen && (
+      {!deleteOpen && !syncOpen && (
         <div
           ref={menuRef}
           style={{ left: position.x, top: position.y }}
@@ -161,6 +176,9 @@ export function TreeRowMenu({
                 >
                   {t('explorer.tree.newFromTemplateEllipsis')}
                 </MenuItem>
+              )}
+              {showSyncMenuItem && (
+                <MenuItem onClick={() => setSyncOpen(true)}>{t('sync.binding.menuLabel')}</MenuItem>
               )}
               {canEdit && (
                 <MenuItem
@@ -203,6 +221,17 @@ export function TreeRowMenu({
           onConfirm={() => void confirmDelete()}
           onCancel={() => {
             setDeleteOpen(false);
+            onClose();
+          }}
+        />
+      )}
+
+      {syncOpen && (
+        <SyncFolderDialog
+          folderId={row.id}
+          folderName={row.name}
+          onClose={() => {
+            setSyncOpen(false);
             onClose();
           }}
         />

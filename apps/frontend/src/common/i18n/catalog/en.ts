@@ -201,6 +201,9 @@ export const en = {
       wordCount_other: '{count} words',
       editedAt: 'edited {edited}',
     },
+    synced: {
+      readOnlyBanner: 'This file is synced from GitHub and read-only in this version.',
+    },
     fileMenu: {
       actions: 'File actions',
       deleteFailed: 'Could not delete file.',
@@ -468,6 +471,24 @@ export const en = {
         connectFailed: 'Could not connect repository.',
         noRepositories: 'No repositories available for this installation.',
       },
+    },
+    binding: {
+      menuLabel: 'Sync with repository…',
+      dialogTitle: 'Sync folder with repository',
+      dialogDescription: 'Choose a repository connection and a path to import into "{folder}".',
+      connectionLabel: 'Repository connection',
+      noConnections: 'No repository connections yet.',
+      repoPathLabel: 'Repository path',
+      repoPathPlaceholder: 'docs',
+      repoPathHint: 'Leave empty to sync the repository root.',
+      submit: 'Sync folder',
+      importing: 'Importing…',
+      cancel: 'Cancel',
+      importSummary:
+        '{filesImported} file(s) imported, {foldersCreated} folder(s) created, {filesSkipped} skipped.',
+      createFailed: 'Could not sync this folder.',
+      syncedFolderBadge: 'Synced folder',
+      syncedFileBadge: 'Synced file — read-only from GitHub',
     },
   },
   workspaces: {
