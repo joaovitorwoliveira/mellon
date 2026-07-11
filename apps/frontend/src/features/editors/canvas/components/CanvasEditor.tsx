@@ -173,6 +173,11 @@ function CanvasEditorInner({
     });
   }, []);
 
+  const renderTopRightUI = useCallback(
+    () => <LibraryPanel apiRef={apiRef} queueCommit={queueCommit} disabled={!!viewModeEnabled} />,
+    [queueCommit, viewModeEnabled],
+  );
+
   return (
     <div className="mellon-canvas-editor relative min-h-0 flex-1 [&_.excalidraw]:h-full">
       <Excalidraw
@@ -186,10 +191,8 @@ function CanvasEditorInner({
         UIOptions={MELLON_EXCALIDRAW_UI_OPTIONS}
         aiEnabled={false}
         viewModeEnabled={viewModeEnabled}
+        renderTopRightUI={renderTopRightUI}
       />
-      <div className="absolute right-3 top-3 z-40">
-        <LibraryPanel apiRef={apiRef} queueCommit={queueCommit} disabled={!!viewModeEnabled} />
-      </div>
     </div>
   );
 }
