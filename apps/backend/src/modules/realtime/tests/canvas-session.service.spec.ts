@@ -29,12 +29,15 @@ describe('CanvasSessionService', () => {
       {
         good: { id: 'good', mimeType: 'image/png', key: 'k1' },
         bad: { mimeType: 1 },
-      } as never,
+      },
       'user-1',
     );
 
     expect(update.elements).toEqual(
-      expect.arrayContaining([expect.objectContaining({ id: 'ok' }), expect.objectContaining({ id: 'existing' })]),
+      expect.arrayContaining([
+        expect.objectContaining({ id: 'ok' }),
+        expect.objectContaining({ id: 'existing' }),
+      ]),
     );
     expect(update.files).toEqual({
       good: { id: 'good', mimeType: 'image/png', key: 'k1', url: 'https://cdn.example/asset' },
@@ -46,7 +49,12 @@ describe('CanvasSessionService', () => {
   it('excludes the last leaving socket from the flush event', async () => {
     const { service, filesService } = makeService();
     await service.join('workspace-1', 'file-1', 'socket-1');
-    await service.commit('file-1', [{ id: 'ok', version: 2, versionNonce: 1 }], undefined, 'user-1');
+    await service.commit(
+      'file-1',
+      [{ id: 'ok', version: 2, versionNonce: 1 }],
+      undefined,
+      'user-1',
+    );
 
     await service.leave('file-1', 'socket-1');
 

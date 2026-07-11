@@ -1,31 +1,48 @@
 import type { ShortcutBinding } from '@/common/hooks/use-shortcut';
+import type { TranslationKey } from '@/common/i18n';
 
 export type ShortcutGroupName = 'Workspace' | 'File tree' | 'Command palette';
 
 export type ShortcutSpec = {
   binding: ShortcutBinding;
-  label: string;
+  labelKey: TranslationKey;
   group: ShortcutGroupName;
 };
 
 export const SHORTCUTS = {
-  commandPalette: { binding: 'mod+k', label: 'Command palette', group: 'Workspace' },
-  openSettings: { binding: 'mod+,', label: 'Settings', group: 'Workspace' },
-  toggleSidebar: { binding: 'mod+b', label: 'Toggle sidebar', group: 'Workspace' },
-  saveFile: { binding: 'mod+s', label: 'Save file', group: 'Workspace' },
-  closeOverlay: { binding: 'escape', label: 'Close palette or settings', group: 'Workspace' },
+  commandPalette: {
+    binding: 'mod+k',
+    labelKey: 'shell.shortcuts.commandPalette',
+    group: 'Workspace',
+  },
+  openSettings: { binding: 'mod+,', labelKey: 'shell.shortcuts.openSettings', group: 'Workspace' },
+  toggleSidebar: {
+    binding: 'mod+b',
+    labelKey: 'shell.shortcuts.toggleSidebar',
+    group: 'Workspace',
+  },
+  saveFile: { binding: 'mod+s', labelKey: 'shell.shortcuts.saveFile', group: 'Workspace' },
+  closeOverlay: {
+    binding: 'escape',
+    labelKey: 'shell.shortcuts.closeOverlay',
+    group: 'Workspace',
+  },
   treeMove: {
     binding: ['arrowup', 'arrowdown'],
-    label: 'Move selection',
+    labelKey: 'shell.shortcuts.treeMove',
     group: 'File tree',
   },
-  treeRename: { binding: 'enter', label: 'Rename selected item', group: 'File tree' },
+  treeRename: { binding: 'enter', labelKey: 'shell.shortcuts.treeRename', group: 'File tree' },
   paletteNavigate: {
     binding: ['arrowup', 'arrowdown'],
-    label: 'Navigate results',
+    labelKey: 'shell.shortcuts.paletteNavigate',
     group: 'Command palette',
   },
-  paletteRun: { binding: 'enter', label: 'Run selected action', group: 'Command palette' },
+  paletteRun: {
+    binding: 'enter',
+    labelKey: 'shell.shortcuts.paletteRun',
+    group: 'Command palette',
+  },
 } as const satisfies Record<string, ShortcutSpec>;
 
 export const SHORTCUT_GROUP_ORDER: ShortcutGroupName[] = [

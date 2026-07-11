@@ -2,8 +2,9 @@ import { useCallback } from 'react';
 
 import type { CanvasFileRef, JsonValue } from '@mellon/shared';
 
+import { useErrorMessage } from '@/common/hooks/use-error-message';
+import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
-import { toErrorMessage } from '@/common/utils/error';
 import { uploadCanvasAsset } from '@/features/editors/canvas/api/assets.api';
 import { markdownContentPayload } from '@/features/editors/markdown/utils/markdown-content';
 import { textContentPayload } from '@/features/editors/text/utils/text-content';
@@ -29,6 +30,8 @@ async function dataUrlToBlob(dataUrl: string): Promise<Blob> {
 }
 
 export function useImportFiles() {
+  const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
   const { data: tree = [] } = useTree();
   const createFile = useCreateFile();
   const createFolder = useCreateFolder();
@@ -39,7 +42,7 @@ export function useImportFiles() {
   return useCallback(
     async (entries: ImportDropEntry[], folderId: string | null) => {
       if (entries.length === 0) {
-        toast.error('No supported files (.md, .txt, .excalidraw, .note).');
+        toast.error(t('explorer.import.noSupportedFiles'));
         return;
       }
 
@@ -147,7 +150,7 @@ export function useImportFiles() {
             }
 
             if (failedAssets > 0) {
-              toast.error(`Some images in "${name}" could not be imported.`);
+              toast.error(t('explorer.import.someImagesFailed', { name }));
             }
 
             lastImportedId = created.id;
@@ -183,16 +186,16 @@ export function useImportFiles() {
           lastImportedId = created.id;
           successCount++;
         } catch (err) {
-          toast.error(toErrorMessage(err) ?? `Could not import "${file.name}".`);
+          toast.error(errorMessage(err) ?? t('explorer.import.importFailed', { name: file.name }));
         }
       }
 
       if (successCount > 0) {
-        toast.success(successCount === 1 ? 'File imported.' : `${successCount} files imported.`);
+        toast.success(t('explorer.import.filesImported', { count: successCount }));
         if (folderId) expandFolders(folderPathIds(tree, folderId));
         if (lastImportedId) select(lastImportedId);
       }
     },
-    [createFile, createFolder, expandFolders, select, tree, updateContent],
+    [createFile, createFolder, errorMessage, expandFolders, select, t, tree, updateContent],
   );
 }

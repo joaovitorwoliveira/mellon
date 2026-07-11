@@ -1,9 +1,12 @@
 import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 
+import { useTranslation } from '@/common/i18n';
+
 import { useConfirmEmailChange } from '../../hooks/use-auth';
 
 export function VerifyEmailChangeScreen() {
+  const { t } = useTranslation();
   const confirm = useConfirmEmailChange();
   const token = new URLSearchParams(window.location.search).get('token') ?? '';
   const { mutate } = confirm;
@@ -19,26 +22,28 @@ export function VerifyEmailChangeScreen() {
 
   return (
     <div className="flex h-screen flex-col items-center justify-center gap-3 bg-bg-base px-4 text-center">
-      {status === 'loading' && <p className="text-text-muted">Confirming your new email…</p>}
+      {status === 'loading' && (
+        <p className="text-text-muted">{t('auth.verifyEmailChange.confirming')}</p>
+      )}
       {status === 'success' && (
         <>
-          <p className="text-text-primary">Email updated successfully.</p>
+          <p className="text-text-primary">{t('auth.verifyEmailChange.success')}</p>
           <Link
             to="/workspace"
             className="inline-flex h-9 items-center justify-center rounded-[8px] bg-accent px-4 text-[13px] font-medium text-white"
           >
-            Back to workspace
+            {t('auth.verifyEmailChange.backToWorkspace')}
           </Link>
         </>
       )}
       {status === 'error' && (
         <>
-          <p className="text-text-secondary">This verification link is invalid or expired.</p>
+          <p className="text-text-secondary">{t('auth.verifyEmailChange.invalidLink')}</p>
           <Link
             to="/workspace"
             className="inline-flex h-9 items-center justify-center rounded-[8px] border border-border-default px-4 text-[13px] text-text-primary"
           >
-            Back to workspace
+            {t('auth.verifyEmailChange.backToWorkspace')}
           </Link>
         </>
       )}

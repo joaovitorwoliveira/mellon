@@ -14,8 +14,9 @@ import {
 import { Throttle } from '@nestjs/throttler';
 import type { Request, Response } from 'express';
 
-import type { AuthResponse, AuthUser, PresignAvatarUploadResponse } from '@mellon/shared';
+import type { AuthResponse, AuthUser, Locale, PresignAvatarUploadResponse } from '@mellon/shared';
 
+import { RequestLocale } from '../../common/decorators/request-locale.decorator';
 import { AuthService } from './auth.service';
 import {
   buildOAuthStateClearCookie,
@@ -42,8 +43,8 @@ export class AuthController {
 
   @Post('register')
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  register(@Body() dto: RegisterDto): Promise<AuthResponse> {
-    return this.authService.register(dto);
+  register(@Body() dto: RegisterDto, @RequestLocale() locale: Locale): Promise<AuthResponse> {
+    return this.authService.register(dto, locale);
   }
 
   @Post('login')
@@ -66,12 +67,14 @@ export class AuthController {
     @Query('state') state: string,
     @Req() req: Request,
     @Res() res: Response,
+    @RequestLocale() locale: Locale,
   ): Promise<void> {
     const cookieState = readOAuthStateCookie(req.headers.cookie);
     const result = await this.authService.handleGitHubCallback({
       code,
       state,
       cookieState,
+      locale,
     });
     res.setHeader('Set-Cookie', buildOAuthStateClearCookie());
 
@@ -104,8 +107,9 @@ export class AuthController {
   requestEmailChange(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: RequestEmailChangeDto,
+    @RequestLocale() locale: Locale,
   ): Promise<void> {
-    return this.authService.requestEmailChange(user.userId, dto);
+    return this.authService.requestEmailChange(user.userId, dto, locale);
   }
 
   @Post('email-change/confirm')
@@ -126,15 +130,18 @@ export class AuthController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseGuards(JwtAuthGuard)
   @Throttle({ default: { limit: 3, ttl: 300_000 } })
-  resendVerificationEmail(@CurrentUser() user: AuthenticatedUser): Promise<void> {
-    return this.authService.resendVerificationEmail(user.userId);
+  resendVerificationEmail(
+    @CurrentUser() user: AuthenticatedUser,
+    @RequestLocale() locale: Locale,
+  ): Promise<void> {
+    return this.authService.resendVerificationEmail(user.userId, locale);
   }
 
   @Post('forgot-password')
   @HttpCode(HttpStatus.NO_CONTENT)
   @Throttle({ default: { limit: 5, ttl: 60_000 } })
-  forgotPassword(@Body() dto: ForgotPasswordDto): Promise<void> {
-    return this.authService.forgotPassword(dto);
+  forgotPassword(@Body() dto: ForgotPasswordDto, @RequestLocale() locale: Locale): Promise<void> {
+    return this.authService.forgotPassword(dto, locale);
   }
 
   @Post('reset-password')

@@ -1,5 +1,6 @@
 import type { OAuthProvider, User } from '@prisma/client';
 
+import type { Locale } from '@mellon/shared';
 import { welcome } from '@mellon/shared';
 
 import type { MailMessage } from '../../../../../mail/types';
@@ -43,6 +44,7 @@ export type OAuthGitHubCallbackInput = {
   code: string;
   state: string;
   cookieState?: string;
+  locale: Locale;
 };
 
 export type OAuthGitHubCallbackResult = { ok: true; accessToken: string } | { ok: false };
@@ -88,7 +90,7 @@ export async function oauthGitHubCallbackUseCase(
           email: profile.email,
           name: profile.name,
         });
-        await sendWelcomeEmail(deps, user.email);
+        await sendWelcomeEmail(deps, user.email, input.locale);
       }
 
       await deps.repository.linkOAuthAccount({
@@ -110,8 +112,12 @@ export async function oauthGitHubCallbackUseCase(
   }
 }
 
-async function sendWelcomeEmail(deps: OAuthGitHubCallbackDeps, email: string): Promise<void> {
-  const template = welcome(deps.frontendUrl);
+async function sendWelcomeEmail(
+  deps: OAuthGitHubCallbackDeps,
+  email: string,
+  locale: Locale,
+): Promise<void> {
+  const template = welcome(deps.frontendUrl, locale);
   try {
     await deps.sendMail({
       to: email,

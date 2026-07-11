@@ -28,22 +28,24 @@ export async function deleteFileUseCase(
     throw new NotFoundException('File not found');
   }
 
-  if (file.type === 'CANVAS' && deps.storage) {
+  const storage = deps.storage;
+
+  if (file.type === 'CANVAS' && storage) {
     const refs = extractCanvasFileRefs(file.content as JsonValue);
     await Promise.all(
       Object.values(refs).map((ref) =>
-        deps.storage!.deleteObject(ref.key).catch((error) => {
+        storage.deleteObject(ref.key).catch((error) => {
           deps.logDeleteFailure?.(ref.key, error);
         }),
       ),
     );
   }
 
-  if (file.type === 'NOTE' && deps.storage) {
+  if (file.type === 'NOTE' && storage) {
     const refs = extractNoteAssetRefs(file.content as JsonValue);
     await Promise.all(
       Object.values(refs).map((ref) =>
-        deps.storage!.deleteObject(ref.key).catch((error) => {
+        storage.deleteObject(ref.key).catch((error) => {
           deps.logDeleteFailure?.(ref.key, error);
         }),
       ),

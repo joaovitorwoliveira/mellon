@@ -1,6 +1,7 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
+import { useTranslation } from '@/common/i18n';
 import { markdownPreviewFontSize } from '@/features/editors/shared/utils/editor-metrics';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
@@ -12,6 +13,7 @@ type MarkdownPreviewProps = {
 };
 
 export function MarkdownPreview({ markdown, wide = false }: MarkdownPreviewProps) {
+  const { t } = useTranslation();
   const editorSize = useAppPrefs((s) => s.editorSize);
 
   return (
@@ -25,7 +27,7 @@ export function MarkdownPreview({ markdown, wide = false }: MarkdownPreviewProps
             {markdown}
           </ReactMarkdown>
         ) : (
-          <p className="m-0 text-text-muted">Nothing to preview yet.</p>
+          <p className="m-0 text-text-muted">{t('editors.markdown.nothingToPreview')}</p>
         )}
       </div>
     </div>

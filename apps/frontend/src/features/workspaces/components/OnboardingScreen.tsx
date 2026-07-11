@@ -11,6 +11,8 @@ import {
   InvitationsSkeleton,
   SegmentedControl,
 } from '@/common/components/ui';
+import { useErrorMessage } from '@/common/hooks/use-error-message';
+import { useTranslation } from '@/common/i18n';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
@@ -21,9 +23,11 @@ import {
   useMyInvitations,
 } from '../hooks/use-workspaces';
 import { useActiveWorkspace } from '../store/active-workspace.store';
-import { invitationRoleLabel } from '../utils/invitation-role';
+import { invitationRoleLabelKey } from '../utils/invitation-role';
 
 export function OnboardingScreen() {
+  const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
   const setActiveWorkspace = useActiveWorkspace((s) => s.setActiveWorkspace);
   const setPendingStarterReveal = useNavigation((s) => s.setPendingStarterReveal);
   const theme = useAppPrefs((s) => s.theme);
@@ -62,8 +66,8 @@ export function OnboardingScreen() {
           <div className="mb-3 inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-[12px] border border-border-default bg-bg-elevated">
             <MellonLogo size={40} theme={theme} />
           </div>
-          <h1 className="text-[18px] font-semibold">Welcome to Mellon</h1>
-          <p className="mt-1 text-text-muted">Get started by creating or joining a workspace</p>
+          <h1 className="text-[18px] font-semibold">{t('workspaces.onboarding.welcome')}</h1>
+          <p className="mt-1 text-text-muted">{t('workspaces.onboarding.subtitle')}</p>
         </div>
 
         {pendingInvites.length > 0 && (
@@ -73,12 +77,12 @@ export function OnboardingScreen() {
             size="md"
             className="mb-3 flex w-full"
             options={[
-              { value: 'create', label: 'Create workspace' },
+              { value: 'create', label: t('workspaces.createWorkspace') },
               {
                 value: 'join',
                 label: (
                   <>
-                    Join workspace
+                    {t('workspaces.onboarding.joinWorkspace')}
                     <Badge variant="count" className="ml-1.5">
                       {pendingInvites.length}
                     </Badge>
@@ -93,19 +97,21 @@ export function OnboardingScreen() {
           {activeTab === 'create' ? (
             <form onSubmit={handleCreate}>
               <Field
-                label="Workspace name"
+                label={t('workspaces.namePlaceholder')}
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="My team"
+                placeholder={t('workspaces.section.nameExample')}
                 required
                 className="mb-4 bg-bg-elevated"
               />
               {createMutation.error ? (
-                <FormError className="mb-3">{(createMutation.error as Error).message}</FormError>
+                <FormError className="mb-3">{errorMessage(createMutation.error)}</FormError>
               ) : null}
               <Button type="submit" disabled={createMutation.isPending} className="w-full">
-                {createMutation.isPending ? 'Creating…' : 'Create workspace'}
+                {createMutation.isPending
+                  ? t('workspaces.section.creating')
+                  : t('workspaces.createWorkspace')}
               </Button>
             </form>
           ) : (
@@ -113,7 +119,9 @@ export function OnboardingScreen() {
               {loadingInvites ? (
                 <InvitationsSkeleton />
               ) : pendingInvites.length === 0 ? (
-                <p className="py-4 text-center text-text-muted">No pending invitations.</p>
+                <p className="py-4 text-center text-text-muted">
+                  {t('workspaces.invitation.noneYet')}
+                </p>
               ) : (
                 <ul className="space-y-2">
                   {pendingInvites.map((inv) => (
@@ -125,7 +133,9 @@ export function OnboardingScreen() {
                         <p className="truncate font-medium text-text-primary">
                           {inv.workspaceName}
                         </p>
-                        <p className="text-[11px] text-text-muted">{invitationRoleLabel(inv)}</p>
+                        <p className="text-[11px] text-text-muted">
+                          {t(invitationRoleLabelKey(inv))}
+                        </p>
                       </div>
                       <div className="ml-3 flex gap-2">
                         <Button
@@ -134,14 +144,14 @@ export function OnboardingScreen() {
                           onClick={() => handleDecline(inv)}
                           disabled={declineMutation.isPending}
                         >
-                          Decline
+                          {t('workspaces.invitation.decline')}
                         </Button>
                         <Button
                           size="xs"
                           onClick={() => handleAccept(inv)}
                           disabled={acceptMutation.isPending}
                         >
-                          Accept
+                          {t('workspaces.invitation.accept')}
                         </Button>
                       </div>
                     </li>
@@ -154,7 +164,7 @@ export function OnboardingScreen() {
 
         {pendingInvites.length === 0 && (
           <p className="mt-4 text-center text-[12px] text-text-muted">
-            Ask a workspace owner to invite your email to join.
+            {t('workspaces.onboarding.askOwnerHint')}
           </p>
         )}
       </div>

@@ -2,7 +2,13 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 
-import type { AuthResponse, AuthUser, PresignAvatarUploadResponse, UserPlan } from '@mellon/shared';
+import type {
+  AuthResponse,
+  AuthUser,
+  Locale,
+  PresignAvatarUploadResponse,
+  UserPlan,
+} from '@mellon/shared';
 
 import { MailService } from '../../mail/mail.service';
 import { StorageService } from '../../storage/storage.service';
@@ -70,7 +76,7 @@ export class AuthService {
     this.logger.warn(`Failed to delete object ${key}`, error);
   };
 
-  register(dto: RegisterDto): Promise<AuthResponse> {
+  register(dto: RegisterDto, locale: Locale): Promise<AuthResponse> {
     return registerUseCase(
       {
         repository: this.repository,
@@ -83,6 +89,7 @@ export class AuthService {
           this.logger.error(message, error instanceof Error ? error.stack : error),
       },
       dto,
+      locale,
     );
   }
 
@@ -96,7 +103,7 @@ export class AuthService {
     );
   }
 
-  resendVerificationEmail(userId: string): Promise<void> {
+  resendVerificationEmail(userId: string, locale: Locale): Promise<void> {
     return resendVerificationEmailUseCase(
       {
         repository: this.repository,
@@ -104,6 +111,7 @@ export class AuthService {
         frontendUrl: this.frontendUrl,
       },
       userId,
+      locale,
     );
   }
 
@@ -176,7 +184,7 @@ export class AuthService {
     );
   }
 
-  requestEmailChange(userId: string, dto: RequestEmailChangeDto): Promise<void> {
+  requestEmailChange(userId: string, dto: RequestEmailChangeDto, locale: Locale): Promise<void> {
     return requestEmailChangeUseCase(
       {
         repository: this.repository,
@@ -188,6 +196,7 @@ export class AuthService {
         userId,
         newEmail: dto.newEmail,
         currentPassword: dto.currentPassword,
+        locale,
       },
     );
   }
@@ -202,14 +211,14 @@ export class AuthService {
     );
   }
 
-  forgotPassword(dto: ForgotPasswordDto): Promise<void> {
+  forgotPassword(dto: ForgotPasswordDto, locale: Locale): Promise<void> {
     return forgotPasswordUseCase(
       {
         repository: this.repository,
         sendMail: (message) => this.mail.send(message),
         frontendUrl: this.frontendUrl,
       },
-      dto,
+      { email: dto.email, locale },
     );
   }
 

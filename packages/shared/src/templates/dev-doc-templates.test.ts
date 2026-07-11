@@ -8,12 +8,7 @@ import {
 
 describe('dev doc templates', () => {
   it('exposes the curated set of four templates', () => {
-    expect(DEV_DOC_TEMPLATES.map((t) => t.id)).toEqual([
-      'adr',
-      'rfc',
-      'design-doc',
-      'postmortem',
-    ]);
+    expect(DEV_DOC_TEMPLATES.map((t) => t.id)).toEqual(['adr', 'rfc', 'design-doc', 'postmortem']);
   });
 
   it('uses markdown file names and MARKDOWN type', () => {

@@ -19,9 +19,9 @@ import {
 
 import { FilesService } from '../files/files.service';
 import {
+  InMemoryCanvasSessionStore,
   type CanvasSession,
   type CanvasSessionStore,
-  InMemoryCanvasSessionStore,
 } from './canvas-session.store';
 
 const FLUSH_DEBOUNCE_MS = 3_000;
@@ -142,7 +142,10 @@ export class CanvasSessionService implements OnModuleDestroy {
     }, delay);
   }
 
-  private async toStatePayload(fileId: string, session: CanvasSession): Promise<CanvasStatePayload> {
+  private async toStatePayload(
+    fileId: string,
+    session: CanvasSession,
+  ): Promise<CanvasStatePayload> {
     return {
       fileId,
       elements: session.elements,

@@ -1,4 +1,4 @@
-import type { AuthResponse, AuthUser } from '@mellon/shared';
+import type { AuthResponse, AuthUser, Locale } from '@mellon/shared';
 
 import { AuthController } from '../auth.controller';
 import type { AuthService } from '../auth.service';
@@ -26,13 +26,14 @@ describe('AuthController', () => {
     return new AuthController(service as AuthService);
   }
 
-  it('register forwards the dto to the service', async () => {
+  it('register forwards the dto and locale to the service', async () => {
     const register = jest.fn().mockResolvedValue(authResponse);
     const controller = makeController({ register });
     const dto = { email: 'a@b.com', password: 'plaintext1' };
+    const locale: Locale = 'pt-BR';
 
-    await expect(controller.register(dto)).resolves.toBe(authResponse);
-    expect(register).toHaveBeenCalledWith(dto);
+    await expect(controller.register(dto, locale)).resolves.toBe(authResponse);
+    expect(register).toHaveBeenCalledWith(dto, locale);
   });
 
   it('me passes the authenticated user id to the service', async () => {

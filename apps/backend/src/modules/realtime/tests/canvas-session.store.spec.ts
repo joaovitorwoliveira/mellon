@@ -1,17 +1,19 @@
-import { InMemoryCanvasSessionStore } from '../canvas-session.store';
+import { CanvasSessionNotLoadedError, InMemoryCanvasSessionStore } from '../canvas-session.store';
 
 describe('InMemoryCanvasSessionStore', () => {
   async function createStore(): Promise<InMemoryCanvasSessionStore> {
     const store = new InMemoryCanvasSessionStore();
-    await store.ensureLoaded('file-1', async () => ({
-      workspaceId: 'workspace-1',
-      elements: [
-        { id: 'existing', version: 1, versionNonce: 1 },
-        { id: 'deleted', version: 2, versionNonce: 1, isDeleted: true, fileId: 'asset-1' },
-      ],
-      files: { 'asset-1': { id: 'asset-1', mimeType: 'image/png', key: 'asset-key' } },
-      contentVersion: 1,
-    }));
+    await store.ensureLoaded('file-1', () =>
+      Promise.resolve({
+        workspaceId: 'workspace-1',
+        elements: [
+          { id: 'existing', version: 1, versionNonce: 1 },
+          { id: 'deleted', version: 2, versionNonce: 1, isDeleted: true, fileId: 'asset-1' },
+        ],
+        files: { 'asset-1': { id: 'asset-1', mimeType: 'image/png', key: 'asset-key' } },
+        contentVersion: 1,
+      }),
+    );
     return store;
   }
 
@@ -35,10 +37,7 @@ describe('InMemoryCanvasSessionStore', () => {
         expect.objectContaining({ id: 'deleted', isDeleted: true }),
       ]),
     );
-    expect(session.files).toMatchObject({
-      'asset-1': expect.any(Object),
-      'asset-2': expect.any(Object),
-    });
+    expect(Object.keys(session.files).sort()).toEqual(['asset-1', 'asset-2']);
     expect(session.dirty).toBe(true);
     expect(session.firstDirtyAt).toEqual(expect.any(Number));
   });
@@ -68,5 +67,10 @@ describe('InMemoryCanvasSessionStore', () => {
   it('returns false when adding a participant to a missing session', () => {
     const store = new InMemoryCanvasSessionStore();
     expect(store.addParticipant('missing', 'socket-1')).toBe(false);
+  });
+
+  it('throws CanvasSessionNotLoadedError when committing to a missing session', () => {
+    const store = new InMemoryCanvasSessionStore();
+    expect(() => store.applyCommit('missing', [])).toThrow(CanvasSessionNotLoadedError);
   });
 });

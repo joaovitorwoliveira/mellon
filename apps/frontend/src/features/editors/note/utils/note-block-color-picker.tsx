@@ -1,3 +1,5 @@
+import { useTranslation } from '@/common/i18n';
+
 const COLORS = [
   'default',
   'gray',
@@ -81,10 +83,20 @@ function ColorGrid({
 }
 
 export function NoteBlockColorPicker({ text, background }: NoteBlockColorPickerProps) {
+  const { t } = useTranslation();
+
   return (
     <div className="note-color-picker">
-      {text ? <ColorGrid kind="text" title="Text" section={text} /> : null}
-      {background ? <ColorGrid kind="background" title="Background" section={background} /> : null}
+      {text ? (
+        <ColorGrid kind="text" title={t('editors.note.colorPicker.text')} section={text} />
+      ) : null}
+      {background ? (
+        <ColorGrid
+          kind="background"
+          title={t('editors.note.colorPicker.background')}
+          section={background}
+        />
+      ) : null}
     </div>
   );
 }

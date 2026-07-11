@@ -30,7 +30,6 @@ export default tseslint.config(
       'unused-imports': unusedImports,
     },
     rules: {
-      '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-floating-promises': 'warn',
       '@typescript-eslint/no-unsafe-argument': 'warn',
       'prettier/prettier': ['error', { endOfLine: 'auto' }],
@@ -41,6 +40,13 @@ export default tseslint.config(
         'warn',
         { vars: 'all', varsIgnorePattern: '^_', args: 'after-used', argsIgnorePattern: '^_' },
       ],
+    },
+  },
+  {
+    files: ['**/*.spec.ts', '**/tests/**/*.ts'],
+    rules: {
+      // Jest matchers receive methods unbound by design.
+      '@typescript-eslint/unbound-method': 'off',
     },
   },
 );

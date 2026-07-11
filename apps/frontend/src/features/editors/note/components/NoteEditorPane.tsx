@@ -5,8 +5,8 @@ import type { JsonValue, NoteAssetRef } from '@mellon/shared';
 import { ConflictBanner } from '@/common/components/ConflictBanner';
 import { PresenceBanner } from '@/common/components/PresenceBanner';
 import { EditorSkeleton } from '@/common/components/ui';
+import { formatRelativeTime, useTranslation } from '@/common/i18n';
 import type { FileNode } from '@/features/explorer/types/tree.types';
-import { formatRelativeTime } from '@/features/explorer/utils/format-relative-time';
 import {
   useFilePresence,
   useFilePresenceEmitter,
@@ -35,6 +35,7 @@ export function NoteEditorPane({
   contentVersion,
   updatedAt,
 }: NoteEditorPaneProps) {
+  const { locale } = useTranslation();
   const [editorContent, setEditorContent] = useState(content);
   const [remoteRevision, setRemoteRevision] = useState(0);
   const viewers = useFilePresence(fileId);
@@ -86,7 +87,11 @@ export function NoteEditorPane({
 
   return (
     <>
-      <EditorHeader file={file} edited={formatRelativeTime(updatedAt)} saveStatus={saveStatus} />
+      <EditorHeader
+        file={file}
+        edited={formatRelativeTime(updatedAt, locale)}
+        saveStatus={saveStatus}
+      />
       <PresenceBanner viewers={viewers} />
       {autosave.conflict && (
         <ConflictBanner

@@ -1,9 +1,13 @@
 import type { User } from '@prisma/client';
 
+import type { Locale } from '@mellon/shared';
+
 import {
   resendVerificationEmailUseCase,
   type ResendVerificationEmailDeps,
 } from '../resend-verification-email.use-case';
+
+const locale: Locale = 'en';
 
 const unverifiedUser: User = {
   id: 'user-1',
@@ -36,7 +40,7 @@ describe('resendVerificationEmailUseCase', () => {
   it('creates a fresh token and emails the verification link', async () => {
     const deps = makeDeps();
 
-    await resendVerificationEmailUseCase(deps, 'user-1');
+    await resendVerificationEmailUseCase(deps, 'user-1', locale);
 
     expect(deps.repository.createVerificationToken).toHaveBeenCalledWith(
       expect.objectContaining({ userId: 'user-1', purpose: 'EMAIL_VERIFY' }),
@@ -57,7 +61,7 @@ describe('resendVerificationEmailUseCase', () => {
       },
     });
 
-    await resendVerificationEmailUseCase(deps, 'user-1');
+    await resendVerificationEmailUseCase(deps, 'user-1', locale);
 
     expect(deps.repository.createVerificationToken).not.toHaveBeenCalled();
     expect(deps.sendMail).not.toHaveBeenCalled();
@@ -71,7 +75,7 @@ describe('resendVerificationEmailUseCase', () => {
       },
     });
 
-    await resendVerificationEmailUseCase(deps, 'user-1');
+    await resendVerificationEmailUseCase(deps, 'user-1', locale);
 
     expect(deps.sendMail).not.toHaveBeenCalled();
   });

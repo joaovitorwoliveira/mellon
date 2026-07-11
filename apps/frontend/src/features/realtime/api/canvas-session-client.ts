@@ -33,8 +33,4 @@ export function enterFilePresence(fileId: string, mode?: FilePresenceMode): void
   getRealtimeSocket()?.emit('file:enter', { fileId, mode });
 }
 
-export type {
-  CanvasStatePayload,
-  CanvasUpdatePayload,
-  CanvasAwarenessPayload,
-};
+export type { CanvasStatePayload, CanvasUpdatePayload, CanvasAwarenessPayload };

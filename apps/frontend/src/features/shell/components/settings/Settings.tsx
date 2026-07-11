@@ -3,6 +3,7 @@ import { Navigate, useLocation } from 'react-router-dom';
 
 import { ChevronLeftIcon, CloseIcon } from '@/common/components/icons';
 import { Button, Kbd, NavItem, Tooltip } from '@/common/components/ui';
+import { useTranslation } from '@/common/i18n';
 import {
   isBareSettingsPath,
   settingsPath,
@@ -30,6 +31,7 @@ import {
 } from './components';
 
 export function Settings() {
+  const { t } = useTranslation();
   const location = useLocation();
   const { closeSettings, setSection } = useSettingsNavigation();
   const activeWorkspace = useActiveWorkspace((s) => s.activeWorkspace);
@@ -102,14 +104,16 @@ export function Settings() {
             className="h-auto justify-self-start gap-1.5 py-1 pl-0 pr-2 text-[13px] font-medium"
           >
             <ChevronLeftIcon size={16} />
-            Back to workspace
+            {t('shell.settings.backToWorkspace')}
           </Button>
-          <div className="text-[14px] font-semibold tracking-[-0.01em]">Settings</div>
-          <Tooltip label="Close">
+          <div className="text-[14px] font-semibold tracking-[-0.01em]">
+            {t('shell.settings.title')}
+          </div>
+          <Tooltip label={t('common.actions.close')}>
             <button
               type="button"
               onClick={closeSettings}
-              aria-label="Close"
+              aria-label={t('common.actions.close')}
               className="flex h-[30px] cursor-pointer items-center gap-[7px] justify-self-end rounded-[7px] border-none bg-transparent py-0 pl-2 pr-[10px] text-[12px] text-text-muted transition-colors hover:bg-bg-elevated"
             >
               <CloseIcon size={16} />
@@ -126,13 +130,14 @@ export function Settings() {
             <SidebarResizeHandle />
             {sidebarCollapsed ? (
               <nav
-                aria-label="Settings sections"
+                aria-label={t('shell.settings.sectionsAriaLabel')}
                 className="flex min-h-0 flex-1 flex-col items-center gap-1 overflow-y-auto p-2 pt-[18px]"
                 onKeyDown={onNavKeyDown}
               >
                 {nav.map((n) => {
                   const index = nav.findIndex((item) => item.key === n.key);
                   const Icon = n.icon;
+                  const label = t(n.labelKey);
                   return (
                     <NavItem
                       key={n.key}
@@ -144,23 +149,23 @@ export function Settings() {
                       onClick={() => setSection(n.key)}
                       aria-current={section === n.key ? 'page' : undefined}
                       collapsed
-                      tooltip={n.label}
+                      tooltip={label}
                     >
-                      {n.label}
+                      {label}
                     </NavItem>
                   );
                 })}
               </nav>
             ) : (
               <nav
-                aria-label="Settings sections"
+                aria-label={t('shell.settings.sectionsAriaLabel')}
                 className="min-h-0 flex-1 overflow-y-auto p-3 pt-[18px]"
                 onKeyDown={onNavKeyDown}
               >
                 {navGroups.map((group, groupIndex) => (
-                  <div key={group.title} className={groupIndex > 0 ? 'mt-5' : undefined}>
+                  <div key={group.titleKey} className={groupIndex > 0 ? 'mt-5' : undefined}>
                     <div className="px-2 pb-1.5 text-[11px] font-medium uppercase tracking-[0.06em] text-text-muted">
-                      {group.title}
+                      {t(group.titleKey)}
                     </div>
                     {group.items.map((n) => {
                       const index = nav.findIndex((item) => item.key === n.key);
@@ -176,7 +181,7 @@ export function Settings() {
                           onClick={() => setSection(n.key)}
                           aria-current={section === n.key ? 'page' : undefined}
                         >
-                          {n.label}
+                          {t(n.labelKey)}
                         </NavItem>
                       );
                     })}

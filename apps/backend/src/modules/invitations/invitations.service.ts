@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 
-import type { InvitationDto } from '@mellon/shared';
+import type { InvitationDto, Locale } from '@mellon/shared';
 
 import { MailService } from '../../mail/mail.service';
 import { AuthService } from '../auth/auth.service';
@@ -33,7 +33,12 @@ export class InvitationsService {
     this.frontendUrl = readFrontendUrl(config);
   }
 
-  invite(workspaceId: string, invitedById: string, dto: InviteMemberDto): Promise<InvitationDto> {
+  invite(
+    workspaceId: string,
+    invitedById: string,
+    dto: InviteMemberDto,
+    inviterLocale: Locale,
+  ): Promise<InvitationDto> {
     return inviteMemberUseCase(
       {
         repository: this.repository,
@@ -53,7 +58,7 @@ export class InvitationsService {
         logMailFailure: (message, error) =>
           this.logger.error(message, error instanceof Error ? error.stack : error),
       },
-      { workspaceId, email: dto.email, invitedById, role: dto.role },
+      { workspaceId, email: dto.email, invitedById, role: dto.role, inviterLocale },
     );
   }
 

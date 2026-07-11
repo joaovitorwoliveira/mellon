@@ -1,8 +1,12 @@
 import { ConflictException } from '@nestjs/common';
 import type { User } from '@prisma/client';
 
+import type { Locale } from '@mellon/shared';
+
 import type { RegisterDto } from '../../../../dtos/register.dto';
 import { registerUseCase, type RegisterDeps } from '../register.use-case';
+
+const locale: Locale = 'en';
 
 const userRow: User = {
   id: 'user-1',
@@ -40,7 +44,7 @@ describe('registerUseCase', () => {
   it('hashes the password, creates the user and returns a token', async () => {
     const deps = makeDeps();
 
-    const result = await registerUseCase(deps, input);
+    const result = await registerUseCase(deps, input, locale);
 
     expect(deps.hashPassword).toHaveBeenCalledWith('plaintext1');
     expect(deps.repository.create).toHaveBeenCalledWith({
@@ -73,7 +77,7 @@ describe('registerUseCase', () => {
   it('passes the trimmed optional name through to the repository', async () => {
     const deps = makeDeps();
 
-    await registerUseCase(deps, { ...input, name: '  Ada Lovelace  ' });
+    await registerUseCase(deps, { ...input, name: '  Ada Lovelace  ' }, locale);
 
     expect(deps.repository.create).toHaveBeenCalledWith({
       email: 'a@b.com',
@@ -85,7 +89,7 @@ describe('registerUseCase', () => {
   it('stores an EMAIL_VERIFY token and sends the welcome email with the link', async () => {
     const deps = makeDeps();
 
-    await registerUseCase(deps, input);
+    await registerUseCase(deps, input, locale);
 
     expect(deps.repository.createVerificationToken).toHaveBeenCalledWith(
       expect.objectContaining({ userId: 'user-1', purpose: 'EMAIL_VERIFY' }),
@@ -103,7 +107,7 @@ describe('registerUseCase', () => {
       sendMail: jest.fn().mockRejectedValue(new Error('brevo down')),
     });
 
-    const result = await registerUseCase(deps, input);
+    const result = await registerUseCase(deps, input, locale);
 
     expect(result.accessToken).toBe('jwt-token');
     expect(deps.logMailFailure).toHaveBeenCalled();
@@ -119,7 +123,7 @@ describe('registerUseCase', () => {
       },
     });
 
-    await expect(registerUseCase(deps, input)).rejects.toBeInstanceOf(ConflictException);
+    await expect(registerUseCase(deps, input, locale)).rejects.toBeInstanceOf(ConflictException);
     expect(create).not.toHaveBeenCalled();
   });
 });

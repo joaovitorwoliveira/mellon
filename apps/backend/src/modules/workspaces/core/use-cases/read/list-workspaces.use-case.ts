@@ -1,11 +1,7 @@
-import type { WorkspaceDto } from '@mellon/shared';
-import type { UserPlan } from '@mellon/shared';
+import type { UserPlan, WorkspaceDto } from '@mellon/shared';
 
 import type { WorkspaceRepositoryContract } from '../../../types';
-import {
-  entitlementsForOwnerPlan,
-  toWorkspaceDto,
-} from '../../helpers/to-workspace-dto.helper';
+import { entitlementsForOwnerPlan, toWorkspaceDto } from '../../helpers/to-workspace-dto.helper';
 
 export type ListWorkspacesDeps = {
   repository: Pick<WorkspaceRepositoryContract, 'findAllByUserId'>;

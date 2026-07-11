@@ -19,10 +19,6 @@ export type CanvasContent = {
   files: Record<string, CanvasFileRef>;
 };
 
-export type HydratedCanvasContent = Omit<CanvasContent, 'files'> & {
-  files: Record<string, CanvasFileRefWithUrl>;
-};
-
 export type NoteAssetRef = {
   id: string;
   mimeType: string;
@@ -36,16 +32,6 @@ export type NoteContent = {
   blocks: JsonValue[];
   assets: Record<string, NoteAssetRef>;
 };
-
-export type HydratedNoteContent = Omit<NoteContent, 'assets'> & {
-  assets: Record<string, NoteAssetRefWithUrl>;
-};
-
-export type FileContent =
-  | ({ type: 'TEXT' } & TextContent)
-  | ({ type: 'MARKDOWN' } & MarkdownContent)
-  | ({ type: 'CANVAS' } & CanvasContent)
-  | ({ type: 'NOTE' } & NoteContent);
 
 export type FileDto = {
   id: Id;

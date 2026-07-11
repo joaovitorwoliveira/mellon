@@ -12,8 +12,9 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import type { WorkspaceDto, WorkspaceMemberDto } from '@mellon/shared';
+import type { Locale, WorkspaceDto, WorkspaceMemberDto } from '@mellon/shared';
 
+import { RequestLocale } from '../../common/decorators/request-locale.decorator';
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import type { AuthenticatedUser } from '../auth/types';
@@ -35,8 +36,9 @@ export class WorkspacesController {
   create(
     @CurrentUser() user: AuthenticatedUser,
     @Body() dto: CreateWorkspaceDto,
+    @RequestLocale() locale: Locale,
   ): Promise<WorkspaceDto> {
-    return this.workspacesService.create(user.userId, dto);
+    return this.workspacesService.create(user.userId, dto, locale);
   }
 
   @Get()

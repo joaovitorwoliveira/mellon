@@ -9,6 +9,9 @@ export type {
   WorkspaceRole,
 } from './common/types.js';
 
+export type { Locale } from './common/locale.js';
+export { SUPPORTED_LOCALES, DEFAULT_LOCALE } from './common/locale.js';
+
 export type {
   AuthUser,
   RegisterRequest,
@@ -30,17 +33,12 @@ export { FILE_TYPES, ALLOWED_FILE_EXTENSIONS, FILE_NAME_HINT } from './files/con
 
 export type {
   FileType,
-  TextContent,
-  MarkdownContent,
   CanvasFileRef,
   CanvasFileRefWithUrl,
   CanvasContent,
-  HydratedCanvasContent,
   NoteAssetRef,
   NoteAssetRefWithUrl,
   NoteContent,
-  HydratedNoteContent,
-  FileContent,
   FileDto,
   FileWithContentDto,
   CreateFileRequest,
@@ -86,13 +84,11 @@ export type {
   FilePresenceMode,
   FilePresencePayload,
   CanvasElementLike,
-  CanvasSessionScene,
   CanvasJoinRequest,
   CanvasLeaveRequest,
   CanvasCommitRequest,
   CanvasStatePayload,
   CanvasUpdatePayload,
-  CanvasAwarenessPointer,
   CanvasAwarenessRequest,
   CanvasAwarenessPayload,
   CanvasSessionErrorCode,
@@ -117,7 +113,7 @@ export type {
   UpdateMemberRoleRequest,
 } from './workspaces/types.js';
 
-export type { PlanEntitlements, PlanLimitErrorBody } from './plans/entitlements.js';
+export type { PlanEntitlements } from './plans/entitlements.js';
 export {
   PLAN_ENTITLEMENTS,
   PLAN_LIMIT_ERROR_CODE,
@@ -138,10 +134,7 @@ export {
 
 export { DUPLICATE_NAME_HINT } from './files/constants.js';
 export { buildCopyName, nameCollides } from './files/duplicate-name.js';
-export type { BuildCopyNameInput, NameCollidesInput } from './files/duplicate-name.js';
 
-export type { EmailTemplate } from './mail/types.js';
-export type { EmailPreview } from './mail/preview.js';
 export { EMAIL_PREVIEWS } from './mail/preview.js';
 export { welcomeWithVerification, welcome } from './mail/templates/welcome.js';
 export { passwordReset } from './mail/templates/password-reset.js';

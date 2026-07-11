@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from '../common/locale.js';
 import { EMAIL_TOKENS } from './email-tokens.js';
 
 export type EmailBlock = string;
@@ -33,21 +34,31 @@ export function divider(): EmailBlock {
   return `<tr><td style="padding:8px 0 24px;"><div style="border-top:1px solid ${EMAIL_TOKENS.borderDefault};line-height:0;font-size:0;">&nbsp;</div></td></tr>`;
 }
 
-export function mutedFooter(): EmailBlock {
-  return `<tr><td style="padding:24px 0 0;font-family:${EMAIL_TOKENS.fontBody};font-size:12px;line-height:1.5;color:${EMAIL_TOKENS.textMuted};">You're receiving this email because it's tied to a Mellon account. If you weren't expecting it, you can safely ignore it.</td></tr>`;
+const EMAIL_FOOTER_COPY: Record<Locale, string> = {
+  en: "You're receiving this email because it's tied to a Mellon account. If you weren't expecting it, you can safely ignore it.",
+  'pt-BR':
+    'Você está recebendo este e-mail porque ele está vinculado a uma conta do Mellon. Se você não esperava este e-mail, pode ignorá-lo com segurança.',
+};
+
+export function mutedFooter(locale: Locale = DEFAULT_LOCALE): EmailBlock {
+  const copy = EMAIL_FOOTER_COPY[locale] ?? EMAIL_FOOTER_COPY[DEFAULT_LOCALE];
+  return `<tr><td style="padding:24px 0 0;font-family:${EMAIL_TOKENS.fontBody};font-size:12px;line-height:1.5;color:${EMAIL_TOKENS.textMuted};">${copy}</td></tr>`;
 }
 
 export function renderEmail(input: {
   previewText?: string;
   heading: string;
   bodyBlocks: EmailBlock[];
+  locale?: Locale;
 }): string {
+  const locale = input.locale ?? DEFAULT_LOCALE;
+  const htmlLang = locale === 'pt-BR' ? 'pt-BR' : 'en';
   const preheader = input.previewText
     ? `<div style="display:none;overflow:hidden;line-height:1px;opacity:0;max-height:0;max-width:0;">${escapeHtml(input.previewText)}</div>`
     : '';
 
   return `<!doctype html>
-<html lang="en">
+<html lang="${htmlLang}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -74,7 +85,7 @@ export function renderEmail(input: {
                   </tr>
                   ${input.bodyBlocks.join('\n')}
                   ${divider()}
-                  ${mutedFooter()}
+                  ${mutedFooter(locale)}
                 </table>
               </td>
             </tr>

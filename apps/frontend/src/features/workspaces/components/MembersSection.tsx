@@ -1,15 +1,15 @@
 import { useState } from 'react';
 
-import { isPlanLimitError } from '@/common/api/client';
 import type { WorkspaceRole } from '@mellon/shared';
 
 import { Button, Input, MembersSkeleton } from '@/common/components/ui';
+import { useErrorMessage } from '@/common/hooks/use-error-message';
+import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
-import { toErrorMessage } from '@/common/utils/error';
 import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 import { useEntitlements } from '@/features/workspaces/hooks/use-entitlements';
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
-import { workspaceRoleLabel } from '@/features/workspaces/utils/workspace-role-label';
+import { workspaceRoleLabelKey } from '@/features/workspaces/utils/workspace-role-label';
 
 import {
   useInviteMember,
@@ -22,6 +22,8 @@ import {
 import { useActiveWorkspace } from '../store/active-workspace.store';
 
 export function MembersSection() {
+  const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
   const activeWorkspace = useActiveWorkspace((s) => s.activeWorkspace);
   const canEdit = useWorkspaceCanEdit();
   const { workspace } = useEntitlements();
@@ -54,18 +56,12 @@ export function MembersSection() {
       });
       setInviteEmail('');
       if (invitation.emailDelivered === false) {
-        toast.error(
-          'Invitation created, but the email could not be delivered. Ask them to check Notifications in Mellon.',
-        );
+        toast.error(t('workspaces.members.deliveryFailed'));
       } else {
-        toast.success('Invitation sent');
+        toast.success(t('workspaces.members.inviteSent'));
       }
     } catch (err) {
-      if (isPlanLimitError(err)) {
-        toast.error(err.message);
-        return;
-      }
-      toast.error(toErrorMessage(err) ?? 'Could not send invitation.');
+      toast.error(errorMessage(err) ?? t('workspaces.members.inviteFailed'));
     }
   };
 
@@ -73,16 +69,16 @@ export function MembersSection() {
     try {
       await removeMutation.mutateAsync(userId);
     } catch (err) {
-      toast.error(toErrorMessage(err) ?? 'Could not remove member.');
+      toast.error(errorMessage(err) ?? t('workspaces.members.removeFailed'));
     }
   };
 
   const handleRoleChange = async (userId: string, role: WorkspaceRole) => {
     try {
       await updateRoleMutation.mutateAsync({ userId, role });
-      toast.success('Role updated');
+      toast.success(t('workspaces.members.roleUpdated'));
     } catch (err) {
-      toast.error(toErrorMessage(err) ?? 'Could not update role.');
+      toast.error(errorMessage(err) ?? t('workspaces.members.roleUpdateFailed'));
     }
   };
 
@@ -90,22 +86,26 @@ export function MembersSection() {
     try {
       await revokeMutation.mutateAsync(invId);
     } catch (err) {
-      toast.error(toErrorMessage(err) ?? 'Could not revoke invitation.');
+      toast.error(errorMessage(err) ?? t('workspaces.members.revokeFailed'));
     }
   };
 
   return (
     <>
-      <div className="mb-1 text-[18px] font-semibold tracking-[-0.01em]">Members</div>
+      <div className="mb-1 text-[18px] font-semibold tracking-[-0.01em]">
+        {t('workspaces.members.title')}
+      </div>
       <div className="mb-[30px] text-[13px] text-text-secondary">
-        Manage who has access to <strong>{activeWorkspace?.name}</strong>.
+        {t('workspaces.members.descriptionPrefix')} <strong>{activeWorkspace?.name}</strong>.
       </div>
 
       {canManage && (
         <div className="mb-8">
-          <div className="mb-1 text-[13px] font-medium">Invite by email</div>
+          <div className="mb-1 text-[13px] font-medium">
+            {t('workspaces.members.inviteByEmail')}
+          </div>
           <div className="mb-3 text-[12px] text-text-secondary">
-            {memberSlotsUsed} of {maxMembers} member slots used.
+            {t('workspaces.members.slotsUsed', { count: memberSlotsUsed, max: maxMembers })}
           </div>
           <form onSubmit={handleInvite} className="flex flex-col gap-3">
             <div className="flex gap-2">
@@ -113,7 +113,7 @@ export function MembersSection() {
                 type="email"
                 value={inviteEmail}
                 onChange={(e) => setInviteEmail(e.target.value)}
-                placeholder="colleague@company.com"
+                placeholder={t('workspaces.members.emailPlaceholder')}
                 required
                 disabled={atMemberCap}
                 className="flex-1"
@@ -124,7 +124,9 @@ export function MembersSection() {
                 disabled={inviteMutation.isPending || atMemberCap}
                 className="self-end"
               >
-                {inviteMutation.isPending ? 'Sending…' : 'Send invite'}
+                {inviteMutation.isPending
+                  ? t('workspaces.members.sending')
+                  : t('workspaces.members.sendInvite')}
               </Button>
             </div>
             <div className="flex gap-2">
@@ -137,24 +139,24 @@ export function MembersSection() {
                   onClick={() => setInviteRole(role)}
                   disabled={atMemberCap}
                 >
-                  {workspaceRoleLabel(role)}
+                  {t(workspaceRoleLabelKey(role))}
                 </Button>
               ))}
             </div>
             <p className="text-[11px] text-text-muted">
               {inviteRole === 'GUEST'
-                ? 'Guests can view files but cannot edit the workspace.'
-                : 'Members can create and edit files in this workspace.'}
+                ? t('workspaces.members.guestHint')
+                : t('workspaces.members.memberHint')}
             </p>
             {atMemberCap && (
               <div className="text-[12px] text-text-muted">
-                <p>This workspace has reached its member limit.</p>
+                <p>{t('workspaces.members.limitReached')}</p>
                 <button
                   type="button"
                   onClick={() => paidPlanDialog.show('workspace members')}
                   className="mt-1 text-accent hover:underline"
                 >
-                  Need more?
+                  {t('explorer.tree.needMore')}
                 </button>
               </div>
             )}
@@ -164,13 +166,14 @@ export function MembersSection() {
 
       <div className="mb-8">
         <div className="mb-3 text-[13px] font-medium">
-          Members{members ? ` (${members.length})` : ''}
+          {t('workspaces.members.title')}
+          {members ? ` (${members.length})` : ''}
         </div>
         {loadingMembers ? (
           <MembersSkeleton />
         ) : (members ?? []).length === 0 ? (
           <p className="rounded-[10px] border border-border-subtle bg-bg-surface px-4 py-6 text-center text-[12.5px] text-text-muted">
-            No members yet.
+            {t('workspaces.members.noneYet')}
           </p>
         ) : (
           <div className="overflow-hidden rounded-[10px] border border-border-subtle">
@@ -185,7 +188,9 @@ export function MembersSection() {
                   </div>
                   <div>
                     <p className="text-[13px] text-text-primary">{member.email}</p>
-                    <p className="text-[11px] text-text-muted">{workspaceRoleLabel(member.role)}</p>
+                    <p className="text-[11px] text-text-muted">
+                      {t(workspaceRoleLabelKey(member.role))}
+                    </p>
                   </div>
                 </div>
                 {canManage && !member.isOwner && (
@@ -203,7 +208,7 @@ export function MembersSection() {
                               : 'bg-transparent text-text-muted hover:text-text-secondary'
                           }`}
                         >
-                          {workspaceRoleLabel(role)}
+                          {t(workspaceRoleLabelKey(role))}
                         </button>
                       ))}
                     </div>
@@ -213,7 +218,7 @@ export function MembersSection() {
                       onClick={() => void handleRemove(member.userId)}
                       disabled={removeMutation.isPending}
                     >
-                      Remove
+                      {t('workspaces.members.remove')}
                     </Button>
                   </div>
                 )}
@@ -225,7 +230,9 @@ export function MembersSection() {
 
       {canManage && !loadingInvitations && pendingInvitations.length > 0 && (
         <div>
-          <div className="mb-3 text-[13px] font-medium">Pending invitations</div>
+          <div className="mb-3 text-[13px] font-medium">
+            {t('workspaces.members.pendingInvitations')}
+          </div>
           <div className="overflow-hidden rounded-[10px] border border-border-subtle">
             {pendingInvitations.map((inv) => (
               <div
@@ -234,7 +241,9 @@ export function MembersSection() {
               >
                 <div>
                   <p className="text-[13px] text-text-secondary">{inv.email}</p>
-                  <p className="text-[11px] text-text-muted">{workspaceRoleLabel(inv.role)}</p>
+                  <p className="text-[11px] text-text-muted">
+                    {t(workspaceRoleLabelKey(inv.role))}
+                  </p>
                 </div>
                 <Button
                   variant="danger-outline"
@@ -242,7 +251,7 @@ export function MembersSection() {
                   onClick={() => void handleRevoke(inv.id)}
                   disabled={revokeMutation.isPending}
                 >
-                  Revoke
+                  {t('workspaces.members.revoke')}
                 </Button>
               </div>
             ))}

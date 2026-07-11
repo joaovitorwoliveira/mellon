@@ -80,12 +80,10 @@ describe('MailService', () => {
 
   it('retries transient fetch failures before succeeding', async () => {
     const service = makeService();
-    fetchMock
-      .mockRejectedValueOnce(new TypeError('fetch failed'))
-      .mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve({}),
-      });
+    fetchMock.mockRejectedValueOnce(new TypeError('fetch failed')).mockResolvedValueOnce({
+      ok: true,
+      json: () => Promise.resolve({}),
+    });
 
     await service.send({
       to: 'user@example.com',

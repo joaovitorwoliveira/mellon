@@ -2,8 +2,8 @@ import type { JsonValue } from '@mellon/shared';
 
 import { ConflictBanner } from '@/common/components/ConflictBanner';
 import { PresenceBanner } from '@/common/components/PresenceBanner';
+import { formatRelativeTime, useTranslation } from '@/common/i18n';
 import type { FileNode } from '@/features/explorer/types/tree.types';
-import { formatRelativeTime } from '@/features/explorer/utils/format-relative-time';
 import {
   useFilePresence,
   useFilePresenceEmitter,
@@ -31,6 +31,7 @@ export function TextEditorPane({
   contentVersion,
   updatedAt,
 }: TextEditorPaneProps) {
+  const { locale } = useTranslation();
   const viewers = useFilePresence(fileId);
   const canEdit = useWorkspaceCanEdit();
   const autosave = useAutosaveContent({
@@ -57,7 +58,7 @@ export function TextEditorPane({
     <>
       <EditorHeader
         file={file}
-        edited={formatRelativeTime(updatedAt)}
+        edited={formatRelativeTime(updatedAt, locale)}
         lineCount={countLines(autosave.value)}
         saveStatus={saveStatus}
       />

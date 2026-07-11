@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 import { Button, Field, FormError } from '@/common/components/ui';
+import { useTranslation } from '@/common/i18n';
 
 import type { Credentials } from '../types/auth.types';
 
@@ -17,10 +18,7 @@ type AuthFormProps = {
   withName?: boolean;
 };
 
-const PASSWORD_MISMATCH_MESSAGE = 'Passwords do not match';
 const MIN_PASSWORD_LENGTH = 8;
-const PASSWORD_TOO_SHORT_MESSAGE = `Password must be at least ${MIN_PASSWORD_LENGTH} characters`;
-const PASSWORD_HINT = `At least ${MIN_PASSWORD_LENGTH} characters`;
 
 export function AuthForm({
   submitLabel,
@@ -33,6 +31,7 @@ export function AuthForm({
   withConfirmPassword = false,
   withName = false,
 }: AuthFormProps) {
+  const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
@@ -43,12 +42,12 @@ export function AuthForm({
     event.preventDefault();
 
     if (withConfirmPassword && password.length < MIN_PASSWORD_LENGTH) {
-      setValidationError(PASSWORD_TOO_SHORT_MESSAGE);
+      setValidationError(t('auth.form.passwordTooShort', { count: MIN_PASSWORD_LENGTH }));
       return;
     }
 
     if (withConfirmPassword && password !== confirmPassword) {
-      setValidationError(PASSWORD_MISMATCH_MESSAGE);
+      setValidationError(t('auth.form.passwordMismatch'));
       return;
     }
 
@@ -64,7 +63,7 @@ export function AuthForm({
       >
         {withName ? (
           <Field
-            label="Name (optional)"
+            label={t('auth.form.nameLabel')}
             type="text"
             value={name}
             autoComplete="name"
@@ -73,7 +72,7 @@ export function AuthForm({
           />
         ) : null}
         <Field
-          label="Email"
+          label={t('auth.form.emailLabel')}
           type="email"
           value={email}
           autoComplete="email"
@@ -81,7 +80,7 @@ export function AuthForm({
           className="mb-3 bg-bg-elevated"
         />
         <Field
-          label="Password"
+          label={t('auth.form.passwordLabel')}
           type="password"
           value={password}
           autoComplete={passwordAutoComplete}
@@ -93,7 +92,7 @@ export function AuthForm({
                 to={forgotPasswordHref}
                 className="text-[11px] text-text-muted hover:text-accent"
               >
-                Forgot password?
+                {t('auth.form.forgotPassword')}
               </Link>
             ) : undefined
           }
@@ -101,10 +100,12 @@ export function AuthForm({
 
         {withConfirmPassword ? (
           <>
-            <p className="mt-1.5 text-[11px] text-text-muted">{PASSWORD_HINT}</p>
+            <p className="mt-1.5 text-[11px] text-text-muted">
+              {t('auth.form.passwordHint', { count: MIN_PASSWORD_LENGTH })}
+            </p>
             <div className="mt-3">
               <Field
-                label="Confirm password"
+                label={t('auth.form.confirmPasswordLabel')}
                 type="password"
                 value={confirmPassword}
                 autoComplete="new-password"
@@ -120,7 +121,7 @@ export function AuthForm({
         ) : null}
 
         <Button type="submit" disabled={pending} className="mt-4 w-full">
-          {pending ? 'Please wait…' : submitLabel}
+          {pending ? t('auth.form.submitPending') : submitLabel}
         </Button>
       </form>
 

@@ -6,8 +6,8 @@ import type { CanvasFileRef, JsonValue } from '@mellon/shared';
 
 import { PresenceBanner } from '@/common/components/PresenceBanner';
 import { CanvasSkeleton } from '@/common/components/ui';
+import { formatRelativeTime, useTranslation } from '@/common/i18n';
 import type { FileNode } from '@/features/explorer/types/tree.types';
-import { formatRelativeTime } from '@/features/explorer/utils/format-relative-time';
 import {
   useFilePresence,
   useFilePresenceEmitter,
@@ -40,6 +40,7 @@ export function CanvasEditorPane({
   contentVersion,
   updatedAt,
 }: CanvasEditorPaneProps) {
+  const { t, locale } = useTranslation();
   const [hydratedFiles, setHydratedFiles] = useState<BinaryFiles | null>(null);
   const [hydrateError, setHydrateError] = useState<string | null>(null);
   const initialContentRef = useRef(content);
@@ -89,13 +90,13 @@ export function CanvasEditorPane({
         if (!cancelled) setHydratedFiles(files);
       })
       .catch(() => {
-        if (!cancelled) setHydrateError('Failed to load canvas images');
+        if (!cancelled) setHydrateError(t('editors.canvas.imagesLoadFailed'));
       });
 
     return () => {
       cancelled = true;
     };
-  }, [fileId]);
+  }, [fileId, t]);
 
   useEffect(() => {
     if (!live.sessionReady) return;
@@ -111,13 +112,13 @@ export function CanvasEditorPane({
         }
       })
       .catch(() => {
-        if (!cancelled) setHydrateError('Failed to load canvas images');
+        if (!cancelled) setHydrateError(t('editors.canvas.imagesLoadFailed'));
       });
 
     return () => {
       cancelled = true;
     };
-  }, [live.scene.hydratedFiles, live.sessionReady]);
+  }, [live.scene.hydratedFiles, live.sessionReady, t]);
 
   const trackFilesRef = useRef(uploads.trackFiles);
   trackFilesRef.current = uploads.trackFiles;
@@ -136,7 +137,11 @@ export function CanvasEditorPane({
 
   return (
     <>
-      <EditorHeader file={file} edited={formatRelativeTime(updatedAt)} saveStatus={saveStatus} />
+      <EditorHeader
+        file={file}
+        edited={formatRelativeTime(updatedAt, locale)}
+        saveStatus={saveStatus}
+      />
       <PresenceBanner viewers={viewers} />
       {hydrateError ? (
         <div className="flex flex-1 items-center justify-center text-[13px] text-red-400">

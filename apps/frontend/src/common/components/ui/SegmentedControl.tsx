@@ -37,7 +37,7 @@ export function SegmentedControl<T extends string>({
             key={option.value}
             type="button"
             onClick={() => onChange(option.value)}
-            className={`flex-1 cursor-pointer border font-medium capitalize transition-colors ${
+            className={`cursor-pointer border font-medium whitespace-nowrap transition-colors ${
               active
                 ? 'border-border-default bg-bg-elevated text-text-primary shadow-sm'
                 : 'border-transparent bg-transparent text-text-secondary'

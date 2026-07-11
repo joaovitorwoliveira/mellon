@@ -1,16 +1,32 @@
 import { ColumnsIcon, EyeIcon, SourceViewIcon } from '@/common/components/icons';
 import { Tooltip } from '@/common/components/ui';
+import { useTranslation, type TranslationKey } from '@/common/i18n';
 import type { MarkdownViewMode } from '@/features/prefs/types/app-prefs.types';
 
 const MODES: {
   mode: MarkdownViewMode;
-  label: string;
-  tooltip: string;
+  labelKey: TranslationKey;
+  tooltipKey: TranslationKey;
   Icon: typeof SourceViewIcon;
 }[] = [
-  { mode: 'source', label: 'Source', tooltip: 'Edit markdown', Icon: SourceViewIcon },
-  { mode: 'split', label: 'Split', tooltip: 'Source and preview', Icon: ColumnsIcon },
-  { mode: 'preview', label: 'Preview', tooltip: 'Read-only preview', Icon: EyeIcon },
+  {
+    mode: 'source',
+    labelKey: 'editors.markdown.viewMode.source',
+    tooltipKey: 'editors.markdown.viewMode.sourceTooltip',
+    Icon: SourceViewIcon,
+  },
+  {
+    mode: 'split',
+    labelKey: 'editors.markdown.viewMode.split',
+    tooltipKey: 'editors.markdown.viewMode.splitTooltip',
+    Icon: ColumnsIcon,
+  },
+  {
+    mode: 'preview',
+    labelKey: 'editors.markdown.viewMode.preview',
+    tooltipKey: 'editors.markdown.viewMode.previewTooltip',
+    Icon: EyeIcon,
+  },
 ];
 
 type MarkdownViewModeToggleProps = {
@@ -19,13 +35,17 @@ type MarkdownViewModeToggleProps = {
 };
 
 export function MarkdownViewModeToggle({ value, onChange }: MarkdownViewModeToggleProps) {
+  const { t } = useTranslation();
+
   return (
     <div
       className="flex items-center gap-[2px] rounded-[9px] border border-border-subtle bg-bg-surface p-[3px]"
       role="radiogroup"
-      aria-label="Markdown view mode"
+      aria-label={t('editors.markdown.viewMode.ariaLabel')}
     >
-      {MODES.map(({ mode, label, tooltip, Icon }) => {
+      {MODES.map(({ mode, labelKey, tooltipKey, Icon }) => {
+        const label = t(labelKey);
+        const tooltip = t(tooltipKey);
         const active = value === mode;
         return (
           <Tooltip key={mode} label={tooltip} side="bottom">

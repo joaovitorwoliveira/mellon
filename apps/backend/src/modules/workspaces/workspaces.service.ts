@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import type { WorkspaceRole } from '@prisma/client';
 
-import type { WorkspaceDto, WorkspaceMemberDto } from '@mellon/shared';
+import type { Locale, WorkspaceDto, WorkspaceMemberDto } from '@mellon/shared';
 
 import { AuthService } from '../auth/auth.service';
 import { getWorkspaceUseCase } from './core/use-cases/read/get-workspace.use-case';
@@ -25,13 +25,13 @@ export class WorkspacesService {
     private readonly authService: AuthService,
   ) {}
 
-  create(callerId: string, dto: CreateWorkspaceDto): Promise<WorkspaceDto> {
+  create(callerId: string, dto: CreateWorkspaceDto, locale?: Locale): Promise<WorkspaceDto> {
     return createWorkspaceUseCase(
       {
         repository: this.repository,
         findPlanById: (userId) => this.authService.findPlanById(userId),
       },
-      { name: dto.name, ownerId: callerId },
+      { name: dto.name, ownerId: callerId, locale },
     );
   }
 

@@ -1,7 +1,7 @@
 import { ConflictException } from '@nestjs/common';
 import type { User } from '@prisma/client';
 
-import type { AuthResponse } from '@mellon/shared';
+import type { AuthResponse, Locale } from '@mellon/shared';
 import { welcomeWithVerification } from '@mellon/shared';
 
 import type { MailMessage } from '../../../../../mail/types';
@@ -37,6 +37,7 @@ export type RegisterDeps = {
 export async function registerUseCase(
   deps: RegisterDeps,
   input: RegisterDto,
+  locale: Locale,
 ): Promise<AuthResponse> {
   const email = input.email.toLowerCase();
   const existing = await deps.repository.findByEmail(email);
@@ -61,7 +62,7 @@ export async function registerUseCase(
   });
 
   const link = `${deps.frontendUrl}/verify-email?token=${rawToken}`;
-  const template = welcomeWithVerification(link);
+  const template = welcomeWithVerification(link, locale);
   try {
     await deps.sendMail({
       to: email,

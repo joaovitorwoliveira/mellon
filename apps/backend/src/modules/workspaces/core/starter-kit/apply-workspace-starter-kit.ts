@@ -1,13 +1,14 @@
 import type { Prisma } from '@prisma/client';
 
-import { computeSearchText, type JsonValue } from '@mellon/shared';
+import { computeSearchText, DEFAULT_LOCALE, type JsonValue, type Locale } from '@mellon/shared';
 
-import { STARTER_KIT_FILES, STARTER_KIT_FOLDER_NAME } from './workspace-starter-kit.template';
+import { getWorkspaceStarterKit, STARTER_KIT_FOLDER_NAMES } from './workspace-starter-kit.template';
 
 export type ApplyWorkspaceStarterKitInput = {
   workspaceId: string;
   createdById: string;
   sortOrder?: number;
+  locale?: Locale;
 };
 
 type StarterKitDb = Pick<Prisma.TransactionClient, 'folder' | 'file'>;
@@ -16,10 +17,12 @@ export async function applyWorkspaceStarterKit(
   tx: StarterKitDb,
   input: ApplyWorkspaceStarterKitInput,
 ): Promise<{ folderId: string }> {
+  const starterKit = getWorkspaceStarterKit(input.locale ?? DEFAULT_LOCALE);
+
   const existing = await tx.folder.findFirst({
     where: {
       workspaceId: input.workspaceId,
-      name: STARTER_KIT_FOLDER_NAME,
+      name: { in: [...STARTER_KIT_FOLDER_NAMES] },
       parentId: null,
     },
   });
@@ -29,7 +32,7 @@ export async function applyWorkspaceStarterKit(
 
   const folder = await tx.folder.create({
     data: {
-      name: STARTER_KIT_FOLDER_NAME,
+      name: starterKit.folderName,
       workspaceId: input.workspaceId,
       createdById: input.createdById,
       parentId: null,
@@ -37,7 +40,7 @@ export async function applyWorkspaceStarterKit(
     },
   });
 
-  for (const [index, file] of STARTER_KIT_FILES.entries()) {
+  for (const [index, file] of starterKit.files.entries()) {
     await tx.file.create({
       data: {
         name: file.name,

@@ -1,13 +1,16 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
-import type { InvitationDto, UserEvent, UserPlan, WorkspaceRole } from '@mellon/shared';
+import type { InvitationDto, Locale, UserEvent, UserPlan, WorkspaceRole } from '@mellon/shared';
 import {
   entitlementsForPlan,
   maxMembersPerWorkspaceMessage,
   workspaceInvitation,
 } from '@mellon/shared';
 
-import { resolvePlan, throwPlanLimitReached } from '../../../../../common/helpers/plan-limit.helper';
+import {
+  resolvePlan,
+  throwPlanLimitReached,
+} from '../../../../../common/helpers/plan-limit.helper';
 import type { MailMessage } from '../../../../../mail/types';
 import type { InvitationRepositoryContract } from '../../../types';
 import { toInvitationDtoPlain } from '../../helpers/to-invitation-dto.helper';
@@ -34,6 +37,7 @@ export type InviteMemberInput = {
   email: string;
   invitedById: string;
   role?: WorkspaceRole;
+  inviterLocale: Locale;
 };
 
 export async function inviteMemberUseCase(
@@ -95,6 +99,7 @@ export async function inviteMemberUseCase(
     role,
     link: `${deps.frontendUrl}${userId ? '/login' : '/register'}`,
     recipientHasAccount: userId !== null,
+    locale: input.inviterLocale,
   });
   let emailDelivered = true;
   try {

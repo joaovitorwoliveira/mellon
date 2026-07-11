@@ -1,4 +1,4 @@
-import { ForbiddenException, NotFoundException } from '@nestjs/common';
+import { ForbiddenException, Logger, NotFoundException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import {
   ConnectedSocket,
@@ -22,13 +22,13 @@ import type {
   FilePresenceEntry,
   FilePresencePayload,
   FilePresenceUpdate,
-  WorkspaceRole,
 } from '@mellon/shared';
 
 import { AuthRepository } from '../auth/auth.repository';
 import type { AuthenticatedUser, JwtPayload } from '../auth/types';
 import { WorkspacesService } from '../workspaces/workspaces.service';
 import { CanvasSessionService } from './canvas-session.service';
+import { CanvasSessionNotLoadedError } from './canvas-session.store';
 import { RealtimeService } from './realtime.service';
 import type { PresenceSocketEntry, SocketWithUser } from './types/socket-with-user';
 
@@ -46,6 +46,8 @@ const AWARENESS_RATE_WINDOW_MS = 10_000;
   },
 })
 export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
+  private readonly logger = new Logger(RealtimeGateway.name);
+
   private readonly presenceByWorkspace = new Map<
     string,
     Map<string, Map<string, PresenceSocketEntry>>
@@ -53,7 +55,10 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
 
   private readonly eventRateBySocket = new Map<string, { count: number; windowStart: number }>();
 
-  private readonly awarenessRateBySocket = new Map<string, { count: number; windowStart: number }>();
+  private readonly awarenessRateBySocket = new Map<
+    string,
+    { count: number; windowStart: number }
+  >();
 
   @WebSocketServer()
   server!: Server;
@@ -228,12 +233,25 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     if (!this.requireEventBudget(client, body.fileId)) return;
     const workspaceId = client.data.workspaceId;
     if (!workspaceId) {
-      this.emitCanvasError(client, body.fileId, 'not_a_member', 'Join the workspace before joining a canvas');
+      this.emitCanvasError(
+        client,
+        body.fileId,
+        'not_a_member',
+        'Join the workspace before joining a canvas',
+      );
       return;
     }
-    const membership = await this.workspacesService.findMembership(workspaceId, client.data.user.userId);
+    const membership = await this.workspacesService.findMembership(
+      workspaceId,
+      client.data.user.userId,
+    );
     if (!membership) {
-      this.emitCanvasError(client, body.fileId, 'not_a_member', 'You are not a member of this workspace');
+      this.emitCanvasError(
+        client,
+        body.fileId,
+        'not_a_member',
+        'You are not a member of this workspace',
+      );
       return;
     }
     if (client.data.canvasFileId && client.data.canvasFileId !== body.fileId) {
@@ -243,7 +261,7 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
       const state = await this.canvasSessionService.join(workspaceId, body.fileId, client.id);
       await client.join(`canvas:${body.fileId}`);
       client.data.canvasFileId = body.fileId;
-      client.data.canvasRole = membership.role as WorkspaceRole;
+      client.data.canvasRole = membership.role;
       client.emit('canvas:state', state);
     } catch (error) {
       if (error instanceof NotFoundException) {
@@ -270,11 +288,21 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
   ): Promise<void> {
     if (!this.requireEventBudget(client, body.fileId)) return;
     if (!client.data.workspaceId || client.data.canvasFileId !== body.fileId) {
-      this.emitCanvasError(client, body.fileId, 'no_session', 'Join the canvas before committing changes');
+      this.emitCanvasError(
+        client,
+        body.fileId,
+        'no_session',
+        'Join the canvas before committing changes',
+      );
       return;
     }
     if (!client.data.canvasRole) {
-      this.emitCanvasError(client, body.fileId, 'not_a_member', 'You are not a member of this workspace');
+      this.emitCanvasError(
+        client,
+        body.fileId,
+        'not_a_member',
+        'You are not a member of this workspace',
+      );
       return;
     }
     if (client.data.canvasRole === 'GUEST') {
@@ -289,8 +317,16 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
         client.data.user.userId,
       );
       this.realtimeService.emitToCanvasRoom(body.fileId, 'canvas:update', update);
-    } catch {
-      this.emitCanvasError(client, body.fileId, 'no_session', 'Canvas session is unavailable');
+    } catch (error) {
+      if (error instanceof CanvasSessionNotLoadedError) {
+        this.emitCanvasError(client, body.fileId, 'no_session', 'Canvas session is unavailable');
+        return;
+      }
+      this.logger.error(
+        `Canvas commit failed for file ${body.fileId}`,
+        error instanceof Error ? error.stack : error,
+      );
+      this.emitCanvasError(client, body.fileId, 'internal', 'Failed to save canvas changes');
     }
   }
 
@@ -303,7 +339,11 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
       this.emitCanvasError(client, body.fileId, 'rate_limited', 'Rate limit exceeded');
       return;
     }
-    if (!client.data.workspaceId || client.data.canvasFileId !== body.fileId || !client.data.canvasRole) {
+    if (
+      !client.data.workspaceId ||
+      client.data.canvasFileId !== body.fileId ||
+      !client.data.canvasRole
+    ) {
       return;
     }
     this.realtimeService.emitToCanvasRoom(
@@ -385,14 +425,15 @@ export class RealtimeGateway implements OnGatewayInit, OnGatewayConnection, OnGa
 
     const byUser = new Map<string, FilePresenceEntry>();
     for (const entry of fileMap.values()) {
-      if (!byUser.has(entry.userId)) {
+      const existing = byUser.get(entry.userId);
+      if (!existing) {
         byUser.set(entry.userId, {
           userId: entry.userId,
           userName: entry.userName,
           mode: entry.mode,
         });
       } else if (entry.mode === 'editing') {
-        byUser.get(entry.userId)!.mode = 'editing';
+        existing.mode = 'editing';
       }
     }
     return [...byUser.values()];

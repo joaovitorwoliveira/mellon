@@ -34,9 +34,10 @@ export async function updateMeUseCase(
   if (input.name !== undefined) data.name = input.name.trim();
   if (input.avatarKey !== undefined) data.avatarKey = input.avatarKey;
 
-  if (input.avatarKey === null && existing.avatarKey && deps.storage) {
-    await deps.storage.deleteObject(existing.avatarKey).catch((error) => {
-      deps.logDeleteFailure?.(existing.avatarKey!, error);
+  const avatarKey = existing.avatarKey;
+  if (input.avatarKey === null && avatarKey && deps.storage) {
+    await deps.storage.deleteObject(avatarKey).catch((error) => {
+      deps.logDeleteFailure?.(avatarKey, error);
     });
   }
 

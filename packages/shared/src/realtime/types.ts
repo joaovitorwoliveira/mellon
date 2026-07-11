@@ -46,9 +46,7 @@ export type {
   FilePresencePayload,
 } from './canvas-session.js';
 
-export type {
-  CanvasElementLike,
-} from './canvas-element.js';
+export type { CanvasElementLike } from './canvas-element.js';
 
 export {
   isCanvasElementLike,

@@ -15,6 +15,7 @@ import { memo, useCallback, useEffect, useMemo, useRef } from 'react';
 
 import type { JsonValue } from '@mellon/shared';
 
+import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
 
 import '../styles/note-blocknote.css';
@@ -46,20 +47,25 @@ function NoteEditorInner({
   onBlocksChange,
   uploadImage,
 }: NoteEditorProps) {
+  const { t } = useTranslation();
   const initialBlocks = useRef(blocksForEditor(content));
   const onBlocksChangeRef = useRef(onBlocksChange);
   const uploadImageRef = useRef(uploadImage);
   onBlocksChangeRef.current = onBlocksChange;
   uploadImageRef.current = uploadImage;
 
-  const uploadFile = useCallback(async (file: File) => {
-    if (file.size > NOTE_IMAGE_MAX_BYTES) {
-      toast.error('Image is too large. Maximum size is 10 MB.');
-      throw new Error('Image too large');
-    }
-    const assetId = crypto.randomUUID();
-    return uploadImageRef.current(assetId, file);
-  }, []);
+  const uploadFile = useCallback(
+    async (file: File) => {
+      if (file.size > NOTE_IMAGE_MAX_BYTES) {
+        const message = t('editors.note.imageTooLarge');
+        toast.error(message);
+        throw new Error(message);
+      }
+      const assetId = crypto.randomUUID();
+      return uploadImageRef.current(assetId, file);
+    },
+    [t],
+  );
 
   const editor = useCreateBlockNote({
     schema: noteBlockNoteSchema,

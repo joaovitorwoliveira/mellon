@@ -56,7 +56,13 @@ describe('duplicateFolderUseCase', () => {
 
     const result = await duplicateFolderUseCase(
       {
-        filesRepository: { findManyByWorkspace, findById, create, countInWorkspace, countInFolderSubtree },
+        filesRepository: {
+          findManyByWorkspace,
+          findById,
+          create,
+          countInWorkspace,
+          countInFolderSubtree,
+        },
         findOwnerPlan,
         cloneSubtreeStructure,
         deleteFolderSubtree,
@@ -95,7 +101,13 @@ describe('duplicateFolderUseCase', () => {
     await expect(
       duplicateFolderUseCase(
         {
-          filesRepository: { findManyByWorkspace, findById, create, countInWorkspace, countInFolderSubtree },
+          filesRepository: {
+            findManyByWorkspace,
+            findById,
+            create,
+            countInWorkspace,
+            countInFolderSubtree,
+          },
           findOwnerPlan,
           cloneSubtreeStructure,
           deleteFolderSubtree,

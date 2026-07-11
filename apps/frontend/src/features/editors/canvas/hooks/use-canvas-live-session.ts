@@ -13,6 +13,8 @@ import type {
   JsonValue,
 } from '@mellon/shared';
 
+import { useTranslation } from '@/common/i18n';
+import { toast } from '@/common/store/toast.store';
 import {
   commitCanvasSession,
   emitCanvasAwareness,
@@ -71,6 +73,7 @@ export function useCanvasLiveSession({
   enabled = true,
   canEdit = true,
 }: UseCanvasLiveSessionOptions) {
+  const { t } = useTranslation();
   const connected = useRealtimeConnection();
   const [scene, setScene] = useState<SessionScene>(() => {
     const parsed = canvasContentFromJson(content);
@@ -89,10 +92,7 @@ export function useCanvasLiveSession({
   const getResolvedFileRefsRef = useRef(getResolvedFileRefs);
   getResolvedFileRefsRef.current = getResolvedFileRefs;
   const localDirtyKeyRef = useRef(
-    canvasDirtyKey(
-      scene.elements as unknown as readonly OrderedExcalidrawElement[],
-      scene.files,
-    ),
+    canvasDirtyKey(scene.elements as unknown as readonly OrderedExcalidrawElement[], scene.files),
   );
   const pendingCommitRef = useRef(false);
   const pendingDirtyKeyRef = useRef<string | null>(null);
@@ -183,6 +183,10 @@ export function useCanvasLiveSession({
       if (payload.code === 'no_session') {
         setSessionReady(false);
         joinCanvasSession(fileId);
+        return;
+      }
+      if (payload.code === 'internal') {
+        toast.error(t('editors.canvas.sessionError'));
       }
     };
 
@@ -201,7 +205,7 @@ export function useCanvasLiveSession({
       setSessionReady(false);
       setPeers(new Map());
     };
-  }, [connected, enabled, fileId]);
+  }, [connected, enabled, fileId, t]);
 
   const emitCommit = useCallback(() => {
     if (!canEdit || !sessionReady) return;

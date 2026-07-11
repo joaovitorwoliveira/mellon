@@ -59,26 +59,28 @@ export async function updateFileContentUseCase(
     throw toConflict(file);
   }
 
-  if (file.type === 'CANVAS' && deps.storage) {
+  const storage = deps.storage;
+
+  if (file.type === 'CANVAS' && storage) {
     const oldRefs = extractCanvasFileRefs(file.content as JsonValue);
     const newRefs = extractCanvasFileRefs(input.content);
     const orphanedKeys = findOrphanedAssetKeys(oldRefs, newRefs);
     await Promise.all(
       orphanedKeys.map((key) =>
-        deps.storage!.deleteObject(key).catch((error) => {
+        storage.deleteObject(key).catch((error) => {
           deps.logDeleteFailure?.(key, error);
         }),
       ),
     );
   }
 
-  if (file.type === 'NOTE' && deps.storage) {
+  if (file.type === 'NOTE' && storage) {
     const oldRefs = extractNoteAssetRefs(file.content as JsonValue);
     const newRefs = extractNoteAssetRefs(input.content);
     const orphanedKeys = findOrphanedAssetKeys(oldRefs, newRefs);
     await Promise.all(
       orphanedKeys.map((key) =>
-        deps.storage!.deleteObject(key).catch((error) => {
+        storage.deleteObject(key).catch((error) => {
           deps.logDeleteFailure?.(key, error);
         }),
       ),
@@ -97,17 +99,18 @@ export async function updateFileContentUseCase(
     throw toConflict(latest ?? file);
   }
 
-  const shouldHydrateCanvas = updated.type === 'CANVAS' && deps.storage;
-  const shouldHydrateNote = updated.type === 'NOTE' && deps.storage;
-  const hydratedContent = shouldHydrateCanvas
-    ? await hydrateCanvasContent(updated.content as JsonValue, (key) =>
-        deps.storage!.createPresignedGetUrl(key),
-      )
-    : shouldHydrateNote
-      ? await hydrateNoteContent(updated.content as JsonValue, (key) =>
-          deps.storage!.createPresignedGetUrl(key),
+  const shouldHydrateCanvas = updated.type === 'CANVAS' && Boolean(storage);
+  const shouldHydrateNote = updated.type === 'NOTE' && Boolean(storage);
+  const hydratedContent =
+    updated.type === 'CANVAS' && storage
+      ? await hydrateCanvasContent(updated.content as JsonValue, (key) =>
+          storage.createPresignedGetUrl(key),
         )
-      : (updated.content as JsonValue);
+      : updated.type === 'NOTE' && storage
+        ? await hydrateNoteContent(updated.content as JsonValue, (key) =>
+            storage.createPresignedGetUrl(key),
+          )
+        : (updated.content as JsonValue);
 
   deps.emitEvent?.({
     type: 'file.content.updated',

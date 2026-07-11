@@ -1,5 +1,6 @@
 import type { User } from '@prisma/client';
 
+import type { Locale } from '@mellon/shared';
 import { welcomeWithVerification } from '@mellon/shared';
 
 import type { MailMessage } from '../../../../../mail/types';
@@ -27,6 +28,7 @@ export type ResendVerificationEmailDeps = {
 export async function resendVerificationEmailUseCase(
   deps: ResendVerificationEmailDeps,
   userId: string,
+  locale: Locale,
 ): Promise<void> {
   const user = await deps.repository.findById(userId);
   if (!user || user.emailVerifiedAt) {
@@ -43,7 +45,7 @@ export async function resendVerificationEmailUseCase(
   });
 
   const link = `${deps.frontendUrl}/verify-email?token=${rawToken}`;
-  const template = welcomeWithVerification(link);
+  const template = welcomeWithVerification(link, locale);
   await deps.sendMail({
     to: user.email,
     subject: template.subject,

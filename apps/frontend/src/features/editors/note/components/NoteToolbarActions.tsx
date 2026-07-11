@@ -1,12 +1,14 @@
 import { useComponentsContext } from '@blocknote/react';
 
 import { PaletteIcon, TrashIcon } from '@/common/components/icons';
+import { useTranslation } from '@/common/i18n';
 
 import { NoteBlockColorPicker } from '../utils/note-block-color-picker';
 import { useNoteBlocksColorState } from '../utils/note-block-colors';
 import { useNoteEditor, useNoteToolbarBlocks } from '../utils/note-editor';
 
 export function NoteToolbarColorButton() {
+  const { t } = useTranslation();
   const Components = useComponentsContext()!;
   const editor = useNoteEditor();
   const blocks = useNoteToolbarBlocks(editor);
@@ -22,8 +24,8 @@ export function NoteToolbarColorButton() {
         <Components.FormattingToolbar.Button
           className="bn-button note-toolbar-color-trigger"
           data-test="colors"
-          label="Colors"
-          mainTooltip="Colors"
+          label={t('editors.note.colors')}
+          mainTooltip={t('editors.note.colors')}
           icon={
             <span
               className="note-toolbar-color-preview"
@@ -43,6 +45,7 @@ export function NoteToolbarColorButton() {
 }
 
 export function NoteToolbarDeleteButton() {
+  const { t } = useTranslation();
   const Components = useComponentsContext()!;
   const editor = useNoteEditor();
   const blocks = useNoteToolbarBlocks(editor);
@@ -51,8 +54,8 @@ export function NoteToolbarDeleteButton() {
     <Components.FormattingToolbar.Button
       className="bn-button note-toolbar-delete"
       data-test="deleteBlock"
-      label="Delete block"
-      mainTooltip="Delete block"
+      label={t('editors.note.deleteBlock')}
+      mainTooltip={t('editors.note.deleteBlock')}
       icon={<TrashIcon size={15} />}
       onClick={() => {
         editor.removeBlocks(blocks);

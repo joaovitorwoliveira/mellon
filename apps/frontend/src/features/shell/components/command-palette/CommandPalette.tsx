@@ -8,6 +8,7 @@ import { Kbd } from '@/common/components/ui';
 import { useDebouncedValue } from '@/common/hooks/use-debounced-value';
 import { useFocusTrap } from '@/common/hooks/use-focus-trap';
 import { useShortcut } from '@/common/hooks/use-shortcut';
+import { useTranslation } from '@/common/i18n';
 import { isSettingsPath } from '@/common/utils/settings-path';
 import { SHORTCUTS } from '@/common/utils/shortcuts';
 import { FileTypeIcon } from '@/features/explorer/components/FileTypeIcon';
@@ -21,6 +22,10 @@ import {
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import type { FileKind, NodeKind } from '@/features/explorer/types/tree.types';
 import { fileTypeToKind } from '@/features/explorer/utils/build-tree';
+import {
+  devDocTemplateDescriptionKey,
+  devDocTemplateLabelKey,
+} from '@/features/explorer/utils/dev-doc-template-i18n';
 import { allFiles, indexById } from '@/features/explorer/utils/tree';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
@@ -74,6 +79,7 @@ function scrollItemIntoView(
 }
 
 export function CommandPalette() {
+  const { t } = useTranslation();
   const location = useLocation();
   const open = useOverlays((s) => s.paletteOpen);
   const query = useOverlays((s) => s.paletteQuery);
@@ -104,13 +110,15 @@ export function CommandPalette() {
     [select, close, closeSettings, location.pathname],
   );
 
+  const rootLabel = t('explorer.tree.rootLabel');
+
   const create: PaletteItem[] = (
     [
-      ['New markdown', 'md'],
-      ['New note', 'note'],
-      ['New text', 'txt'],
-      ['New canvas', 'canvas'],
-      ['New folder', 'folder'],
+      [t('shell.commandPalette.newMarkdown'), 'md'],
+      [t('shell.commandPalette.newNote'), 'note'],
+      [t('shell.commandPalette.newText'), 'txt'],
+      [t('shell.commandPalette.newCanvas'), 'canvas'],
+      [t('shell.commandPalette.newFolder'), 'folder'],
     ] as [string, FileKind | 'folder'][]
   ).map(([label, kind]) => ({
     label,
@@ -121,15 +129,15 @@ export function CommandPalette() {
   }));
 
   const templates: PaletteItem[] = DEV_DOC_TEMPLATES.map((template) => ({
-    label: `New ${template.label}`,
-    hint: template.description,
+    label: t('shell.commandPalette.newTemplate', { name: t(devDocTemplateLabelKey(template.id)) }),
+    hint: t(devDocTemplateDescriptionKey(template.id)),
     icon: 'md' as const,
     run: () => {
       void createFromTemplate(template.id).then((file) => finishWorkspaceAction(file?.id));
     },
   }));
 
-  const files: PaletteItem[] = allFiles(tree).map(({ node, parent }) => ({
+  const files: PaletteItem[] = allFiles(tree, rootLabel).map(({ node, parent }) => ({
     label: node.name,
     hint: parent,
     icon: node.type,
@@ -138,7 +146,7 @@ export function CommandPalette() {
 
   const actions: PaletteItem[] = [
     {
-      label: 'Open settings',
+      label: t('shell.commandPalette.openSettings'),
       icon: 'settings',
       run: () => {
         close();
@@ -146,7 +154,10 @@ export function CommandPalette() {
       },
     },
     {
-      label: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+      label:
+        theme === 'dark'
+          ? t('shell.commandPalette.switchToLight')
+          : t('shell.commandPalette.switchToDark'),
       icon: 'theme',
       run: toggleTheme,
     },
@@ -156,7 +167,7 @@ export function CommandPalette() {
   const showDocumentMatches = debouncedQuery.trim().length >= SEARCH_MIN_QUERY_LENGTH;
   const documentMatches: PaletteItem[] = (searchResults ?? []).map((result) => ({
     label: result.name,
-    hint: (result.folderId ? treeIndex[result.folderId]?.name : undefined) ?? 'Workspace',
+    hint: (result.folderId ? treeIndex[result.folderId]?.name : undefined) ?? rootLabel,
     icon: fileTypeToKind(result.type),
     run: () => finishWorkspaceAction(result.fileId),
     snippet: splitSnippet(result.snippet),
@@ -167,11 +178,11 @@ export function CommandPalette() {
   if (q) {
     const match = (s: string) => s.toLowerCase().includes(q);
     const candidateGroups: PaletteGroup[] = [
-      { name: 'Go to', items: files.filter((i) => match(i.label)) },
+      { name: t('shell.commandPalette.groupGoTo'), items: files.filter((i) => match(i.label)) },
     ];
     if (showDocumentMatches) {
       candidateGroups.push({
-        name: 'In documents',
+        name: t('shell.commandPalette.groupInDocuments'),
         items: documentMatches,
         status: isSearchError
           ? 'error'
@@ -181,16 +192,19 @@ export function CommandPalette() {
       });
     }
     candidateGroups.push(
-      { name: 'Create', items: create.filter((i) => match(i.label)) },
+      { name: t('shell.commandPalette.groupCreate'), items: create.filter((i) => match(i.label)) },
       {
-        name: 'Templates',
+        name: t('shell.commandPalette.groupTemplates'),
         items: templates.filter((i) => match(i.label) || (i.hint ? match(i.hint) : false)),
       },
-      { name: 'Actions', items: actions.filter((i) => match(i.label)) },
+      {
+        name: t('shell.commandPalette.groupActions'),
+        items: actions.filter((i) => match(i.label)),
+      },
     );
     groups = candidateGroups.filter((g) => g.items.length > 0 || g.status);
   } else {
-    const recent: PaletteItem[] = allFiles(tree)
+    const recent: PaletteItem[] = allFiles(tree, rootLabel)
       .slice(0, 5)
       .map(({ node }) => ({
         label: node.name,
@@ -199,10 +213,10 @@ export function CommandPalette() {
         run: () => finishWorkspaceAction(node.id),
       }));
     groups = [
-      { name: 'Recent', items: recent },
-      { name: 'Create', items: create },
-      { name: 'Templates', items: templates },
-      { name: 'Actions', items: actions },
+      { name: t('shell.commandPalette.groupRecent'), items: recent },
+      { name: t('shell.commandPalette.groupCreate'), items: create },
+      { name: t('shell.commandPalette.groupTemplates'), items: templates },
+      { name: t('shell.commandPalette.groupActions'), items: actions },
     ];
   }
 
@@ -262,7 +276,7 @@ export function CommandPalette() {
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Command palette"
+        aria-label={t('shell.commandPalette.dialogLabel')}
         onClick={(e) => e.stopPropagation()}
         className="w-[664px] max-w-[92vw] overflow-hidden rounded-[13px] border border-border-default bg-bg-overlay shadow-[var(--shadow-md)]"
       >
@@ -272,7 +286,7 @@ export function CommandPalette() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoFocus
-            placeholder="Search files or type a command…"
+            placeholder={t('shell.commandPalette.searchPlaceholder')}
             className="min-w-0 flex-1 border-none bg-transparent text-[14.5px] text-text-primary outline-none placeholder:text-text-muted"
           />
         </div>
@@ -285,7 +299,9 @@ export function CommandPalette() {
               </div>
               {group.items.length === 0 && group.status && (
                 <div className="px-[11px] py-[9px] text-[12.5px] text-text-muted">
-                  {group.status === 'loading' ? 'Searching…' : 'Search failed — try again'}
+                  {group.status === 'loading'
+                    ? t('shell.commandPalette.searching')
+                    : t('shell.commandPalette.searchFailed')}
                 </div>
               )}
               {group.items.map((item) => {
@@ -345,19 +361,21 @@ export function CommandPalette() {
             </div>
           ))}
           {flat.length === 0 && (
-            <div className="p-7 text-center text-[13px] text-text-muted">No matches</div>
+            <div className="p-7 text-center text-[13px] text-text-muted">
+              {t('shell.commandPalette.noMatches')}
+            </div>
           )}
         </div>
 
         <div className="flex items-center gap-4 border-t border-border-subtle px-[14px] py-[9px] text-[11px] text-text-muted">
           <span className="flex items-center gap-[6px]">
-            <Kbd>↑↓</Kbd> navigate
+            <Kbd>↑↓</Kbd> {t('shell.commandPalette.navigate')}
           </span>
           <span className="flex items-center gap-[6px]">
-            <Kbd>↵</Kbd> select
+            <Kbd>↵</Kbd> {t('shell.commandPalette.select')}
           </span>
           <span className="flex items-center gap-[6px]">
-            <Kbd>esc</Kbd> close
+            <Kbd>esc</Kbd> {t('shell.commandPalette.closeHint')}
           </span>
         </div>
       </div>

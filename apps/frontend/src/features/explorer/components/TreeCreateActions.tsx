@@ -13,10 +13,8 @@ import {
 } from '@/common/components/icons';
 import { IconButton, MenuItem } from '@/common/components/ui';
 import { useClickOutside } from '@/common/hooks/use-click-outside';
-import {
-  useCreateFromTemplate,
-  useCreateTreeNode,
-} from '@/features/explorer/hooks/use-tree';
+import { useTranslation, type TranslationKey } from '@/common/i18n';
+import { useCreateFromTemplate, useCreateTreeNode } from '@/features/explorer/hooks/use-tree';
 import type { FileKind } from '@/features/explorer/types/tree.types';
 
 type MenuId = 'file' | 'template' | null;
@@ -34,13 +32,13 @@ type TreeCreateActionsProps = {
 
 const FILE_KINDS: {
   kind: FileKind;
-  label: string;
+  labelKey: TranslationKey;
   Icon: typeof FileMdIcon;
 }[] = [
-  { kind: 'md', label: 'Markdown', Icon: FileMdIcon },
-  { kind: 'note', label: 'Note', Icon: NoteIcon },
-  { kind: 'txt', label: 'Text', Icon: FileTxtIcon },
-  { kind: 'canvas', label: 'Canvas', Icon: CanvasIcon },
+  { kind: 'md', labelKey: 'explorer.fileKind.markdown', Icon: FileMdIcon },
+  { kind: 'note', labelKey: 'explorer.fileKind.note', Icon: NoteIcon },
+  { kind: 'txt', labelKey: 'explorer.fileKind.text', Icon: FileTxtIcon },
+  { kind: 'canvas', labelKey: 'explorer.fileKind.canvas', Icon: CanvasIcon },
 ];
 
 const menuPlacementClass: Record<NonNullable<TreeCreateActionsProps['menuPlacement']>, string> = {
@@ -58,6 +56,7 @@ export function TreeCreateActions({
   menuPlacement = 'bottom-end',
   orientation = 'horizontal',
 }: TreeCreateActionsProps) {
+  const { t } = useTranslation();
   const [openMenu, setOpenMenu] = useState<MenuId>(null);
   const fileMenuRef = useRef<HTMLDivElement>(null);
   const templateMenuRef = useRef<HTMLDivElement>(null);
@@ -67,7 +66,7 @@ export function TreeCreateActions({
   useClickOutside([fileMenuRef], () => setOpenMenu(null), openMenu === 'file');
   useClickOutside([templateMenuRef], () => setOpenMenu(null), openMenu === 'template');
 
-  const fileCapTooltip = `File limit reached (${maxFiles})`;
+  const fileCapTooltip = t('explorer.tree.fileLimitReached', { count: maxFiles });
 
   const createFile = (kind: FileKind) => {
     setOpenMenu(null);
@@ -99,14 +98,16 @@ export function TreeCreateActions({
   return (
     <div
       className={
-        orientation === 'vertical' ? 'flex flex-col items-center gap-0.5' : 'flex items-center gap-0.5'
+        orientation === 'vertical'
+          ? 'flex flex-col items-center gap-0.5'
+          : 'flex items-center gap-0.5'
       }
     >
       <IconButton
         onClick={createFolder}
         className={buttonClassName}
-        aria-label="New folder"
-        tooltip="New folder"
+        aria-label={t('explorer.tree.newFolder')}
+        tooltip={t('explorer.tree.newFolder')}
         tooltipSide={tooltipSide}
       >
         <NewFolderIcon size={iconSize} />
@@ -116,10 +117,10 @@ export function TreeCreateActions({
         <IconButton
           onClick={() => toggleMenu('file')}
           className={buttonClassName}
-          aria-label="New file"
+          aria-label={t('explorer.tree.newFile')}
           aria-expanded={openMenu === 'file'}
           aria-haspopup="menu"
-          tooltip={atFileCap ? fileCapTooltip : 'New file'}
+          tooltip={atFileCap ? fileCapTooltip : t('explorer.tree.newFile')}
           tooltipSide={tooltipSide}
         >
           <NewFileIcon size={iconSize} />
@@ -129,7 +130,7 @@ export function TreeCreateActions({
             role="menu"
             className={`absolute z-50 min-w-[148px] overflow-hidden rounded-[9px] border border-border-default bg-bg-overlay py-1 shadow-[var(--shadow-md)] ${menuPlacementClass[menuPlacement]}`}
           >
-            {FILE_KINDS.map(({ kind, label, Icon }) => (
+            {FILE_KINDS.map(({ kind, labelKey, Icon }) => (
               <MenuItem
                 key={kind}
                 role="menuitem"
@@ -138,7 +139,7 @@ export function TreeCreateActions({
                 className="gap-2"
               >
                 <Icon size={14} className="text-text-muted" />
-                {label}
+                {t(labelKey)}
               </MenuItem>
             ))}
           </div>
@@ -155,10 +156,10 @@ export function TreeCreateActions({
             toggleMenu('template');
           }}
           className={buttonClassName}
-          aria-label="New from template"
+          aria-label={t('explorer.tree.newFromTemplate')}
           aria-expanded={openMenu === 'template'}
           aria-haspopup="menu"
-          tooltip={atFileCap ? fileCapTooltip : 'New from template'}
+          tooltip={atFileCap ? fileCapTooltip : t('explorer.tree.newFromTemplate')}
           tooltipSide={tooltipSide}
         >
           <NewTemplateIcon size={iconSize} />

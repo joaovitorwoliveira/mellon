@@ -1,6 +1,8 @@
+import { useTranslation } from '@/common/i18n';
 import { useSidebarResize } from '@/features/shell/hooks/use-sidebar-resize';
 
 export function SidebarResizeHandle() {
+  const { t } = useTranslation();
   const { isDragging, handlePointerDown } = useSidebarResize();
 
   return (
@@ -11,7 +13,7 @@ export function SidebarResizeHandle() {
       }`}
       role="separator"
       aria-orientation="vertical"
-      aria-label="Resize sidebar"
+      aria-label={t('shell.sidebar.resizeSidebar')}
     />
   );
 }

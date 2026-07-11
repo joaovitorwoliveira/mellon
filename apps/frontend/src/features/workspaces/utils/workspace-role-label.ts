@@ -1,12 +1,14 @@
 import type { WorkspaceRole } from '@mellon/shared';
 
-export function workspaceRoleLabel(role: WorkspaceRole): string {
+import type { TranslationKey } from '@/common/i18n';
+
+export function workspaceRoleLabelKey(role: WorkspaceRole): TranslationKey {
   switch (role) {
     case 'OWNER':
-      return 'Owner';
+      return 'workspaces.role.owner';
     case 'MEMBER':
-      return 'Member';
+      return 'workspaces.role.member';
     case 'GUEST':
-      return 'Guest';
+      return 'workspaces.role.guest';
   }
 }

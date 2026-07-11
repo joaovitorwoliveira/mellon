@@ -14,14 +14,14 @@ import {
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import { ChevronRightIcon, TrashIcon } from '@/common/components/icons';
 import { IconButton, QueryError, TreeSkeleton } from '@/common/components/ui';
+import { useErrorMessage } from '@/common/hooks/use-error-message';
 import { useShortcut } from '@/common/hooks/use-shortcut';
 import { useSidebarFocused } from '@/common/hooks/use-sidebar-focused';
+import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
-import { toErrorMessage } from '@/common/utils/error';
 import { isSettingsPath } from '@/common/utils/settings-path';
 import { SHORTCUTS } from '@/common/utils/shortcuts';
 import { useAuth } from '@/features/auth/store/auth.store';
-import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 import { useImportFiles } from '@/features/explorer/hooks/use-import-files';
 import {
   fileQueryKey,
@@ -33,14 +33,14 @@ import {
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { downloadUrlData } from '@/features/explorer/utils/export-files';
 import { collectImportableFilesFromDrop } from '@/features/explorer/utils/import-files';
+import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 import { usePresenceStore } from '@/features/realtime/store/presence.store';
-import { useOverlays } from '@/features/shell/store/overlays.store';
-import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 import { useEntitlements } from '@/features/workspaces/hooks/use-entitlements';
+import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
-import type { FlatRow } from '../utils/tree';
 import { countFilesInTree } from '../utils/file-count';
+import type { FlatRow } from '../utils/tree';
 import { findParentFolderId, flatten, siblingNames } from '../utils/tree';
 import type { DragSource } from '../utils/tree-move';
 import { canDrop, resolveDropParent } from '../utils/tree-move';
@@ -103,6 +103,7 @@ function TreeRow({
   hasViewers = false,
   canEdit = true,
 }: TreeRowProps) {
+  const { t } = useTranslation();
   const inputRef = useRef<HTMLInputElement>(null);
   const nameStrong = isSelected || row.isFolder;
   const iconColor = isSelected
@@ -216,7 +217,7 @@ function TreeRow({
           {hasViewers && (
             <span
               className="h-1.5 w-1.5 flex-none rounded-full bg-accent"
-              aria-label="Someone is viewing this file"
+              aria-label={t('explorer.tree.someoneViewing')}
             />
           )}
           {canEdit && (
@@ -226,8 +227,8 @@ function TreeRow({
                 onDelete();
               }}
               className="h-[22px] w-[22px] flex-none text-text-muted opacity-0 transition-opacity hover:text-red-400 group-hover:opacity-100"
-              aria-label="Delete"
-              tooltip="Delete"
+              aria-label={t('common.actions.delete')}
+              tooltip={t('common.actions.delete')}
               tooltipSide="bottom"
             >
               <TrashIcon size={12} />
@@ -255,7 +256,13 @@ function parseDragSource(e: React.DragEvent): DragSource | null {
   return null;
 }
 
-export function FileTree() {
+type FileTreeProps = {
+  paletteOpen: boolean;
+};
+
+export function FileTree({ paletteOpen }: FileTreeProps) {
+  const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
   const qc = useQueryClient();
   const { activeWorkspaceId } = useActiveWorkspace();
   const { data: tree = [], isLoading, isError, refetch } = useTree();
@@ -264,7 +271,6 @@ export function FileTree() {
   const expanded = useNavigation((s) => s.expanded);
   const selected = useNavigation((s) => s.selected);
   const location = useLocation();
-  const paletteOpen = useOverlays((s) => s.paletteOpen);
   const settingsOpen = isSettingsPath(location.pathname);
   const toggleExpanded = useNavigation((s) => s.toggleExpanded);
   const select = useNavigation((s) => s.select);
@@ -334,7 +340,7 @@ export function FileTree() {
     try {
       await deleteNode.mutateAsync({ id: target.id, isFolder: target.isFolder });
     } catch (err) {
-      toast.error(toErrorMessage(err) ?? 'Could not delete item.');
+      toast.error(errorMessage(err) ?? t('explorer.tree.deleteFailed'));
     }
   };
 
@@ -418,7 +424,7 @@ export function FileTree() {
         parentId,
       });
     } catch (err) {
-      toast.error(toErrorMessage(err) ?? 'Could not move item.');
+      toast.error(errorMessage(err) ?? t('explorer.tree.moveFailed'));
     }
   };
 
@@ -473,108 +479,118 @@ export function FileTree() {
   return (
     <>
       <div
-        className="min-h-0 flex-1 overflow-y-auto px-2 pb-3"
+        className="flex min-h-0 flex-1 flex-col"
         onDragOver={handleDragOverRoot}
         onDragLeave={() => setDropTarget(null)}
         onDrop={(e) => void handleDrop(null)(e)}
       >
         <div
-          className={`flex items-center justify-between rounded-[6px] px-2 py-[6px] pl-[10px] transition-colors ${
+          className={`mx-2 flex flex-none items-center justify-between rounded-[6px] px-2 py-[6px] pl-[10px] transition-colors ${
             rootDropValid ? 'bg-accent-subtle ring-1 ring-inset ring-accent-border' : ''
           }`}
         >
           <span className="font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-text-muted">
-            Files
+            {t('explorer.tree.filesSectionLabel')}
           </span>
           {canEdit && (
             <TreeCreateActions
               atFileCap={atFileCap}
               maxFiles={maxFiles}
               onNeedMore={() => paidPlanDialog.show('workspace files')}
+              menuPlacement="right-start"
             />
           )}
         </div>
 
-        {atFileCap && canEdit && (
-          <p className="px-3 pb-2 text-[11px] text-text-muted">
-            {fileCount} of {maxFiles} files used.{' '}
-            <button
-              type="button"
-              onClick={() => paidPlanDialog.show('workspace files')}
-              className="text-accent hover:underline"
-            >
-              Need more?
-            </button>
-          </p>
-        )}
+        <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
+          {atFileCap && canEdit && (
+            <p className="px-3 pb-2 text-[11px] text-text-muted">
+              {t('explorer.tree.filesUsed', { count: fileCount, max: maxFiles })}{' '}
+              <button
+                type="button"
+                onClick={() => paidPlanDialog.show('workspace files')}
+                className="text-accent hover:underline"
+              >
+                {t('explorer.tree.needMore')}
+              </button>
+            </p>
+          )}
 
-        {isLoading && <TreeSkeleton />}
+          {isLoading && <TreeSkeleton />}
 
-        {isError && <QueryError message="Could not load files." onRetry={() => void refetch()} />}
+          {isError && (
+            <QueryError message={t('explorer.tree.loadFailed')} onRetry={() => void refetch()} />
+          )}
 
-        {!isLoading && !isError && rows.length === 0 && (
-          <div className="px-3 py-4 text-[12px] text-text-muted">No files yet.</div>
-        )}
+          {!isLoading && !isError && rows.length === 0 && (
+            <div className="px-3 py-4 text-[12px] text-text-muted">
+              {t('explorer.tree.noFilesYet')}
+            </div>
+          )}
 
-        {rows.map((row) => {
-          const isSelected = selected === row.id;
-          const isEditing = editingId === row.id;
-          const trimmedEditName = editName.trim();
-          const hasExtensionIssue =
-            isEditing && !row.isFolder && trimmedEditName !== '' && !isAllowedFileName(trimmedEditName);
-          const hasCollision =
-            isEditing &&
-            trimmedEditName !== '' &&
-            nameCollides({
-              name: trimmedEditName,
-              siblingNames: siblingNames(tree, findParentFolderId(tree, row.id), row.id),
-            });
-          const editInvalid = hasExtensionIssue || hasCollision;
-          const editInvalidReason: 'extension' | 'duplicate' = hasExtensionIssue
-            ? 'extension'
-            : 'duplicate';
-          const isDragging = dragSource?.id === row.id;
-          let dropHighlight: DropHighlight = null;
-          if (dropTarget?.rowId === row.id) {
-            dropHighlight = dropTarget.valid ? 'valid' : 'invalid';
-          }
-          return (
-            <TreeRow
-              key={row.id}
-              row={row}
-              isSelected={isSelected}
-              isEditing={isEditing}
-              isDragging={isDragging}
-              dropHighlight={dropHighlight}
-              editName={editName}
-              editInvalid={editInvalid}
-              editInvalidReason={editInvalidReason}
-              onSelect={() => {
-                select(row.id);
-                if (row.isFolder && !row.open) toggleExpanded(row.id);
-              }}
-              onToggle={() => toggleExpanded(row.id)}
-              onDelete={() => setDeleteTarget(row)}
-              onEditNameChange={setEditName}
-              onCommitEdit={() => void commitEdit(row)}
-              onCancelEdit={cancelEdit}
-              onDragStart={handleDragStart(row)}
-              onDragEnd={clearDrag}
-              onDragOver={handleDragOverRow(row)}
-              onDragLeave={() => setDropTarget(null)}
-              onDrop={(e) => void handleDrop(resolveDropParent(tree, row))(e)}
-              onContextMenu={(e) => {
-                e.preventDefault();
-                setContextMenu({ row, x: e.clientX, y: e.clientY });
-              }}
-              hasViewers={
-                !row.isFolder &&
-                (presenceByFileId.get(row.id)?.some((v) => v.userId !== currentUserId) ?? false)
-              }
-              canEdit={canEdit}
-            />
-          );
-        })}
+          {rows.map((row) => {
+            const isSelected = selected === row.id;
+            const isEditing = editingId === row.id;
+            const trimmedEditName = editName.trim();
+            const hasExtensionIssue =
+              isEditing &&
+              !row.isFolder &&
+              trimmedEditName !== '' &&
+              !isAllowedFileName(trimmedEditName);
+            const hasCollision =
+              isEditing &&
+              trimmedEditName !== '' &&
+              nameCollides({
+                name: trimmedEditName,
+                siblingNames: siblingNames(tree, findParentFolderId(tree, row.id), row.id),
+              });
+            const editInvalid = hasExtensionIssue || hasCollision;
+            const editInvalidReason: 'extension' | 'duplicate' = hasExtensionIssue
+              ? 'extension'
+              : 'duplicate';
+            const isDragging = dragSource?.id === row.id;
+            let dropHighlight: DropHighlight = null;
+            if (dropTarget?.rowId === row.id) {
+              dropHighlight = dropTarget.valid ? 'valid' : 'invalid';
+            }
+            return (
+              <TreeRow
+                key={row.id}
+                row={row}
+                isSelected={isSelected}
+                isEditing={isEditing}
+                isDragging={isDragging}
+                dropHighlight={dropHighlight}
+                editName={editName}
+                editInvalid={editInvalid}
+                editInvalidReason={editInvalidReason}
+                onSelect={() => {
+                  select(row.id);
+                  if (row.isFolder && !row.open) toggleExpanded(row.id);
+                }}
+                onToggle={() => toggleExpanded(row.id)}
+                onDelete={() => setDeleteTarget(row)}
+                onEditNameChange={setEditName}
+                onCommitEdit={() => void commitEdit(row)}
+                onCancelEdit={cancelEdit}
+                onDragStart={handleDragStart(row)}
+                onDragEnd={clearDrag}
+                onDragOver={handleDragOverRow(row)}
+                onDragLeave={() => setDropTarget(null)}
+                onDrop={(e) => void handleDrop(resolveDropParent(tree, row))(e)}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  setContextMenu({ row, x: e.clientX, y: e.clientY });
+                }}
+                hasViewers={
+                  !row.isFolder &&
+                  (presenceByFileId.get(row.id)?.some((v) => v.userId !== currentUserId) ?? false)
+                }
+                canEdit={canEdit}
+              />
+            );
+          })}
+        </div>
       </div>
 
       {contextMenu && (
@@ -593,11 +609,15 @@ export function FileTree() {
 
       {deleteTarget && (
         <ConfirmDialog
-          title={`Delete ${deleteTarget.isFolder ? 'folder' : 'file'}?`}
+          title={
+            deleteTarget.isFolder
+              ? t('explorer.tree.deleteFolderTitle')
+              : t('explorer.tree.deleteFileTitle')
+          }
           message={
             deleteTarget.isFolder
-              ? `"${deleteTarget.name}" and everything inside it will be permanently deleted.`
-              : `"${deleteTarget.name}" will be permanently deleted.`
+              ? t('explorer.tree.deleteFolderMessage', { name: deleteTarget.name })
+              : t('explorer.tree.deleteFileMessage', { name: deleteTarget.name })
           }
           onConfirm={() => void confirmDelete()}
           onCancel={() => setDeleteTarget(null)}

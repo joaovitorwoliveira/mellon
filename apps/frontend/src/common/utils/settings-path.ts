@@ -1,4 +1,13 @@
-import type { SettingsSection } from '@/features/prefs/types/app-prefs.types';
+export type SettingsSection =
+  | 'account'
+  | 'appearance'
+  | 'keyboard'
+  | 'editor'
+  | 'about'
+  | 'workspace'
+  | 'members'
+  | 'roadmap'
+  | 'design-system';
 
 export const WORKSPACE_PATH = '/workspace';
 const SETTINGS_PREFIX = `${WORKSPACE_PATH}/settings`;

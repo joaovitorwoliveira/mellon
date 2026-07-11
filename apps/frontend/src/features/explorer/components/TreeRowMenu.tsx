@@ -2,21 +2,21 @@ import { useRef, useState } from 'react';
 
 import { DEV_DOC_TEMPLATES, type DevDocTemplateId } from '@mellon/shared';
 
-import { isPlanLimitError } from '@/common/api/client';
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import { MenuItem } from '@/common/components/ui';
 import { useClickOutside } from '@/common/hooks/use-click-outside';
+import { useErrorMessage } from '@/common/hooks/use-error-message';
 import { useShortcut } from '@/common/hooks/use-shortcut';
+import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
-import { toErrorMessage } from '@/common/utils/error';
 import {
   useCreateFromTemplate,
   useDeleteNode,
   useDuplicateNode,
 } from '@/features/explorer/hooks/use-tree';
 import type { TreeNode } from '@/features/explorer/types/tree.types';
-import type { FlatRow } from '@/features/explorer/utils/tree';
 import { countFilesInSubtree } from '@/features/explorer/utils/file-count';
+import type { FlatRow } from '@/features/explorer/utils/tree';
 import { findParentFolderId } from '@/features/explorer/utils/tree';
 
 import { useExportFile, useExportZip } from '../hooks/use-export';
@@ -44,6 +44,8 @@ export function TreeRowMenu({
   maxFiles,
   onNeedMore,
 }: TreeRowMenuProps) {
+  const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
   const menuRef = useRef<HTMLDivElement>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [templateMenu, setTemplateMenu] = useState(false);
@@ -57,9 +59,13 @@ export function TreeRowMenu({
   const duplicateBlocked = fileCount + subtreeFiles > maxFiles;
   const atFileCap = fileCount >= maxFiles;
 
-  useClickOutside([menuRef], () => {
-    if (!deleteOpen) onClose();
-  }, true);
+  useClickOutside(
+    [menuRef],
+    () => {
+      if (!deleteOpen) onClose();
+    },
+    true,
+  );
 
   useShortcut(
     'escape',
@@ -94,11 +100,7 @@ export function TreeRowMenu({
     try {
       await duplicateNode.mutateAsync({ id: row.id, isFolder: row.isFolder });
     } catch (err) {
-      if (isPlanLimitError(err)) {
-        toast.error(err.message);
-        return;
-      }
-      toast.error(toErrorMessage(err) ?? 'Could not duplicate item.');
+      toast.error(errorMessage(err) ?? t('explorer.tree.duplicateFailed'));
     }
   };
 
@@ -108,7 +110,7 @@ export function TreeRowMenu({
     try {
       await deleteNode.mutateAsync({ id: row.id, isFolder: row.isFolder });
     } catch (err) {
-      toast.error(toErrorMessage(err) ?? 'Could not delete item.');
+      toast.error(errorMessage(err) ?? t('explorer.tree.deleteFailed'));
     }
   };
 
@@ -133,7 +135,7 @@ export function TreeRowMenu({
         >
           {templateMenu ? (
             <>
-              <MenuItem onClick={() => setTemplateMenu(false)}>Back</MenuItem>
+              <MenuItem onClick={() => setTemplateMenu(false)}>{t('common.actions.back')}</MenuItem>
               {DEV_DOC_TEMPLATES.map((template) => (
                 <MenuItem
                   key={template.id}
@@ -157,7 +159,7 @@ export function TreeRowMenu({
                     setTemplateMenu(true);
                   }}
                 >
-                  New from template…
+                  {t('explorer.tree.newFromTemplateEllipsis')}
                 </MenuItem>
               )}
               {canEdit && (
@@ -167,20 +169,20 @@ export function TreeRowMenu({
                     onClose();
                   }}
                 >
-                  Rename
+                  {t('common.actions.rename')}
                 </MenuItem>
               )}
               {canEdit && (
                 <MenuItem onClick={() => void duplicate()} disabled={duplicateBlocked}>
-                  Duplicate
+                  {t('explorer.tree.duplicate')}
                 </MenuItem>
               )}
               <MenuItem onClick={download}>
-                {row.isFolder ? 'Download as ZIP' : 'Download'}
+                {row.isFolder ? t('explorer.tree.downloadAsZip') : t('explorer.tree.download')}
               </MenuItem>
               {canEdit && (
                 <MenuItem variant="danger" onClick={() => setDeleteOpen(true)}>
-                  Delete
+                  {t('common.actions.delete')}
                 </MenuItem>
               )}
             </>
@@ -190,11 +192,13 @@ export function TreeRowMenu({
 
       {deleteOpen && (
         <ConfirmDialog
-          title={`Delete ${row.isFolder ? 'folder' : 'file'}?`}
+          title={
+            row.isFolder ? t('explorer.tree.deleteFolderTitle') : t('explorer.tree.deleteFileTitle')
+          }
           message={
             row.isFolder
-              ? `"${row.name}" and everything inside it will be permanently deleted.`
-              : `"${row.name}" will be permanently deleted.`
+              ? t('explorer.tree.deleteFolderMessage', { name: row.name })
+              : t('explorer.tree.deleteFileMessage', { name: row.name })
           }
           onConfirm={() => void confirmDelete()}
           onCancel={() => {

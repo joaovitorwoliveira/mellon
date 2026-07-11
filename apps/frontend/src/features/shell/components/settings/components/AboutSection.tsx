@@ -1,8 +1,10 @@
 import { MellonLogo } from '@/common/components/MellonLogo';
+import { useTranslation } from '@/common/i18n';
 import { about } from '@/features/prefs/constants/settings';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 export function AboutSection() {
+  const { t } = useTranslation();
   const theme = useAppPrefs((s) => s.theme);
 
   return (
@@ -15,7 +17,7 @@ export function AboutSection() {
         {about.version}
       </div>
       <div className="max-w-[380px] text-[13.5px] leading-relaxed text-text-secondary">
-        {about.description}
+        {t('shell.about.description')}
       </div>
       <a
         href={about.authorLinkedInUrl}
@@ -23,7 +25,7 @@ export function AboutSection() {
         rel="noopener noreferrer"
         className="mt-4 text-[12px] text-text-muted hover:text-text-secondary"
       >
-        Made by João Vitor Oliveira
+        {t('shell.about.madeBy', { name: 'João Vitor Oliveira' })}
       </a>
     </div>
   );

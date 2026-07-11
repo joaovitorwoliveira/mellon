@@ -7,6 +7,13 @@ import type {
 
 import { apiClient } from '@/common/api/client';
 
+export class AvatarUploadError extends Error {
+  constructor() {
+    super('Avatar upload failed');
+    this.name = 'AvatarUploadError';
+  }
+}
+
 export function presignAvatarUpload(
   input: PresignAvatarUploadRequest,
 ): Promise<PresignAvatarUploadResponse> {
@@ -30,7 +37,7 @@ export async function uploadAvatarFile(file: File) {
   });
 
   if (!putResponse.ok) {
-    throw new Error('Avatar upload failed');
+    throw new AvatarUploadError();
   }
 
   return confirmAvatarUpload({ key: presigned.key });

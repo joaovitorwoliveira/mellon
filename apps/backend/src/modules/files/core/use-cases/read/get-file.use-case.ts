@@ -24,16 +24,18 @@ export async function getFileUseCase(
     throw new NotFoundException('File not found');
   }
 
-  if (file.type === 'CANVAS' && deps.storage) {
+  const storage = deps.storage;
+
+  if (file.type === 'CANVAS' && storage) {
     const hydrated = await hydrateCanvasContent(file.content as JsonValue, (key) =>
-      deps.storage!.createPresignedGetUrl(key),
+      storage.createPresignedGetUrl(key),
     );
     return toFileWithContentDto(file, hydrated);
   }
 
-  if (file.type === 'NOTE' && deps.storage) {
+  if (file.type === 'NOTE' && storage) {
     const hydrated = await hydrateNoteContent(file.content as JsonValue, (key) =>
-      deps.storage!.createPresignedGetUrl(key),
+      storage.createPresignedGetUrl(key),
     );
     return toFileWithContentDto(file, hydrated);
   }

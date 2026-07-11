@@ -4,6 +4,7 @@ import { SIDEBAR_FOCUS_ATTR } from '@/common/hooks/use-sidebar-focused';
 import { FileTree } from '@/features/explorer/components/FileTree';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 import { useSidebarResize } from '@/features/shell/hooks/use-sidebar-resize';
+import { useOverlays } from '@/features/shell/store/overlays.store';
 
 import {
   SearchBox,
@@ -34,6 +35,7 @@ export function Sidebar() {
   const sidebarRef = useRef<HTMLElement>(null);
   const sidebarCollapsed = useAppPrefs((s) => s.sidebarCollapsed);
   const { effectiveWidth } = useSidebarResize();
+  const paletteOpen = useOverlays((s) => s.paletteOpen);
 
   return (
     <aside
@@ -55,7 +57,7 @@ export function Sidebar() {
         <>
           <WorkspaceSwitcher />
           <SearchBox />
-          <FileTree />
+          <FileTree paletteOpen={paletteOpen} />
           <SidebarFooter />
         </>
       )}

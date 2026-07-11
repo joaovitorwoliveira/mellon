@@ -2,24 +2,24 @@
 
 ## Stack
 
-| Layer                | Choice                                     | Why (short)                                        |
-| -------------------- | ------------------------------------------ | -------------------------------------------------- |
-| Monorepo             | pnpm workspaces + Turborepo                | Shared types, atomic cross-cutting changes         |
-| Frontend             | Vite + React 19 + React Router (SPA, TS)   | It's an app, not a site — no SSR/SEO need          |
-| Server cache (front) | TanStack Query                             | Async server state, caching, invalidation          |
-| Editor state (front) | Zustand                                    | Local, ephemeral editor state, no server coupling  |
-| Styling (front)      | Tailwind v4                                | Utility-first, dark-first tokens                   |
-| Markdown             | raw string + `react-markdown`/`remark-gfm` | Stored as raw markdown; source/split/preview views |
-| Canvas               | `@excalidraw/excalidraw`                   | MIT, no watermark/license cost, JSON serialization |
-| Note                 | `@blocknote/react`                         | WYSIWYG block editor; typed JSON blocks + assets   |
-| API style            | REST                                       | Simple CRUD; typed via shared DTOs                 |
-| Backend              | NestJS                                     | Modular, DI, scales with the API surface           |
-| Database             | Postgres                                   | Relational tree + JSONB content                    |
-| ORM                  | Prisma 7 (+ pg adapter)                    | Typed client + migrations; raw recursive CTE       |
-| Auth                 | Passport + JWT; GitHub OAuth; Brevo mail | Self-hosted credentials + OAuth; transactional email for verification flows |
-| Object storage       | MinIO (dev) / S3-compatible (prod)         | Avatars + canvas/note assets via presigned PUT/GET |
-| Realtime             | `socket.io` / `socket.io-client`           | Workspace mutation broadcast + presence, JWT-authed handshake |
-| Shared types         | `packages/shared`                          | One source of truth for API contracts              |
+| Layer                | Choice                                     | Why (short)                                                                 |
+| -------------------- | ------------------------------------------ | --------------------------------------------------------------------------- |
+| Monorepo             | pnpm workspaces + Turborepo                | Shared types, atomic cross-cutting changes                                  |
+| Frontend             | Vite + React 19 + React Router (SPA, TS)   | It's an app, not a site — no SSR/SEO need                                   |
+| Server cache (front) | TanStack Query                             | Async server state, caching, invalidation                                   |
+| Editor state (front) | Zustand                                    | Local, ephemeral editor state, no server coupling                           |
+| Styling (front)      | Tailwind v4                                | Utility-first, dark-first tokens                                            |
+| Markdown             | raw string + `react-markdown`/`remark-gfm` | Stored as raw markdown; source/split/preview views                          |
+| Canvas               | `@excalidraw/excalidraw`                   | MIT, no watermark/license cost, JSON serialization                          |
+| Note                 | `@blocknote/react`                         | WYSIWYG block editor; typed JSON blocks + assets                            |
+| API style            | REST                                       | Simple CRUD; typed via shared DTOs                                          |
+| Backend              | NestJS                                     | Modular, DI, scales with the API surface                                    |
+| Database             | Postgres                                   | Relational tree + JSONB content                                             |
+| ORM                  | Prisma 7 (+ pg adapter)                    | Typed client + migrations; raw recursive CTE                                |
+| Auth                 | Passport + JWT; GitHub OAuth; Brevo mail   | Self-hosted credentials + OAuth; transactional email for verification flows |
+| Object storage       | MinIO (dev) / S3-compatible (prod)         | Avatars + canvas/note assets via presigned PUT/GET                          |
+| Realtime             | `socket.io` / `socket.io-client`           | Workspace mutation broadcast + presence, JWT-authed handshake               |
+| Shared types         | `packages/shared`                          | One source of truth for API contracts                                       |
 
 ## Key decisions & trade-offs
 
@@ -40,7 +40,7 @@
   to match the v7 Prisma tooling in-editor and avoid a schema-vs-IDE mismatch.
 - **Single `content` JSONB per file.** One column, shape discriminated by
   `type` (`{ text }` / `{ markdown }` / Excalidraw scene / `{ blocks, assets,
-  schemaVersion }` for NOTE), validated app-side via `@mellon/shared` types.
+schemaVersion }` for NOTE), validated app-side via `@mellon/shared` types.
   Entities and columns: see
   [../apps/backend/prisma/schema.prisma](../apps/backend/prisma/schema.prisma).
 - **Multi-tenant via workspaces.** A `Workspace` is the tenant that owns the
@@ -135,6 +135,7 @@ apps/frontend/src/
   common/            # shared across features (no feature imports it back)
     components/      #   shared UI + ui/ primitives
     api/             #   REST client base + shared Query client
+    i18n/            #   typed catalog, t(), useTranslation, Intl formatters
     utils/           #   framework-agnostic utils
   features/
     auth/            # auth screens
@@ -151,6 +152,13 @@ apps/frontend/src/
 Feature and layer responsibilities: see
 [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md). Build order:
 see [ROADMAP.md](ROADMAP.md).
+
+**Internationalization** — UI strings in `common/i18n/catalog/` (`en` + `pt-BR`);
+locale pref in `mellon-prefs` drives `useTranslation()` and the
+`Accept-Language` header on API calls. Transactional email HTML is rendered in
+`packages/shared/src/mail/` with the same locale. pt-BR keeps common product
+loanwords in English (workspace, design system, template, …) — see frontend
+CONVENTIONS.
 
 ### SPA routes
 

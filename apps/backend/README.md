@@ -18,28 +18,30 @@ Copy the example file and fill it in. `.env` is never committed.
 cp .env.example .env
 ```
 
-| Variable         | Required | Default | Notes                                         |
-| ---------------- | -------- | ------- | --------------------------------------------- |
-| `DATABASE_URL`   | yes      | —       | Postgres connection string (Prisma + runtime) |
-| `JWT_SECRET`     | yes      | —       | Signing secret for auth tokens                |
-| `JWT_EXPIRES_IN` | no       | `7d`    | Token lifetime (e.g. `3600s`, `7d`)           |
-| `PORT`           | no       | `3000`  | HTTP port                                     |
-| `S3_ENDPOINT`    | yes*     | —       | S3 API URL (`http://localhost:9000` for MinIO) |
-| `S3_PUBLIC_ENDPOINT` | no   | —       | Browser-facing S3 URL; set when backend runs in Docker (`http://localhost:9000`) |
-| `S3_REGION`      | no       | `us-east-1` | AWS region string                         |
-| `S3_BUCKET`      | no       | `mellon` | Bucket name                                  |
-| `S3_ACCESS_KEY`  | yes*     | —       | MinIO/AWS access key                          |
-| `S3_SECRET_KEY`  | yes*     | —       | MinIO/AWS secret key                          |
-| `S3_FORCE_PATH_STYLE` | no  | `true`  | `true` for MinIO; `false` for AWS S3          |
-| `FRONTEND_URL`   | yes      | —       | SPA origin for OAuth redirects and email links (`http://localhost:5173`) |
-| `GITHUB_CLIENT_ID` | yes    | —       | GitHub OAuth App client ID                    |
-| `GITHUB_CLIENT_SECRET` | yes | —      | GitHub OAuth App client secret                |
-| `GITHUB_CALLBACK_URL` | no  | `http://localhost:{PORT}/auth/github/callback` | Override when not on localhost |
-| `BREVO_API_KEY`  | yes      | —       | Brevo transactional email API key             |
-| `MAIL_FROM_EMAIL` | yes     | —       | Sender address (must be a verified Brevo sender) |
-| `MAIL_FROM_NAME` | yes      | —       | Sender display name                           |
+| Variable               | Required | Default                                        | Notes                                                                            |
+| ---------------------- | -------- | ---------------------------------------------- | -------------------------------------------------------------------------------- |
+| `DATABASE_URL`         | yes      | —                                              | Postgres connection string (Prisma + runtime)                                    |
+| `JWT_SECRET`           | yes      | —                                              | Signing secret for auth tokens                                                   |
+| `JWT_EXPIRES_IN`       | no       | `1d`                                           | Token lifetime (e.g. `3600s`, `7d`)                                              |
+| `PORT`                 | no       | `3000`                                         | HTTP port                                                                        |
+| `S3_ENDPOINT`          | yes*     | —                                              | S3 API URL (`http://localhost:9000` for MinIO)                                   |
+| `S3_PUBLIC_ENDPOINT`   | no       | —                                              | Browser-facing S3 URL; set when backend runs in Docker (`http://localhost:9000`) |
+| `S3_REGION`            | no       | `us-east-1`                                    | AWS region string                                                                |
+| `S3_BUCKET`            | yes*     | —                                              | Bucket name                                                                      |
+| `S3_ACCESS_KEY`        | yes*     | —                                              | MinIO/AWS access key                                                             |
+| `S3_SECRET_KEY`        | yes*     | —                                              | MinIO/AWS secret key                                                             |
+| `S3_FORCE_PATH_STYLE`  | no       | `false`                                        | `true` for MinIO; `false` for AWS S3                                             |
+| `FRONTEND_URL`         | yes      | —                                              | SPA origin for OAuth redirects and email links (`http://localhost:5173`)         |
+| `GITHUB_CLIENT_ID`     | yes      | —                                              | GitHub OAuth App client ID                                                       |
+| `GITHUB_CLIENT_SECRET` | yes      | —                                              | GitHub OAuth App client secret                                                   |
+| `GITHUB_CALLBACK_URL`  | no       | `http://localhost:{PORT}/auth/github/callback` | Override when not on localhost                                                   |
+| `BREVO_API_KEY`        | yes      | —                                              | Brevo transactional email API key                                                |
+| `MAIL_FROM_EMAIL`      | yes      | —                                              | Sender address (must be a verified Brevo sender)                                 |
+| `MAIL_FROM_NAME`       | yes      | —                                              | Sender display name                                                              |
+| `FEEDBACK_TO_EMAIL`    | yes*     | —                                              | Recipient address for in-app feedback submissions                                |
 
-\* Required for avatar and canvas asset uploads. Copy from `.env.example`.
+\* Required for avatar and canvas asset uploads (`S3_*`), or for in-app feedback
+(`FEEDBACK_TO_EMAIL`). Copy from `.env.example`.
 
 ### GitHub OAuth setup
 

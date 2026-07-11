@@ -3,6 +3,10 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import type { CanvasFileRef, JsonValue } from '@mellon/shared';
 
+import { useErrorMessage } from '@/common/hooks/use-error-message';
+import { useTranslation } from '@/common/i18n';
+import { toast } from '@/common/store/toast.store';
+
 import { uploadCanvasAsset } from '../api/assets.api';
 import { seedUploadRefsFromContent } from '../utils/canvas-content';
 
@@ -21,6 +25,8 @@ export function useCanvasAssetUploads(
   initialContent: JsonValue,
   onUploadSettled?: () => void,
 ) {
+  const { t } = useTranslation();
+  const errorMessage = useErrorMessage();
   const uploadMapRef = useRef<Map<string, UploadEntry>>(new Map());
   const onUploadSettledRef = useRef(onUploadSettled);
   onUploadSettledRef.current = onUploadSettled;
@@ -65,15 +71,16 @@ export function useCanvasAssetUploads(
                 key: confirmed.key,
               },
             });
-          } catch {
+          } catch (error) {
             uploadMapRef.current.set(assetId, { status: 'error' });
+            toast.error(errorMessage(error) ?? t('editors.canvas.uploadFailed'));
           } finally {
             onUploadSettledRef.current?.();
           }
         })();
       }
     },
-    [mellonFileId],
+    [mellonFileId, errorMessage, t],
   );
 
   const getResolvedFileRefs = useCallback((): Record<string, CanvasFileRef> => {

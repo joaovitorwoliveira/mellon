@@ -22,11 +22,13 @@ and conflict resolution.
   events, file presence, and canvas live-session events over WebSocket,
   authenticated with the same JWT.
 - **Frontend:** Vite + React 19 + React Router (SPA), TanStack Query (server
-  state), Zustand (UI state), Tailwind v4. A `socket.io-client` connection
+  state), Zustand (UI state), Tailwind v4. UI i18n: typed catalog in
+  `common/i18n` (`en` + `pt-BR`). A `socket.io-client` connection
   (`features/realtime`) bridges those WebSocket events into the Query cache.
   The command palette debounces full-text file search (`GET /files/search`).
 - **Shared:** `@mellon/shared` holds the TS types that API contracts (backend
-  DTOs and frontend transport) both implement.
+  DTOs and frontend transport) both implement, plus transactional email
+  templates and locale constants (`SUPPORTED_LOCALES`).
 
 ## Repository layout
 
@@ -47,6 +49,7 @@ mellon/
 - [docs/PRODUCT.md](docs/PRODUCT.md) — product purpose, brand personality, design principles.
 - [docs/CANVAS.md](docs/CANVAS.md) — Excalidraw canvas editor (data shape, live session, assets).
 - [docs/ROADMAP.md](docs/ROADMAP.md) — delivery slices and current build status.
+- [docs/specs/](docs/specs/) — feature plans (e.g. GitHub docs sync).
 - [docs/DESIGN.md](docs/DESIGN.md) — UI design spec (component variants, usage rules).
 - **Data model** — the Prisma schema is the source of truth:
   [apps/backend/prisma/schema.prisma](apps/backend/prisma/schema.prisma).
