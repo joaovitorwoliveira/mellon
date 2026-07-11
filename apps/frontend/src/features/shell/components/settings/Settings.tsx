@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 
-import { ChevronLeftIcon, CloseIcon } from '@/common/components/icons';
-import { Button, Kbd, NavItem, Tooltip } from '@/common/components/ui';
+import { ChevronLeftIcon } from '@/common/components/icons';
+import { Button, NavItem } from '@/common/components/ui';
 import { useTranslation } from '@/common/i18n';
 import {
   isBareSettingsPath,
@@ -109,17 +109,7 @@ export function Settings() {
           <div className="text-[14px] font-semibold tracking-[-0.01em]">
             {t('shell.settings.title')}
           </div>
-          <Tooltip label={t('common.actions.close')}>
-            <button
-              type="button"
-              onClick={closeSettings}
-              aria-label={t('common.actions.close')}
-              className="flex h-[30px] cursor-pointer items-center gap-[7px] justify-self-end rounded-[7px] border-none bg-transparent py-0 pl-2 pr-[10px] text-[12px] text-text-muted transition-colors hover:bg-bg-elevated"
-            >
-              <CloseIcon size={16} />
-              <Kbd>esc</Kbd>
-            </button>
-          </Tooltip>
+          <div aria-hidden="true" />
         </div>
 
         <div className="flex min-h-0 flex-1">

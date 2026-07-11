@@ -40,12 +40,12 @@ export function LibraryPanel({ apiRef, queueCommit, disabled }: LibraryPanelProp
       <Tooltip label={t('editors.canvas.insertComponent')} side="left">
         <button
           type="button"
-          className="flex h-10 w-10 items-center justify-center rounded-[7px] border border-accent bg-bg-overlay text-accent shadow-[var(--shadow-md)] transition-colors hover:bg-accent-subtle"
+          className="flex h-8 w-8 items-center justify-center rounded-[7px] border border-accent bg-bg-overlay text-accent shadow-[var(--shadow-md)] transition-colors hover:bg-accent-subtle"
           aria-label={t('editors.canvas.insertComponent')}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
-          <LayoutGridIcon size={20} />
+          <LayoutGridIcon size={16} />
         </button>
       </Tooltip>
 

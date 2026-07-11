@@ -9,7 +9,12 @@ import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 
 import { useEntitlements } from '../hooks/use-entitlements';
-import { useCreateWorkspace, useLeaveWorkspace, useWorkspaces } from '../hooks/use-workspaces';
+import {
+  useCreateWorkspace,
+  useDeleteWorkspace,
+  useLeaveWorkspace,
+  useWorkspaces,
+} from '../hooks/use-workspaces';
 import { useActiveWorkspace } from '../store/active-workspace.store';
 import { workspaceRoleLabelKey } from '../utils/workspace-role-label';
 
@@ -19,12 +24,14 @@ export function WorkspaceSection() {
   const { activeWorkspace, setActiveWorkspace } = useActiveWorkspace();
   const { data: workspaces } = useWorkspaces();
   const leaveWorkspace = useLeaveWorkspace();
+  const deleteWorkspace = useDeleteWorkspace();
   const createWorkspace = useCreateWorkspace();
   const { personal } = useEntitlements();
   const paidPlanDialog = usePaidPlanInterestDialog();
   const goHome = useNavigation((s) => s.goHome);
   const setPendingStarterReveal = useNavigation((s) => s.setPendingStarterReveal);
   const [leaveOpen, setLeaveOpen] = useState(false);
+  const [deleteOpen, setDeleteOpen] = useState(false);
   const [creating, setCreating] = useState(false);
   const [createName, setCreateName] = useState('');
 
@@ -48,6 +55,18 @@ export function WorkspaceSection() {
       toast.success(t('workspaces.leftWorkspace', { name: activeWorkspace.name }));
     } catch (err) {
       toast.error(errorMessage(err) ?? t('workspaces.leaveFailed'));
+    }
+  };
+
+  const confirmDelete = async () => {
+    setDeleteOpen(false);
+    if (!activeWorkspace) return;
+    try {
+      await deleteWorkspace.mutateAsync(activeWorkspace.id);
+      toast.success(t('workspaces.deletedWorkspace', { name: activeWorkspace.name }));
+      goHome();
+    } catch (err) {
+      toast.error(errorMessage(err) ?? t('workspaces.deleteFailed'));
     }
   };
 
@@ -184,6 +203,28 @@ export function WorkspaceSection() {
         </div>
       )}
 
+      {activeWorkspace && isOwner && (
+        <div>
+          <div className="mb-3 text-[13px] font-medium">{t('workspaces.section.danger')}</div>
+          <div className="flex items-start justify-between gap-4 rounded-[10px] border border-border-subtle bg-bg-surface px-4 py-3">
+            <div className="min-w-0 flex-1 text-[13px] text-text-secondary">
+              {t('workspaces.section.deletePrefix')}{' '}
+              <strong className="text-text-primary">{activeWorkspace.name}</strong>.{' '}
+              {t('workspaces.section.deleteSuffix')}
+            </div>
+            <Button
+              size="sm"
+              variant="danger"
+              className="shrink-0 whitespace-nowrap"
+              onClick={() => setDeleteOpen(true)}
+              disabled={deleteWorkspace.isPending}
+            >
+              {t('workspaces.section.delete')}
+            </Button>
+          </div>
+        </div>
+      )}
+
       {leaveOpen && activeWorkspace && (
         <ConfirmDialog
           title={t('workspaces.section.leaveTitle')}
@@ -192,6 +233,16 @@ export function WorkspaceSection() {
           variant="danger"
           onConfirm={() => void confirmLeave()}
           onCancel={() => setLeaveOpen(false)}
+        />
+      )}
+      {deleteOpen && activeWorkspace && (
+        <ConfirmDialog
+          title={t('workspaces.section.deleteTitle')}
+          message={t('workspaces.section.deleteMessage', { name: activeWorkspace.name })}
+          confirmLabel={t('workspaces.section.delete')}
+          variant="danger"
+          onConfirm={() => void confirmDelete()}
+          onCancel={() => setDeleteOpen(false)}
         />
       )}
       {paidPlanDialog.dialog}

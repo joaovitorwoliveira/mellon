@@ -103,16 +103,6 @@ export function TreeCreateActions({
           : 'flex items-center gap-0.5'
       }
     >
-      <IconButton
-        onClick={createFolder}
-        className={buttonClassName}
-        aria-label={t('explorer.tree.newFolder')}
-        tooltip={t('explorer.tree.newFolder')}
-        tooltipSide={tooltipSide}
-      >
-        <NewFolderIcon size={iconSize} />
-      </IconButton>
-
       <div ref={fileMenuRef} className="relative">
         <IconButton
           onClick={() => toggleMenu('file')}
@@ -183,6 +173,16 @@ export function TreeCreateActions({
           </div>
         )}
       </div>
+
+      <IconButton
+        onClick={createFolder}
+        className={buttonClassName}
+        aria-label={t('explorer.tree.newFolder')}
+        tooltip={t('explorer.tree.newFolder')}
+        tooltipSide={tooltipSide}
+      >
+        <NewFolderIcon size={iconSize} />
+      </IconButton>
     </div>
   );
 }
