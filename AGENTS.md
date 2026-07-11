@@ -49,6 +49,7 @@ mellon/
 - [docs/PRODUCT.md](docs/PRODUCT.md) — product purpose, brand personality, design principles.
 - [docs/CANVAS.md](docs/CANVAS.md) — Excalidraw canvas editor (data shape, live session, assets).
 - [docs/ROADMAP.md](docs/ROADMAP.md) — delivery slices and current build status.
+- [docs/specs/](docs/specs/) — feature plans (e.g. GitHub docs sync).
 - [docs/DESIGN.md](docs/DESIGN.md) — UI design spec (component variants, usage rules).
 - **Data model** — the Prisma schema is the source of truth:
   [apps/backend/prisma/schema.prisma](apps/backend/prisma/schema.prisma).

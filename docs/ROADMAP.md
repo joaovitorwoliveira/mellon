@@ -7,30 +7,24 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-Slices 31–36 come out of the 2026-07 product session. Thesis: devs now produce
-more specs/docs than code (specs feed AI agents) — Mellon should be where a
-team's specs live, readable by humans and agents, connected to the code.
-Version history was considered and explicitly deferred.
+## Slice 34 — GitHub docs sync `[~]` in progress
 
-## Slice 34 — MCP server `[ ]` not started
+Plan: [specs/github-docs-sync.md](specs/github-docs-sync.md).
 
-- [ ] **Goal:** agents (Claude Code, Cursor) read, search, and write workspace
-      docs via Model Context Protocol — Mellon becomes the agent's context
-      source, closing the "devs write specs for agents" thesis.
-- [ ] **API keys:** per-user personal access tokens — generate/revoke in
-      Settings, hashed at rest, workspace-scoped; MCP requests map to the user
-      and pass the existing workspace + role guards (GUEST stays read-only).
-- [ ] **Tools (thin adapter, no new business logic):** list tree, read file
-      content, full-text search (reuse the `GET /files/search` service), and
-      create/update md, txt, and note content via existing `FilesModule`
-      use-cases.
-- [ ] **Transport decision:** remote MCP endpoint on the NestJS backend
-      (Streamable HTTP) vs. a published stdio proxy package — decide in-slice;
-      remote avoids client install friction.
-- [ ] **Realtime:** MCP writes emit the same workspace mutation events so open
-      UIs update live.
-- _Exit:_ generate a key in Settings, connect Claude Code, and have the agent
-  read, search, and write workspace docs.
+- [ ] **Goal:** Repo Connection + Synced Folder so repo md/txt stay fresh in the
+      workspace beside Native Files (`.note` / `.canvas`); no stale manual copy.
+- [ ] **Phase A — Inbound mirror:** GitHub App (not login OAuth); Repo Connection;
+      bind folder ↔ repo path; import md/txt; manual + webhook refresh; Synced
+      badges; Synced Files read-only; realtime mutations on inbound.
+- [ ] **Phase B — Edit + Divergence:** editable Synced Files; inbound never
+      overwrites Divergence (Pull / Keep); delete → pending-deletion Divergence.
+- [ ] **Phase C — Writeback:** open PR for one file or a Divergence batch
+      (edits / adds / deletes); clear Divergence after merge webhook.
+- [ ] **Rules:** Native may live under Synced Folder (ignored by sync); new md/txt
+      in Synced Folder are Synced + Divergence; unlink → Synced become Native;
+      OWNER manages connection/binding; MEMBER edits + Writeback; GUEST reads.
+- _Exit (full):_ bind `/docs`, stay fresh on push, edit with Divergence, open
+  batch PR, merge, tree clean again. Ship phases A→B→C independently.
 
 ## Slice 35 — Wiki-links & backlinks `[ ]` not started
 
@@ -49,22 +43,6 @@ Version history was considered and explicitly deferred.
       cross-link noted as future polish in [CANVAS.md](CANVAS.md).
 - _Exit:_ type `[[` to link another file, open the target from the link, and
   see its backlinks; links survive rename.
-
-## Slice 36 — GitHub repo docs integration (spike) `[ ]` not started
-
-- [ ] **Goal:** link a workspace folder to a repo path (e.g. `/docs`) so team
-      docs live with the code. Reference model: GitBook Git Sync.
-- [ ] **Access spike:** current GitHub OAuth only authenticates login — repo
-      content needs a GitHub App (installation permissions, repo selection);
-      scope minimal permissions and the install flow.
-- [ ] **Sync model spike:** v1 one-way import (repo → Mellon) reusing the
-      Slice 16 import pipeline, refreshed manually or via webhook; v2 writeback
-      as branch + PR to avoid bidirectional merge complexity. Define the conflict
-      story when a synced file is edited in Mellon.
-- [ ] **Mapping questions:** md/txt map 1:1; decide whether `.note`/`.canvas`
-      are excluded or exported as md; path mapping, multi-repo, API rate limits.
-- _Exit (spike):_ documented decision on App permissions, sync model, and a
-  scoped v1 plan.
 
 ---
 
