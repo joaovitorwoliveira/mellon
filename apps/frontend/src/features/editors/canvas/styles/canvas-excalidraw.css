@@ -6,7 +6,31 @@
   display: none !important;
 }
 
-.mellon-canvas-editor .excalidraw {
+.mellon-canvas-editor .excalidraw,
+.mellon-canvas-editor .excalidraw.theme--dark {
   --default-bg-color: var(--bg-base);
+  --color-selection: var(--accent);
+  --color-primary: var(--accent);
+  --color-primary-darker: color-mix(in srgb, var(--accent) 85%, black);
+  --color-primary-darkest: color-mix(in srgb, var(--accent) 70%, black);
+  --color-primary-light: var(--accent-subtle);
+  --color-primary-light-darker: color-mix(in srgb, var(--accent) 22%, transparent);
+  --color-primary-hover: color-mix(in srgb, var(--accent) 88%, white);
+  --color-primary-contrast-offset: var(--accent);
+  --color-brand-hover: color-mix(in srgb, var(--accent) 88%, white);
+  --color-brand-active: color-mix(in srgb, var(--accent) 75%, white);
+  --color-surface-primary-container: var(--accent);
+  --color-on-primary-container: var(--accent-fg);
+  --color-slider-track: var(--accent-border);
+  --color-slider-thumb: var(--accent);
   background: var(--bg-base);
+}
+
+.mellon-canvas-editor .excalidraw.theme--dark {
+  --color-primary-darker: color-mix(in srgb, var(--accent) 82%, white);
+  --color-primary-darkest: color-mix(in srgb, var(--accent) 70%, white);
+  --color-primary-hover: color-mix(in srgb, var(--accent) 75%, white);
+  --color-brand-hover: color-mix(in srgb, var(--accent) 75%, white);
+  --color-brand-active: color-mix(in srgb, var(--accent) 88%, white);
+  --color-selection: var(--accent);
 }

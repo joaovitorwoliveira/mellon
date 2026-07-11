@@ -79,6 +79,14 @@ export function useLeaveWorkspace() {
   });
 }
 
+export function useDeleteWorkspace() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (workspaceId: string) => workspacesApi.delete(workspaceId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: WORKSPACES_KEY }),
+  });
+}
+
 export function useUpdateMemberRole(workspaceId: string) {
   const qc = useQueryClient();
   return useMutation({

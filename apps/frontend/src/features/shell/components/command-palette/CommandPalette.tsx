@@ -9,6 +9,8 @@ import { useDebouncedValue } from '@/common/hooks/use-debounced-value';
 import { useFocusTrap } from '@/common/hooks/use-focus-trap';
 import { useShortcut } from '@/common/hooks/use-shortcut';
 import { useTranslation } from '@/common/i18n';
+import { catalogs } from '@/common/i18n/catalog';
+import { translate } from '@/common/i18n/t';
 import { isSettingsPath } from '@/common/utils/settings-path';
 import { SHORTCUTS } from '@/common/utils/shortcuts';
 import { FileTypeIcon } from '@/features/explorer/components/FileTypeIcon';
@@ -20,7 +22,7 @@ import {
   useTree,
 } from '@/features/explorer/hooks/use-tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
-import type { FileKind, NodeKind } from '@/features/explorer/types/tree.types';
+import type { NodeKind } from '@/features/explorer/types/tree.types';
 import { fileTypeToKind } from '@/features/explorer/utils/build-tree';
 import {
   devDocTemplateDescriptionKey,
@@ -30,6 +32,13 @@ import { allFiles, indexById } from '@/features/explorer/utils/tree';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
 import { useOverlays } from '@/features/shell/store/overlays.store';
+import {
+  ACTION_COMMAND_SEARCH_ALIASES,
+  buildCommandSearchTerms,
+  CREATE_COMMAND_SEARCH_ALIASES,
+  matchesCommandPaletteSearch,
+  TEMPLATE_COMMAND_SEARCH_ALIASES,
+} from '@/features/shell/utils/command-palette-search';
 
 const SEARCH_DEBOUNCE_MS = 250;
 
@@ -41,6 +50,7 @@ type PaletteItem = {
   icon: PaletteIcon;
   run: () => void;
   snippet?: SnippetSegment[];
+  searchTerms?: readonly string[];
 };
 type PaletteGroup = { name: string; items: PaletteItem[]; status?: 'loading' | 'error' };
 
@@ -114,28 +124,44 @@ export function CommandPalette() {
 
   const create: PaletteItem[] = (
     [
-      [t('shell.commandPalette.newMarkdown'), 'md'],
-      [t('shell.commandPalette.newNote'), 'note'],
-      [t('shell.commandPalette.newText'), 'txt'],
-      [t('shell.commandPalette.newCanvas'), 'canvas'],
-      [t('shell.commandPalette.newFolder'), 'folder'],
-    ] as [string, FileKind | 'folder'][]
-  ).map(([label, kind]) => ({
-    label,
+      ['newMarkdown', 'md'],
+      ['newNote', 'note'],
+      ['newText', 'txt'],
+      ['newCanvas', 'canvas'],
+      ['newFolder', 'folder'],
+    ] as const
+  ).map(([key, kind]) => ({
+    label: t(`shell.commandPalette.${key}`),
+    searchTerms: buildCommandSearchTerms(
+      [`shell.commandPalette.${key}`],
+      CREATE_COMMAND_SEARCH_ALIASES[key],
+    ),
     icon: 'plus' as const,
     run: () => {
       void createTreeNode(kind).then(() => finishWorkspaceAction());
     },
   }));
 
-  const templates: PaletteItem[] = DEV_DOC_TEMPLATES.map((template) => ({
-    label: t('shell.commandPalette.newTemplate', { name: t(devDocTemplateLabelKey(template.id)) }),
-    hint: t(devDocTemplateDescriptionKey(template.id)),
-    icon: 'md' as const,
-    run: () => {
-      void createFromTemplate(template.id).then((file) => finishWorkspaceAction(file?.id));
-    },
-  }));
+  const templates: PaletteItem[] = DEV_DOC_TEMPLATES.map((template) => {
+    const labelKey = devDocTemplateLabelKey(template.id);
+    const descriptionKey = devDocTemplateDescriptionKey(template.id);
+    return {
+      label: t('shell.commandPalette.newTemplate', { name: t(labelKey) }),
+      hint: t(descriptionKey),
+      searchTerms: buildCommandSearchTerms(
+        ['shell.commandPalette.newTemplate', labelKey, descriptionKey],
+        [...TEMPLATE_COMMAND_SEARCH_ALIASES],
+        {
+          en: { name: translate(catalogs.en, 'en', labelKey) },
+          'pt-BR': { name: translate(catalogs['pt-BR'], 'pt-BR', labelKey) },
+        },
+      ),
+      icon: 'md' as const,
+      run: () => {
+        void createFromTemplate(template.id).then((file) => finishWorkspaceAction(file?.id));
+      },
+    };
+  });
 
   const files: PaletteItem[] = allFiles(tree, rootLabel).map(({ node, parent }) => ({
     label: node.name,
@@ -147,6 +173,10 @@ export function CommandPalette() {
   const actions: PaletteItem[] = [
     {
       label: t('shell.commandPalette.openSettings'),
+      searchTerms: buildCommandSearchTerms(
+        ['shell.commandPalette.openSettings'],
+        ACTION_COMMAND_SEARCH_ALIASES.openSettings,
+      ),
       icon: 'settings',
       run: () => {
         close();
@@ -158,6 +188,10 @@ export function CommandPalette() {
         theme === 'dark'
           ? t('shell.commandPalette.switchToLight')
           : t('shell.commandPalette.switchToDark'),
+      searchTerms: buildCommandSearchTerms(
+        ['shell.commandPalette.switchToLight', 'shell.commandPalette.switchToDark'],
+        ACTION_COMMAND_SEARCH_ALIASES.theme,
+      ),
       icon: 'theme',
       run: toggleTheme,
     },
@@ -176,9 +210,11 @@ export function CommandPalette() {
   const q = query.trim().toLowerCase();
   let groups: PaletteGroup[];
   if (q) {
-    const match = (s: string) => s.toLowerCase().includes(q);
+    const matchFile = (label: string) => label.toLowerCase().includes(q);
+    const matchCommand = (item: PaletteItem) =>
+      matchesCommandPaletteSearch(query, item.label, item.searchTerms ?? []);
     const candidateGroups: PaletteGroup[] = [
-      { name: t('shell.commandPalette.groupGoTo'), items: files.filter((i) => match(i.label)) },
+      { name: t('shell.commandPalette.groupGoTo'), items: files.filter((i) => matchFile(i.label)) },
     ];
     if (showDocumentMatches) {
       candidateGroups.push({
@@ -192,14 +228,14 @@ export function CommandPalette() {
       });
     }
     candidateGroups.push(
-      { name: t('shell.commandPalette.groupCreate'), items: create.filter((i) => match(i.label)) },
+      { name: t('shell.commandPalette.groupCreate'), items: create.filter(matchCommand) },
       {
         name: t('shell.commandPalette.groupTemplates'),
-        items: templates.filter((i) => match(i.label) || (i.hint ? match(i.hint) : false)),
+        items: templates.filter(matchCommand),
       },
       {
         name: t('shell.commandPalette.groupActions'),
-        items: actions.filter((i) => match(i.label)),
+        items: actions.filter(matchCommand),
       },
     );
     groups = candidateGroups.filter((g) => g.items.length > 0 || g.status);

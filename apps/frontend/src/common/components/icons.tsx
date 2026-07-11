@@ -21,16 +21,21 @@ function Icon({ size = 16, strokeWidth = 1.7, children, ...props }: IconProps) {
   );
 }
 
-function CreateBadgeIcon({ children, ...props }: IconProps & { children: ReactNode }) {
+function CreateBadgeIcon({
+  children,
+  badgeCenter = { x: 18.5, y: 18.5 },
+  ...props
+}: IconProps & { children: ReactNode; badgeCenter?: { x: number; y: number } }) {
   const maskId = useId();
+  const { x, y } = badgeCenter;
   return (
     <Icon {...props}>
       <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
         <rect x="0" y="0" width="24" height="24" fill="white" />
-        <circle cx="18.5" cy="18.5" r="6.25" fill="black" />
+        <circle cx={x} cy={y} r="6.25" fill="black" />
       </mask>
       <g mask={`url(#${maskId})`}>{children}</g>
-      <path d="M18.5 15.25v6.5M15.25 18.5h6.5" strokeWidth={2.1} />
+      <path d={`M${x} ${y - 3.25}v6.5M${x - 3.25} ${y}h6.5`} strokeWidth={2.1} />
     </Icon>
   );
 }
@@ -151,8 +156,8 @@ export const NoteIcon = (p: IconProps) => (
 );
 
 export const NewFolderIcon = (p: IconProps) => (
-  <CreateBadgeIcon strokeWidth={1.6} {...p}>
-    {folderPaths}
+  <CreateBadgeIcon strokeWidth={1.6} badgeCenter={{ x: 18.5, y: 17.5 }} {...p}>
+    <g transform="translate(12 11) scale(1.06) translate(-12 -12)">{folderPaths}</g>
   </CreateBadgeIcon>
 );
 

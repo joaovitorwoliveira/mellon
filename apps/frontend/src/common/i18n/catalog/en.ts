@@ -448,6 +448,8 @@ export const en = {
     ownedLimitReached: "You've reached the limit of {count} workspaces.",
     leftWorkspace: 'You left "{name}"',
     leaveFailed: 'Could not leave workspace.',
+    deletedWorkspace: 'Workspace "{name}" deleted',
+    deleteFailed: 'Could not delete workspace.',
     members: {
       title: 'Members',
       descriptionPrefix: 'Manage who has access to',
@@ -488,6 +490,14 @@ export const en = {
       leave: 'Leave',
       leaveTitle: 'Leave workspace?',
       leaveMessage: 'You will lose access to "{name}" until someone invites you again.',
+      danger: 'Danger zone',
+      deletePrefix: 'You own',
+      deleteSuffix:
+        'Deleting permanently removes the workspace and all of its files. This cannot be undone.',
+      delete: 'Delete',
+      deleteTitle: 'Delete workspace?',
+      deleteMessage:
+        '"{name}" and all of its files will be permanently deleted. This cannot be undone.',
     },
     invitation: {
       title: 'Invitations',
