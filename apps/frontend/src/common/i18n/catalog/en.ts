@@ -496,6 +496,16 @@ export const en = {
       summary: '{filesAdded} added, {filesUpdated} updated, {filesDeleted} deleted.',
       failed: 'Could not refresh from repository.',
     },
+    unlink: {
+      menuLabel: 'Unlink from repository',
+      confirmTitle: 'Unlink synced folder?',
+      confirmMessage:
+        'Files in "{folder}" will remain in the workspace as native files. This cannot be undone.',
+      confirmLabel: 'Unlink',
+      unlinking: 'Unlinking…',
+      unlinked: 'Folder unlinked',
+      failed: 'Could not unlink this folder.',
+    },
   },
   workspaces: {
     role: {

@@ -27,6 +27,7 @@ import {
   refreshSyncedFolderBindingUseCase,
   type RefreshSyncedFolderBindingDeps,
 } from './core/use-cases/write/refresh-synced-folder-binding.use-case';
+import { unlinkSyncedFolderBindingUseCase } from './core/use-cases/write/unlink-synced-folder-binding.use-case';
 import type { CreateRepoConnectionDto } from './dtos/create-repo-connection.dto';
 import type { CreateSyncedFolderBindingDto } from './dtos/create-synced-folder-binding.dto';
 import { SyncRepository } from './sync.repository';
@@ -107,6 +108,10 @@ export class SyncService {
 
   listFileStates(workspaceId: string): Promise<SyncedFileStateDto[]> {
     return listSyncedFileStatesUseCase({ repository: this.repository }, workspaceId);
+  }
+
+  unlinkBinding(workspaceId: string, id: string): Promise<void> {
+    return unlinkSyncedFolderBindingUseCase({ repository: this.repository }, { workspaceId, id });
   }
 
   async refreshBinding(

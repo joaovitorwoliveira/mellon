@@ -40,6 +40,7 @@ export type SyncedFolderBindingRepositoryContract = {
   createBinding(input: CreateSyncedFolderBindingRecord): Promise<SyncedFolderBinding>;
   createFileState(input: CreateSyncedFileStateRecord): Promise<SyncedFileState>;
   updateFileStateTipSha(fileId: string, tipSha: string): Promise<void>;
+  deleteBinding(id: string): Promise<void>;
 };
 
 export type PushEventInfo = {

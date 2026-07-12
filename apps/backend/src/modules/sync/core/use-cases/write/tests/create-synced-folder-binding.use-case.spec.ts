@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import type { RepoConnection, SyncedFolderBinding } from '@prisma/client';
 
-import type { FileDto, FileType, FileWithContentDto, FolderDto } from '@mellon/shared';
+import type { FileDto, FileType, FileWithContentDto, FolderDto, JsonValue } from '@mellon/shared';
 
 import type { GithubTreeEntry } from '../../../../../../github-app/types';
 import {
@@ -92,7 +92,7 @@ function setup(options: SetupOptions = {}) {
     (
       _ws: string,
       _uid: string,
-      fileInput: { name: string; type: FileType; content: unknown; folderId: string },
+      fileInput: { name: string; type: FileType; content: JsonValue; folderId: string },
     ): Promise<FileWithContentDto> =>
       Promise.resolve({
         id: `file:${fileInput.folderId}/${fileInput.name}`,

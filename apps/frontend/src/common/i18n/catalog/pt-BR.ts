@@ -502,6 +502,16 @@ export const ptBR: CatalogShape<typeof en> = {
         '{filesAdded} adicionado(s), {filesUpdated} atualizado(s), {filesDeleted} removido(s).',
       failed: 'Não foi possível atualizar do repositório.',
     },
+    unlink: {
+      menuLabel: 'Desvincular do repositório',
+      confirmTitle: 'Desvincular pasta sincronizada?',
+      confirmMessage:
+        'Os arquivos em "{folder}" continuarão no workspace como arquivos nativos. Essa ação não pode ser desfeita.',
+      confirmLabel: 'Desvincular',
+      unlinking: 'Desvinculando…',
+      unlinked: 'Pasta desvinculada',
+      failed: 'Não foi possível desvincular esta pasta.',
+    },
   },
   workspaces: {
     role: {

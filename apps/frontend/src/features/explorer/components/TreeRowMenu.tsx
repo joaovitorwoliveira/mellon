@@ -23,6 +23,7 @@ import {
   useRefreshSyncedFolderBinding,
   useRepoConnections,
   useSyncedFolderBindings,
+  useUnlinkSyncedFolderBinding,
 } from '@/features/sync/hooks/use-github-sync';
 import { useSyncBadgeSets } from '@/features/sync/hooks/use-sync-badge-sets';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
@@ -58,6 +59,7 @@ export function TreeRowMenu({
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [templateMenu, setTemplateMenu] = useState(false);
   const [syncOpen, setSyncOpen] = useState(false);
+  const [unlinkOpen, setUnlinkOpen] = useState(false);
   const deleteNode = useDeleteNode();
   const duplicateNode = useDuplicateNode();
   const createFromTemplate = useCreateFromTemplate();
@@ -67,6 +69,7 @@ export function TreeRowMenu({
   const repoConnections = useRepoConnections();
   const bindings = useSyncedFolderBindings();
   const refreshBinding = useRefreshSyncedFolderBinding();
+  const unlinkBinding = useUnlinkSyncedFolderBinding();
   const { syncedFolderIds } = useSyncBadgeSets();
 
   const subtreeFiles = row.isFolder ? countFilesInSubtree(tree, row.id) : 1;
@@ -80,11 +83,12 @@ export function TreeRowMenu({
     (repoConnections.data ?? []).length > 0 &&
     !folderAlreadySynced;
   const showRefreshMenuItem = canEdit && row.isFolder && folderAlreadySynced;
+  const showUnlinkMenuItem = isOwner && row.isFolder && folderAlreadySynced;
 
   useClickOutside(
     [menuRef],
     () => {
-      if (!deleteOpen && !syncOpen) onClose();
+      if (!deleteOpen && !syncOpen && !unlinkOpen) onClose();
     },
     true,
   );
@@ -92,14 +96,14 @@ export function TreeRowMenu({
   useShortcut(
     'escape',
     () => {
-      if (deleteOpen || syncOpen) return;
+      if (deleteOpen || syncOpen || unlinkOpen) return;
       if (templateMenu) {
         setTemplateMenu(false);
         return;
       }
       onClose();
     },
-    { enabled: !deleteOpen && !syncOpen },
+    { enabled: !deleteOpen && !syncOpen && !unlinkOpen },
   );
 
   const download = () => {
@@ -158,6 +162,19 @@ export function TreeRowMenu({
     }
   };
 
+  const confirmUnlink = async () => {
+    setUnlinkOpen(false);
+    onClose();
+    const binding = bindings.data?.find((b) => b.folderId === row.id);
+    if (!binding) return;
+    try {
+      await unlinkBinding.mutateAsync(binding.id);
+      toast.success(t('sync.unlink.unlinked'));
+    } catch (err) {
+      toast.error(errorMessage(err) ?? t('sync.unlink.failed'));
+    }
+  };
+
   const createTemplate = async (templateId: DevDocTemplateId) => {
     if (atFileCap) {
       onClose();
@@ -171,7 +188,7 @@ export function TreeRowMenu({
 
   return (
     <>
-      {!deleteOpen && !syncOpen && (
+      {!deleteOpen && !syncOpen && !unlinkOpen && (
         <div
           ref={menuRef}
           style={{ left: position.x, top: position.y }}
@@ -217,6 +234,13 @@ export function TreeRowMenu({
                   {refreshBinding.isPending
                     ? t('sync.refresh.refreshing')
                     : t('sync.refresh.menuLabel')}
+                </MenuItem>
+              )}
+              {showUnlinkMenuItem && (
+                <MenuItem onClick={() => setUnlinkOpen(true)} disabled={unlinkBinding.isPending}>
+                  {unlinkBinding.isPending
+                    ? t('sync.unlink.unlinking')
+                    : t('sync.unlink.menuLabel')}
                 </MenuItem>
               )}
               {canEdit && (
@@ -271,6 +295,20 @@ export function TreeRowMenu({
           folderName={row.name}
           onClose={() => {
             setSyncOpen(false);
+            onClose();
+          }}
+        />
+      )}
+
+      {unlinkOpen && (
+        <ConfirmDialog
+          title={t('sync.unlink.confirmTitle')}
+          message={t('sync.unlink.confirmMessage', { folder: row.name })}
+          confirmLabel={t('sync.unlink.confirmLabel')}
+          variant="danger"
+          onConfirm={() => void confirmUnlink()}
+          onCancel={() => {
+            setUnlinkOpen(false);
             onClose();
           }}
         />

@@ -98,4 +98,8 @@ export class SyncRepository
   async updateFileStateTipSha(fileId: string, tipSha: string): Promise<void> {
     await this.prisma.syncedFileState.update({ where: { fileId }, data: { tipSha } });
   }
+
+  async deleteBinding(id: string): Promise<void> {
+    await this.prisma.syncedFolderBinding.delete({ where: { id } });
+  }
 }

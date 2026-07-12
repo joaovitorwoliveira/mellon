@@ -119,4 +119,14 @@ export class SyncController {
   listFileStates(@CurrentWorkspace() workspace: WorkspaceContext): Promise<SyncedFileStateDto[]> {
     return this.syncService.listFileStates(workspace.workspaceId);
   }
+
+  @Delete('bindings/:id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @UseGuards(RequireOwnerGuard)
+  unlinkBinding(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<void> {
+    return this.syncService.unlinkBinding(workspace.workspaceId, id);
+  }
 }

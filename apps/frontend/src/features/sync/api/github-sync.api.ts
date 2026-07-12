@@ -64,3 +64,7 @@ export function listSyncedFileStates(): Promise<SyncedFileStateDto[]> {
 export function refreshSyncedFolderBinding(bindingId: string): Promise<SyncRefreshSummary> {
   return apiClient.post(`/github-sync/bindings/${bindingId}/refresh`);
 }
+
+export function unlinkSyncedFolderBinding(bindingId: string): Promise<void> {
+  return apiClient.delete(`/github-sync/bindings/${bindingId}`);
+}
