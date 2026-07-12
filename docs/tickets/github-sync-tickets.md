@@ -4,12 +4,13 @@ Vertical slices for the full package in
 [docs/specs/github-docs-sync.md](docs/specs/github-docs-sync.md) (Slice 34).
 Work the **frontier**: any ticket whose blockers are all done.
 
-> **Status (2026-07-11):** in progress on branch `feat/github-integration`.
+> **Status (2026-07-12):** in progress on branch `feat/github-integration`.
 > Done: Repo Connection via GitHub App; Bind Synced Folder + import inicial
 > (both verified end-to-end against the real GitHub API — 9 md files imported
 > from this repo's `docs/` with mirrored sub-folders, read-only editors,
-> tree badges).
-> Next: Inbound refresh (manual + webhook), then Unlink.
+> tree badges); Inbound refresh (manual + webhook, HMAC-verified); Unlink
+> Synced Folder.
+> Next: Edit Synced Files + Divergence (Pull / Keep).
 > Deferred within done tickets: ignore rules on bindings; nested-binding
 > guard (binding inside/above an already-bound subtree is not blocked yet).
 > Local setup: GitHub App `mellon-sync-dev-joao` (env `GITHUB_APP_*` in
@@ -53,10 +54,10 @@ Open UIs receive the same realtime workspace mutations as other file writes.
 
 **Blocked by:** Bind Synced Folder + import inicial
 
-- [ ] Manual refresh updates Synced Files from the bound branch tip
-- [ ] Push webhook to the bound branch updates Synced Files without a full re-bind
-- [ ] Inbound file changes emit realtime workspace mutation events
-- [ ] Non-divergent Synced Files match tip content after a successful refresh
+- [x] Manual refresh updates Synced Files from the bound branch tip
+- [x] Push webhook to the bound branch updates Synced Files without a full re-bind
+- [x] Inbound file changes emit realtime workspace mutation events
+- [x] Non-divergent Synced Files match tip content after a successful refresh
 
 ## Unlink Synced Folder
 
@@ -66,10 +67,10 @@ siblings are unchanged.
 
 **Blocked by:** Bind Synced Folder + import inicial
 
-- [ ] OWNER can unlink the Synced Folder binding
-- [ ] Former Synced Files remain in the tree as Native (no Synced badge / mapping)
-- [ ] Content is preserved; pending Divergence is discarded
-- [ ] Native Files that lived under the folder are untouched
+- [x] OWNER can unlink the Synced Folder binding
+- [x] Former Synced Files remain in the tree as Native (no Synced badge / mapping)
+- [x] Content is preserved; pending Divergence is discarded
+- [x] Native Files that lived under the folder are untouched
 
 ## Edit Synced Files + Divergence (Pull / Keep)
 
