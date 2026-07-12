@@ -1,4 +1,5 @@
 import type { Id } from '../common/types.js';
+import type { FileWithContentDto } from '../files/types.js';
 
 export type RepoConnectionStatus = 'ACTIVE' | 'ERROR';
 
@@ -76,4 +77,10 @@ export type SyncRefreshSummary = {
   filesUpdated: number;
   filesDeleted: number;
   filesSkipped: number;
+  filesBehind: number;
+};
+
+export type PullSyncedFileResponse = {
+  fileState: SyncedFileStateDto;
+  file: FileWithContentDto;
 };

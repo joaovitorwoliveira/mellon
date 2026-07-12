@@ -5,6 +5,7 @@ import type {
   GithubAppInfoDto,
   GithubBranchOption,
   GithubRepositoryOption,
+  PullSyncedFileResponse,
   RepoConnectionDto,
   SyncedFileStateDto,
   SyncedFolderBindingDto,
@@ -23,6 +24,11 @@ import { listSyncedFolderBindingsUseCase } from './core/use-cases/read/list-sync
 import { createRepoConnectionUseCase } from './core/use-cases/write/create-repo-connection.use-case';
 import { createSyncedFolderBindingUseCase } from './core/use-cases/write/create-synced-folder-binding.use-case';
 import { deleteRepoConnectionUseCase } from './core/use-cases/write/delete-repo-connection.use-case';
+import { keepSyncedFileUseCase } from './core/use-cases/write/keep-synced-file.use-case';
+import {
+  pullSyncedFileUseCase,
+  type PullSyncedFileDeps,
+} from './core/use-cases/write/pull-synced-file.use-case';
 import {
   refreshSyncedFolderBindingUseCase,
   type RefreshSyncedFolderBindingDeps,
@@ -107,11 +113,37 @@ export class SyncService {
   }
 
   listFileStates(workspaceId: string): Promise<SyncedFileStateDto[]> {
-    return listSyncedFileStatesUseCase({ repository: this.repository }, workspaceId);
+    return listSyncedFileStatesUseCase(
+      {
+        repository: this.repository,
+        getFolderSubtree: (ws, rootId) => this.foldersService.getSubtree(ws, rootId),
+        listFilesByFolderIds: (ws, folderIds) => this.filesService.listByFolderIds(ws, folderIds),
+        getFileContentVersions: (ids) => this.filesService.getContentVersions(ids),
+      },
+      workspaceId,
+    );
   }
 
   unlinkBinding(workspaceId: string, id: string): Promise<void> {
     return unlinkSyncedFolderBindingUseCase({ repository: this.repository }, { workspaceId, id });
+  }
+
+  pullFile(
+    workspaceId: string,
+    fileId: string,
+    actorUserId: string,
+    excludeSocketId?: string,
+  ): Promise<PullSyncedFileResponse> {
+    return pullSyncedFileUseCase(this.pullDeps(), {
+      workspaceId,
+      fileId,
+      actorUserId,
+      excludeSocketId,
+    });
+  }
+
+  keepFile(workspaceId: string, fileId: string): Promise<SyncedFileStateDto> {
+    return keepSyncedFileUseCase({ repository: this.repository }, { workspaceId, fileId });
   }
 
   async refreshBinding(
@@ -199,6 +231,26 @@ export class SyncService {
         ),
       removeFile: (ws, id, actorUserId, socketId) =>
         this.filesService.remove(ws, id, actorUserId, socketId),
+      getBranchTree: (installationId, owner, repo, branch) =>
+        this.githubApp.getBranchTree(installationId, owner, repo, branch),
+      getBlobText: (installationId, owner, repo, sha) =>
+        this.githubApp.getBlobText(installationId, owner, repo, sha),
+    };
+  }
+
+  private pullDeps(): PullSyncedFileDeps {
+    return {
+      repository: this.repository,
+      getFile: (ws, id) => this.filesService.getFile(ws, id),
+      updateFileContent: (ws, id, content, expectedContentVersion, actorUserId, socketId) =>
+        this.filesService.updateContent(
+          ws,
+          id,
+          content,
+          expectedContentVersion,
+          actorUserId,
+          socketId,
+        ),
       getBranchTree: (installationId, owner, repo, branch) =>
         this.githubApp.getBranchTree(installationId, owner, repo, branch),
       getBlobText: (installationId, owner, repo, sha) =>

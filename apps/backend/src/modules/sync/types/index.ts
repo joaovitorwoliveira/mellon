@@ -1,4 +1,9 @@
-import type { RepoConnection, SyncedFileState, SyncedFolderBinding } from '@prisma/client';
+import type {
+  DivergenceKind,
+  RepoConnection,
+  SyncedFileState,
+  SyncedFolderBinding,
+} from '@prisma/client';
 
 export type CreateRepoConnectionRecord = {
   workspaceId: string;
@@ -19,6 +24,12 @@ export type CreateSyncedFileStateRecord = {
   fileId: string;
   repoPath: string;
   tipSha: string;
+  syncedContentVersion: number;
+};
+
+export type SyncFileStateRecord = {
+  tipSha: string;
+  syncedContentVersion: number;
 };
 
 export type RepoConnectionRepositoryContract = {
@@ -37,9 +48,11 @@ export type SyncedFolderBindingRepositoryContract = {
   findBindingsByConnection(connectionId: string): Promise<SyncedFolderBinding[]>;
   findFileStatesByWorkspace(workspaceId: string): Promise<SyncedFileState[]>;
   findFileStatesByBinding(bindingId: string): Promise<SyncedFileState[]>;
+  findFileStateByFileId(workspaceId: string, fileId: string): Promise<SyncedFileState | null>;
   createBinding(input: CreateSyncedFolderBindingRecord): Promise<SyncedFolderBinding>;
   createFileState(input: CreateSyncedFileStateRecord): Promise<SyncedFileState>;
-  updateFileStateTipSha(fileId: string, tipSha: string): Promise<void>;
+  syncFileState(fileId: string, data: SyncFileStateRecord): Promise<void>;
+  markFileStateDivergence(fileId: string, divergence: DivergenceKind): Promise<void>;
   deleteBinding(id: string): Promise<void>;
 };
 

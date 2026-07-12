@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { CreateRepoConnectionRequest, CreateSyncedFolderBindingRequest } from '@mellon/shared';
 
-import { treeQueryKey } from '@/features/explorer/hooks/use-tree';
+import { fileQueryKey, treeQueryKey } from '@/features/explorer/hooks/use-tree';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
 import * as githubSyncApi from '../api/github-sync.api';
@@ -178,6 +178,31 @@ export function useUnlinkSyncedFolderBinding() {
       void qc.invalidateQueries({ queryKey: syncedFolderBindingsQueryKey(activeWorkspaceId) });
       void qc.invalidateQueries({ queryKey: syncedFileStatesQueryKey(activeWorkspaceId) });
       void qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
+    },
+  });
+}
+
+export function usePullSyncedFile() {
+  const qc = useQueryClient();
+  const { activeWorkspaceId } = useActiveWorkspace();
+
+  return useMutation({
+    mutationFn: (fileId: string) => githubSyncApi.pullSyncedFile(fileId),
+    onSuccess: (result) => {
+      qc.setQueryData(fileQueryKey(activeWorkspaceId, result.file.id), result.file);
+      void qc.invalidateQueries({ queryKey: syncedFileStatesQueryKey(activeWorkspaceId) });
+    },
+  });
+}
+
+export function useKeepSyncedFile() {
+  const qc = useQueryClient();
+  const { activeWorkspaceId } = useActiveWorkspace();
+
+  return useMutation({
+    mutationFn: (fileId: string) => githubSyncApi.keepSyncedFile(fileId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: syncedFileStatesQueryKey(activeWorkspaceId) });
     },
   });
 }

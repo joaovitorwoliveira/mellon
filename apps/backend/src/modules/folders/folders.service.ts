@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import type { FolderDto, FolderTreeNode, WorkspaceEvent } from '@mellon/shared';
 
 import { RealtimeService } from '../realtime/realtime.service';
+import { toFolderDto } from './core/helpers/to-folder-dto.helper';
 import { getFolderBreadcrumbUseCase } from './core/use-cases/read/get-folder-breadcrumb.use-case';
 import { getFolderTreeUseCase } from './core/use-cases/read/get-folder-tree.use-case';
 import { getFolderUseCase } from './core/use-cases/read/get-folder.use-case';
@@ -58,6 +59,11 @@ export class FoldersService {
 
   getTree(workspaceId: string, rootId: string): Promise<FolderTreeNode> {
     return getFolderTreeUseCase({ repository: this.repository }, { workspaceId, rootId });
+  }
+
+  async getSubtree(workspaceId: string, rootId: string): Promise<FolderDto[]> {
+    const folders = await this.repository.findSubtree(workspaceId, rootId);
+    return folders.map(toFolderDto);
   }
 
   getBreadcrumb(workspaceId: string, id: string): Promise<FolderDto[]> {

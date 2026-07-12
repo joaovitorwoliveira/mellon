@@ -179,6 +179,7 @@ describe('createSyncedFolderBindingUseCase', () => {
       fileId: 'file:folder-root/readme.md',
       repoPath: 'docs/readme.md',
       tipSha: 'b1',
+      syncedContentVersion: 1,
     });
     expect(s.getBlobText).not.toHaveBeenCalledWith(42, 'acme', 'docs', 'b3');
   });

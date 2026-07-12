@@ -10,7 +10,7 @@ import {
 } from '@mellon/shared';
 
 import { PrismaService } from '../../prisma/prisma.service';
-import type { FileListRecord, FileRepositoryContract } from './types';
+import type { FileContentVersionRecord, FileListRecord, FileRepositoryContract } from './types';
 
 const SNIPPET_OPTIONS = `StartSel=${SEARCH_HIGHLIGHT_START}, StopSel=${SEARCH_HIGHLIGHT_STOP}, MaxWords=25, MinWords=10, MaxFragments=1`;
 
@@ -30,6 +30,23 @@ export class FilesRepository implements FileRepositoryContract {
       },
       orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
       omit: { content: true },
+    });
+  }
+
+  findManyByFolderIds(workspaceId: string, folderIds: string[]): Promise<FileListRecord[]> {
+    if (folderIds.length === 0) return Promise.resolve([]);
+    return this.prisma.file.findMany({
+      where: { workspaceId, folderId: { in: folderIds } },
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+      omit: { content: true },
+    });
+  }
+
+  findManyByIds(ids: string[]): Promise<FileContentVersionRecord[]> {
+    if (ids.length === 0) return Promise.resolve([]);
+    return this.prisma.file.findMany({
+      where: { id: { in: ids } },
+      select: { id: true, contentVersion: true },
     });
   }
 

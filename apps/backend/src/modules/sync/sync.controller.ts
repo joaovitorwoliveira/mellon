@@ -17,6 +17,7 @@ import type {
   GithubAppInfoDto,
   GithubBranchOption,
   GithubRepositoryOption,
+  PullSyncedFileResponse,
   RepoConnectionDto,
   SyncedFileStateDto,
   SyncedFolderBindingDto,
@@ -118,6 +119,26 @@ export class SyncController {
   @Get('file-states')
   listFileStates(@CurrentWorkspace() workspace: WorkspaceContext): Promise<SyncedFileStateDto[]> {
     return this.syncService.listFileStates(workspace.workspaceId);
+  }
+
+  @Post('file-states/:fileId/pull')
+  @UseGuards(RequireWorkspaceWriteGuard)
+  pullSyncedFile(
+    @CurrentUser() user: AuthenticatedUser,
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('fileId', ParseUUIDPipe) fileId: string,
+    @SocketId() socketId?: string,
+  ): Promise<PullSyncedFileResponse> {
+    return this.syncService.pullFile(workspace.workspaceId, fileId, user.userId, socketId);
+  }
+
+  @Post('file-states/:fileId/keep')
+  @UseGuards(RequireWorkspaceWriteGuard)
+  keepSyncedFile(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('fileId', ParseUUIDPipe) fileId: string,
+  ): Promise<SyncedFileStateDto> {
+    return this.syncService.keepFile(workspace.workspaceId, fileId);
   }
 
   @Delete('bindings/:id')

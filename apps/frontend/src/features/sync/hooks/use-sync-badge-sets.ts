@@ -1,6 +1,8 @@
 import { useMemo } from 'react';
 
-import { isFileSynced, syncedFileIdSet, syncedFolderIdSet } from '../utils/synced-sets';
+import type { DivergenceKind } from '@mellon/shared';
+
+import { divergenceByFileIdMap, syncedFileIdSet, syncedFolderIdSet } from '../utils/synced-sets';
 import { useSyncedFileStates, useSyncedFolderBindings } from './use-github-sync';
 
 export function useSyncBadgeSets() {
@@ -9,12 +11,16 @@ export function useSyncBadgeSets() {
 
   const syncedFolderIds = useMemo(() => syncedFolderIdSet(bindings.data ?? []), [bindings.data]);
   const syncedFileIds = useMemo(() => syncedFileIdSet(fileStates.data ?? []), [fileStates.data]);
+  const divergenceByFileId = useMemo(
+    () => divergenceByFileIdMap(fileStates.data ?? []),
+    [fileStates.data],
+  );
 
-  return { syncedFolderIds, syncedFileIds };
+  return { syncedFolderIds, syncedFileIds, divergenceByFileId };
 }
 
-export function useIsFileSynced(fileId: string | null): boolean {
-  const { syncedFileIds } = useSyncBadgeSets();
-  if (!fileId) return false;
-  return isFileSynced(syncedFileIds, fileId);
+export function useFileDivergence(fileId: string | null): DivergenceKind | null {
+  const { divergenceByFileId } = useSyncBadgeSets();
+  if (!fileId) return null;
+  return divergenceByFileId.get(fileId) ?? null;
 }

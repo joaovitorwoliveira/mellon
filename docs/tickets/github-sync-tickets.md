@@ -9,8 +9,8 @@ Work the **frontier**: any ticket whose blockers are all done.
 > (both verified end-to-end against the real GitHub API — 9 md files imported
 > from this repo's `docs/` with mirrored sub-folders, read-only editors,
 > tree badges); Inbound refresh (manual + webhook, HMAC-verified); Unlink
-> Synced Folder.
-> Next: Edit Synced Files + Divergence (Pull / Keep).
+> Synced Folder; Edit Synced Files + Divergence (Pull / Keep).
+> Next: Delete como Divergence pendente.
 > Deferred within done tickets: ignore rules on bindings; nested-binding
 > guard (binding inside/above an already-bound subtree is not blocked yet).
 > Local setup: GitHub App `mellon-sync-dev-joao` (env `GITHUB_APP_*` in
@@ -81,10 +81,10 @@ in Divergence until Writeback.
 
 **Blocked by:** Inbound refresh (manual + webhook)
 
-- [ ] OWNER/MEMBER can edit Synced File content; GUEST cannot
-- [ ] Divergence is visible on edited Synced Files
-- [ ] Inbound does not overwrite a divergent Synced File; Pull and Keep work
-- [ ] New md/txt under a Synced Folder are Synced + Divergence (not yet on the branch)
+- [x] OWNER/MEMBER can edit Synced File content; GUEST cannot
+- [x] Divergence is visible on edited Synced Files
+- [x] Inbound does not overwrite a divergent Synced File; Pull and Keep work
+- [x] New md/txt under a Synced Folder are Synced + Divergence (not yet on the branch)
 
 ## Delete como Divergence pendente
 

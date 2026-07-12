@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
-import type { FileWithContentDto } from '@mellon/shared';
+import type { DivergenceKind, FileWithContentDto } from '@mellon/shared';
 import {
   DUPLICATE_NAME_HINT,
   FILE_NAME_HINT,
@@ -17,7 +17,7 @@ import { IconButton, QueryError, Tooltip, TreeSkeleton } from '@/common/componen
 import { useErrorMessage } from '@/common/hooks/use-error-message';
 import { useShortcut } from '@/common/hooks/use-shortcut';
 import { useSidebarFocused } from '@/common/hooks/use-sidebar-focused';
-import { useTranslation } from '@/common/i18n';
+import { useTranslation, type TranslationKey } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
 import { isSettingsPath } from '@/common/utils/settings-path';
 import { SHORTCUTS } from '@/common/utils/shortcuts';
@@ -53,6 +53,18 @@ const INDENT_BASE = 10;
 const INDENT_STEP = 15;
 const DRAG_MIME = 'application/x-mellon-tree-node';
 
+const DIVERGENCE_DOT_CLASSNAMES: Partial<Record<DivergenceKind, string>> = {
+  edited: 'bg-amber-400',
+  added: 'bg-sky-400',
+  behind: 'bg-rose-400',
+};
+
+const DIVERGENCE_LABEL_KEYS: Partial<Record<DivergenceKind, TranslationKey>> = {
+  edited: 'sync.divergence.edited',
+  added: 'sync.divergence.added',
+  behind: 'sync.divergence.behind',
+};
+
 type DropHighlight = 'valid' | 'invalid' | null;
 
 type TreeRowProps = {
@@ -79,6 +91,7 @@ type TreeRowProps = {
   hasViewers?: boolean;
   canEdit?: boolean;
   isSynced?: boolean;
+  divergence?: DivergenceKind | null;
 };
 
 function TreeRow({
@@ -105,8 +118,10 @@ function TreeRow({
   hasViewers = false,
   canEdit = true,
   isSynced = false,
+  divergence = null,
 }: TreeRowProps) {
   const { t } = useTranslation();
+  const divergenceDotClassName = divergence ? DIVERGENCE_DOT_CLASSNAMES[divergence] : undefined;
   const inputRef = useRef<HTMLInputElement>(null);
   const nameStrong = isSelected || row.isFolder;
   const iconColor = isSelected
@@ -230,6 +245,15 @@ function TreeRow({
               <GithubIcon size={11} className="text-text-muted" />
             </Tooltip>
           )}
+          {divergence && divergenceDotClassName && (
+            <Tooltip
+              label={t(DIVERGENCE_LABEL_KEYS[divergence] ?? 'editors.synced.banner')}
+              side="bottom"
+              className="inline-flex flex-none"
+            >
+              <span className={`h-1.5 w-1.5 flex-none rounded-full ${divergenceDotClassName}`} />
+            </Tooltip>
+          )}
           {hasViewers && (
             <span
               className="h-1.5 w-1.5 flex-none rounded-full bg-accent"
@@ -299,7 +323,7 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
   const canEdit = useWorkspaceCanEdit();
   const { workspace } = useEntitlements();
   const paidPlanDialog = usePaidPlanInterestDialog();
-  const { syncedFolderIds, syncedFileIds } = useSyncBadgeSets();
+  const { syncedFolderIds, syncedFileIds, divergenceByFileId } = useSyncBadgeSets();
 
   const fileCount = countFilesInTree(tree);
   const maxFiles = workspace.maxFilesPerWorkspace;
@@ -605,6 +629,7 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
                 }
                 canEdit={canEdit}
                 isSynced={row.isFolder ? syncedFolderIds.has(row.id) : syncedFileIds.has(row.id)}
+                divergence={row.isFolder ? null : (divergenceByFileId.get(row.id) ?? null)}
               />
             );
           })}

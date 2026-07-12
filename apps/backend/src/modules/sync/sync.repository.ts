@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import type { RepoConnection, SyncedFileState, SyncedFolderBinding } from '@prisma/client';
+import type {
+  DivergenceKind,
+  RepoConnection,
+  SyncedFileState,
+  SyncedFolderBinding,
+} from '@prisma/client';
 
 import { PrismaService } from '../../prisma/prisma.service';
 import type {
@@ -8,7 +13,10 @@ import type {
   CreateSyncedFolderBindingRecord,
   RepoConnectionRepositoryContract,
   SyncedFolderBindingRepositoryContract,
+  SyncFileStateRecord,
 } from './types';
+
+const DIVERGENCE_NONE: DivergenceKind = 'NONE';
 
 @Injectable()
 export class SyncRepository
@@ -87,6 +95,12 @@ export class SyncRepository
     });
   }
 
+  findFileStateByFileId(workspaceId: string, fileId: string): Promise<SyncedFileState | null> {
+    return this.prisma.syncedFileState.findFirst({
+      where: { fileId, binding: { connection: { workspaceId } } },
+    });
+  }
+
   createBinding(input: CreateSyncedFolderBindingRecord): Promise<SyncedFolderBinding> {
     return this.prisma.syncedFolderBinding.create({ data: input });
   }
@@ -95,8 +109,19 @@ export class SyncRepository
     return this.prisma.syncedFileState.create({ data: input });
   }
 
-  async updateFileStateTipSha(fileId: string, tipSha: string): Promise<void> {
-    await this.prisma.syncedFileState.update({ where: { fileId }, data: { tipSha } });
+  async syncFileState(fileId: string, data: SyncFileStateRecord): Promise<void> {
+    await this.prisma.syncedFileState.update({
+      where: { fileId },
+      data: {
+        tipSha: data.tipSha,
+        syncedContentVersion: data.syncedContentVersion,
+        divergence: DIVERGENCE_NONE,
+      },
+    });
+  }
+
+  async markFileStateDivergence(fileId: string, divergence: DivergenceKind): Promise<void> {
+    await this.prisma.syncedFileState.update({ where: { fileId }, data: { divergence } });
   }
 
   async deleteBinding(id: string): Promise<void> {

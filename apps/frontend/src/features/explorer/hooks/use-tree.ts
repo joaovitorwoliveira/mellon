@@ -29,6 +29,7 @@ import {
   removeNode,
   renameNode,
 } from '@/features/explorer/utils/tree-cache';
+import { syncedFileStatesQueryKey } from '@/features/sync/hooks/use-github-sync';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
 import * as filesApi from '../api/files.api';
@@ -107,6 +108,7 @@ export function useCreateFile() {
         insertFileNode(prev ?? [], file, locale),
       );
       qc.setQueryData(fileQueryKey(activeWorkspaceId, file.id), file);
+      void qc.invalidateQueries({ queryKey: syncedFileStatesQueryKey(activeWorkspaceId) });
     },
   });
 }
@@ -348,6 +350,7 @@ export function useUpdateFileContent() {
             }
           : file,
       );
+      void qc.invalidateQueries({ queryKey: syncedFileStatesQueryKey(activeWorkspaceId) });
     },
   });
 }

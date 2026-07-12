@@ -16,6 +16,7 @@ import { AuthService } from '../auth/auth.service';
 import { FoldersService } from '../folders/folders.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { WorkspacesService } from '../workspaces/workspaces.service';
+import { toFileDto } from './core/helpers/to-file-dto.helper';
 import { getFileUseCase } from './core/use-cases/read/get-file.use-case';
 import { listFilesUseCase } from './core/use-cases/read/list-files.use-case';
 import { searchFilesUseCase } from './core/use-cases/read/search-files.use-case';
@@ -34,6 +35,7 @@ import type { CreateFileDto } from './dtos/create-file.dto';
 import type { MoveFileDto } from './dtos/move-file.dto';
 import type { UpdateFileDto } from './dtos/update-file.dto';
 import { FilesRepository } from './files.repository';
+import type { FileContentVersionRecord } from './types';
 
 const SEARCH_RESULT_LIMIT = 8;
 
@@ -88,6 +90,15 @@ export class FilesService {
 
   list(workspaceId: string, folderId?: string): Promise<FileDto[]> {
     return listFilesUseCase({ repository: this.repository }, { workspaceId, folderId });
+  }
+
+  async listByFolderIds(workspaceId: string, folderIds: string[]): Promise<FileDto[]> {
+    const files = await this.repository.findManyByFolderIds(workspaceId, folderIds);
+    return files.map(toFileDto);
+  }
+
+  getContentVersions(ids: string[]): Promise<FileContentVersionRecord[]> {
+    return this.repository.findManyByIds(ids);
   }
 
   search(workspaceId: string, query: string): Promise<FileSearchResult[]> {

@@ -205,7 +205,7 @@ export const ptBR: CatalogShape<typeof en> = {
       editedAt: 'editado {edited}',
     },
     synced: {
-      readOnlyBanner: 'Este arquivo é sincronizado do GitHub e é somente leitura nesta versão.',
+      banner: 'Este arquivo é sincronizado do GitHub.',
     },
     fileMenu: {
       actions: 'Ações do arquivo',
@@ -493,7 +493,7 @@ export const ptBR: CatalogShape<typeof en> = {
         '{filesImported} arquivo(s) importado(s), {foldersCreated} pasta(s) criada(s), {filesSkipped} ignorado(s).',
       createFailed: 'Não foi possível sincronizar esta pasta.',
       syncedFolderBadge: 'Pasta sincronizada',
-      syncedFileBadge: 'Arquivo sincronizado — somente leitura via GitHub',
+      syncedFileBadge: 'Arquivo sincronizado',
     },
     refresh: {
       menuLabel: 'Atualizar do repositório',
@@ -511,6 +511,17 @@ export const ptBR: CatalogShape<typeof en> = {
       unlinking: 'Desvinculando…',
       unlinked: 'Pasta desvinculada',
       failed: 'Não foi possível desvincular esta pasta.',
+    },
+    divergence: {
+      edited: 'Editado localmente.',
+      behind: 'O repositório tem novidades.',
+      added: 'Ainda não está na branch.',
+      pullAction: 'Pull',
+      pullConfirming: 'Executando pull…',
+      pullFailed: 'Não foi possível fazer pull do repositório.',
+      keepAction: 'Keep',
+      keepConfirming: 'Mantendo…',
+      keepFailed: 'Não foi possível manter a versão local.',
     },
   },
   workspaces: {

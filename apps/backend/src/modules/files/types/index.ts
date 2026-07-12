@@ -4,10 +4,13 @@ import type { FileSearchResult, FileType, JsonValue } from '@mellon/shared';
 
 export type FileRecord = File;
 export type FileListRecord = Omit<File, 'content'>;
+export type FileContentVersionRecord = { id: string; contentVersion: number };
 
 export type FileRepositoryContract = {
   findById(workspaceId: string, id: string): Promise<File | null>;
   findManyByWorkspace(workspaceId: string, folderId?: string | null): Promise<FileListRecord[]>;
+  findManyByFolderIds(workspaceId: string, folderIds: string[]): Promise<FileListRecord[]>;
+  findManyByIds(ids: string[]): Promise<FileContentVersionRecord[]>;
   countInWorkspace(workspaceId: string): Promise<number>;
   countInFolderSubtree(workspaceId: string, rootFolderId: string): Promise<number>;
   create(input: {

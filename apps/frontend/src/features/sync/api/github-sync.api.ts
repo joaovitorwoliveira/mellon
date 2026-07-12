@@ -5,6 +5,7 @@ import type {
   GithubAppInfoDto,
   GithubBranchOption,
   GithubRepositoryOption,
+  PullSyncedFileResponse,
   RepoConnectionDto,
   SyncedFileStateDto,
   SyncedFolderBindingDto,
@@ -67,4 +68,12 @@ export function refreshSyncedFolderBinding(bindingId: string): Promise<SyncRefre
 
 export function unlinkSyncedFolderBinding(bindingId: string): Promise<void> {
   return apiClient.delete(`/github-sync/bindings/${bindingId}`);
+}
+
+export function pullSyncedFile(fileId: string): Promise<PullSyncedFileResponse> {
+  return apiClient.post(`/github-sync/file-states/${fileId}/pull`);
+}
+
+export function keepSyncedFile(fileId: string): Promise<SyncedFileStateDto> {
+  return apiClient.post(`/github-sync/file-states/${fileId}/keep`);
 }

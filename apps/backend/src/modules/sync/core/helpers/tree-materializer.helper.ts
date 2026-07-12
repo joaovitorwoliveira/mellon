@@ -37,7 +37,8 @@ export type MaterializedContent = {
 };
 
 export type MaterializeOutcome =
-  { created: true; fileId: string; foldersCreated: number } | { created: false };
+  | { created: true; fileId: string; foldersCreated: number; contentVersion: number }
+  | { created: false };
 
 export type TreeMaterializer = {
   materialize(
@@ -101,7 +102,7 @@ export async function createTreeMaterializer(
       ctx.excludeSocketId,
     );
     existingNames.add(fileName);
-    return { created: true, fileId: file.id, foldersCreated };
+    return { created: true, fileId: file.id, foldersCreated, contentVersion: file.contentVersion };
   };
 
   return { materialize };

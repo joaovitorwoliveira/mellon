@@ -1,4 +1,4 @@
-import type { RepoConnection, SyncedFolderBinding } from '@prisma/client';
+import type { DivergenceKind, RepoConnection, SyncedFolderBinding } from '@prisma/client';
 
 import type { FileWithContentDto, JsonValue, SyncRefreshSummary } from '@mellon/shared';
 
@@ -14,11 +14,13 @@ import {
 } from '../../helpers/tree-materializer.helper';
 
 const MAX_BLOB_SIZE_BYTES = 1024 * 1024;
+const DIVERGENCE_NONE: DivergenceKind = 'NONE';
+const DIVERGENCE_BEHIND: DivergenceKind = 'BEHIND';
 
 export type RefreshSyncedFolderBindingDeps = TreeMaterializerDeps & {
   repository: Pick<
     SyncedFolderBindingRepositoryContract,
-    'findFileStatesByBinding' | 'createFileState' | 'updateFileStateTipSha'
+    'findFileStatesByBinding' | 'createFileState' | 'syncFileState' | 'markFileStateDivergence'
   >;
   getFile: (workspaceId: string, id: string) => Promise<FileWithContentDto>;
   updateFileContent: (
@@ -87,6 +89,7 @@ export async function refreshSyncedFolderBindingUseCase(
     filesUpdated: 0,
     filesDeleted: 0,
     filesSkipped: 0,
+    filesBehind: 0,
   };
 
   for (const blob of blobs) {
@@ -110,11 +113,15 @@ export async function refreshSyncedFolderBindingUseCase(
         fileId: outcome.fileId,
         repoPath: blob.repoPath,
         tipSha: blob.sha,
+        syncedContentVersion: outcome.contentVersion,
       });
       summary.filesAdded += 1;
       continue;
     }
 
+    if (state.divergence === DIVERGENCE_BEHIND) {
+      continue;
+    }
     if (blob.sha === state.tipSha) {
       continue;
     }
@@ -124,9 +131,17 @@ export async function refreshSyncedFolderBindingUseCase(
     }
 
     const current = await deps.getFile(input.workspaceId, state.fileId);
+    const isDivergent =
+      state.divergence !== DIVERGENCE_NONE || current.contentVersion > state.syncedContentVersion;
+    if (isDivergent) {
+      await deps.repository.markFileStateDivergence(state.fileId, DIVERGENCE_BEHIND);
+      summary.filesBehind += 1;
+      continue;
+    }
+
     const text = await deps.getBlobText(input.connection.installationId, owner, repo, blob.sha);
     const mapping = importContentFor(blob.relativePath, text);
-    await deps.updateFileContent(
+    const updated = await deps.updateFileContent(
       input.workspaceId,
       state.fileId,
       mapping.content,
@@ -134,12 +149,19 @@ export async function refreshSyncedFolderBindingUseCase(
       input.actorUserId,
       input.excludeSocketId,
     );
-    await deps.repository.updateFileStateTipSha(state.fileId, blob.sha);
+    await deps.repository.syncFileState(state.fileId, {
+      tipSha: blob.sha,
+      syncedContentVersion: updated.contentVersion,
+    });
     summary.filesUpdated += 1;
   }
 
   for (const state of states) {
     if (blobByRepoPath.has(state.repoPath)) {
+      continue;
+    }
+    if (state.divergence !== DIVERGENCE_NONE) {
+      summary.filesSkipped += 1;
       continue;
     }
     await deps.removeFile(

@@ -38,7 +38,12 @@ const input = {
   connection,
 };
 
-function fileState(fileId: string, repoPath: string, tipSha: string): SyncedFileState {
+function fileState(
+  fileId: string,
+  repoPath: string,
+  tipSha: string,
+  overrides: Partial<SyncedFileState> = {},
+): SyncedFileState {
   return {
     id: `state-${fileId}`,
     bindingId: 'binding-1',
@@ -46,8 +51,10 @@ function fileState(fileId: string, repoPath: string, tipSha: string): SyncedFile
     repoPath,
     tipSha,
     divergence: 'NONE',
+    syncedContentVersion: 1,
     createdAt: new Date(ISO),
     updatedAt: new Date(ISO),
+    ...overrides,
   };
 }
 
@@ -79,7 +86,8 @@ type SetupOptions = {
 function setup(options: SetupOptions = {}) {
   const findFileStatesByBinding = jest.fn().mockResolvedValue(options.states ?? []);
   const createFileState = jest.fn().mockResolvedValue(undefined);
-  const updateFileStateTipSha = jest.fn().mockResolvedValue(undefined);
+  const syncFileState = jest.fn().mockResolvedValue(undefined);
+  const markFileStateDivergence = jest.fn().mockResolvedValue(undefined);
   const listFolders = jest.fn().mockResolvedValue(options.existingFolders ?? []);
   const createFolder = jest.fn(
     (_ws: string, _uid: string, folderInput: { name: string; parentId: string }) =>
@@ -121,7 +129,12 @@ function setup(options: SetupOptions = {}) {
   );
 
   const deps: RefreshSyncedFolderBindingDeps = {
-    repository: { findFileStatesByBinding, createFileState, updateFileStateTipSha },
+    repository: {
+      findFileStatesByBinding,
+      createFileState,
+      syncFileState,
+      markFileStateDivergence,
+    },
     listFolders,
     createFolder,
     listFiles,
@@ -137,7 +150,8 @@ function setup(options: SetupOptions = {}) {
     deps,
     findFileStatesByBinding,
     createFileState,
-    updateFileStateTipSha,
+    syncFileState,
+    markFileStateDivergence,
     createFolder,
     createFile,
     getFile,
@@ -148,7 +162,7 @@ function setup(options: SetupOptions = {}) {
 }
 
 describe('refreshSyncedFolderBindingUseCase', () => {
-  it('creates a file and its state when a new blob appears under the path', async () => {
+  it('creates a file and its state (with the fresh content version) when a new blob appears', async () => {
     const s = setup({
       tree: [{ path: 'docs/new.md', type: 'blob', sha: 'a1', size: 10 }],
       states: [],
@@ -156,7 +170,13 @@ describe('refreshSyncedFolderBindingUseCase', () => {
 
     const summary = await refreshSyncedFolderBindingUseCase(s.deps, input);
 
-    expect(summary).toEqual({ filesAdded: 1, filesUpdated: 0, filesDeleted: 0, filesSkipped: 0 });
+    expect(summary).toEqual({
+      filesAdded: 1,
+      filesUpdated: 0,
+      filesDeleted: 0,
+      filesSkipped: 0,
+      filesBehind: 0,
+    });
     expect(s.createFile).toHaveBeenCalledWith(
       'workspace-1',
       'user-1',
@@ -173,6 +193,7 @@ describe('refreshSyncedFolderBindingUseCase', () => {
       fileId: 'file:folder-root/new.md',
       repoPath: 'docs/new.md',
       tipSha: 'a1',
+      syncedContentVersion: 1,
     });
     expect(s.removeFile).not.toHaveBeenCalled();
   });
@@ -200,26 +221,35 @@ describe('refreshSyncedFolderBindingUseCase', () => {
     );
   });
 
-  it('updates content and tip sha when a tracked blob changed', async () => {
+  it('updates content and records the new tip sha and content version when a non-divergent tracked blob changed', async () => {
     const s = setup({
       tree: [{ path: 'docs/readme.md', type: 'blob', sha: 'new-sha', size: 10 }],
       states: [fileState('file-1', 'docs/readme.md', 'old-sha')],
-      fileContentVersion: 7,
+      fileContentVersion: 1,
     });
 
     const summary = await refreshSyncedFolderBindingUseCase(s.deps, input);
 
-    expect(summary).toEqual({ filesAdded: 0, filesUpdated: 1, filesDeleted: 0, filesSkipped: 0 });
+    expect(summary).toEqual({
+      filesAdded: 0,
+      filesUpdated: 1,
+      filesDeleted: 0,
+      filesSkipped: 0,
+      filesBehind: 0,
+    });
     expect(s.getFile).toHaveBeenCalledWith('workspace-1', 'file-1');
     expect(s.updateFileContent).toHaveBeenCalledWith(
       'workspace-1',
       'file-1',
       { markdown: 'text-new-sha' },
-      7,
+      1,
       'user-1',
       undefined,
     );
-    expect(s.updateFileStateTipSha).toHaveBeenCalledWith('file-1', 'new-sha');
+    expect(s.syncFileState).toHaveBeenCalledWith('file-1', {
+      tipSha: 'new-sha',
+      syncedContentVersion: 2,
+    });
     expect(s.createFile).not.toHaveBeenCalled();
   });
 
@@ -231,11 +261,58 @@ describe('refreshSyncedFolderBindingUseCase', () => {
 
     const summary = await refreshSyncedFolderBindingUseCase(s.deps, input);
 
-    expect(summary).toEqual({ filesAdded: 0, filesUpdated: 0, filesDeleted: 0, filesSkipped: 0 });
+    expect(summary).toEqual({
+      filesAdded: 0,
+      filesUpdated: 0,
+      filesDeleted: 0,
+      filesSkipped: 0,
+      filesBehind: 0,
+    });
     expect(s.getFile).not.toHaveBeenCalled();
     expect(s.updateFileContent).not.toHaveBeenCalled();
     expect(s.getBlobText).not.toHaveBeenCalled();
     expect(s.removeFile).not.toHaveBeenCalled();
+  });
+
+  it('marks the state BEHIND instead of overwriting when the local file was edited since the last sync', async () => {
+    const s = setup({
+      tree: [{ path: 'docs/readme.md', type: 'blob', sha: 'new-sha', size: 10 }],
+      states: [fileState('file-1', 'docs/readme.md', 'old-sha', { syncedContentVersion: 1 })],
+      fileContentVersion: 2,
+    });
+
+    const summary = await refreshSyncedFolderBindingUseCase(s.deps, input);
+
+    expect(summary).toEqual({
+      filesAdded: 0,
+      filesUpdated: 0,
+      filesDeleted: 0,
+      filesSkipped: 0,
+      filesBehind: 1,
+    });
+    expect(s.markFileStateDivergence).toHaveBeenCalledWith('file-1', 'BEHIND');
+    expect(s.updateFileContent).not.toHaveBeenCalled();
+    expect(s.syncFileState).not.toHaveBeenCalled();
+  });
+
+  it('no-ops on a blob whose state is already BEHIND, even if the sha changed again upstream', async () => {
+    const s = setup({
+      tree: [{ path: 'docs/readme.md', type: 'blob', sha: 'newer-sha', size: 10 }],
+      states: [fileState('file-1', 'docs/readme.md', 'old-sha', { divergence: 'BEHIND' })],
+    });
+
+    const summary = await refreshSyncedFolderBindingUseCase(s.deps, input);
+
+    expect(summary).toEqual({
+      filesAdded: 0,
+      filesUpdated: 0,
+      filesDeleted: 0,
+      filesSkipped: 0,
+      filesBehind: 0,
+    });
+    expect(s.getFile).not.toHaveBeenCalled();
+    expect(s.markFileStateDivergence).not.toHaveBeenCalled();
+    expect(s.updateFileContent).not.toHaveBeenCalled();
   });
 
   it('deletes the file when its tracked path disappears from the tree', async () => {
@@ -249,9 +326,33 @@ describe('refreshSyncedFolderBindingUseCase', () => {
 
     const summary = await refreshSyncedFolderBindingUseCase(s.deps, input);
 
-    expect(summary).toEqual({ filesAdded: 0, filesUpdated: 0, filesDeleted: 1, filesSkipped: 0 });
+    expect(summary).toEqual({
+      filesAdded: 0,
+      filesUpdated: 0,
+      filesDeleted: 1,
+      filesSkipped: 0,
+      filesBehind: 0,
+    });
     expect(s.removeFile).toHaveBeenCalledTimes(1);
     expect(s.removeFile).toHaveBeenCalledWith('workspace-1', 'file-gone', 'user-1', undefined);
+  });
+
+  it('skips (does not delete) a divergent tracked file whose path disappeared from the tree', async () => {
+    const s = setup({
+      tree: [],
+      states: [fileState('file-gone', 'docs/gone.md', 'g1', { divergence: 'EDITED' })],
+    });
+
+    const summary = await refreshSyncedFolderBindingUseCase(s.deps, input);
+
+    expect(summary).toEqual({
+      filesAdded: 0,
+      filesUpdated: 0,
+      filesDeleted: 0,
+      filesSkipped: 1,
+      filesBehind: 0,
+    });
+    expect(s.removeFile).not.toHaveBeenCalled();
   });
 
   it('skips a new blob larger than one megabyte without creating it', async () => {
@@ -262,7 +363,13 @@ describe('refreshSyncedFolderBindingUseCase', () => {
 
     const summary = await refreshSyncedFolderBindingUseCase(s.deps, input);
 
-    expect(summary).toEqual({ filesAdded: 0, filesUpdated: 0, filesDeleted: 0, filesSkipped: 1 });
+    expect(summary).toEqual({
+      filesAdded: 0,
+      filesUpdated: 0,
+      filesDeleted: 0,
+      filesSkipped: 1,
+      filesBehind: 0,
+    });
     expect(s.getBlobText).not.toHaveBeenCalled();
     expect(s.createFile).not.toHaveBeenCalled();
   });
@@ -275,7 +382,13 @@ describe('refreshSyncedFolderBindingUseCase', () => {
 
     const summary = await refreshSyncedFolderBindingUseCase(s.deps, input);
 
-    expect(summary).toEqual({ filesAdded: 0, filesUpdated: 0, filesDeleted: 0, filesSkipped: 1 });
+    expect(summary).toEqual({
+      filesAdded: 0,
+      filesUpdated: 0,
+      filesDeleted: 0,
+      filesSkipped: 1,
+      filesBehind: 0,
+    });
     expect(s.updateFileContent).not.toHaveBeenCalled();
     expect(s.removeFile).not.toHaveBeenCalled();
   });

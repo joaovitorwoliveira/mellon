@@ -202,7 +202,7 @@ export const en = {
       editedAt: 'edited {edited}',
     },
     synced: {
-      readOnlyBanner: 'This file is synced from GitHub and read-only in this version.',
+      banner: 'This file is synced from GitHub.',
     },
     fileMenu: {
       actions: 'File actions',
@@ -488,7 +488,7 @@ export const en = {
         '{filesImported} file(s) imported, {foldersCreated} folder(s) created, {filesSkipped} skipped.',
       createFailed: 'Could not sync this folder.',
       syncedFolderBadge: 'Synced folder',
-      syncedFileBadge: 'Synced file — read-only from GitHub',
+      syncedFileBadge: 'Synced file',
     },
     refresh: {
       menuLabel: 'Refresh from repository',
@@ -505,6 +505,17 @@ export const en = {
       unlinking: 'Unlinking…',
       unlinked: 'Folder unlinked',
       failed: 'Could not unlink this folder.',
+    },
+    divergence: {
+      edited: 'Edited locally.',
+      behind: 'The repository has new changes.',
+      added: 'Not yet on the branch.',
+      pullAction: 'Pull',
+      pullConfirming: 'Pulling…',
+      pullFailed: 'Could not pull from the repository.',
+      keepAction: 'Keep',
+      keepConfirming: 'Keeping…',
+      keepFailed: 'Could not keep the local version.',
     },
   },
   workspaces: {

@@ -145,6 +145,7 @@ async function runInitialImport(
       fileId: outcome.fileId,
       repoPath: blob.repoPath,
       tipSha: blob.sha,
+      syncedContentVersion: outcome.contentVersion,
     });
     filesImported += 1;
   }

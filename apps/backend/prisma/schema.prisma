@@ -165,14 +165,15 @@ model SyncedFolderBinding {
 }
 
 model SyncedFileState {
-  id         String         @id @default(uuid()) @db.Uuid
-  bindingId  String         @db.Uuid
-  fileId     String         @unique @db.Uuid
-  repoPath   String
-  tipSha     String
-  divergence DivergenceKind @default(NONE)
-  createdAt  DateTime       @default(now()) @db.Timestamptz(6)
-  updatedAt  DateTime       @updatedAt @db.Timestamptz(6)
+  id                   String         @id @default(uuid()) @db.Uuid
+  bindingId            String         @db.Uuid
+  fileId               String         @unique @db.Uuid
+  repoPath             String
+  tipSha               String
+  divergence           DivergenceKind @default(NONE)
+  syncedContentVersion Int            @default(1)
+  createdAt            DateTime       @default(now()) @db.Timestamptz(6)
+  updatedAt            DateTime       @updatedAt @db.Timestamptz(6)
 
   binding SyncedFolderBinding @relation(fields: [bindingId], references: [id], onDelete: Cascade)
   file    File                @relation(fields: [fileId], references: [id], onDelete: Cascade)
