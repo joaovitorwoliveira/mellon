@@ -38,6 +38,8 @@ function fileState(overrides: Partial<SyncedFileState> = {}): SyncedFileState {
     tipSha: 'old-sha',
     divergence: 'NONE',
     syncedContentVersion: 1,
+    writebackPrId: null,
+    writebackContentVersion: null,
     createdAt: new Date(ISO),
     updatedAt: new Date(ISO),
     ...overrides,
@@ -177,5 +179,12 @@ describe('pullSyncedFileUseCase', () => {
     const s = setup({ tree: [] });
 
     await expect(pullSyncedFileUseCase(s.deps, input)).rejects.toThrow(/no longer exists on main/);
+  });
+
+  it('rejects with 409 when the file is part of an open writeback pull request', async () => {
+    const s = setup({ state: fileState({ writebackPrId: 'pr-1' }) });
+
+    await expect(pullSyncedFileUseCase(s.deps, input)).rejects.toBeInstanceOf(ConflictException);
+    expect(s.updateFileContent).not.toHaveBeenCalled();
   });
 });

@@ -1,4 +1,4 @@
-import type { SyncedFileState, SyncedFolderBinding } from '@prisma/client';
+import type { SyncedFileState, SyncedFolderBinding, WritebackPr } from '@prisma/client';
 
 import type { FileDto, FolderDto } from '@mellon/shared';
 
@@ -19,6 +19,8 @@ function fileState(overrides: Partial<SyncedFileState> = {}): SyncedFileState {
     tipSha: 'sha-1',
     divergence: 'NONE',
     syncedContentVersion: 1,
+    writebackPrId: null,
+    writebackContentVersion: null,
     createdAt: new Date(ISO),
     updatedAt: new Date(ISO),
     ...overrides,
@@ -57,6 +59,7 @@ type SetupOptions = {
   contentVersions?: FileContentVersionRecord[];
   subtreeFolders?: FolderDto[];
   subtreeFiles?: FileDto[];
+  writebackPrs?: WritebackPr[];
 };
 
 function setup(options: SetupOptions = {}) {
@@ -65,9 +68,10 @@ function setup(options: SetupOptions = {}) {
   const getFolderSubtree = jest.fn().mockResolvedValue(options.subtreeFolders ?? []);
   const listFilesByFolderIds = jest.fn().mockResolvedValue(options.subtreeFiles ?? []);
   const getFileContentVersions = jest.fn().mockResolvedValue(options.contentVersions ?? []);
+  const findWritebackPrsByIds = jest.fn().mockResolvedValue(options.writebackPrs ?? []);
 
   const deps: ListSyncedFileStatesDeps = {
-    repository: { findFileStatesByWorkspace, findBindingsByWorkspace },
+    repository: { findFileStatesByWorkspace, findBindingsByWorkspace, findWritebackPrsByIds },
     getFolderSubtree,
     listFilesByFolderIds,
     getFileContentVersions,
@@ -80,6 +84,7 @@ function setup(options: SetupOptions = {}) {
     getFolderSubtree,
     listFilesByFolderIds,
     getFileContentVersions,
+    findWritebackPrsByIds,
   };
 }
 
@@ -99,6 +104,7 @@ describe('listSyncedFileStatesUseCase', () => {
         repoPath: 'docs/readme.md',
         tipSha: 'sha-1',
         divergence: 'none',
+        writebackPr: null,
       },
     ]);
   });
@@ -142,6 +148,7 @@ describe('listSyncedFileStatesUseCase', () => {
         repoPath: 'docs/new.md',
         tipSha: '',
         divergence: 'added',
+        writebackPr: null,
       },
     ]);
   });
@@ -174,5 +181,34 @@ describe('listSyncedFileStatesUseCase', () => {
 
     expect(s.getFileContentVersions).toHaveBeenCalledTimes(1);
     expect(s.getFileContentVersions).toHaveBeenCalledWith(['file-1', 'file-2']);
+  });
+
+  it('threads the writeback pr ref for a state that has an open pr', async () => {
+    const pr: WritebackPr = {
+      id: 'pr-1',
+      bindingId: 'binding-1',
+      number: 7,
+      headBranch: 'mellon-writeback/binding-1/1-abcdef',
+      htmlUrl: 'https://github.com/acme/repo/pull/7',
+      baseSha: 'base-sha',
+      status: 'OPEN',
+      createdById: 'user-1',
+      createdAt: new Date(ISO),
+      updatedAt: new Date(ISO),
+    };
+    const s = setup({
+      states: [fileState({ writebackPrId: 'pr-1' })],
+      contentVersions: [{ id: 'file-1', contentVersion: 1 }],
+      writebackPrs: [pr],
+    });
+
+    const result = await listSyncedFileStatesUseCase(s.deps, 'workspace-1');
+
+    expect(s.findWritebackPrsByIds).toHaveBeenCalledWith(['pr-1']);
+    expect(result[0]?.writebackPr).toEqual({
+      id: 'pr-1',
+      number: 7,
+      htmlUrl: 'https://github.com/acme/repo/pull/7',
+    });
   });
 });

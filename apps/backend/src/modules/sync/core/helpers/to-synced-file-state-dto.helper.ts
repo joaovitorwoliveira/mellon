@@ -1,6 +1,6 @@
 import type { DivergenceKind as PrismaDivergenceKind, SyncedFileState } from '@prisma/client';
 
-import type { DivergenceKind, SyncedFileStateDto } from '@mellon/shared';
+import type { DivergenceKind, SyncedFileStateDto, WritebackPrRef } from '@mellon/shared';
 
 const DIVERGENCE_BY_ENUM: Record<PrismaDivergenceKind, DivergenceKind> = {
   NONE: 'none',
@@ -10,12 +10,16 @@ const DIVERGENCE_BY_ENUM: Record<PrismaDivergenceKind, DivergenceKind> = {
   BEHIND: 'behind',
 };
 
-export function toSyncedFileStateDto(row: SyncedFileState): SyncedFileStateDto {
+export function toSyncedFileStateDto(
+  row: SyncedFileState,
+  writebackPr: WritebackPrRef | null = null,
+): SyncedFileStateDto {
   return {
     fileId: row.fileId,
     bindingId: row.bindingId,
     repoPath: row.repoPath,
     tipSha: row.tipSha,
     divergence: DIVERGENCE_BY_ENUM[row.divergence],
+    writebackPr,
   };
 }

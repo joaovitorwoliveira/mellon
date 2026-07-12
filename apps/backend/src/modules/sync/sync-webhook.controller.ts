@@ -13,6 +13,7 @@ import type { Request, Response } from 'express';
 import { SyncService } from './sync.service';
 
 const PUSH_EVENT = 'push';
+const PULL_REQUEST_EVENT = 'pull_request';
 
 @Controller('github-sync')
 export class SyncWebhookController {
@@ -30,12 +31,18 @@ export class SyncWebhookController {
       throw new UnauthorizedException('Invalid webhook signature');
     }
 
-    if (event !== PUSH_EVENT) {
-      res.status(HttpStatus.NO_CONTENT);
+    if (event === PUSH_EVENT) {
+      this.syncService.handlePushWebhook(req.body as unknown);
+      res.status(HttpStatus.ACCEPTED);
       return;
     }
 
-    this.syncService.handlePushWebhook(req.body as unknown);
-    res.status(HttpStatus.ACCEPTED);
+    if (event === PULL_REQUEST_EVENT) {
+      this.syncService.handlePullRequestWebhook(req.body as unknown);
+      res.status(HttpStatus.ACCEPTED);
+      return;
+    }
+
+    res.status(HttpStatus.NO_CONTENT);
   }
 }

@@ -531,6 +531,19 @@ export const ptBR: CatalogShape<typeof en> = {
         '"{name}" será marcado para exclusão. Ele continua no workspace, e você pode restaurá-lo, até que a exclusão seja enviada para o repositório.',
       deleteConfirmLabel: 'Marcar como excluído',
     },
+    writeback: {
+      openPrAction: 'Abrir PR',
+      openPrConfirming: 'Abrindo PR…',
+      openPrSuccess: 'PR de writeback #{number} aberto',
+      openPrFailed: 'Não foi possível abrir um pull request de writeback.',
+      alreadyInPr: 'PR #{number} aberto',
+      viewPr: 'Ver PR',
+      batchMenuLabel: 'Abrir PR para arquivos divergentes',
+      batchConfirming: 'Abrindo PR…',
+      batchSuccess: 'PR de writeback #{number} aberto',
+      batchFailed: 'Não foi possível abrir um pull request de writeback.',
+      nothingToWriteback: 'Nada para fazer writeback.',
+    },
   },
   workspaces: {
     role: {

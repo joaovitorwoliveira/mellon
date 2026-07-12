@@ -10,13 +10,22 @@ import { verifyGithubWebhookSignature } from './core/helpers/verify-webhook-sign
 import type {
   CachedInstallationToken,
   GithubAppConfig,
+  GithubBlobCreateResponse,
   GithubBlobResponse,
   GithubBranchResponse,
+  GithubCommitCreateResponse,
   GithubInstallationRepositoriesResponse,
   GithubInstallationResponse,
   GithubInstallationTokenResponse,
+  GithubPullRequestCreateResponse,
+  GithubPullRequestRef,
+  GithubPullRequestResponse,
+  GithubPullRequestStatus,
+  GithubRefResponse,
   GithubRepositoryResponse,
+  GithubTreeCreateResponse,
   GithubTreeEntry,
+  GithubTreeEntryInput,
   GithubTreeResponse,
   InstallationInfo,
 } from './types';
@@ -26,10 +35,12 @@ const GITHUB_API_HEADERS = {
   Accept: 'application/vnd.github+json',
   'X-GitHub-Api-Version': '2022-11-28',
 };
+const CONTENT_TYPE_JSON = 'application/json';
 const PER_PAGE = 100;
 const TOKEN_EXPIRY_BUFFER_MS = 5 * 60 * 1000;
 const NOT_FOUND_STATUS = 404;
 const BASE64_ENCODING = 'base64';
+const REF_FORCE_UPDATE = false;
 
 function toRepositoryOption(repo: GithubRepositoryResponse): GithubRepositoryOption {
   return {
@@ -201,6 +212,169 @@ export class GithubAppService {
     return Buffer.from(body.content, BASE64_ENCODING).toString('utf-8');
   }
 
+  async getBranchTipSha(
+    installationId: number,
+    owner: string,
+    repo: string,
+    branch: string,
+  ): Promise<string> {
+    const token = await this.getInstallationToken(installationId);
+    const repoPath = `${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+    const response = await this.tokenRequest(
+      `/repos/${repoPath}/git/ref/heads/${encodeURIComponent(branch)}`,
+      token,
+    );
+    if (!response.ok) {
+      throw await toApiError(response);
+    }
+    const body = (await response.json()) as GithubRefResponse;
+    return body.object.sha;
+  }
+
+  async createBranch(
+    installationId: number,
+    owner: string,
+    repo: string,
+    newBranch: string,
+    fromSha: string,
+  ): Promise<void> {
+    const token = await this.getInstallationToken(installationId);
+    const repoPath = `${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+    const response = await this.tokenMutateRequest(`/repos/${repoPath}/git/refs`, 'POST', token, {
+      ref: `refs/heads/${newBranch}`,
+      sha: fromSha,
+    });
+    if (!response.ok) {
+      throw await toApiError(response);
+    }
+  }
+
+  async createBlob(
+    installationId: number,
+    owner: string,
+    repo: string,
+    text: string,
+  ): Promise<string> {
+    const token = await this.getInstallationToken(installationId);
+    const repoPath = `${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+    const response = await this.tokenMutateRequest(`/repos/${repoPath}/git/blobs`, 'POST', token, {
+      content: Buffer.from(text, 'utf-8').toString(BASE64_ENCODING),
+      encoding: BASE64_ENCODING,
+    });
+    if (!response.ok) {
+      throw await toApiError(response);
+    }
+    const body = (await response.json()) as GithubBlobCreateResponse;
+    return body.sha;
+  }
+
+  async createTree(
+    installationId: number,
+    owner: string,
+    repo: string,
+    baseTreeSha: string,
+    entries: GithubTreeEntryInput[],
+  ): Promise<string> {
+    const token = await this.getInstallationToken(installationId);
+    const repoPath = `${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+    const response = await this.tokenMutateRequest(`/repos/${repoPath}/git/trees`, 'POST', token, {
+      base_tree: baseTreeSha,
+      tree: entries,
+    });
+    if (!response.ok) {
+      throw await toApiError(response);
+    }
+    const body = (await response.json()) as GithubTreeCreateResponse;
+    return body.sha;
+  }
+
+  async createCommit(
+    installationId: number,
+    owner: string,
+    repo: string,
+    message: string,
+    treeSha: string,
+    parentSha: string,
+  ): Promise<string> {
+    const token = await this.getInstallationToken(installationId);
+    const repoPath = `${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+    const response = await this.tokenMutateRequest(
+      `/repos/${repoPath}/git/commits`,
+      'POST',
+      token,
+      {
+        message,
+        tree: treeSha,
+        parents: [parentSha],
+      },
+    );
+    if (!response.ok) {
+      throw await toApiError(response);
+    }
+    const body = (await response.json()) as GithubCommitCreateResponse;
+    return body.sha;
+  }
+
+  async updateBranchRef(
+    installationId: number,
+    owner: string,
+    repo: string,
+    newBranch: string,
+    commitSha: string,
+  ): Promise<void> {
+    const token = await this.getInstallationToken(installationId);
+    const repoPath = `${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+    const response = await this.tokenMutateRequest(
+      `/repos/${repoPath}/git/refs/heads/${encodeURIComponent(newBranch)}`,
+      'PATCH',
+      token,
+      { sha: commitSha, force: REF_FORCE_UPDATE },
+    );
+    if (!response.ok) {
+      throw await toApiError(response);
+    }
+  }
+
+  async createPullRequest(
+    installationId: number,
+    owner: string,
+    repo: string,
+    title: string,
+    body: string,
+    headBranch: string,
+    baseBranch: string,
+  ): Promise<GithubPullRequestRef> {
+    const token = await this.getInstallationToken(installationId);
+    const repoPath = `${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+    const response = await this.tokenMutateRequest(`/repos/${repoPath}/pulls`, 'POST', token, {
+      title,
+      body,
+      head: headBranch,
+      base: baseBranch,
+    });
+    if (!response.ok) {
+      throw await toApiError(response);
+    }
+    const created = (await response.json()) as GithubPullRequestCreateResponse;
+    return { number: created.number, htmlUrl: created.html_url };
+  }
+
+  async getPullRequest(
+    installationId: number,
+    owner: string,
+    repo: string,
+    number: number,
+  ): Promise<GithubPullRequestStatus> {
+    const token = await this.getInstallationToken(installationId);
+    const repoPath = `${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
+    const response = await this.tokenRequest(`/repos/${repoPath}/pulls/${number}`, token);
+    if (!response.ok) {
+      throw await toApiError(response);
+    }
+    const body = (await response.json()) as GithubPullRequestResponse;
+    return { merged: body.merged, mergeCommitSha: body.merge_commit_sha, state: body.state };
+  }
+
   private async getDefaultBranch(token: string, owner: string, repo: string): Promise<string> {
     const repoPath = `${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`;
     const response = await this.tokenRequest(`/repos/${repoPath}`, token);
@@ -221,6 +395,23 @@ export class GithubAppService {
   private tokenRequest(path: string, token: string): Promise<Response> {
     return fetch(`${GITHUB_API_BASE}${path}`, {
       headers: { ...GITHUB_API_HEADERS, Authorization: `Bearer ${token}` },
+    });
+  }
+
+  private tokenMutateRequest(
+    path: string,
+    method: 'POST' | 'PATCH',
+    token: string,
+    body: Record<string, unknown>,
+  ): Promise<Response> {
+    return fetch(`${GITHUB_API_BASE}${path}`, {
+      method,
+      headers: {
+        ...GITHUB_API_HEADERS,
+        Authorization: `Bearer ${token}`,
+        'Content-Type': CONTENT_TYPE_JSON,
+      },
+      body: JSON.stringify(body),
     });
   }
 }

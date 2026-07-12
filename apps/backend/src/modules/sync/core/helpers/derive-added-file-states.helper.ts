@@ -38,6 +38,7 @@ export function deriveAddedFileStates(input: DeriveAddedFileStatesInput): Synced
       repoPath: pathParts.join(PATH_SEPARATOR),
       tipSha: NO_BASELINE_SHA,
       divergence: ADDED_DIVERGENCE,
+      writebackPr: null,
     });
   }
   return results;

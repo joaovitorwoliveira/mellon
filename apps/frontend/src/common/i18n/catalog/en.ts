@@ -525,6 +525,19 @@ export const en = {
         '"{name}" will be marked for deletion. It stays in the workspace, and you can restore it, until the deletion is written back to the repository.',
       deleteConfirmLabel: 'Mark deleted',
     },
+    writeback: {
+      openPrAction: 'Open PR',
+      openPrConfirming: 'Opening PR…',
+      openPrSuccess: 'Writeback PR #{number} opened',
+      openPrFailed: 'Could not open a writeback pull request.',
+      alreadyInPr: 'PR #{number} open',
+      viewPr: 'View PR',
+      batchMenuLabel: 'Open PR for divergent files',
+      batchConfirming: 'Opening PR…',
+      batchSuccess: 'Writeback PR #{number} opened',
+      batchFailed: 'Could not open a writeback pull request.',
+      nothingToWriteback: 'Nothing to writeback.',
+    },
   },
   workspaces: {
     role: {

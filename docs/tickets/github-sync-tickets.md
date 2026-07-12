@@ -4,14 +4,15 @@ Vertical slices for the full package in
 [docs/specs/github-docs-sync.md](docs/specs/github-docs-sync.md) (Slice 34).
 Work the **frontier**: any ticket whose blockers are all done.
 
-> **Status (2026-07-12):** in progress on branch `feat/github-integration`.
+> **Status (2026-07-12):** feature complete on branch `feat/github-integration`.
 > Done: Repo Connection via GitHub App; Bind Synced Folder + import inicial
 > (both verified end-to-end against the real GitHub API — 9 md files imported
 > from this repo's `docs/` with mirrored sub-folders, read-only editors,
 > tree badges); Inbound refresh (manual + webhook, HMAC-verified); Unlink
 > Synced Folder; Edit Synced Files + Divergence (Pull / Keep); Delete como
-> Divergence pendente.
-> Next: Writeback por PR + limpar no merge.
+> Divergence pendente; Writeback por PR + limpar no merge (single-file and
+> batch PR creation via the Git Data API, merge webhook + refresh self-heal
+> reconciliation, unlink blocked while a PR is open).
 > Deferred within done tickets: ignore rules on bindings; nested-binding
 > guard (binding inside/above an already-bound subtree is not blocked yet).
 > Local setup: GitHub App `mellon-sync-dev-joao` (env `GITHUB_APP_*` in
@@ -108,7 +109,7 @@ After the PR merges, a webhook clears Divergence and aligns tip metadata.
 
 **Blocked by:** Edit Synced Files + Divergence (Pull / Keep); Delete como Divergence pendente
 
-- [ ] User can open a PR for a single divergent Synced File
-- [ ] User can open a PR for a batch of Divergence (edits / adds / deletes)
-- [ ] Mellon does not commit directly to the bound/default branch
-- [ ] After the Writeback PR merges, Divergence clears and Synced state matches tip
+- [x] User can open a PR for a single divergent Synced File
+- [x] User can open a PR for a batch of Divergence (edits / adds / deletes)
+- [x] Mellon does not commit directly to the bound/default branch
+- [x] After the Writeback PR merges, Divergence clears and Synced state matches tip

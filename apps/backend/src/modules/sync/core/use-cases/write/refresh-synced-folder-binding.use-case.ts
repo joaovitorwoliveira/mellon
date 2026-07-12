@@ -1,9 +1,17 @@
 import type { DivergenceKind, RepoConnection, SyncedFolderBinding } from '@prisma/client';
 
-import type { FileWithContentDto, JsonValue, SyncRefreshSummary } from '@mellon/shared';
+import type {
+  FileWithContentDto,
+  JsonValue,
+  SyncRefreshSummary,
+  WorkspaceEvent,
+} from '@mellon/shared';
 
-import type { GithubTreeEntry } from '../../../../../github-app/types';
-import type { SyncedFolderBindingRepositoryContract } from '../../../types';
+import type { GithubPullRequestStatus, GithubTreeEntry } from '../../../../../github-app/types';
+import type {
+  RepoConnectionRepositoryContract,
+  SyncedFolderBindingRepositoryContract,
+} from '../../../types';
 import { importContentFor } from '../../helpers/import-content.helper';
 import { normalizeRepoPath } from '../../helpers/normalize-repo-path.helper';
 import { selectImportEntries } from '../../helpers/select-import-entries.helper';
@@ -12,6 +20,7 @@ import {
   createTreeMaterializer,
   type TreeMaterializerDeps,
 } from '../../helpers/tree-materializer.helper';
+import { reconcileWritebackPrUseCase } from './reconcile-writeback-pr.use-case';
 
 const MAX_BLOB_SIZE_BYTES = 1024 * 1024;
 const DIVERGENCE_NONE: DivergenceKind = 'NONE';
@@ -20,8 +29,18 @@ const DIVERGENCE_DELETED: DivergenceKind = 'DELETED';
 
 export type RefreshSyncedFolderBindingDeps = TreeMaterializerDeps & {
   repository: Pick<
-    SyncedFolderBindingRepositoryContract,
-    'findFileStatesByBinding' | 'createFileState' | 'syncFileState' | 'markFileStateDivergence'
+    SyncedFolderBindingRepositoryContract & RepoConnectionRepositoryContract,
+    | 'findFileStatesByBinding'
+    | 'createFileState'
+    | 'syncFileState'
+    | 'markFileStateDivergence'
+    | 'findOpenWritebackPrsByBinding'
+    | 'findByInstallationAndRepo'
+    | 'findWritebackPrByConnectionAndNumber'
+    | 'findFileStatesByWritebackPr'
+    | 'clearFileStateWriteback'
+    | 'markWritebackPrMerged'
+    | 'deleteFileState'
   >;
   getFile: (workspaceId: string, id: string) => Promise<FileWithContentDto>;
   updateFileContent: (
@@ -50,6 +69,13 @@ export type RefreshSyncedFolderBindingDeps = TreeMaterializerDeps & {
     repo: string,
     sha: string,
   ) => Promise<string>;
+  getPullRequest: (
+    installationId: number,
+    owner: string,
+    repo: string,
+    number: number,
+  ) => Promise<GithubPullRequestStatus>;
+  emitEvent?: (event: WorkspaceEvent) => void;
 };
 
 export type RefreshSyncedFolderBindingInput = {
@@ -65,6 +91,9 @@ export async function refreshSyncedFolderBindingUseCase(
   input: RefreshSyncedFolderBindingInput,
 ): Promise<SyncRefreshSummary> {
   const { owner, repo } = splitRepoFullName(input.connection.repoFullName);
+
+  await selfHealMergedWritebackPrs(deps, input, owner, repo);
+
   const tree = await deps.getBranchTree(
     input.connection.installationId,
     owner,
@@ -126,6 +155,9 @@ export async function refreshSyncedFolderBindingUseCase(
     if (state.divergence === DIVERGENCE_BEHIND) {
       continue;
     }
+    if (state.writebackPrId) {
+      continue;
+    }
     if (blob.sha === state.tipSha) {
       continue;
     }
@@ -178,4 +210,37 @@ export async function refreshSyncedFolderBindingUseCase(
   }
 
   return summary;
+}
+
+async function selfHealMergedWritebackPrs(
+  deps: RefreshSyncedFolderBindingDeps,
+  input: RefreshSyncedFolderBindingInput,
+  owner: string,
+  repo: string,
+): Promise<void> {
+  const openPrs = await deps.repository.findOpenWritebackPrsByBinding(input.binding.id);
+  for (const pr of openPrs) {
+    const status = await deps.getPullRequest(
+      input.connection.installationId,
+      owner,
+      repo,
+      pr.number,
+    );
+    if (!status.merged) {
+      continue;
+    }
+    if (!status.mergeCommitSha) {
+      throw new Error(
+        `Writeback PR #${pr.number} on ${owner}/${repo} is merged but has no merge commit sha.`,
+      );
+    }
+    await reconcileWritebackPrUseCase(deps, {
+      installationId: input.connection.installationId,
+      repoFullName: input.connection.repoFullName,
+      prNumber: pr.number,
+      mergeCommitSha: status.mergeCommitSha,
+      actorUserId: input.actorUserId,
+      excludeSocketId: input.excludeSocketId,
+    });
+  }
 }

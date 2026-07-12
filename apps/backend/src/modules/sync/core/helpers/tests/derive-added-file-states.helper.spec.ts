@@ -39,6 +39,7 @@ describe('deriveAddedFileStates', () => {
         repoPath: 'docs/new.md',
         tipSha: '',
         divergence: 'added',
+        writebackPr: null,
       },
     ]);
   });

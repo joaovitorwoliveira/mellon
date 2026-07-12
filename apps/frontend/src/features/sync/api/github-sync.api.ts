@@ -10,6 +10,8 @@ import type {
   SyncedFileStateDto,
   SyncedFolderBindingDto,
   SyncRefreshSummary,
+  WritebackBindingRequest,
+  WritebackPrDto,
 } from '@mellon/shared';
 
 import { apiClient } from '@/common/api/client';
@@ -84,4 +86,16 @@ export function markSyncedFileDeleted(fileId: string): Promise<SyncedFileStateDt
 
 export function restoreSyncedFile(fileId: string): Promise<SyncedFileStateDto> {
   return apiClient.post(`/github-sync/file-states/${fileId}/restore`);
+}
+
+export function writebackSyncedFile(fileId: string): Promise<WritebackPrDto> {
+  return apiClient.post(`/github-sync/file-states/${fileId}/writeback`);
+}
+
+export function writebackSyncedFolderBinding(
+  bindingId: string,
+  fileIds?: string[],
+): Promise<WritebackPrDto> {
+  const body: WritebackBindingRequest = { fileIds };
+  return apiClient.post(`/github-sync/bindings/${bindingId}/writeback`, body);
 }

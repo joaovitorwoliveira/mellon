@@ -22,6 +22,7 @@ import type {
   SyncedFileStateDto,
   SyncedFolderBindingDto,
   SyncRefreshSummary,
+  WritebackPrDto,
 } from '@mellon/shared';
 
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -35,6 +36,7 @@ import { WorkspaceMemberGuard } from '../workspaces/guards/workspace-member.guar
 import type { WorkspaceContext } from '../workspaces/types';
 import { CreateRepoConnectionDto } from './dtos/create-repo-connection.dto';
 import { CreateSyncedFolderBindingDto } from './dtos/create-synced-folder-binding.dto';
+import { WritebackBindingDto } from './dtos/writeback-binding.dto';
 import { SyncService } from './sync.service';
 
 @Controller('github-sync')
@@ -167,5 +169,34 @@ export class SyncController {
     @Param('id', ParseUUIDPipe) id: string,
   ): Promise<void> {
     return this.syncService.unlinkBinding(workspace.workspaceId, id);
+  }
+
+  @Post('file-states/:fileId/writeback')
+  @UseGuards(RequireWorkspaceWriteGuard)
+  writebackSyncedFile(
+    @CurrentUser() user: AuthenticatedUser,
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('fileId', ParseUUIDPipe) fileId: string,
+    @SocketId() socketId?: string,
+  ): Promise<WritebackPrDto> {
+    return this.syncService.writebackFile(workspace.workspaceId, fileId, user.userId, socketId);
+  }
+
+  @Post('bindings/:id/writeback')
+  @UseGuards(RequireWorkspaceWriteGuard)
+  writebackSyncedFolderBinding(
+    @CurrentUser() user: AuthenticatedUser,
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: WritebackBindingDto,
+    @SocketId() socketId?: string,
+  ): Promise<WritebackPrDto> {
+    return this.syncService.writebackBinding(
+      workspace.workspaceId,
+      id,
+      user.userId,
+      dto.fileIds,
+      socketId,
+    );
   }
 }

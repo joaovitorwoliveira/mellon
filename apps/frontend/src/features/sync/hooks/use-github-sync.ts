@@ -232,3 +232,30 @@ export function useRestoreSyncedFile() {
     },
   });
 }
+
+export function useWritebackSyncedFile() {
+  const qc = useQueryClient();
+  const { activeWorkspaceId } = useActiveWorkspace();
+
+  return useMutation({
+    mutationFn: (fileId: string) => githubSyncApi.writebackSyncedFile(fileId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: syncedFileStatesQueryKey(activeWorkspaceId) });
+      void qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
+    },
+  });
+}
+
+export function useWritebackSyncedFolderBinding() {
+  const qc = useQueryClient();
+  const { activeWorkspaceId } = useActiveWorkspace();
+
+  return useMutation({
+    mutationFn: ({ bindingId, fileIds }: { bindingId: string; fileIds?: string[] }) =>
+      githubSyncApi.writebackSyncedFolderBinding(bindingId, fileIds),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: syncedFileStatesQueryKey(activeWorkspaceId) });
+      void qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
+    },
+  });
+}

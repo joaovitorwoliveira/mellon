@@ -64,6 +64,9 @@ export async function pullSyncedFileUseCase(
   if (!state) {
     throw new NotFoundException('Synced file state not found');
   }
+  if (state.writebackPrId) {
+    throw new ConflictException('This file is part of an open writeback pull request.');
+  }
 
   const binding = await deps.repository.findBindingByWorkspaceAndId(
     input.workspaceId,

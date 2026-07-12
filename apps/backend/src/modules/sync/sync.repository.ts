@@ -4,19 +4,25 @@ import type {
   RepoConnection,
   SyncedFileState,
   SyncedFolderBinding,
+  WritebackPr,
+  WritebackPrStatus,
 } from '@prisma/client';
 
 import { PrismaService } from '../../prisma/prisma.service';
 import type {
+  AttachWritebackFileStateEntry,
   CreateRepoConnectionRecord,
   CreateSyncedFileStateRecord,
   CreateSyncedFolderBindingRecord,
+  CreateWritebackPrRecord,
   RepoConnectionRepositoryContract,
   SyncedFolderBindingRepositoryContract,
   SyncFileStateRecord,
 } from './types';
 
 const DIVERGENCE_NONE: DivergenceKind = 'NONE';
+const WRITEBACK_PR_STATUS_OPEN: WritebackPrStatus = 'OPEN';
+const WRITEBACK_PR_STATUS_MERGED: WritebackPrStatus = 'MERGED';
 
 @Injectable()
 export class SyncRepository
@@ -44,6 +50,13 @@ export class SyncRepository
 
   findByInstallation(installationId: number): Promise<RepoConnection[]> {
     return this.prisma.repoConnection.findMany({ where: { installationId } });
+  }
+
+  findByInstallationAndRepo(
+    installationId: number,
+    repoFullName: string,
+  ): Promise<RepoConnection | null> {
+    return this.prisma.repoConnection.findFirst({ where: { installationId, repoFullName } });
   }
 
   create(input: CreateRepoConnectionRecord): Promise<RepoConnection> {
@@ -126,5 +139,72 @@ export class SyncRepository
 
   async deleteBinding(id: string): Promise<void> {
     await this.prisma.syncedFolderBinding.delete({ where: { id } });
+  }
+
+  findWritebackPrById(id: string): Promise<WritebackPr | null> {
+    return this.prisma.writebackPr.findUnique({ where: { id } });
+  }
+
+  findWritebackPrsByIds(ids: string[]): Promise<WritebackPr[]> {
+    if (ids.length === 0) {
+      return Promise.resolve([]);
+    }
+    return this.prisma.writebackPr.findMany({ where: { id: { in: ids } } });
+  }
+
+  findOpenWritebackPrsByBinding(bindingId: string): Promise<WritebackPr[]> {
+    return this.prisma.writebackPr.findMany({
+      where: { bindingId, status: WRITEBACK_PR_STATUS_OPEN },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
+  findWritebackPrByConnectionAndNumber(
+    connectionId: string,
+    number: number,
+  ): Promise<WritebackPr | null> {
+    return this.prisma.writebackPr.findFirst({
+      where: { number, binding: { repoConnectionId: connectionId } },
+    });
+  }
+
+  findFileStatesByWritebackPr(writebackPrId: string): Promise<SyncedFileState[]> {
+    return this.prisma.syncedFileState.findMany({ where: { writebackPrId } });
+  }
+
+  createWritebackPr(input: CreateWritebackPrRecord): Promise<WritebackPr> {
+    return this.prisma.writebackPr.create({ data: input });
+  }
+
+  async attachFileStatesToWritebackPr(
+    writebackPrId: string,
+    entries: AttachWritebackFileStateEntry[],
+  ): Promise<void> {
+    await this.prisma.$transaction(
+      entries.map((entry) =>
+        this.prisma.syncedFileState.update({
+          where: { fileId: entry.fileId },
+          data: { writebackPrId, writebackContentVersion: entry.contentVersion },
+        }),
+      ),
+    );
+  }
+
+  async clearFileStateWriteback(fileId: string): Promise<void> {
+    await this.prisma.syncedFileState.update({
+      where: { fileId },
+      data: { writebackPrId: null, writebackContentVersion: null },
+    });
+  }
+
+  async markWritebackPrMerged(id: string): Promise<void> {
+    await this.prisma.writebackPr.update({
+      where: { id },
+      data: { status: WRITEBACK_PR_STATUS_MERGED },
+    });
+  }
+
+  async deleteFileState(fileId: string): Promise<void> {
+    await this.prisma.syncedFileState.deleteMany({ where: { fileId } });
   }
 }

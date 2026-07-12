@@ -29,6 +29,9 @@ export async function restoreSyncedFileUseCase(
   if (!state) {
     throw new NotFoundException('Synced file state not found');
   }
+  if (state.writebackPrId) {
+    throw new ConflictException('This file is part of an open writeback pull request.');
+  }
   if (state.divergence !== DIVERGENCE_DELETED) {
     throw new ConflictException('Nothing to restore for this file.');
   }

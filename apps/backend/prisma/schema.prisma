@@ -64,6 +64,11 @@ enum DivergenceKind {
   BEHIND
 }
 
+enum WritebackPrStatus {
+  OPEN
+  MERGED
+}
+
 model User {
   id              String    @id @default(uuid()) @db.Uuid
   email           String    @unique
@@ -83,6 +88,7 @@ model User {
   verificationTokens VerificationToken[]
   folders            Folder[]            @relation("FolderCreator")
   files              File[]              @relation("FileCreator")
+  writebackPrs       WritebackPr[]       @relation("WritebackPrCreator")
 }
 
 model OAuthAccount {
@@ -160,25 +166,49 @@ model SyncedFolderBinding {
   connection RepoConnection    @relation(fields: [repoConnectionId], references: [id], onDelete: Cascade)
   folder     Folder            @relation(fields: [folderId], references: [id], onDelete: Cascade)
   files      SyncedFileState[]
+  writebackPrs WritebackPr[]
 
   @@index([repoConnectionId])
 }
 
 model SyncedFileState {
-  id                   String         @id @default(uuid()) @db.Uuid
-  bindingId            String         @db.Uuid
-  fileId               String         @unique @db.Uuid
-  repoPath             String
-  tipSha               String
-  divergence           DivergenceKind @default(NONE)
-  syncedContentVersion Int            @default(1)
-  createdAt            DateTime       @default(now()) @db.Timestamptz(6)
-  updatedAt            DateTime       @updatedAt @db.Timestamptz(6)
+  id                       String            @id @default(uuid()) @db.Uuid
+  bindingId                String            @db.Uuid
+  fileId                   String            @unique @db.Uuid
+  repoPath                 String
+  tipSha                   String
+  divergence               DivergenceKind    @default(NONE)
+  syncedContentVersion     Int               @default(1)
+  writebackPrId            String?           @db.Uuid
+  writebackContentVersion  Int?
+  createdAt                DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt                DateTime          @updatedAt @db.Timestamptz(6)
 
-  binding SyncedFolderBinding @relation(fields: [bindingId], references: [id], onDelete: Cascade)
-  file    File                @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  binding     SyncedFolderBinding @relation(fields: [bindingId], references: [id], onDelete: Cascade)
+  file        File                @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  writebackPr WritebackPr?        @relation(fields: [writebackPrId], references: [id], onDelete: SetNull)
 
   @@unique([bindingId, repoPath])
+}
+
+model WritebackPr {
+  id          String            @id @default(uuid()) @db.Uuid
+  bindingId   String            @db.Uuid
+  number      Int
+  headBranch  String
+  htmlUrl     String
+  baseSha     String
+  status      WritebackPrStatus @default(OPEN)
+  createdById String            @db.Uuid
+  createdAt   DateTime          @default(now()) @db.Timestamptz(6)
+  updatedAt   DateTime          @updatedAt @db.Timestamptz(6)
+
+  binding    SyncedFolderBinding @relation(fields: [bindingId], references: [id], onDelete: Cascade)
+  createdBy  User                @relation("WritebackPrCreator", fields: [createdById], references: [id])
+  fileStates SyncedFileState[]
+
+  @@unique([bindingId, number])
+  @@index([status])
 }
 
 model WorkspaceMember {

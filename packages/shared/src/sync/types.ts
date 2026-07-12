@@ -64,12 +64,19 @@ export type CreateSyncedFolderBindingResponse = {
   import: SyncImportSummary;
 };
 
+export type WritebackPrRef = {
+  id: Id;
+  number: number;
+  htmlUrl: string;
+};
+
 export type SyncedFileStateDto = {
   fileId: Id;
   bindingId: Id;
   repoPath: string;
   tipSha: string;
   divergence: DivergenceKind;
+  writebackPr: WritebackPrRef | null;
 };
 
 export type SyncRefreshSummary = {
@@ -83,4 +90,19 @@ export type SyncRefreshSummary = {
 export type PullSyncedFileResponse = {
   fileState: SyncedFileStateDto;
   file: FileWithContentDto;
+};
+
+export type WritebackPrStatus = 'open' | 'merged';
+
+export type WritebackPrDto = {
+  id: Id;
+  number: number;
+  htmlUrl: string;
+  headBranch: string;
+  status: WritebackPrStatus;
+  fileIds: Id[];
+};
+
+export type WritebackBindingRequest = {
+  fileIds?: Id[];
 };

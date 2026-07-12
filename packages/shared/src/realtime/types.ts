@@ -21,6 +21,11 @@ export type WorkspaceEvent =
       workspaceId: Id;
       folderId: Id;
       actorUserId: Id;
+    }
+  | {
+      type: 'sync.fileState.changed';
+      workspaceId: Id;
+      actorUserId: Id;
     };
 
 export type UserEvent = {

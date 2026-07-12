@@ -55,3 +55,49 @@ export type GithubBlobResponse = {
   content: string;
   encoding: string;
 };
+
+export type GithubRefResponse = {
+  object: { sha: string };
+};
+
+export type GithubBlobCreateResponse = {
+  sha: string;
+};
+
+export type GithubTreeEntryInput = {
+  path: string;
+  mode: '100644';
+  type: 'blob';
+  sha: string | null;
+};
+
+export type GithubTreeCreateResponse = {
+  sha: string;
+};
+
+export type GithubCommitCreateResponse = {
+  sha: string;
+};
+
+export type GithubPullRequestCreateResponse = {
+  number: number;
+  html_url: string;
+};
+
+export type GithubPullRequestRef = {
+  number: number;
+  htmlUrl: string;
+};
+
+export type GithubPullRequestResponse = {
+  number: number;
+  state: string;
+  merged: boolean;
+  merge_commit_sha: string | null;
+};
+
+export type GithubPullRequestStatus = {
+  merged: boolean;
+  mergeCommitSha: string | null;
+  state: string;
+};

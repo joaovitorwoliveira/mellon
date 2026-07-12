@@ -1,7 +1,7 @@
 import type { DivergenceKind } from '@mellon/shared';
 
 import { GithubIcon } from '@/common/components/icons';
-import { Button } from '@/common/components/ui';
+import { Badge, Button } from '@/common/components/ui';
 import { useErrorMessage } from '@/common/hooks/use-error-message';
 import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
@@ -11,12 +11,20 @@ import {
   useKeepSyncedFile,
   usePullSyncedFile,
   useRestoreSyncedFile,
+  useWritebackSyncedFile,
 } from '../hooks/use-github-sync';
+import { useFileWritebackPr } from '../hooks/use-sync-badge-sets';
 
 type SyncedFileBannerProps = {
   fileId: string;
   divergence: DivergenceKind;
 };
+
+const WRITEBACKABLE_DIVERGENCES: ReadonlySet<DivergenceKind> = new Set([
+  'edited',
+  'added',
+  'deleted',
+]);
 
 export function SyncedFileBanner({ fileId, divergence }: SyncedFileBannerProps) {
   const { t } = useTranslation();
@@ -25,6 +33,8 @@ export function SyncedFileBanner({ fileId, divergence }: SyncedFileBannerProps) 
   const pull = usePullSyncedFile();
   const keep = useKeepSyncedFile();
   const restore = useRestoreSyncedFile();
+  const writeback = useWritebackSyncedFile();
+  const writebackPr = useFileWritebackPr(fileId);
 
   const handlePull = async () => {
     try {
@@ -50,6 +60,17 @@ export function SyncedFileBanner({ fileId, divergence }: SyncedFileBannerProps) 
     }
   };
 
+  const handleWriteback = async () => {
+    try {
+      const pr = await writeback.mutateAsync(fileId);
+      toast.success(t('sync.writeback.openPrSuccess', { number: pr.number }));
+    } catch (err) {
+      toast.error(errorMessage(err) ?? t('sync.writeback.openPrFailed'));
+    }
+  };
+
+  const canOpenPr = canEdit && writebackPr === null && WRITEBACKABLE_DIVERGENCES.has(divergence);
+
   const message =
     divergence === 'edited'
       ? t('sync.divergence.edited')
@@ -67,28 +88,32 @@ export function SyncedFileBanner({ fileId, divergence }: SyncedFileBannerProps) 
         <GithubIcon size={13} className="flex-none" />
         <span className="truncate">{message}</span>
       </div>
-      {divergence === 'behind' && canEdit && (
-        <div className="flex shrink-0 items-center gap-2">
-          <Button
-            variant="secondary"
-            size="xs"
-            onClick={() => void handleKeep()}
-            disabled={keep.isPending}
-          >
-            {keep.isPending ? t('sync.divergence.keepConfirming') : t('sync.divergence.keepAction')}
-          </Button>
-          <Button
-            variant="primary"
-            size="xs"
-            onClick={() => void handlePull()}
-            disabled={pull.isPending}
-          >
-            {pull.isPending ? t('sync.divergence.pullConfirming') : t('sync.divergence.pullAction')}
-          </Button>
-        </div>
-      )}
-      {divergence === 'deleted' && canEdit && (
-        <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
+        {divergence === 'behind' && canEdit && (
+          <>
+            <Button
+              variant="secondary"
+              size="xs"
+              onClick={() => void handleKeep()}
+              disabled={keep.isPending}
+            >
+              {keep.isPending
+                ? t('sync.divergence.keepConfirming')
+                : t('sync.divergence.keepAction')}
+            </Button>
+            <Button
+              variant="primary"
+              size="xs"
+              onClick={() => void handlePull()}
+              disabled={pull.isPending}
+            >
+              {pull.isPending
+                ? t('sync.divergence.pullConfirming')
+                : t('sync.divergence.pullAction')}
+            </Button>
+          </>
+        )}
+        {divergence === 'deleted' && canEdit && (
           <Button
             variant="primary"
             size="xs"
@@ -99,8 +124,32 @@ export function SyncedFileBanner({ fileId, divergence }: SyncedFileBannerProps) 
               ? t('sync.divergence.restoreConfirming')
               : t('sync.divergence.restoreAction')}
           </Button>
-        </div>
-      )}
+        )}
+        {canOpenPr && (
+          <Button
+            variant="secondary"
+            size="xs"
+            onClick={() => void handleWriteback()}
+            disabled={writeback.isPending}
+          >
+            {writeback.isPending
+              ? t('sync.writeback.openPrConfirming')
+              : t('sync.writeback.openPrAction')}
+          </Button>
+        )}
+        {writebackPr && (
+          <a
+            href={writebackPr.htmlUrl}
+            target="_blank"
+            rel="noreferrer"
+            title={t('sync.writeback.viewPr')}
+          >
+            <Badge variant="accent">
+              {t('sync.writeback.alreadyInPr', { number: writebackPr.number })}
+            </Badge>
+          </a>
+        )}
+      </div>
     </div>
   );
 }

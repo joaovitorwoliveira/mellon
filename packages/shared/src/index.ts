@@ -140,6 +140,10 @@ export type {
   SyncedFileStateDto,
   SyncRefreshSummary,
   PullSyncedFileResponse,
+  WritebackPrRef,
+  WritebackPrStatus,
+  WritebackPrDto,
+  WritebackBindingRequest,
 } from './sync/types.js';
 
 export type { DevDocTemplate, DevDocTemplateId } from './templates/dev-doc-templates.js';

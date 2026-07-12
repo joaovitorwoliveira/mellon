@@ -1,8 +1,13 @@
-import type { RepoConnection, SyncedFileState, SyncedFolderBinding } from '@prisma/client';
+import type {
+  RepoConnection,
+  SyncedFileState,
+  SyncedFolderBinding,
+  WritebackPr,
+} from '@prisma/client';
 
 import type { FileDto, FileType, FileWithContentDto, FolderDto, JsonValue } from '@mellon/shared';
 
-import type { GithubTreeEntry } from '../../../../../../github-app/types';
+import type { GithubPullRequestStatus, GithubTreeEntry } from '../../../../../../github-app/types';
 import {
   refreshSyncedFolderBindingUseCase,
   type RefreshSyncedFolderBindingDeps,
@@ -52,6 +57,24 @@ function fileState(
     tipSha,
     divergence: 'NONE',
     syncedContentVersion: 1,
+    writebackPrId: null,
+    writebackContentVersion: null,
+    createdAt: new Date(ISO),
+    updatedAt: new Date(ISO),
+    ...overrides,
+  };
+}
+
+function writebackPr(overrides: Partial<WritebackPr> = {}): WritebackPr {
+  return {
+    id: 'pr-1',
+    bindingId: 'binding-1',
+    number: 7,
+    headBranch: 'mellon-writeback/binding-1/1-abcdef',
+    htmlUrl: 'https://github.com/acme/docs/pull/7',
+    baseSha: 'base-sha',
+    status: 'OPEN',
+    createdById: 'user-1',
     createdAt: new Date(ISO),
     updatedAt: new Date(ISO),
     ...overrides,
@@ -81,6 +104,10 @@ type SetupOptions = {
   states?: SyncedFileState[];
   existingFolders?: FolderDto[];
   fileContentVersion?: number;
+  openWritebackPrs?: WritebackPr[];
+  pullRequestStatus?: GithubPullRequestStatus;
+  writebackPrFileStates?: SyncedFileState[];
+  mergeCommitTree?: GithubTreeEntry[];
 };
 
 function setup(options: SetupOptions = {}) {
@@ -88,6 +115,22 @@ function setup(options: SetupOptions = {}) {
   const createFileState = jest.fn().mockResolvedValue(undefined);
   const syncFileState = jest.fn().mockResolvedValue(undefined);
   const markFileStateDivergence = jest.fn().mockResolvedValue(undefined);
+  const findOpenWritebackPrsByBinding = jest.fn().mockResolvedValue(options.openWritebackPrs ?? []);
+  const findByInstallationAndRepo = jest.fn().mockResolvedValue(connection);
+  const findWritebackPrByConnectionAndNumber = jest
+    .fn()
+    .mockResolvedValue((options.openWritebackPrs ?? [])[0] ?? null);
+  const findFileStatesByWritebackPr = jest
+    .fn()
+    .mockResolvedValue(options.writebackPrFileStates ?? []);
+  const clearFileStateWriteback = jest.fn().mockResolvedValue(undefined);
+  const markWritebackPrMerged = jest.fn().mockResolvedValue(undefined);
+  const deleteFileState = jest.fn().mockResolvedValue(undefined);
+  const getPullRequest = jest
+    .fn()
+    .mockResolvedValue(
+      options.pullRequestStatus ?? { merged: false, mergeCommitSha: null, state: 'open' },
+    );
   const listFolders = jest.fn().mockResolvedValue(options.existingFolders ?? []);
   const createFolder = jest.fn(
     (_ws: string, _uid: string, folderInput: { name: string; parentId: string }) =>
@@ -123,10 +166,18 @@ function setup(options: SetupOptions = {}) {
     .fn()
     .mockImplementation((_ws: string, id: string) => Promise.resolve(fileWithContent(id, 2)));
   const removeFile = jest.fn().mockResolvedValue(undefined);
-  const getBranchTree = jest.fn().mockResolvedValue(options.tree ?? []);
+  const mergeCommitSha = options.pullRequestStatus?.mergeCommitSha;
+  const getBranchTree = jest.fn((_i: number, _o: string, _r: string, ref: string) =>
+    Promise.resolve(
+      mergeCommitSha && ref === mergeCommitSha
+        ? (options.mergeCommitTree ?? [])
+        : (options.tree ?? []),
+    ),
+  );
   const getBlobText = jest.fn((_i: number, _o: string, _r: string, sha: string) =>
     Promise.resolve(`text-${sha}`),
   );
+  const emitEvent = jest.fn();
 
   const deps: RefreshSyncedFolderBindingDeps = {
     repository: {
@@ -134,6 +185,13 @@ function setup(options: SetupOptions = {}) {
       createFileState,
       syncFileState,
       markFileStateDivergence,
+      findOpenWritebackPrsByBinding,
+      findByInstallationAndRepo,
+      findWritebackPrByConnectionAndNumber,
+      findFileStatesByWritebackPr,
+      clearFileStateWriteback,
+      markWritebackPrMerged,
+      deleteFileState,
     },
     listFolders,
     createFolder,
@@ -144,6 +202,8 @@ function setup(options: SetupOptions = {}) {
     removeFile,
     getBranchTree,
     getBlobText,
+    getPullRequest,
+    emitEvent,
   };
 
   return {
@@ -152,12 +212,20 @@ function setup(options: SetupOptions = {}) {
     createFileState,
     syncFileState,
     markFileStateDivergence,
+    findOpenWritebackPrsByBinding,
+    findWritebackPrByConnectionAndNumber,
+    clearFileStateWriteback,
+    markWritebackPrMerged,
+    deleteFileState,
+    getPullRequest,
     createFolder,
     createFile,
     getFile,
     updateFileContent,
     removeFile,
+    getBranchTree,
     getBlobText,
+    emitEvent,
   };
 }
 
@@ -447,6 +515,71 @@ describe('refreshSyncedFolderBindingUseCase', () => {
       1,
       'user-1',
       'socket-9',
+    );
+  });
+
+  it('skips a state that is part of an open writeback pull request, even if its blob changed', async () => {
+    const s = setup({
+      tree: [{ path: 'docs/readme.md', type: 'blob', sha: 'new-sha', size: 10 }],
+      states: [fileState('file-1', 'docs/readme.md', 'old-sha', { writebackPrId: 'pr-1' })],
+    });
+
+    const summary = await refreshSyncedFolderBindingUseCase(s.deps, input);
+
+    expect(summary.filesUpdated).toBe(0);
+    expect(s.updateFileContent).not.toHaveBeenCalled();
+    expect(s.syncFileState).not.toHaveBeenCalled();
+  });
+
+  it('does not self-heal when the open writeback pr is not yet merged', async () => {
+    const s = setup({
+      openWritebackPrs: [writebackPr()],
+      pullRequestStatus: { merged: false, mergeCommitSha: null, state: 'open' },
+    });
+
+    await refreshSyncedFolderBindingUseCase(s.deps, input);
+
+    expect(s.getPullRequest).toHaveBeenCalledWith(42, 'acme', 'docs', 7);
+    expect(s.markWritebackPrMerged).not.toHaveBeenCalled();
+  });
+
+  it('self-heals a merged writeback pr before the normal diff, clearing its file states', async () => {
+    const s = setup({
+      openWritebackPrs: [writebackPr()],
+      pullRequestStatus: { merged: true, mergeCommitSha: 'merge-sha', state: 'closed' },
+      writebackPrFileStates: [
+        fileState('file-1', 'docs/readme.md', 'old-sha', {
+          divergence: 'EDITED',
+          writebackPrId: 'pr-1',
+          writebackContentVersion: 4,
+        }),
+      ],
+      mergeCommitTree: [{ path: 'docs/readme.md', type: 'blob', sha: 'merged-sha', size: 10 }],
+      tree: [],
+      states: [],
+    });
+
+    await refreshSyncedFolderBindingUseCase(s.deps, input);
+
+    expect(s.syncFileState).toHaveBeenCalledWith('file-1', {
+      tipSha: 'merged-sha',
+      syncedContentVersion: 4,
+    });
+    expect(s.clearFileStateWriteback).toHaveBeenCalledWith('file-1');
+    expect(s.markWritebackPrMerged).toHaveBeenCalledWith('pr-1');
+    expect(s.emitEvent).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'sync.fileState.changed', workspaceId: 'workspace-1' }),
+    );
+  });
+
+  it('throws when a self-healed writeback pr is reported merged without a merge commit sha', async () => {
+    const s = setup({
+      openWritebackPrs: [writebackPr()],
+      pullRequestStatus: { merged: true, mergeCommitSha: null, state: 'closed' },
+    });
+
+    await expect(refreshSyncedFolderBindingUseCase(s.deps, input)).rejects.toThrow(
+      /merge commit sha/i,
     );
   });
 });

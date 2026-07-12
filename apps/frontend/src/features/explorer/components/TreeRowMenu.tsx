@@ -23,11 +23,16 @@ import {
   useMarkSyncedFileDeleted,
   useRefreshSyncedFolderBinding,
   useRepoConnections,
+  useSyncedFileStates,
   useSyncedFolderBindings,
   useUnlinkSyncedFolderBinding,
+  useWritebackSyncedFolderBinding,
 } from '@/features/sync/hooks/use-github-sync';
 import { useSyncBadgeSets } from '@/features/sync/hooks/use-sync-badge-sets';
-import { isTipBackedSyncedFile } from '@/features/sync/utils/synced-sets';
+import {
+  hasWritebackableDivergenceForBinding,
+  isTipBackedSyncedFile,
+} from '@/features/sync/utils/synced-sets';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
 import { useExportFile, useExportZip } from '../hooks/use-export';
@@ -71,8 +76,10 @@ export function TreeRowMenu({
   const isOwner = useActiveWorkspace((s) => s.activeWorkspace?.isOwner ?? false);
   const repoConnections = useRepoConnections();
   const bindings = useSyncedFolderBindings();
+  const fileStates = useSyncedFileStates();
   const refreshBinding = useRefreshSyncedFolderBinding();
   const unlinkBinding = useUnlinkSyncedFolderBinding();
+  const writebackBinding = useWritebackSyncedFolderBinding();
   const { syncedFolderIds, syncedFileIds, divergenceByFileId } = useSyncBadgeSets();
 
   const subtreeFiles = row.isFolder ? countFilesInSubtree(tree, row.id) : 1;
@@ -81,6 +88,9 @@ export function TreeRowMenu({
   const folderAlreadySynced = row.isFolder && syncedFolderIds.has(row.id);
   const isPendingDeleteTarget =
     !row.isFolder && isTipBackedSyncedFile(syncedFileIds, divergenceByFileId, row.id);
+  const currentBinding = row.isFolder
+    ? bindings.data?.find((b) => b.folderId === row.id)
+    : undefined;
   const showSyncMenuItem =
     canEdit &&
     isOwner &&
@@ -89,6 +99,12 @@ export function TreeRowMenu({
     !folderAlreadySynced;
   const showRefreshMenuItem = canEdit && row.isFolder && folderAlreadySynced;
   const showUnlinkMenuItem = isOwner && row.isFolder && folderAlreadySynced;
+  const showWritebackMenuItem =
+    canEdit &&
+    row.isFolder &&
+    folderAlreadySynced &&
+    !!currentBinding &&
+    hasWritebackableDivergenceForBinding(fileStates.data ?? [], currentBinding.id);
 
   useClickOutside(
     [menuRef],
@@ -171,6 +187,17 @@ export function TreeRowMenu({
     }
   };
 
+  const writebackFromMenu = async () => {
+    onClose();
+    if (!currentBinding) return;
+    try {
+      const pr = await writebackBinding.mutateAsync({ bindingId: currentBinding.id });
+      toast.success(t('sync.writeback.batchSuccess', { number: pr.number }));
+    } catch (err) {
+      toast.error(errorMessage(err) ?? t('sync.writeback.batchFailed'));
+    }
+  };
+
   const confirmUnlink = async () => {
     setUnlinkOpen(false);
     onClose();
@@ -243,6 +270,16 @@ export function TreeRowMenu({
                   {refreshBinding.isPending
                     ? t('sync.refresh.refreshing')
                     : t('sync.refresh.menuLabel')}
+                </MenuItem>
+              )}
+              {showWritebackMenuItem && (
+                <MenuItem
+                  onClick={() => void writebackFromMenu()}
+                  disabled={writebackBinding.isPending}
+                >
+                  {writebackBinding.isPending
+                    ? t('sync.writeback.batchConfirming')
+                    : t('sync.writeback.batchMenuLabel')}
                 </MenuItem>
               )}
               {showUnlinkMenuItem && (
