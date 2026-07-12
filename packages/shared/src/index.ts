@@ -138,6 +138,7 @@ export type {
   SyncImportSummary,
   CreateSyncedFolderBindingResponse,
   SyncedFileStateDto,
+  SyncRefreshSummary,
 } from './sync/types.js';
 
 export type { DevDocTemplate, DevDocTemplateId } from './templates/dev-doc-templates.js';

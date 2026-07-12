@@ -14,12 +14,14 @@ describe('readGithubAppConfig', () => {
       GITHUB_APP_ID: '123456',
       GITHUB_APP_PRIVATE_KEY_BASE64: Buffer.from(PEM).toString('base64'),
       GITHUB_APP_SLUG: 'mellon-sync',
+      GITHUB_APP_WEBHOOK_SECRET: 'webhook-secret',
     });
 
     expect(readGithubAppConfig(config)).toEqual({
       appId: '123456',
       privateKeyPem: PEM.trim(),
       slug: 'mellon-sync',
+      webhookSecret: 'webhook-secret',
     });
   });
 

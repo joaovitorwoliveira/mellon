@@ -19,7 +19,11 @@ import { countFilesInSubtree } from '@/features/explorer/utils/file-count';
 import type { FlatRow } from '@/features/explorer/utils/tree';
 import { findParentFolderId } from '@/features/explorer/utils/tree';
 import { SyncFolderDialog } from '@/features/sync/components/SyncFolderDialog';
-import { useRepoConnections } from '@/features/sync/hooks/use-github-sync';
+import {
+  useRefreshSyncedFolderBinding,
+  useRepoConnections,
+  useSyncedFolderBindings,
+} from '@/features/sync/hooks/use-github-sync';
 import { useSyncBadgeSets } from '@/features/sync/hooks/use-sync-badge-sets';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
@@ -61,6 +65,8 @@ export function TreeRowMenu({
   const exportZip = useExportZip();
   const isOwner = useActiveWorkspace((s) => s.activeWorkspace?.isOwner ?? false);
   const repoConnections = useRepoConnections();
+  const bindings = useSyncedFolderBindings();
+  const refreshBinding = useRefreshSyncedFolderBinding();
   const { syncedFolderIds } = useSyncBadgeSets();
 
   const subtreeFiles = row.isFolder ? countFilesInSubtree(tree, row.id) : 1;
@@ -73,6 +79,7 @@ export function TreeRowMenu({
     row.isFolder &&
     (repoConnections.data ?? []).length > 0 &&
     !folderAlreadySynced;
+  const showRefreshMenuItem = canEdit && row.isFolder && folderAlreadySynced;
 
   useClickOutside(
     [menuRef],
@@ -129,6 +136,28 @@ export function TreeRowMenu({
     }
   };
 
+  const refreshFromRepo = async () => {
+    const binding = bindings.data?.find((b) => b.folderId === row.id);
+    if (!binding) {
+      onClose();
+      return;
+    }
+    try {
+      const summary = await refreshBinding.mutateAsync(binding.id);
+      onClose();
+      toast.success(
+        t('sync.refresh.summary', {
+          filesAdded: summary.filesAdded,
+          filesUpdated: summary.filesUpdated,
+          filesDeleted: summary.filesDeleted,
+        }),
+      );
+    } catch (err) {
+      onClose();
+      toast.error(errorMessage(err) ?? t('sync.refresh.failed'));
+    }
+  };
+
   const createTemplate = async (templateId: DevDocTemplateId) => {
     if (atFileCap) {
       onClose();
@@ -179,6 +208,16 @@ export function TreeRowMenu({
               )}
               {showSyncMenuItem && (
                 <MenuItem onClick={() => setSyncOpen(true)}>{t('sync.binding.menuLabel')}</MenuItem>
+              )}
+              {showRefreshMenuItem && (
+                <MenuItem
+                  onClick={() => void refreshFromRepo()}
+                  disabled={refreshBinding.isPending}
+                >
+                  {refreshBinding.isPending
+                    ? t('sync.refresh.refreshing')
+                    : t('sync.refresh.menuLabel')}
+                </MenuItem>
               )}
               {canEdit && (
                 <MenuItem

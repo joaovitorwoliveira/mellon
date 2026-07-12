@@ -2,6 +2,7 @@ export type GithubAppConfig = {
   appId: string;
   privateKeyPem: string;
   slug: string;
+  webhookSecret: string;
 };
 
 export type InstallationInfo = {

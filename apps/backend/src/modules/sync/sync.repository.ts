@@ -34,6 +34,10 @@ export class SyncRepository
     return this.prisma.repoConnection.findFirst({ where: { id, workspaceId } });
   }
 
+  findByInstallation(installationId: number): Promise<RepoConnection[]> {
+    return this.prisma.repoConnection.findMany({ where: { installationId } });
+  }
+
   create(input: CreateRepoConnectionRecord): Promise<RepoConnection> {
     return this.prisma.repoConnection.create({ data: input });
   }
@@ -46,9 +50,25 @@ export class SyncRepository
     return this.prisma.syncedFolderBinding.findUnique({ where: { folderId } });
   }
 
+  findBindingByWorkspaceAndId(
+    workspaceId: string,
+    id: string,
+  ): Promise<SyncedFolderBinding | null> {
+    return this.prisma.syncedFolderBinding.findFirst({
+      where: { id, connection: { workspaceId } },
+    });
+  }
+
   findBindingsByWorkspace(workspaceId: string): Promise<SyncedFolderBinding[]> {
     return this.prisma.syncedFolderBinding.findMany({
       where: { connection: { workspaceId } },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
+  findBindingsByConnection(connectionId: string): Promise<SyncedFolderBinding[]> {
+    return this.prisma.syncedFolderBinding.findMany({
+      where: { repoConnectionId: connectionId },
       orderBy: { createdAt: 'asc' },
     });
   }
@@ -60,11 +80,22 @@ export class SyncRepository
     });
   }
 
+  findFileStatesByBinding(bindingId: string): Promise<SyncedFileState[]> {
+    return this.prisma.syncedFileState.findMany({
+      where: { bindingId },
+      orderBy: { createdAt: 'asc' },
+    });
+  }
+
   createBinding(input: CreateSyncedFolderBindingRecord): Promise<SyncedFolderBinding> {
     return this.prisma.syncedFolderBinding.create({ data: input });
   }
 
   createFileState(input: CreateSyncedFileStateRecord): Promise<SyncedFileState> {
     return this.prisma.syncedFileState.create({ data: input });
+  }
+
+  async updateFileStateTipSha(fileId: string, tipSha: string): Promise<void> {
+    await this.prisma.syncedFileState.update({ where: { fileId }, data: { tipSha } });
   }
 }

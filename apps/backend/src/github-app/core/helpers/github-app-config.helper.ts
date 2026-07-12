@@ -23,5 +23,6 @@ export function readGithubAppConfig(config: ConfigService): GithubAppConfig {
     appId: requireString(config, 'GITHUB_APP_ID'),
     privateKeyPem,
     slug: requireString(config, 'GITHUB_APP_SLUG'),
+    webhookSecret: requireString(config, 'GITHUB_APP_WEBHOOK_SECRET'),
   };
 }

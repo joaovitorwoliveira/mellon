@@ -70,3 +70,10 @@ export type SyncedFileStateDto = {
   tipSha: string;
   divergence: DivergenceKind;
 };
+
+export type SyncRefreshSummary = {
+  filesAdded: number;
+  filesUpdated: number;
+  filesDeleted: number;
+  filesSkipped: number;
+};

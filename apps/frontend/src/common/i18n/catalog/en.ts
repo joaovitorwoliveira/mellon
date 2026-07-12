@@ -490,6 +490,12 @@ export const en = {
       syncedFolderBadge: 'Synced folder',
       syncedFileBadge: 'Synced file — read-only from GitHub',
     },
+    refresh: {
+      menuLabel: 'Refresh from repository',
+      refreshing: 'Refreshing…',
+      summary: '{filesAdded} added, {filesUpdated} updated, {filesDeleted} deleted.',
+      failed: 'Could not refresh from repository.',
+    },
   },
   workspaces: {
     role: {

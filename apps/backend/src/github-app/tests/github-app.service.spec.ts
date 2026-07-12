@@ -28,6 +28,7 @@ function makeService(): GithubAppService {
         GITHUB_APP_ID: '123456',
         GITHUB_APP_PRIVATE_KEY_BASE64: Buffer.from(PRIVATE_KEY_PEM).toString('base64'),
         GITHUB_APP_SLUG: 'mellon-sync',
+        GITHUB_APP_WEBHOOK_SECRET: 'test-webhook-secret',
       };
       return values[key];
     }),

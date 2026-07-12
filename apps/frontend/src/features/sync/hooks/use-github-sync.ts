@@ -153,3 +153,17 @@ export function useCreateSyncedFolderBinding() {
     },
   });
 }
+
+export function useRefreshSyncedFolderBinding() {
+  const qc = useQueryClient();
+  const { activeWorkspaceId } = useActiveWorkspace();
+
+  return useMutation({
+    mutationFn: (bindingId: string) => githubSyncApi.refreshSyncedFolderBinding(bindingId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: syncedFileStatesQueryKey(activeWorkspaceId) });
+      void qc.invalidateQueries({ queryKey: syncedFolderBindingsQueryKey(activeWorkspaceId) });
+      void qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
+    },
+  });
+}

@@ -20,6 +20,7 @@ import type {
   RepoConnectionDto,
   SyncedFileStateDto,
   SyncedFolderBindingDto,
+  SyncRefreshSummary,
 } from '@mellon/shared';
 
 import { CurrentUser } from '../auth/current-user.decorator';
@@ -28,6 +29,7 @@ import { SocketId } from '../auth/socket-id.decorator';
 import type { AuthenticatedUser } from '../auth/types';
 import { CurrentWorkspace } from '../workspaces/decorators/current-workspace.decorator';
 import { RequireOwnerGuard } from '../workspaces/guards/require-owner.guard';
+import { RequireWorkspaceWriteGuard } from '../workspaces/guards/require-workspace-write.guard';
 import { WorkspaceMemberGuard } from '../workspaces/guards/workspace-member.guard';
 import type { WorkspaceContext } from '../workspaces/types';
 import { CreateRepoConnectionDto } from './dtos/create-repo-connection.dto';
@@ -100,6 +102,17 @@ export class SyncController {
   @Get('bindings')
   listBindings(@CurrentWorkspace() workspace: WorkspaceContext): Promise<SyncedFolderBindingDto[]> {
     return this.syncService.listBindings(workspace.workspaceId);
+  }
+
+  @Post('bindings/:id/refresh')
+  @UseGuards(RequireWorkspaceWriteGuard)
+  refreshBinding(
+    @CurrentUser() user: AuthenticatedUser,
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('id', ParseUUIDPipe) id: string,
+    @SocketId() socketId?: string,
+  ): Promise<SyncRefreshSummary> {
+    return this.syncService.refreshBinding(workspace.workspaceId, id, user.userId, socketId);
   }
 
   @Get('file-states')

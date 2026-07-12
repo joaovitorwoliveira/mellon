@@ -8,6 +8,7 @@ import type {
   RepoConnectionDto,
   SyncedFileStateDto,
   SyncedFolderBindingDto,
+  SyncRefreshSummary,
 } from '@mellon/shared';
 
 import { apiClient } from '@/common/api/client';
@@ -58,4 +59,8 @@ export function listSyncedFolderBindings(): Promise<SyncedFolderBindingDto[]> {
 
 export function listSyncedFileStates(): Promise<SyncedFileStateDto[]> {
   return apiClient.get('/github-sync/file-states');
+}
+
+export function refreshSyncedFolderBinding(bindingId: string): Promise<SyncRefreshSummary> {
+  return apiClient.post(`/github-sync/bindings/${bindingId}/refresh`);
 }

@@ -6,6 +6,7 @@ import type { GithubBranchOption, GithubRepositoryOption } from '@mellon/shared'
 import { excerptResponseBody, GithubApiError } from './core/helpers/github-api-error';
 import { readGithubAppConfig } from './core/helpers/github-app-config.helper';
 import { signGithubAppJwt } from './core/helpers/github-app-jwt.helper';
+import { verifyGithubWebhookSignature } from './core/helpers/verify-webhook-signature.helper';
 import type {
   CachedInstallationToken,
   GithubAppConfig,
@@ -50,6 +51,10 @@ export class GithubAppService {
 
   getInstallUrl(): string {
     return `https://github.com/apps/${this.config.slug}/installations/new`;
+  }
+
+  verifyWebhookSignature(rawBody: Buffer, signatureHeader: string | undefined): boolean {
+    return verifyGithubWebhookSignature(this.config.webhookSecret, rawBody, signatureHeader);
   }
 
   async getInstallationToken(installationId: number): Promise<string> {

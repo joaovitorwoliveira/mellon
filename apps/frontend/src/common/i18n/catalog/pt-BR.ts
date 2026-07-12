@@ -495,6 +495,13 @@ export const ptBR: CatalogShape<typeof en> = {
       syncedFolderBadge: 'Pasta sincronizada',
       syncedFileBadge: 'Arquivo sincronizado — somente leitura via GitHub',
     },
+    refresh: {
+      menuLabel: 'Atualizar do repositório',
+      refreshing: 'Atualizando…',
+      summary:
+        '{filesAdded} adicionado(s), {filesUpdated} atualizado(s), {filesDeleted} removido(s).',
+      failed: 'Não foi possível atualizar do repositório.',
+    },
   },
   workspaces: {
     role: {
