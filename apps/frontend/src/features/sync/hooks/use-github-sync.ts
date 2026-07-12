@@ -206,3 +206,29 @@ export function useKeepSyncedFile() {
     },
   });
 }
+
+export function useMarkSyncedFileDeleted() {
+  const qc = useQueryClient();
+  const { activeWorkspaceId } = useActiveWorkspace();
+
+  return useMutation({
+    mutationFn: (fileId: string) => githubSyncApi.markSyncedFileDeleted(fileId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: syncedFileStatesQueryKey(activeWorkspaceId) });
+      void qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
+    },
+  });
+}
+
+export function useRestoreSyncedFile() {
+  const qc = useQueryClient();
+  const { activeWorkspaceId } = useActiveWorkspace();
+
+  return useMutation({
+    mutationFn: (fileId: string) => githubSyncApi.restoreSyncedFile(fileId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: syncedFileStatesQueryKey(activeWorkspaceId) });
+      void qc.invalidateQueries({ queryKey: treeQueryKey(activeWorkspaceId) });
+    },
+  });
+}

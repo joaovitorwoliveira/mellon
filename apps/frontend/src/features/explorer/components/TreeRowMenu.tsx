@@ -20,12 +20,14 @@ import type { FlatRow } from '@/features/explorer/utils/tree';
 import { findParentFolderId } from '@/features/explorer/utils/tree';
 import { SyncFolderDialog } from '@/features/sync/components/SyncFolderDialog';
 import {
+  useMarkSyncedFileDeleted,
   useRefreshSyncedFolderBinding,
   useRepoConnections,
   useSyncedFolderBindings,
   useUnlinkSyncedFolderBinding,
 } from '@/features/sync/hooks/use-github-sync';
 import { useSyncBadgeSets } from '@/features/sync/hooks/use-sync-badge-sets';
+import { isTipBackedSyncedFile } from '@/features/sync/utils/synced-sets';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
 import { useExportFile, useExportZip } from '../hooks/use-export';
@@ -61,6 +63,7 @@ export function TreeRowMenu({
   const [syncOpen, setSyncOpen] = useState(false);
   const [unlinkOpen, setUnlinkOpen] = useState(false);
   const deleteNode = useDeleteNode();
+  const markSyncedFileDeleted = useMarkSyncedFileDeleted();
   const duplicateNode = useDuplicateNode();
   const createFromTemplate = useCreateFromTemplate();
   const exportFile = useExportFile();
@@ -70,12 +73,14 @@ export function TreeRowMenu({
   const bindings = useSyncedFolderBindings();
   const refreshBinding = useRefreshSyncedFolderBinding();
   const unlinkBinding = useUnlinkSyncedFolderBinding();
-  const { syncedFolderIds } = useSyncBadgeSets();
+  const { syncedFolderIds, syncedFileIds, divergenceByFileId } = useSyncBadgeSets();
 
   const subtreeFiles = row.isFolder ? countFilesInSubtree(tree, row.id) : 1;
   const duplicateBlocked = fileCount + subtreeFiles > maxFiles;
   const atFileCap = fileCount >= maxFiles;
   const folderAlreadySynced = row.isFolder && syncedFolderIds.has(row.id);
+  const isPendingDeleteTarget =
+    !row.isFolder && isTipBackedSyncedFile(syncedFileIds, divergenceByFileId, row.id);
   const showSyncMenuItem =
     canEdit &&
     isOwner &&
@@ -134,6 +139,10 @@ export function TreeRowMenu({
     setDeleteOpen(false);
     onClose();
     try {
+      if (isPendingDeleteTarget) {
+        await markSyncedFileDeleted.mutateAsync(row.id);
+        return;
+      }
       await deleteNode.mutateAsync({ id: row.id, isFolder: row.isFolder });
     } catch (err) {
       toast.error(errorMessage(err) ?? t('explorer.tree.deleteFailed'));
@@ -274,13 +283,20 @@ export function TreeRowMenu({
       {deleteOpen && (
         <ConfirmDialog
           title={
-            row.isFolder ? t('explorer.tree.deleteFolderTitle') : t('explorer.tree.deleteFileTitle')
+            row.isFolder
+              ? t('explorer.tree.deleteFolderTitle')
+              : isPendingDeleteTarget
+                ? t('sync.divergence.deleteConfirmTitle')
+                : t('explorer.tree.deleteFileTitle')
           }
           message={
             row.isFolder
               ? t('explorer.tree.deleteFolderMessage', { name: row.name })
-              : t('explorer.tree.deleteFileMessage', { name: row.name })
+              : isPendingDeleteTarget
+                ? t('sync.divergence.deleteConfirmMessage', { name: row.name })
+                : t('explorer.tree.deleteFileMessage', { name: row.name })
           }
+          confirmLabel={isPendingDeleteTarget ? t('sync.divergence.deleteConfirmLabel') : undefined}
           onConfirm={() => void confirmDelete()}
           onCancel={() => {
             setDeleteOpen(false);

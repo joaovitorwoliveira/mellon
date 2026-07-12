@@ -77,3 +77,11 @@ export function pullSyncedFile(fileId: string): Promise<PullSyncedFileResponse> 
 export function keepSyncedFile(fileId: string): Promise<SyncedFileStateDto> {
   return apiClient.post(`/github-sync/file-states/${fileId}/keep`);
 }
+
+export function markSyncedFileDeleted(fileId: string): Promise<SyncedFileStateDto> {
+  return apiClient.post(`/github-sync/file-states/${fileId}/delete`);
+}
+
+export function restoreSyncedFile(fileId: string): Promise<SyncedFileStateDto> {
+  return apiClient.post(`/github-sync/file-states/${fileId}/restore`);
+}

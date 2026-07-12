@@ -25,6 +25,7 @@ import { createRepoConnectionUseCase } from './core/use-cases/write/create-repo-
 import { createSyncedFolderBindingUseCase } from './core/use-cases/write/create-synced-folder-binding.use-case';
 import { deleteRepoConnectionUseCase } from './core/use-cases/write/delete-repo-connection.use-case';
 import { keepSyncedFileUseCase } from './core/use-cases/write/keep-synced-file.use-case';
+import { markSyncedFileDeletedUseCase } from './core/use-cases/write/mark-synced-file-deleted.use-case';
 import {
   pullSyncedFileUseCase,
   type PullSyncedFileDeps,
@@ -33,6 +34,7 @@ import {
   refreshSyncedFolderBindingUseCase,
   type RefreshSyncedFolderBindingDeps,
 } from './core/use-cases/write/refresh-synced-folder-binding.use-case';
+import { restoreSyncedFileUseCase } from './core/use-cases/write/restore-synced-file.use-case';
 import { unlinkSyncedFolderBindingUseCase } from './core/use-cases/write/unlink-synced-folder-binding.use-case';
 import type { CreateRepoConnectionDto } from './dtos/create-repo-connection.dto';
 import type { CreateSyncedFolderBindingDto } from './dtos/create-synced-folder-binding.dto';
@@ -144,6 +146,14 @@ export class SyncService {
 
   keepFile(workspaceId: string, fileId: string): Promise<SyncedFileStateDto> {
     return keepSyncedFileUseCase({ repository: this.repository }, { workspaceId, fileId });
+  }
+
+  markFileDeleted(workspaceId: string, fileId: string): Promise<SyncedFileStateDto> {
+    return markSyncedFileDeletedUseCase({ repository: this.repository }, { workspaceId, fileId });
+  }
+
+  restoreFile(workspaceId: string, fileId: string): Promise<SyncedFileStateDto> {
+    return restoreSyncedFileUseCase({ repository: this.repository }, { workspaceId, fileId });
   }
 
   async refreshBinding(

@@ -141,6 +141,24 @@ export class SyncController {
     return this.syncService.keepFile(workspace.workspaceId, fileId);
   }
 
+  @Post('file-states/:fileId/delete')
+  @UseGuards(RequireWorkspaceWriteGuard)
+  markSyncedFileDeleted(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('fileId', ParseUUIDPipe) fileId: string,
+  ): Promise<SyncedFileStateDto> {
+    return this.syncService.markFileDeleted(workspace.workspaceId, fileId);
+  }
+
+  @Post('file-states/:fileId/restore')
+  @UseGuards(RequireWorkspaceWriteGuard)
+  restoreSyncedFile(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('fileId', ParseUUIDPipe) fileId: string,
+  ): Promise<SyncedFileStateDto> {
+    return this.syncService.restoreFile(workspace.workspaceId, fileId);
+  }
+
   @Delete('bindings/:id')
   @HttpCode(HttpStatus.NO_CONTENT)
   @UseGuards(RequireOwnerGuard)

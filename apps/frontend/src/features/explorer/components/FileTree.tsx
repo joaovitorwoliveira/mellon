@@ -35,7 +35,9 @@ import { downloadUrlData } from '@/features/explorer/utils/export-files';
 import { collectImportableFilesFromDrop } from '@/features/explorer/utils/import-files';
 import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 import { usePresenceStore } from '@/features/realtime/store/presence.store';
+import { useMarkSyncedFileDeleted } from '@/features/sync/hooks/use-github-sync';
 import { useSyncBadgeSets } from '@/features/sync/hooks/use-sync-badge-sets';
+import { isTipBackedSyncedFile } from '@/features/sync/utils/synced-sets';
 import { useEntitlements } from '@/features/workspaces/hooks/use-entitlements';
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
@@ -57,12 +59,14 @@ const DIVERGENCE_DOT_CLASSNAMES: Partial<Record<DivergenceKind, string>> = {
   edited: 'bg-amber-400',
   added: 'bg-sky-400',
   behind: 'bg-rose-400',
+  deleted: 'bg-red-500',
 };
 
 const DIVERGENCE_LABEL_KEYS: Partial<Record<DivergenceKind, TranslationKey>> = {
   edited: 'sync.divergence.edited',
   added: 'sync.divergence.added',
   behind: 'sync.divergence.behind',
+  deleted: 'sync.divergence.deleted',
 };
 
 type DropHighlight = 'valid' | 'invalid' | null;
@@ -318,6 +322,7 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
   const setPendingRename = useNavigation((s) => s.setPendingRename);
   const renameNode = useRenameNode();
   const deleteNode = useDeleteNode();
+  const markSyncedFileDeleted = useMarkSyncedFileDeleted();
   const moveNode = useMoveNode();
   const importFiles = useImportFiles();
   const canEdit = useWorkspaceCanEdit();
@@ -337,6 +342,10 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
     x: number;
     y: number;
   } | null>(null);
+  const isPendingDeleteTarget =
+    !!deleteTarget &&
+    !deleteTarget.isFolder &&
+    isTipBackedSyncedFile(syncedFileIds, divergenceByFileId, deleteTarget.id);
   const [dragSource, setDragSource] = useState<DragSource | null>(null);
   const [dropTarget, setDropTarget] = useState<{
     rowId: string | 'root';
@@ -377,8 +386,13 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
   const confirmDelete = async () => {
     if (!deleteTarget) return;
     const target = deleteTarget;
+    const targetIsPendingDelete = isPendingDeleteTarget;
     setDeleteTarget(null);
     try {
+      if (targetIsPendingDelete) {
+        await markSyncedFileDeleted.mutateAsync(target.id);
+        return;
+      }
       await deleteNode.mutateAsync({ id: target.id, isFolder: target.isFolder });
     } catch (err) {
       toast.error(errorMessage(err) ?? t('explorer.tree.deleteFailed'));
@@ -655,13 +669,18 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
           title={
             deleteTarget.isFolder
               ? t('explorer.tree.deleteFolderTitle')
-              : t('explorer.tree.deleteFileTitle')
+              : isPendingDeleteTarget
+                ? t('sync.divergence.deleteConfirmTitle')
+                : t('explorer.tree.deleteFileTitle')
           }
           message={
             deleteTarget.isFolder
               ? t('explorer.tree.deleteFolderMessage', { name: deleteTarget.name })
-              : t('explorer.tree.deleteFileMessage', { name: deleteTarget.name })
+              : isPendingDeleteTarget
+                ? t('sync.divergence.deleteConfirmMessage', { name: deleteTarget.name })
+                : t('explorer.tree.deleteFileMessage', { name: deleteTarget.name })
           }
+          confirmLabel={isPendingDeleteTarget ? t('sync.divergence.deleteConfirmLabel') : undefined}
           onConfirm={() => void confirmDelete()}
           onCancel={() => setDeleteTarget(null)}
         />

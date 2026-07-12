@@ -16,6 +16,7 @@ import {
 const MAX_BLOB_SIZE_BYTES = 1024 * 1024;
 const DIVERGENCE_NONE: DivergenceKind = 'NONE';
 const DIVERGENCE_BEHIND: DivergenceKind = 'BEHIND';
+const DIVERGENCE_DELETED: DivergenceKind = 'DELETED';
 
 export type RefreshSyncedFolderBindingDeps = TreeMaterializerDeps & {
   repository: Pick<
@@ -119,6 +120,9 @@ export async function refreshSyncedFolderBindingUseCase(
       continue;
     }
 
+    if (state.divergence === DIVERGENCE_DELETED) {
+      continue;
+    }
     if (state.divergence === DIVERGENCE_BEHIND) {
       continue;
     }

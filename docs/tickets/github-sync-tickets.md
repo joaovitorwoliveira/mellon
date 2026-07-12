@@ -9,8 +9,9 @@ Work the **frontier**: any ticket whose blockers are all done.
 > (both verified end-to-end against the real GitHub API — 9 md files imported
 > from this repo's `docs/` with mirrored sub-folders, read-only editors,
 > tree badges); Inbound refresh (manual + webhook, HMAC-verified); Unlink
-> Synced Folder; Edit Synced Files + Divergence (Pull / Keep).
-> Next: Delete como Divergence pendente.
+> Synced Folder; Edit Synced Files + Divergence (Pull / Keep); Delete como
+> Divergence pendente.
+> Next: Writeback por PR + limpar no merge.
 > Deferred within done tickets: ignore rules on bindings; nested-binding
 > guard (binding inside/above an already-bound subtree is not blocked yet).
 > Local setup: GitHub App `mellon-sync-dev-joao` (env `GITHUB_APP_*` in
@@ -94,10 +95,10 @@ leave it for Writeback.
 
 **Blocked by:** Edit Synced Files + Divergence (Pull / Keep)
 
-- [ ] Delete of a tip-backed Synced File does not remove it from the repo by itself
-- [ ] Pending-deletion Divergence is visible and distinct from a normal edit
-- [ ] User can restore the file (clear pending deletion) before Writeback
-- [ ] Inbound does not recreate the file while pending deletion is active
+- [x] Delete of a tip-backed Synced File does not remove it from the repo by itself
+- [x] Pending-deletion Divergence is visible and distinct from a normal edit
+- [x] User can restore the file (clear pending deletion) before Writeback
+- [x] Inbound does not recreate the file while pending deletion is active
 
 ## Writeback por PR + limpar no merge
 

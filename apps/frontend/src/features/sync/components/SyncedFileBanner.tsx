@@ -7,7 +7,11 @@ import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 
-import { useKeepSyncedFile, usePullSyncedFile } from '../hooks/use-github-sync';
+import {
+  useKeepSyncedFile,
+  usePullSyncedFile,
+  useRestoreSyncedFile,
+} from '../hooks/use-github-sync';
 
 type SyncedFileBannerProps = {
   fileId: string;
@@ -20,6 +24,7 @@ export function SyncedFileBanner({ fileId, divergence }: SyncedFileBannerProps) 
   const canEdit = useWorkspaceCanEdit();
   const pull = usePullSyncedFile();
   const keep = useKeepSyncedFile();
+  const restore = useRestoreSyncedFile();
 
   const handlePull = async () => {
     try {
@@ -37,6 +42,14 @@ export function SyncedFileBanner({ fileId, divergence }: SyncedFileBannerProps) 
     }
   };
 
+  const handleRestore = async () => {
+    try {
+      await restore.mutateAsync(fileId);
+    } catch (err) {
+      toast.error(errorMessage(err) ?? t('sync.divergence.restoreFailed'));
+    }
+  };
+
   const message =
     divergence === 'edited'
       ? t('sync.divergence.edited')
@@ -44,7 +57,9 @@ export function SyncedFileBanner({ fileId, divergence }: SyncedFileBannerProps) 
         ? t('sync.divergence.added')
         : divergence === 'behind'
           ? t('sync.divergence.behind')
-          : t('editors.synced.banner');
+          : divergence === 'deleted'
+            ? t('sync.divergence.deleted')
+            : t('editors.synced.banner');
 
   return (
     <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border-subtle bg-bg-elevated px-4 py-1.5 text-[12px] text-text-muted">
@@ -69,6 +84,20 @@ export function SyncedFileBanner({ fileId, divergence }: SyncedFileBannerProps) 
             disabled={pull.isPending}
           >
             {pull.isPending ? t('sync.divergence.pullConfirming') : t('sync.divergence.pullAction')}
+          </Button>
+        </div>
+      )}
+      {divergence === 'deleted' && canEdit && (
+        <div className="flex shrink-0 items-center gap-2">
+          <Button
+            variant="primary"
+            size="xs"
+            onClick={() => void handleRestore()}
+            disabled={restore.isPending}
+          >
+            {restore.isPending
+              ? t('sync.divergence.restoreConfirming')
+              : t('sync.divergence.restoreAction')}
           </Button>
         </div>
       )}

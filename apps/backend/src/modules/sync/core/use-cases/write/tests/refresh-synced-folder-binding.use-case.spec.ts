@@ -315,6 +315,45 @@ describe('refreshSyncedFolderBindingUseCase', () => {
     expect(s.updateFileContent).not.toHaveBeenCalled();
   });
 
+  it('leaves a DELETED (pending-deletion) file untouched even when the tip blob sha changes', async () => {
+    const s = setup({
+      tree: [{ path: 'docs/readme.md', type: 'blob', sha: 'newer-sha', size: 10 }],
+      states: [fileState('file-1', 'docs/readme.md', 'old-sha', { divergence: 'DELETED' })],
+    });
+
+    const summary = await refreshSyncedFolderBindingUseCase(s.deps, input);
+
+    expect(summary).toEqual({
+      filesAdded: 0,
+      filesUpdated: 0,
+      filesDeleted: 0,
+      filesSkipped: 0,
+      filesBehind: 0,
+    });
+    expect(s.getFile).not.toHaveBeenCalled();
+    expect(s.markFileStateDivergence).not.toHaveBeenCalled();
+    expect(s.updateFileContent).not.toHaveBeenCalled();
+    expect(s.removeFile).not.toHaveBeenCalled();
+  });
+
+  it('does not recreate a DELETED (pending-deletion) file whose path also disappears from the tree', async () => {
+    const s = setup({
+      tree: [],
+      states: [fileState('file-1', 'docs/readme.md', 'old-sha', { divergence: 'DELETED' })],
+    });
+
+    const summary = await refreshSyncedFolderBindingUseCase(s.deps, input);
+
+    expect(summary).toEqual({
+      filesAdded: 0,
+      filesUpdated: 0,
+      filesDeleted: 0,
+      filesSkipped: 1,
+      filesBehind: 0,
+    });
+    expect(s.removeFile).not.toHaveBeenCalled();
+  });
+
   it('deletes the file when its tracked path disappears from the tree', async () => {
     const s = setup({
       tree: [{ path: 'docs/kept.md', type: 'blob', sha: 'k1', size: 10 }],
