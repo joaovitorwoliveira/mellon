@@ -34,32 +34,25 @@ describe('workspace starter kit template', () => {
     expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('Ctrl/⌘ K');
     expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('Board.canvas');
     expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('Getting started.note');
-    expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('library');
     expect(STARTER_KIT_WELCOME_MARKDOWN).toContain('Settings → Members');
     expect(STARTER_KIT_WELCOME_MARKDOWN).not.toContain('Architecture.canvas');
     expect(STARTER_KIT_WELCOME_MARKDOWN).not.toContain('Quick capture.txt');
     expect(STARTER_KIT_WELCOME_MARKDOWN.length).toBeLessThan(1000);
   });
 
-  it('builds a board canvas with library hint and three action boxes', () => {
+  it('builds a board canvas with three action boxes', () => {
     const canvas = buildStarterKitCanvasContent();
     expect(canvas.files).toEqual({});
 
     const types = canvas.elements.map((el) => (el as { type: string }).type);
     expect(types.filter((type) => type === 'rectangle')).toHaveLength(3);
-    expect(types.filter((type) => type === 'arrow')).toHaveLength(1);
+    expect(types.filter((type) => type === 'arrow')).toHaveLength(0);
 
     const texts = canvas.elements
       .filter((el) => (el as { type: string }).type === 'text')
       .map((el) => (el as { text: string }).text);
     expect(texts).toEqual(
-      expect.arrayContaining([
-        'Canvas board',
-        'Drag shapes',
-        'Connect ideas',
-        'System design',
-        'Library',
-      ]),
+      expect.arrayContaining(['Canvas board', 'Drag shapes', 'Connect ideas', 'System design']),
     );
   });
 
