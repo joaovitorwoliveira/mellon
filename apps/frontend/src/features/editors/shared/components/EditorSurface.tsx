@@ -52,18 +52,16 @@ export function EditorSurface({
     lineHeight: LINE_HEIGHT_RATIO,
   };
 
-  const handleMouseDown = (event: MouseEvent<HTMLTextAreaElement>) => {
+  const handleClick = (event: MouseEvent<HTMLTextAreaElement>) => {
     if (onFileLinkFollow && (event.metaKey || event.ctrlKey)) {
-      const offset = event.currentTarget.selectionStart;
-      const fileId = hitTestMarkdownFileLink(value, offset);
+      const fileId = hitTestMarkdownFileLink(value, event.currentTarget.selectionStart);
       if (fileId) {
-        event.preventDefault();
         onFileLinkFollow(fileId);
         return;
       }
     }
 
-    requestAnimationFrame(() => onCaretChange?.());
+    onCaretChange?.();
   };
 
   const handleChange = (nextValue: string) => {
@@ -102,8 +100,7 @@ export function EditorSurface({
           onKeyDown={handleKeyDown}
           onKeyUp={onCaretChange}
           onSelect={onCaretChange}
-          onClick={onCaretChange}
-          onMouseDown={handleMouseDown}
+          onClick={handleClick}
           onScroll={syncGutterScroll}
           placeholder={placeholder}
           readOnly={readOnly}

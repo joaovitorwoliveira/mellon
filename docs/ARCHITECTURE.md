@@ -39,7 +39,7 @@
   `@prisma/adapter-pg` (`new PrismaClient({ adapter })`), wired in Slice 1. Chosen
   to match the v7 Prisma tooling in-editor and avoid a schema-vs-IDE mismatch.
 - **Single `content` JSONB per file.** One column, shape discriminated by
-  `type` (`{ text }` / `{ markdown }` / Excalidraw scene / `{ blocks, assets,
+  `type` (`{ markdown }` / Excalidraw scene / `{ blocks, assets,
 schemaVersion }` for NOTE), validated app-side via `@mellon/shared` types.
   Entities and columns: see
   [../apps/backend/prisma/schema.prisma](../apps/backend/prisma/schema.prisma).
@@ -57,13 +57,21 @@ schemaVersion }` for NOTE), validated app-side via `@mellon/shared` types.
   fresh presigned `GET` URLs on read. _Trade-off:_ Excalidraw and BlockNote still
   need in-memory URLs — the frontend hydrates them after fetch.
 - **Full-text search over document content.** Postgres `tsvector`/GIN indexes
-  md/txt/NOTE body text; `GET /files/search` returns ranked snippets. The command
+  md/NOTE body text; `GET /files/search` returns ranked snippets. The command
   palette debounces queries into an "In documents" group.
-- **Canvas has a live session; txt/md/note retain passive sync.** Slice 29 adds
+- **Wiki-links resolve by id, backlinks by index.** Links store the target's
+  file id (`[Name](mellon://file/<id>)` in markdown, a `fileLink` inline node in
+  `.note`), so rename and move need no content rewrite — display resolves the
+  live name from the tree cache. A `FileLink` row per source-target pair is
+  recomputed on every content write, with ids outside the source's workspace
+  dropped; `GET /files/:id/backlinks` reads it as one indexed query. Extraction
+  and rewriting live in one shared codec (`@mellon/shared` `file-links`), reused
+  by duplicate-folder remapping and ZIP export.
+- **Canvas has a live session; md/note retain passive sync.** Slice 29 adds
   a server-authoritative in-memory canvas scene over `socket.io`, merging
   committed Excalidraw elements and broadcasting state, awareness, and cursors
   in `canvas:<fileId>` rooms. The canvas session flushes to Postgres after a
-  short debounce and on its last leave; no Yjs or Redis is used. Txt, markdown,
+  short debounce and on its last leave; no Yjs or Redis is used. Markdown
   and notes still use workspace mutation events plus `File.contentVersion` and
   `409` conflict resolution, with viewing/editing presence and trivial-dirty
   remote apply polish rather than simultaneous editing.

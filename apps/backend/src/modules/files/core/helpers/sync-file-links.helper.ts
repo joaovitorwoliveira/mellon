@@ -37,23 +37,21 @@ export async function syncFileLinksForContent(
     nextContent: JsonValue;
   },
 ): Promise<void> {
-  const previousIds =
-    input.previousContent !== undefined && input.previousContent !== null
-      ? await resolveValidTargetIds(
-          index,
-          input.workspaceId,
-          input.sourceFileId,
-          extractFileLinks(input.fileType, input.previousContent),
-        )
+  const previousContent = input.previousContent;
+  const nextCandidateIds = extractFileLinks(input.fileType, input.nextContent);
+  const previousCandidateIds =
+    previousContent !== undefined && previousContent !== null
+      ? extractFileLinks(input.fileType, previousContent)
       : [];
+
+  if (linkSetsEqual(previousCandidateIds, nextCandidateIds)) return;
+
   const nextIds = await resolveValidTargetIds(
     index,
     input.workspaceId,
     input.sourceFileId,
-    extractFileLinks(input.fileType, input.nextContent),
+    nextCandidateIds,
   );
-
-  if (linkSetsEqual(previousIds, nextIds)) return;
 
   await index.replaceSourceFileLinks(input.workspaceId, input.sourceFileId, nextIds);
 }

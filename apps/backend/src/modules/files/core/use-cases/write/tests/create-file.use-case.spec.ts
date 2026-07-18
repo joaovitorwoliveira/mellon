@@ -39,7 +39,17 @@ describe('createFileUseCase', () => {
     const findManyByWorkspace = jest.fn().mockResolvedValue([]);
 
     await createFileUseCase(
-      { repository: { create, findManyByWorkspace, countInWorkspace }, getFolder, findOwnerPlan },
+      {
+        repository: {
+          create,
+          findManyByWorkspace,
+          countInWorkspace,
+          findManyIdsInWorkspace: jest.fn().mockResolvedValue([]),
+          replaceSourceFileLinks: jest.fn(),
+        },
+        getFolder,
+        findOwnerPlan,
+      },
       {
         workspaceId: 'workspace-1',
         createdById: 'user-1',
@@ -66,7 +76,17 @@ describe('createFileUseCase', () => {
     const findManyByWorkspace = jest.fn().mockResolvedValue([]);
 
     await createFileUseCase(
-      { repository: { create, findManyByWorkspace, countInWorkspace }, getFolder, findOwnerPlan },
+      {
+        repository: {
+          create,
+          findManyByWorkspace,
+          countInWorkspace,
+          findManyIdsInWorkspace: jest.fn().mockResolvedValue([]),
+          replaceSourceFileLinks: jest.fn(),
+        },
+        getFolder,
+        findOwnerPlan,
+      },
       {
         workspaceId: 'workspace-1',
         createdById: 'user-1',
@@ -93,7 +113,13 @@ describe('createFileUseCase', () => {
 
     await createFileUseCase(
       {
-        repository: { create, findManyByWorkspace, countInWorkspace },
+        repository: {
+          create,
+          findManyByWorkspace,
+          countInWorkspace,
+          findManyIdsInWorkspace: jest.fn().mockResolvedValue([]),
+          replaceSourceFileLinks: jest.fn(),
+        },
         getFolder: jest.fn(),
         findOwnerPlan,
       },
@@ -118,7 +144,17 @@ describe('createFileUseCase', () => {
 
     await expect(
       createFileUseCase(
-        { repository: { create, findManyByWorkspace, countInWorkspace }, getFolder, findOwnerPlan },
+        {
+          repository: {
+            create,
+            findManyByWorkspace,
+            countInWorkspace,
+            findManyIdsInWorkspace: jest.fn().mockResolvedValue([]),
+            replaceSourceFileLinks: jest.fn(),
+          },
+          getFolder,
+          findOwnerPlan,
+        },
         {
           workspaceId: 'workspace-1',
           createdById: 'user-1',
@@ -138,7 +174,17 @@ describe('createFileUseCase', () => {
 
     await expect(
       createFileUseCase(
-        { repository: { create, findManyByWorkspace, countInWorkspace }, getFolder, findOwnerPlan },
+        {
+          repository: {
+            create,
+            findManyByWorkspace,
+            countInWorkspace,
+            findManyIdsInWorkspace: jest.fn().mockResolvedValue([]),
+            replaceSourceFileLinks: jest.fn(),
+          },
+          getFolder,
+          findOwnerPlan,
+        },
         {
           workspaceId: 'workspace-1',
           createdById: 'user-1',
@@ -156,7 +202,13 @@ describe('createFileUseCase', () => {
     await expect(
       createFileUseCase(
         {
-          repository: { create: jest.fn(), findManyByWorkspace: jest.fn(), countInWorkspace },
+          repository: {
+            create: jest.fn(),
+            findManyByWorkspace: jest.fn(),
+            countInWorkspace,
+            findManyIdsInWorkspace: jest.fn().mockResolvedValue([]),
+            replaceSourceFileLinks: jest.fn(),
+          },
           getFolder: jest.fn(),
           findOwnerPlan,
         },

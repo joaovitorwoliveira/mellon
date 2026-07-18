@@ -23,8 +23,8 @@ Each `.canvas` file stores one JSON object in `File.content` (Postgres JSONB):
 
 ```json
 {
-  "elements": [ /* shapes, text, arrows, image refs */ ],
-  "appState": { /* zoom, scroll, colors, viewport… */ },
+  "elements": [/* shapes, text, arrows, image refs */],
+  "appState": {/* zoom, scroll, colors, viewport… */},
   "files": {
     "<excalidrawFileId>": {
       "id": "<excalidrawFileId>",
@@ -59,18 +59,18 @@ EditorsPane
         └── CanvasEditor        # lazy default export (memo'd)
 ```
 
-| File | Role |
-| ---- | ---- |
-| `features/editors/canvas/components/CanvasEditorPane.tsx` | Hydrates assets, wires the live session and upload hooks, and displays presence |
-| `features/editors/canvas/components/CanvasEditor.tsx` | `<Excalidraw />` wrapper; applies server scene updates without changing local viewport or selection |
-| `features/editors/canvas/hooks/use-canvas-live-session.ts` | Joins, commits, applies scene state, and publishes cursor awareness |
-| `features/editors/canvas/hooks/use-canvas-asset-uploads.ts` | Immediate presign → PUT → confirm per new image |
-| `features/editors/canvas/api/assets.api.ts` | Asset presign/confirm; direct `fetch` to signed URL |
-| `features/editors/canvas/utils/canvas-content.ts` | Parse, hydrate, payload, `cleanAppState`, dirty key |
-| `features/editors/canvas/utils/canvas-excalidraw-config.ts` | `UIOptions` + Mellon default colors |
-| `features/editors/canvas/styles/canvas-excalidraw.css` | Hide menu / library via CSS |
-| `features/realtime/api/canvas-session-client.ts` | Typed `canvas:*` socket event emitters |
-| `features/realtime/utils/live-canvas-session-registry.ts` | Identifies files whose cache updates must not overwrite a live scene |
+| File                                                        | Role                                                                                                |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| `features/editors/canvas/components/CanvasEditorPane.tsx`   | Hydrates assets, wires the live session and upload hooks, and displays presence                     |
+| `features/editors/canvas/components/CanvasEditor.tsx`       | `<Excalidraw />` wrapper; applies server scene updates without changing local viewport or selection |
+| `features/editors/canvas/hooks/use-canvas-live-session.ts`  | Joins, commits, applies scene state, and publishes cursor awareness                                 |
+| `features/editors/canvas/hooks/use-canvas-asset-uploads.ts` | Immediate presign → PUT → confirm per new image                                                     |
+| `features/editors/canvas/api/assets.api.ts`                 | Asset presign/confirm; direct `fetch` to signed URL                                                 |
+| `features/editors/canvas/utils/canvas-content.ts`           | Parse, hydrate, payload, `cleanAppState`, dirty key                                                 |
+| `features/editors/canvas/utils/canvas-excalidraw-config.ts` | `UIOptions` + Mellon default colors                                                                 |
+| `features/editors/canvas/styles/canvas-excalidraw.css`      | Hide menu / library via CSS                                                                         |
+| `features/realtime/api/canvas-session-client.ts`            | Typed `canvas:*` socket event emitters                                                              |
+| `features/realtime/utils/live-canvas-session-registry.ts`   | Identifies files whose cache updates must not overwrite a live scene                                |
 
 Entry: `EditorsPane` branches on `file.type === 'canvas'` and mounts
 `CanvasEditorPane` with `fileData.content`/`fileData.contentVersion` from `useFile`.
@@ -137,4 +137,3 @@ off. Fonts load from the bundle (`EXCALIDRAW_ASSET_PATH = '/'`), not CDN.
 - Export PNG/SVG from Mellon
 - Custom color palette in the picker (only default stroke/bg from tokens today)
 - Shape libraries sidebar (deliberately hidden)
-- md → canvas cross-links

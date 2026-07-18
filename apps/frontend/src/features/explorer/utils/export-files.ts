@@ -125,23 +125,17 @@ async function mapWithConcurrency<T, R>(
 
 async function zipEntryBytes(entry: ZipEntry, entries: ZipEntry[]): Promise<Uint8Array> {
   const file = await filesApi.getFile(entry.fileId);
-  const shouldRewriteLinks = entries.length > 1 && (entry.type === 'md' || entry.type === 'note');
-  const linkMap = shouldRewriteLinks ? buildExportLinkRewriteMap(entry.path, entries) : null;
-  const rewriteOptions = { unmapped: 'plain-text' as const };
 
   if (entry.type === 'md') {
+    const linkMap = entries.length > 1 ? buildExportLinkRewriteMap(entry.path, entries) : null;
     const content =
       linkMap === null
         ? file.content
-        : rewriteFileLinks('MARKDOWN', file.content, linkMap, rewriteOptions);
+        : rewriteFileLinks('MARKDOWN', file.content, linkMap, { unmapped: 'plain-text' });
     return strToU8(markdownFromContent(content));
   }
   if (entry.type === 'note') {
-    const content =
-      linkMap === null
-        ? file.content
-        : rewriteFileLinks('NOTE', file.content, linkMap, rewriteOptions);
-    return strToU8(noteEnvelopeJson(content));
+    return strToU8(noteEnvelopeJson(file.content));
   }
 
   const refs = extractHydratedCanvasFiles(file.content);

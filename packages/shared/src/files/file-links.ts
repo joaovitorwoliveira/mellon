@@ -2,9 +2,12 @@ import type { Id, JsonValue } from '../common/types.js';
 import type { FileType } from './types.js';
 
 const UUID_PATTERN = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
-const UUID_REGEX = new RegExp(`^${UUID_PATTERN}$`, 'i');
+
+export const UUID_REGEX = new RegExp(`^${UUID_PATTERN}$`, 'i');
 
 export const MELLON_FILE_LINK_SCHEME = 'mellon://file/';
+
+export const NOTE_FILE_LINK_TYPE = 'fileLink';
 
 export const MELLON_FILE_LINK_PATTERN = new RegExp(
   String.raw`\[([^\]]*)\]\(mellon:\/\/file\/(${UUID_PATTERN})\)`,
@@ -42,6 +45,7 @@ function blocksFromContent(content: Record<string, JsonValue>): JsonValue[] {
 
 function fileIdFromInlineNode(node: unknown): string | null {
   if (!node || typeof node !== 'object' || Array.isArray(node)) return null;
+  if ((node as Record<string, unknown>).type !== NOTE_FILE_LINK_TYPE) return null;
   const props = (node as Record<string, unknown>).props;
   if (!props || typeof props !== 'object' || Array.isArray(props)) return null;
   const fileId = (props as Record<string, unknown>).fileId;

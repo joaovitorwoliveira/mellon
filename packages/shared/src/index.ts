@@ -72,6 +72,8 @@ export type { FileSearchResult } from './files/search.js';
 export {
   MELLON_FILE_LINK_PATTERN,
   MELLON_FILE_LINK_SCHEME,
+  NOTE_FILE_LINK_TYPE,
+  UUID_REGEX,
   extractFileLinks,
   rewriteFileLinks,
 } from './files/file-links.js';

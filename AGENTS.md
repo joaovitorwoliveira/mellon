@@ -2,14 +2,15 @@
 
 Mellon is a planning workspace for software projects — docs and visual
 canvases side by side — where users organize files in an infinitely
-nestable folder tree. File types are `.md` (markdown), `.txt` (plain text),
-`.note` (BlockNote WYSIWYG), and `.canvas` (visual board). Files live inside a **workspace** (the tenant
+nestable folder tree. File types are `.md` (markdown), `.note` (BlockNote
+WYSIWYG), and `.canvas` (visual board). Files live inside a **workspace** (the tenant
 that owns the tree); a workspace has role-scoped members (`OWNER` / `MEMBER` /
 `GUEST` — guests are read-only) and pending invitations, and members
 collaborate in real time — file mutations and presence broadcast live
 over WebSocket (`RealtimeModule`). Canvas files use a server-authoritative
-live session; txt / md / `.note` keep passive sync with optimistic locking
-and conflict resolution.
+live session; md / `.note` keep passive sync with optimistic locking
+and conflict resolution. Documents link to each other by file id (`[[` picker,
+`mellon://file/<id>`), with a `FileLink` index powering backlinks.
 
 ## Stack
 
@@ -50,7 +51,6 @@ mellon/
 - [docs/PRODUCT.md](docs/PRODUCT.md) — product purpose, brand personality, design principles.
 - [docs/CANVAS.md](docs/CANVAS.md) — Excalidraw canvas editor (data shape, live session, assets).
 - [docs/ROADMAP.md](docs/ROADMAP.md) — delivery slices and current build status.
-- [docs/specs/](docs/specs/) — feature plans (e.g. GitHub docs sync).
 - [docs/DESIGN.md](docs/DESIGN.md) — UI design spec (component variants, usage rules).
 - **Data model** — the Prisma schema is the source of truth:
   [apps/backend/prisma/schema.prisma](apps/backend/prisma/schema.prisma).

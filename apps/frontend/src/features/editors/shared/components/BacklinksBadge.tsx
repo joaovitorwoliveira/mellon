@@ -29,11 +29,7 @@ type BacklinkEntry = {
   folderLabel: string;
 };
 
-function scrollItemIntoView(
-  container: HTMLDivElement,
-  item: HTMLDivElement,
-  direction: 'up' | 'down',
-) {
+function scrollItemIntoView(container: HTMLElement, item: HTMLElement, direction: 'up' | 'down') {
   const containerRect = container.getBoundingClientRect();
   const itemRect = item.getBoundingClientRect();
 
@@ -73,7 +69,7 @@ export function BacklinksBadge({ fileId }: BacklinksBadgeProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const itemRefs = useRef(new Map<number, HTMLDivElement>());
+  const itemRefs = useRef(new Map<number, HTMLElement>());
   const prevIndexRef = useRef(0);
 
   const rootLabel = t('explorer.tree.rootLabel');

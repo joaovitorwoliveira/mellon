@@ -124,6 +124,20 @@ describe('extractFileLinks', () => {
     expect(extractFileLinks('NOTE', content)).toEqual([FILE_A]);
   });
 
+  it('ignores inline nodes that carry a file id but are not file links', () => {
+    const content = noteContent([
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'mention', props: { fileId: FILE_B, text: 'Not a link' } },
+          { type: 'fileLink', props: { fileId: FILE_A, text: 'Doc A' } },
+        ],
+      },
+    ]);
+
+    expect(extractFileLinks('NOTE', content)).toEqual([FILE_A]);
+  });
+
   it('does not mutate the content it is given', () => {
     const content = {
       markdown: `[Doc](${MELLON_FILE_LINK_SCHEME}${FILE_A})`,

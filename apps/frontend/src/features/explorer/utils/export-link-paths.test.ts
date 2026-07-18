@@ -39,6 +39,22 @@ describe('buildExportLinkRewriteMap', () => {
     });
   });
 
+  it('percent-encodes characters that would break a markdown link destination', () => {
+    const map = buildExportLinkRewriteMap('readme.md', [
+      { fileId: FILE_A, path: 'my docs/release (final).md' },
+    ]);
+
+    expect(map[FILE_A]).toBe('my%20docs/release%20%28final%29.md');
+  });
+
+  it('keeps parent-directory hops readable while encoding the rest', () => {
+    const map = buildExportLinkRewriteMap('docs/sub/source.md', [
+      { fileId: FILE_A, path: 'my notes.md' },
+    ]);
+
+    expect(map[FILE_A]).toBe('../../my%20notes.md');
+  });
+
   it('omits targets that are not in the entry list', () => {
     const map = buildExportLinkRewriteMap('docs/readme.md', entries);
     const outsideId = 'dddddddd-dddd-4ddd-8ddd-dddddddddddd';

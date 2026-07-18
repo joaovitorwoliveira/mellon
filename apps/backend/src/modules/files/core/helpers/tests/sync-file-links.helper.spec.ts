@@ -56,10 +56,7 @@ describe('syncFileLinksForContent', () => {
 
   it('replaces links when content removes a target', async () => {
     const index = makeIndex({
-      findManyIdsInWorkspace: jest
-        .fn()
-        .mockResolvedValueOnce([TARGET_A, TARGET_B])
-        .mockResolvedValueOnce([TARGET_A]),
+      findManyIdsInWorkspace: jest.fn().mockResolvedValue([TARGET_A]),
     });
 
     await syncFileLinksForContent(index, {
@@ -73,6 +70,24 @@ describe('syncFileLinksForContent', () => {
     });
 
     expect(index.replaceSourceFileLinks).toHaveBeenCalledWith(WORKSPACE_ID, SOURCE_ID, [TARGET_A]);
+  });
+
+  it('does not query the database when the linked ids are unchanged', async () => {
+    const index = makeIndex({
+      findManyIdsInWorkspace: jest.fn().mockResolvedValue([TARGET_A]),
+    });
+    const content = { markdown: `${markdownLink(TARGET_A)}\ntrailing prose` };
+
+    await syncFileLinksForContent(index, {
+      workspaceId: WORKSPACE_ID,
+      sourceFileId: SOURCE_ID,
+      fileType: 'MARKDOWN',
+      previousContent: content,
+      nextContent: { markdown: `${markdownLink(TARGET_A)}\ntrailing prose edited` },
+    });
+
+    expect(index.findManyIdsInWorkspace).not.toHaveBeenCalled();
+    expect(index.replaceSourceFileLinks).not.toHaveBeenCalled();
   });
 
   it('drops ids outside the workspace and self-links', async () => {

@@ -7,33 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 35 — Wiki-links & backlinks `[ ]` not started
-
-Specced in [specs/wiki-links-and-backlinks.md](specs/wiki-links-and-backlinks.md);
-broken into tickets in [../tickets/](../tickets/).
-
-- [ ] **Link syntax:** typing `[[` in md and `.note` opens a file autocomplete;
-      the result renders as a clickable link that opens the target file. Md
-      serializes as `[Name](mellon://file/<id>)`; `.note` uses a custom BlockNote
-      inline content spec.
-- [ ] **Stable references:** links store the file id; display resolves the
-      target's live name from the tree cache, so rename/move need no content
-      rewrite and a missing target renders broken.
-- [ ] **Backlinks index:** `FileLink` Prisma model maintained on every content
-      write, with cross-workspace targets dropped; `GET /files/:id/backlinks`
-      surfaced as a badge in the editor header.
-- [ ] **Link rewriting:** one shared codec, two callers — duplicate-folder
-      remaps internal links so a copy is self-contained, folder ZIP export
-      rewrites to relative paths.
-- [ ] **Cross-type links:** linking to `.canvas` files covers the md → canvas
-      cross-link noted as future polish in [CANVAS.md](CANVAS.md).
-- [ ] **Remove the `TEXT` file type:** `.md` becomes the single simple text
-      type; existing `.txt` files migrate to `.md`, and `.txt` import produces
-      `.md`.
-- _Exit:_ type `[[` to link another file, open the target from the link, and
-  see its backlinks; links survive rename. Ships first: it defines the
-  file-reference format that assistant-generated docs (Slice 37) emit.
-
 ## Slice 36 — Assistant foundation `[ ]` not started
 
 - [ ] **LLM proxy:** backend-proxied LLM API calls, key server-side only;
@@ -165,3 +138,5 @@ commits for detail instead of growing the summary here.
 - [x] **Slice 34 — GitHub docs sync (deferred):** mirror/divergence/writeback built on a
       dormant branch, not merged — enterprise-shaped, off-thesis (planning workspace, not
       repo mirror). Direction reset toward the assistant (Slices 36–38) and [PRODUCT.md](PRODUCT.md).
+- [x] **Slice 35 — Wiki-links & backlinks:** `[[` picker in md/`.note` linking by file id, so
+      renames never break; `FileLink` index behind `GET /files/:id/backlinks`; `TEXT` type removed.

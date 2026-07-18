@@ -13,16 +13,16 @@ function mockTransaction(text: string, cursor: number) {
 
 describe('noteWikiLinkShouldOpen', () => {
   it('opens when the previous character is [', () => {
-    expect(noteWikiLinkShouldOpen(mockTransaction('[[', 2) as never)).toBe(true);
-    expect(noteWikiLinkShouldOpen(mockTransaction('hello [[', 7) as never)).toBe(true);
+    expect(noteWikiLinkShouldOpen(mockTransaction('[[', 2))).toBe(true);
+    expect(noteWikiLinkShouldOpen(mockTransaction('hello [[', 7))).toBe(true);
   });
 
   it('does not open for a lone [', () => {
-    expect(noteWikiLinkShouldOpen(mockTransaction('hello ', 6) as never)).toBe(false);
-    expect(noteWikiLinkShouldOpen(mockTransaction('hello (', 7) as never)).toBe(false);
+    expect(noteWikiLinkShouldOpen(mockTransaction('hello ', 6))).toBe(false);
+    expect(noteWikiLinkShouldOpen(mockTransaction('hello (', 7))).toBe(false);
   });
 
   it('does not open at document start', () => {
-    expect(noteWikiLinkShouldOpen(mockTransaction('', 0) as never)).toBe(false);
+    expect(noteWikiLinkShouldOpen(mockTransaction('', 0))).toBe(false);
   });
 });
