@@ -21,7 +21,7 @@ import { toast } from '@/common/store/toast.store';
 import '../styles/note-blocknote.css';
 
 import { noteBlockDeleteExtension } from '../utils/note-block-delete-extension';
-import { noteBlockNoteSchema } from '../utils/note-blocknote-schema';
+import { noteBlockNoteSchema, type NoteEditor } from '../utils/note-blocknote-schema';
 import { mellonBlockNoteThemes } from '../utils/note-blocknote-theme';
 import { noteCodeBlockBoundaryExtension } from '../utils/note-code-block-boundary';
 import { blocksForEditor, NOTE_IMAGE_MAX_BYTES } from '../utils/note-content';
@@ -40,6 +40,27 @@ type NoteEditorProps = {
   onBlocksChange: (blocks: JsonValue[]) => void;
   uploadImage: (assetId: string, file: File) => Promise<string>;
 };
+
+function NoteWikiLinkMenuController({
+  editor,
+  editable,
+}: {
+  editor: NoteEditor;
+  editable: boolean;
+}) {
+  const wikiLinkMenu = useNoteWikiLinkMenu(editor);
+  if (!editable) return null;
+
+  return (
+    <SuggestionMenuController
+      triggerCharacter="["
+      shouldOpen={wikiLinkMenu.shouldOpen}
+      getItems={wikiLinkMenu.getItems}
+      suggestionMenuComponent={wikiLinkMenu.suggestionMenuComponent}
+      onItemClick={wikiLinkMenu.onItemClick}
+    />
+  );
+}
 
 function NoteEditorInner({
   content,
@@ -93,8 +114,6 @@ function NoteEditorInner({
     editor.replaceBlocks(editor.document, nextBlocks as Block[]);
   }, [content, editor, remoteRevision]);
 
-  const wikiLinkMenu = useNoteWikiLinkMenu(editor);
-
   const slashMenu = useMemo(
     () => (
       <SuggestionMenuController
@@ -103,20 +122,6 @@ function NoteEditorInner({
       />
     ),
     [editor],
-  );
-
-  const bracketMenu = useMemo(
-    () =>
-      editable ? (
-        <SuggestionMenuController
-          triggerCharacter="["
-          shouldOpen={wikiLinkMenu.shouldOpen}
-          getItems={wikiLinkMenu.getItems}
-          suggestionMenuComponent={wikiLinkMenu.suggestionMenuComponent}
-          onItemClick={wikiLinkMenu.onItemClick}
-        />
-      ) : null,
-    [editable, wikiLinkMenu],
   );
 
   return (
@@ -131,7 +136,7 @@ function NoteEditorInner({
         onChange={stableOnChange}
       >
         {slashMenu}
-        {bracketMenu}
+        <NoteWikiLinkMenuController editor={editor} editable={editable} />
         <FormattingToolbarController formattingToolbar={NoteFormattingToolbar} />
         <SideMenuController sideMenu={NoteSideMenu} />
       </BlockNoteView>
