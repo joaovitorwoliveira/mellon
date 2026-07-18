@@ -4,4 +4,5 @@ A quick look at what we're building next. This page stays updated as priorities 
 
 ## Next steps
 
-- **Live collaboration** — make shared editing feel more connected: see where teammates are working in real time, including cursor position on canvas and in editors
+- **Wiki-links & backlinks** — type `[[` to link files together, jump between them, and see what references the doc you're reading; links survive renames
+- **AI planning assistant** — start a project with a guided conversation that turns your idea into planning docs and an architecture canvas, then chat about any open file

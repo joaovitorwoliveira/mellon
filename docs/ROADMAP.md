@@ -7,25 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 34 — GitHub docs sync `[~]` in progress
-
-Plan: [specs/github-docs-sync.md](specs/github-docs-sync.md).
-
-- [ ] **Goal:** Repo Connection + Synced Folder so repo md/txt stay fresh in the
-      workspace beside Native Files (`.note` / `.canvas`); no stale manual copy.
-- [ ] **Phase A — Inbound mirror:** GitHub App (not login OAuth); Repo Connection;
-      bind folder ↔ repo path; import md/txt; manual + webhook refresh; Synced
-      badges; Synced Files read-only; realtime mutations on inbound.
-- [ ] **Phase B — Edit + Divergence:** editable Synced Files; inbound never
-      overwrites Divergence (Pull / Keep); delete → pending-deletion Divergence.
-- [ ] **Phase C — Writeback:** open PR for one file or a Divergence batch
-      (edits / adds / deletes); clear Divergence after merge webhook.
-- [ ] **Rules:** Native may live under Synced Folder (ignored by sync); new md/txt
-      in Synced Folder are Synced + Divergence; unlink → Synced become Native;
-      OWNER manages connection/binding; MEMBER edits + Writeback; GUEST reads.
-- _Exit (full):_ bind `/docs`, stay fresh on push, edit with Divergence, open
-  batch PR, merge, tree clean again. Ship phases A→B→C independently.
-
 ## Slice 35 — Wiki-links & backlinks `[ ]` not started
 
 - [ ] **Link syntax:** typing `[[` in md and `.note` opens a file
@@ -42,7 +23,59 @@ Plan: [specs/github-docs-sync.md](specs/github-docs-sync.md).
 - [ ] **Cross-type links:** linking to `.canvas` files covers the md → canvas
       cross-link noted as future polish in [CANVAS.md](CANVAS.md).
 - _Exit:_ type `[[` to link another file, open the target from the link, and
-  see its backlinks; links survive rename.
+  see its backlinks; links survive rename. Ships first: it defines the
+  file-reference format that assistant-generated docs (Slice 37) emit.
+
+## Slice 36 — Assistant foundation `[ ]` not started
+
+- [ ] **LLM proxy:** backend-proxied LLM API calls, key server-side only;
+      provider/model picked at spec time favoring cost (likely Kimi, not
+      decided); per-workspace monthly usage quota enforced through the Slice 30
+      entitlements (FREE = quota sized from per-kickoff token-cost estimation;
+      PAID = unlimited once billing exists). No BYOK.
+- [ ] **Skill model:** a _Skill_ is a named, packaged instruction set for one
+      assistant stage; built-in curated catalog with a default per stage and a
+      small selectable set. User-authored skills deferred.
+- [ ] **Chat panel:** dockable right-side panel following the resizable-sidebar
+      pattern; sessions are individual (teammates see resulting file mutations
+      via existing realtime, not the chat). In-product naming for the
+      assistant and skills decided at spec time.
+- _Exit:_ open the panel, hold a quota-metered conversation through the backend
+  proxy, switch the stage skill.
+
+## Slice 37 — Assistant kickoff flow `[ ]` not started
+
+- [ ] **Staged conversation:** Brainstorm → Grill → Spec → Diagram; current
+      stage visible and skippable; one focused LLM interaction per stage with
+      its skill as system instructions (no free-form agent loop).
+- [ ] **Stage skills:** Brainstorm / Grill / Spec adapt well-known market
+      skills (e.g. grill-me for the interview stages, popular spec-driven
+      development skills for Spec). Diagram needs a custom skill built for
+      Mellon: no market skill emits our Excalidraw-based data model
+      (Slice 31 library + canvas content shape).
+- [ ] **Doc materialization:** Spec stage creates a project folder with filled
+      design doc + roadmap from the Slice 32 templates; generated docs
+      interlinked with the Slice 35 wiki-link format; files appear in the tree
+      live.
+- [ ] **Canvas generation:** Diagram stage emits a constrained intermediate
+      representation (Slice 31 components + connections + layout hints);
+      backend validates and converts to Excalidraw JSON — the model never emits
+      raw Excalidraw. Output is an editable suggestion.
+- [ ] **Diagram types (to decide):** which diagrams the Diagram stage offers —
+      system design, user flow/journey, others. Suggestion: start with system
+      design only (the Slice 31 library already covers it); add user flow later
+      once its canvas components exist.
+- _Exit:_ describe an idea in the panel, walk the stages, and get an
+  interlinked doc tree plus an architecture canvas.
+
+## Slice 38 — Assistant file-context chat `[ ]` not started
+
+- [ ] **Open-file context:** the same panel converses about the currently open
+      file — questions and text suggestions only, no write actions on existing
+      files yet.
+- _Later (unscheduled):_ write actions on existing files (feature docs, expand
+  section, canvas from an existing doc), user-authored skills (paste text /
+  connect external repos), multi-user sessions, BYOK.
 
 ---
 
@@ -121,3 +154,6 @@ commits for detail instead of growing the summary here.
       palette / tree / home entry points; starter kit trimmed to Welcome + Board + note.
 - [x] **Slice 33 — Internationalization (en + pt-BR):** hand-rolled seam (typed TS catalog + `t()` +
       `Intl`); locale in `mellon-prefs` (localStorage) threads via `Accept-Language` to localized Brevo emails.
+- [x] **Slice 34 — GitHub docs sync (deferred):** mirror/divergence/writeback built on a
+      dormant branch, not merged — enterprise-shaped, off-thesis (planning workspace, not
+      repo mirror). Direction reset toward the assistant (Slices 36–38) and [PRODUCT.md](PRODUCT.md).
