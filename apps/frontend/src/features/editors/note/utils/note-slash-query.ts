@@ -1,5 +1,6 @@
-import type { BlockNoteEditor } from '@blocknote/core';
 import { SuggestionMenu } from '@blocknote/core/extensions';
+
+import type { NoteEditor } from './note-blocknote-schema';
 
 function inlinePlainText(content: unknown): string {
   if (!Array.isArray(content)) return '';
@@ -21,7 +22,7 @@ function inlinePlainText(content: unknown): string {
     .join('');
 }
 
-export function stripSlashCommandPrefix(editor: BlockNoteEditor) {
+export function stripSlashCommandPrefix(editor: NoteEditor) {
   const suggestionMenu = editor.getExtension(SuggestionMenu);
   if (suggestionMenu?.shown()) {
     suggestionMenu.clearQuery();
