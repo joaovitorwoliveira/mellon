@@ -68,6 +68,14 @@ export {
 } from './files/search.js';
 export type { FileSearchResult } from './files/search.js';
 
+export {
+  MELLON_FILE_LINK_PATTERN,
+  MELLON_FILE_LINK_SCHEME,
+  extractFileLinks,
+  rewriteFileLinks,
+} from './files/file-links.js';
+export type { FileLinkRewriteMap } from './files/file-links.js';
+
 export type {
   FolderDto,
   FolderTreeNode,
