@@ -9,19 +9,27 @@ features) for the patterns all slices follow.
 
 ## Slice 35 — Wiki-links & backlinks `[ ]` not started
 
-- [ ] **Link syntax:** typing `[[` in md and `.note` opens a file
-      autocomplete; the result renders as a clickable link that opens the target
-      file.
-- [ ] **Stable references:** store links by file id (with display text), not
-      by name, so links survive rename/move; decide the md serialization (e.g. a
-      `mellon://file/<id>` link target) and the `.note` inline-content shape.
-- [ ] **Backlinks index:** extract references server-side on content save into
-      a link table (new Prisma model) so "referenced by" is a query, not a scan;
-      surface backlinks in the editor UI.
-- [ ] **Lifecycle states:** broken-link rendering when the target is deleted;
-      display-text behavior on rename.
+Specced in [specs/wiki-links-and-backlinks.md](specs/wiki-links-and-backlinks.md);
+broken into tickets in [../tickets/](../tickets/).
+
+- [ ] **Link syntax:** typing `[[` in md and `.note` opens a file autocomplete;
+      the result renders as a clickable link that opens the target file. Md
+      serializes as `[Name](mellon://file/<id>)`; `.note` uses a custom BlockNote
+      inline content spec.
+- [ ] **Stable references:** links store the file id; display resolves the
+      target's live name from the tree cache, so rename/move need no content
+      rewrite and a missing target renders broken.
+- [ ] **Backlinks index:** `FileLink` Prisma model maintained on every content
+      write, with cross-workspace targets dropped; `GET /files/:id/backlinks`
+      surfaced as a badge in the editor header.
+- [ ] **Link rewriting:** one shared codec, two callers — duplicate-folder
+      remaps internal links so a copy is self-contained, folder ZIP export
+      rewrites to relative paths.
 - [ ] **Cross-type links:** linking to `.canvas` files covers the md → canvas
       cross-link noted as future polish in [CANVAS.md](CANVAS.md).
+- [ ] **Remove the `TEXT` file type:** `.md` becomes the single simple text
+      type; existing `.txt` files migrate to `.md`, and `.txt` import produces
+      `.md`.
 - _Exit:_ type `[[` to link another file, open the target from the link, and
   see its backlinks; links survive rename. Ships first: it defines the
   file-reference format that assistant-generated docs (Slice 37) emit.
