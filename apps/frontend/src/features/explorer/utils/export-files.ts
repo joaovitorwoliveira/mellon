@@ -9,7 +9,6 @@ import {
 } from '@/features/editors/canvas/utils/canvas-content';
 import { markdownFromContent } from '@/features/editors/markdown/utils/markdown-content';
 import { noteEnvelopeJson } from '@/features/editors/note/utils/note-content';
-import { textFromContent } from '@/features/editors/text/utils/text-content';
 import type { FileKind, TreeNode } from '@/features/explorer/types/tree.types';
 import { indexById } from '@/features/explorer/utils/tree';
 
@@ -25,11 +24,9 @@ export function exportDownloadName(name: string): string {
 export function textExportPayload(
   name: string,
   text: string,
-  kind: 'markdown' | 'text',
 ): { blob: Blob; downloadName: string } {
-  const mime = kind === 'markdown' ? 'text/markdown' : 'text/plain';
   return {
-    blob: new Blob([text], { type: mime }),
+    blob: new Blob([text], { type: 'text/markdown' }),
     downloadName: name,
   };
 }
@@ -60,15 +57,15 @@ export function triggerDownload(blob: Blob, name: string): void {
 
 export function downloadUrlData(
   name: string,
-  type: 'md' | 'txt' | 'note',
+  type: 'md' | 'note',
   content: JsonValue,
 ): string | null {
   if (type === 'note') {
     const mime = 'application/json';
     return `${mime}:${name}:data:${mime};charset=utf-8,${encodeURIComponent(noteEnvelopeJson(content))}`;
   }
-  const text = type === 'md' ? markdownFromContent(content) : textFromContent(content);
-  const mime = type === 'md' ? 'text/markdown' : 'text/plain';
+  const text = markdownFromContent(content);
+  const mime = 'text/markdown';
   return `${mime}:${name}:data:${mime};charset=utf-8,${encodeURIComponent(text)}`;
 }
 
@@ -130,9 +127,6 @@ async function zipEntryBytes(entry: ZipEntry): Promise<Uint8Array> {
 
   if (entry.type === 'md') {
     return strToU8(markdownFromContent(file.content));
-  }
-  if (entry.type === 'txt') {
-    return strToU8(textFromContent(file.content));
   }
   if (entry.type === 'note') {
     return strToU8(noteEnvelopeJson(file.content));

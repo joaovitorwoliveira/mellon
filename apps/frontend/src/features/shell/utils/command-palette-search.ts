@@ -12,7 +12,6 @@ export const TEMPLATE_COMMAND_SEARCH_ALIASES = [...NEW_ALIASES, 'template', 'tem
 export const CREATE_COMMAND_SEARCH_ALIASES = {
   newMarkdown: [...NEW_ALIASES, 'markdown', 'md'],
   newNote: [...NEW_ALIASES, 'note', 'nota'],
-  newText: [...NEW_ALIASES, 'text', 'texto', 'txt'],
   newCanvas: [...NEW_ALIASES, 'canvas'],
   newFolder: [...NEW_ALIASES, 'folder', 'pasta'],
 } as const satisfies Record<string, readonly string[]>;

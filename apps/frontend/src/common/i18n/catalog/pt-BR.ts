@@ -152,7 +152,6 @@ export const ptBR: CatalogShape<typeof en> = {
     },
     defaultFileNames: {
       md: 'Sem título.md',
-      txt: 'Sem título.txt',
       canvas: 'Sem título.canvas',
       note: 'Sem título.note',
     },
@@ -177,7 +176,6 @@ export const ptBR: CatalogShape<typeof en> = {
     fileKind: {
       markdown: 'Markdown',
       note: 'Nota',
-      text: 'Texto',
       canvas: 'Canvas',
     },
     export: {
@@ -186,7 +184,7 @@ export const ptBR: CatalogShape<typeof en> = {
       zipFailed: 'Não foi possível criar o ZIP.',
     },
     import: {
-      noSupportedFiles: 'Nenhum arquivo compatível (.md, .txt, .excalidraw, .note).',
+      noSupportedFiles: 'Nenhum arquivo compatível (.md, .excalidraw, .note).',
       someImagesFailed: 'Algumas imagens em "{name}" não puderam ser importadas.',
       importFailed: 'Não foi possível importar "{name}".',
       filesImported_one: 'Arquivo importado.',
@@ -222,9 +220,6 @@ export const ptBR: CatalogShape<typeof en> = {
         previewTooltip: 'Preview somente leitura',
       },
     },
-    text: {
-      placeholder: 'Comece a escrever…',
-    },
     note: {
       imageTooLarge: 'A imagem é muito grande. O tamanho máximo é 10 MB.',
       colors: 'Cores',
@@ -254,7 +249,6 @@ export const ptBR: CatalogShape<typeof en> = {
     commandPalette: {
       newMarkdown: 'Novo markdown',
       newNote: 'Nova nota',
-      newText: 'Novo texto',
       newCanvas: 'Novo canvas',
       newFolder: 'Nova pasta',
       newTemplate: 'Novo {name}',

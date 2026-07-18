@@ -12,8 +12,6 @@ export function fileTypeToKind(type: FileType): FileKind {
   switch (type) {
     case 'MARKDOWN':
       return 'md';
-    case 'TEXT':
-      return 'txt';
     case 'CANVAS':
       return 'canvas';
     case 'NOTE':
@@ -25,8 +23,6 @@ export function kindToFileType(kind: FileKind): FileType {
   switch (kind) {
     case 'md':
       return 'MARKDOWN';
-    case 'txt':
-      return 'TEXT';
     case 'canvas':
       return 'CANVAS';
     case 'note':
@@ -54,15 +50,6 @@ export function fileToNode(file: FileDto, locale: Locale): FileNode {
       type: 'md',
       edited,
       words: 0,
-    };
-  }
-
-  if (kind === 'txt') {
-    return {
-      id: file.id,
-      name: file.name,
-      type: 'txt',
-      edited,
     };
   }
 

@@ -3,7 +3,6 @@ import { FILE_TYPES } from './constants.js';
 
 export type FileType = (typeof FILE_TYPES)[number];
 
-export type TextContent = { text: string };
 export type MarkdownContent = { markdown: string };
 export type CanvasFileRef = {
   id: string;

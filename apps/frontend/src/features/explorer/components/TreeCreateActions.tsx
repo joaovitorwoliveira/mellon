@@ -5,7 +5,6 @@ import { DEV_DOC_TEMPLATES } from '@mellon/shared';
 import {
   CanvasIcon,
   FileMdIcon,
-  FileTxtIcon,
   NewFileIcon,
   NewFolderIcon,
   NewTemplateIcon,
@@ -37,7 +36,6 @@ const FILE_KINDS: {
 }[] = [
   { kind: 'md', labelKey: 'explorer.fileKind.markdown', Icon: FileMdIcon },
   { kind: 'note', labelKey: 'explorer.fileKind.note', Icon: NoteIcon },
-  { kind: 'txt', labelKey: 'explorer.fileKind.text', Icon: FileTxtIcon },
   { kind: 'canvas', labelKey: 'explorer.fileKind.canvas', Icon: CanvasIcon },
 ];
 

@@ -149,7 +149,6 @@ export const en = {
     },
     defaultFileNames: {
       md: 'Untitled.md',
-      txt: 'Untitled.txt',
       canvas: 'Untitled.canvas',
       note: 'Untitled.note',
     },
@@ -174,7 +173,6 @@ export const en = {
     fileKind: {
       markdown: 'Markdown',
       note: 'Note',
-      text: 'Text',
       canvas: 'Canvas',
     },
     export: {
@@ -183,7 +181,7 @@ export const en = {
       zipFailed: 'Could not create ZIP.',
     },
     import: {
-      noSupportedFiles: 'No supported files (.md, .txt, .excalidraw, .note).',
+      noSupportedFiles: 'No supported files (.md, .excalidraw, .note).',
       someImagesFailed: 'Some images in "{name}" could not be imported.',
       importFailed: 'Could not import "{name}".',
       filesImported_one: 'File imported.',
@@ -219,9 +217,6 @@ export const en = {
         previewTooltip: 'Read-only preview',
       },
     },
-    text: {
-      placeholder: 'Start writing…',
-    },
     note: {
       imageTooLarge: 'Image is too large. Maximum size is 10 MB.',
       colors: 'Colors',
@@ -251,7 +246,6 @@ export const en = {
     commandPalette: {
       newMarkdown: 'New markdown',
       newNote: 'New note',
-      newText: 'New text',
       newCanvas: 'New canvas',
       newFolder: 'New folder',
       newTemplate: 'New {name}',

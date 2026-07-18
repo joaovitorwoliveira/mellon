@@ -1,6 +1,6 @@
 import { DEV_DOC_TEMPLATES } from '@mellon/shared';
 
-import { CanvasIcon, FileMdIcon, FileTxtIcon, NoteIcon } from '@/common/components/icons';
+import { CanvasIcon, FileMdIcon, NoteIcon } from '@/common/components/icons';
 import { MellonLogo } from '@/common/components/MellonLogo';
 import { Button } from '@/common/components/ui';
 import { useTranslation, type TranslationKey } from '@/common/i18n';
@@ -27,7 +27,6 @@ const FILE_ACTIONS: {
 }[] = [
   { kind: 'md', labelKey: 'explorer.fileKind.markdown', Icon: FileMdIcon },
   { kind: 'note', labelKey: 'explorer.fileKind.note', Icon: NoteIcon },
-  { kind: 'txt', labelKey: 'explorer.fileKind.text', Icon: FileTxtIcon },
   { kind: 'canvas', labelKey: 'explorer.fileKind.canvas', Icon: CanvasIcon },
 ];
 

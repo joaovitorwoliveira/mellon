@@ -11,7 +11,6 @@ import {
 } from '@/features/editors/canvas/utils/canvas-content';
 import { markdownFromContent } from '@/features/editors/markdown/utils/markdown-content';
 import { noteEnvelopeJson } from '@/features/editors/note/utils/note-content';
-import { textFromContent } from '@/features/editors/text/utils/text-content';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
 import * as filesApi from '../api/files.api';
@@ -44,17 +43,6 @@ export function useExportFile() {
           const { blob, downloadName } = textExportPayload(
             file.name,
             markdownFromContent(file.content),
-            'markdown',
-          );
-          triggerDownload(blob, downloadName);
-          return;
-        }
-
-        if (fileType === 'txt') {
-          const { blob, downloadName } = textExportPayload(
-            file.name,
-            textFromContent(file.content),
-            'text',
           );
           triggerDownload(blob, downloadName);
           return;

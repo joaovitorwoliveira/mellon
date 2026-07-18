@@ -7,9 +7,6 @@ describe('buildCopyName', () => {
     expect(buildCopyName({ originalName: 'report.md', isFolder: false, siblingNames: [] })).toBe(
       'report_copy.md',
     );
-    expect(buildCopyName({ originalName: 'notes.txt', isFolder: false, siblingNames: [] })).toBe(
-      'notes_copy.txt',
-    );
     expect(buildCopyName({ originalName: 'board.canvas', isFolder: false, siblingNames: [] })).toBe(
       'board_copy.canvas',
     );

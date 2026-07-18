@@ -13,7 +13,6 @@ datasource db {
 
 enum FileType {
   MARKDOWN
-  TEXT
   CANVAS
   NOTE
 }

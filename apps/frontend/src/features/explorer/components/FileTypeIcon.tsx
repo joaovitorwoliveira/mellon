@@ -1,10 +1,4 @@
-import {
-  CanvasIcon,
-  FileMdIcon,
-  FileTxtIcon,
-  FolderIcon,
-  NoteIcon,
-} from '@/common/components/icons';
+import { CanvasIcon, FileMdIcon, FolderIcon, NoteIcon } from '@/common/components/icons';
 
 import type { NodeKind } from '../types/tree.types';
 
@@ -22,8 +16,6 @@ export function FileTypeIcon({
       return <FolderIcon size={size} className={className} />;
     case 'md':
       return <FileMdIcon size={size} className={className} />;
-    case 'txt':
-      return <FileTxtIcon size={size} className={className} />;
     case 'canvas':
       return <CanvasIcon size={size} className={className} />;
     case 'note':

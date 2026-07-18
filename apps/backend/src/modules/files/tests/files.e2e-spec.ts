@@ -3,7 +3,13 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 
-import type { AuthResponse, FileSearchResult, FileWithContentDto, FolderDto } from '@mellon/shared';
+import type {
+  AuthResponse,
+  FileSearchResult,
+  FileWithContentDto,
+  FolderDto,
+  WorkspaceDto,
+} from '@mellon/shared';
 
 import { AppModule } from '../../../app.module';
 import { PrismaService } from '../../../prisma/prisma.service';
@@ -12,9 +18,13 @@ describe('Files (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let token: string;
+  let workspaceId: string;
   const email = `e2e-files-${Date.now()}@test.com`;
   const password = 'plaintext1';
-  const auth = () => ({ Authorization: `Bearer ${token}` });
+  const auth = () => ({
+    Authorization: `Bearer ${token}`,
+    'x-workspace-id': workspaceId,
+  });
 
   beforeAll(async () => {
     const moduleRef: TestingModule = await Test.createTestingModule({
@@ -37,9 +47,20 @@ describe('Files (e2e)', () => {
       .send({ email, password })
       .expect(201);
     token = (res.body as AuthResponse).accessToken;
+
+    const workspace = await request(app.getHttpServer())
+      .post('/workspaces')
+      .set({ Authorization: `Bearer ${token}` })
+      .send({ name: 'E2E workspace' })
+      .expect(201);
+    workspaceId = (workspace.body as WorkspaceDto).id;
   });
 
   afterAll(async () => {
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (user) {
+      await prisma.workspace.deleteMany({ where: { ownerId: user.id } });
+    }
     await prisma.user.deleteMany({ where: { email } });
     await app.close();
   });
@@ -49,11 +70,17 @@ describe('Files (e2e)', () => {
   });
 
   it('creates one file of each type with default content', async () => {
-    for (const type of ['TEXT', 'MARKDOWN', 'CANVAS', 'NOTE'] as const) {
+    const cases = [
+      { name: 'note.md', type: 'MARKDOWN' },
+      { name: 'board.canvas', type: 'CANVAS' },
+      { name: 'doc.note', type: 'NOTE' },
+    ] as const;
+
+    for (const { name, type } of cases) {
       const res = await request(app.getHttpServer())
         .post('/files')
         .set(auth())
-        .send({ name: `f.${type}`, type })
+        .send({ name, type })
         .expect(201);
       const body = res.body as FileWithContentDto;
       expect(body.type).toBe(type);
@@ -61,23 +88,31 @@ describe('Files (e2e)', () => {
     }
   });
 
+  it('rejects creating a .txt file', async () => {
+    await request(app.getHttpServer())
+      .post('/files')
+      .set(auth())
+      .send({ name: 'note.txt', type: 'MARKDOWN' })
+      .expect(400);
+  });
+
   it('persists and reloads updated content', async () => {
     const created = await request(app.getHttpServer())
       .post('/files')
       .set(auth())
-      .send({ name: 'note.txt', type: 'TEXT' })
+      .send({ name: 'reload.md', type: 'MARKDOWN' })
       .expect(201);
     const id = (created.body as FileWithContentDto).id;
 
     await request(app.getHttpServer())
       .patch(`/files/${id}/content`)
       .set(auth())
-      .send({ content: { text: 'persisted' } })
+      .send({ content: { markdown: 'persisted' }, expectedContentVersion: 1 })
       .expect(200);
 
     const reloaded = await request(app.getHttpServer()).get(`/files/${id}`).set(auth()).expect(200);
     expect((reloaded.body as FileWithContentDto).content).toEqual({
-      text: 'persisted',
+      markdown: 'persisted',
     });
   });
 
@@ -92,7 +127,7 @@ describe('Files (e2e)', () => {
     const file = await request(app.getHttpServer())
       .post('/files')
       .set(auth())
-      .send({ name: 'movable.txt', type: 'TEXT' })
+      .send({ name: 'movable.md', type: 'MARKDOWN' })
       .expect(201);
     const fileId = (file.body as FileWithContentDto).id;
 
@@ -114,8 +149,8 @@ describe('Files (e2e)', () => {
       .post('/files')
       .set(auth())
       .send({
-        name: 'orphan.txt',
-        type: 'TEXT',
+        name: 'orphan.md',
+        type: 'MARKDOWN',
         folderId: '00000000-0000-4000-8000-000000000000',
       })
       .expect(404);
@@ -155,7 +190,7 @@ describe('Files (e2e)', () => {
     const created = await request(app.getHttpServer())
       .post('/files')
       .set(auth())
-      .send({ name: 'doomed.txt', type: 'TEXT' })
+      .send({ name: 'doomed.md', type: 'MARKDOWN' })
       .expect(201);
     const id = (created.body as FileWithContentDto).id;
 

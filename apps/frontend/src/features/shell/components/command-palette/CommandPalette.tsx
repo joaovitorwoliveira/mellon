@@ -126,7 +126,6 @@ export function CommandPalette() {
     [
       ['newMarkdown', 'md'],
       ['newNote', 'note'],
-      ['newText', 'txt'],
       ['newCanvas', 'canvas'],
       ['newFolder', 'folder'],
     ] as const

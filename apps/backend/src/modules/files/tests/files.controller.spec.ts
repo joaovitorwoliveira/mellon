@@ -14,12 +14,12 @@ const workspace: WorkspaceContext = {
 };
 const file: FileWithContentDto = {
   id: 'file-1',
-  name: 'note.txt',
-  type: 'TEXT',
+  name: 'note.md',
+  type: 'MARKDOWN',
   folderId: null,
   sortOrder: 0,
   contentVersion: 1,
-  content: { text: '' },
+  content: { markdown: '' },
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
@@ -32,7 +32,7 @@ describe('FilesController', () => {
   it('create forwards the workspace id, user id and dto', async () => {
     const create = jest.fn().mockResolvedValue(file);
     const controller = makeController({ create });
-    const dto = { name: 'note.txt', type: 'TEXT' as const };
+    const dto = { name: 'note.md', type: 'MARKDOWN' as const };
 
     await expect(controller.create(user, workspace, dto)).resolves.toBe(file);
     expect(create).toHaveBeenCalledWith('workspace-1', 'user-1', dto, undefined);

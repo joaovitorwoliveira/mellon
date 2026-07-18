@@ -5,8 +5,8 @@ import { getFileUseCase } from '../get-file.use-case';
 
 const file: File = {
   id: 'file-1',
-  name: 'note.txt',
-  type: 'TEXT',
+  name: 'note.md',
+  type: 'MARKDOWN',
   folderId: null,
   workspaceId: 'workspace-1',
   createdById: 'user-1',

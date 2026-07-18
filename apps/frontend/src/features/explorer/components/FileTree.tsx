@@ -359,7 +359,7 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
     e.dataTransfer.effectAllowed = 'move';
     setDragSource(source);
 
-    if (!row.isFolder && (row.type === 'md' || row.type === 'txt' || row.type === 'note')) {
+    if (!row.isFolder && (row.type === 'md' || row.type === 'note')) {
       const cached = qc.getQueryData<FileWithContentDto>(fileQueryKey(activeWorkspaceId, row.id));
       if (cached) {
         const url = downloadUrlData(row.name, row.type, cached.content);

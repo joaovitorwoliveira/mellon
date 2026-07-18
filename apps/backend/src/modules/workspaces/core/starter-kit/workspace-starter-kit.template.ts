@@ -12,7 +12,7 @@ export const STARTER_KIT_FOLDER_NAMES = [
 
 export type StarterKitFileTemplate = {
   name: string;
-  type: 'TEXT' | 'MARKDOWN' | 'CANVAS' | 'NOTE';
+  type: 'MARKDOWN' | 'CANVAS' | 'NOTE';
   content: object;
 };
 

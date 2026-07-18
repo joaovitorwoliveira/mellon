@@ -5,12 +5,12 @@ import { updateFileContentUseCase } from '../update-file-content.use-case';
 
 const file: File = {
   id: 'file-1',
-  name: 'note.txt',
-  type: 'TEXT',
+  name: 'note.md',
+  type: 'MARKDOWN',
   folderId: null,
   workspaceId: 'workspace-1',
   createdById: 'user-1',
-  content: { text: 'old' },
+  content: { markdown: 'old' },
   contentVersion: 1,
   searchText: 'old',
   sortOrder: 0,
@@ -23,7 +23,7 @@ describe('updateFileContentUseCase', () => {
     const findById = jest.fn().mockResolvedValue(file);
     const updateContent = jest.fn().mockResolvedValue({
       ...file,
-      content: { text: 'new' },
+      content: { markdown: 'new' },
       contentVersion: 2,
     });
     const emitEvent = jest.fn();
@@ -33,14 +33,14 @@ describe('updateFileContentUseCase', () => {
       {
         workspaceId: 'workspace-1',
         id: 'file-1',
-        content: { text: 'new' },
+        content: { markdown: 'new' },
         expectedContentVersion: 1,
         actorUserId: 'user-1',
       },
     );
 
-    expect(updateContent).toHaveBeenCalledWith('file-1', { text: 'new' }, 1, 'new');
-    expect(result.content).toEqual({ text: 'new' });
+    expect(updateContent).toHaveBeenCalledWith('file-1', { markdown: 'new' }, 1, 'new');
+    expect(result.content).toEqual({ markdown: 'new' });
     expect(emitEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'file.content.updated',
@@ -64,7 +64,7 @@ describe('updateFileContentUseCase', () => {
         {
           workspaceId: 'workspace-1',
           id: 'gone',
-          content: { text: 'x' },
+          content: { markdown: 'x' },
           expectedContentVersion: 1,
           actorUserId: 'user-1',
         },
@@ -77,7 +77,7 @@ describe('updateFileContentUseCase', () => {
     const emitEvent = jest.fn();
     const staleWinner = {
       ...file,
-      content: { text: 'winner' },
+      content: { markdown: 'winner' },
       contentVersion: 2,
     };
 
@@ -93,7 +93,7 @@ describe('updateFileContentUseCase', () => {
         {
           workspaceId: 'workspace-1',
           id: 'file-1',
-          content: { text: 'new' },
+          content: { markdown: 'new' },
           expectedContentVersion: 1,
           actorUserId: 'user-1',
         },
@@ -117,7 +117,7 @@ describe('updateFileContentUseCase', () => {
         {
           workspaceId: 'workspace-1',
           id: 'file-1',
-          content: { text: 'new' },
+          content: { markdown: 'new' },
           expectedContentVersion: 0,
           actorUserId: 'user-1',
         },

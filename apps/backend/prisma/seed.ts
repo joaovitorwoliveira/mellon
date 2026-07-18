@@ -10,7 +10,7 @@ import { applyWorkspaceStarterKit } from '../src/modules/workspaces/core/starter
 import {
   buildArchitectureCanvasContent,
   DEV_HQ_WELCOME_MARKDOWN,
-  DEV_INBOX_TEXT,
+  DEV_INBOX_MARKDOWN,
 } from './seeds/demo-content';
 
 const PREVIEW_MARKDOWN = readFileSync(join(__dirname, 'seeds', 'preview.md'), 'utf8');
@@ -43,7 +43,7 @@ const IDS = {
 type SeedFile = {
   id: string;
   name: string;
-  type: 'TEXT' | 'MARKDOWN' | 'CANVAS';
+  type: 'MARKDOWN' | 'CANVAS';
   folderId: string | null;
   content: object;
   sortOrder: number;
@@ -143,10 +143,10 @@ async function seedHqWorkspace(
     },
     {
       id: IDS.fileInbox,
-      name: 'Inbox.txt',
-      type: 'TEXT',
+      name: 'Inbox.md',
+      type: 'MARKDOWN',
       folderId: null,
-      content: { text: DEV_INBOX_TEXT },
+      content: { markdown: DEV_INBOX_MARKDOWN },
       sortOrder: 0,
     },
     {

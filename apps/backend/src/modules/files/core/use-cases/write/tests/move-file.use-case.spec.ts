@@ -7,12 +7,12 @@ import { moveFileUseCase } from '../move-file.use-case';
 
 const file: File = {
   id: 'file-1',
-  name: 'note.txt',
-  type: 'TEXT',
+  name: 'note.md',
+  type: 'MARKDOWN',
   folderId: 'folder-1',
   workspaceId: 'workspace-1',
   createdById: 'user-1',
-  content: { text: '' },
+  content: { markdown: '' },
   contentVersion: 1,
   searchText: null,
   sortOrder: 0,
@@ -97,7 +97,7 @@ describe('moveFileUseCase', () => {
     const getFolder = jest.fn().mockResolvedValue(folderDto);
     const findManyByWorkspace = jest
       .fn()
-      .mockResolvedValue([{ ...file, id: 'other', name: 'note.txt' }]);
+      .mockResolvedValue([{ ...file, id: 'other', name: 'note.md' }]);
 
     await expect(
       moveFileUseCase(

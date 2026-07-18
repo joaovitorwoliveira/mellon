@@ -8,9 +8,11 @@
       "ts-jest",
       {
         "tsconfig": {
+          "rootDir": "..",
           "module": "commonjs",
           "moduleResolution": "node",
-          "resolvePackageJsonExports": false
+          "resolvePackageJsonExports": false,
+          "ignoreDeprecations": "6.0"
         }
       }
     ]
