@@ -9,6 +9,7 @@ import type {
   FileSearchResult,
   FileWithContentDto,
   FolderDto,
+  JsonValue,
   WorkspaceDto,
 } from '@mellon/shared';
 import { MELLON_FILE_LINK_SCHEME } from '@mellon/shared';
@@ -547,5 +548,235 @@ describe('Files (e2e)', () => {
       where: { sourceFileId: sourceOnlyId, targetFileId: targetOnlyId },
     });
     expect(afterSourceDelete).toBe(0);
+  });
+
+  function noteFileLink(targetId: string, label: string): JsonValue {
+    return {
+      schemaVersion: 1,
+      blocks: [
+        {
+          type: 'paragraph',
+          content: [{ type: 'fileLink', props: { fileId: targetId, text: label } }],
+        },
+      ],
+      assets: {},
+    };
+  }
+
+  async function fileInFolder(folderId: string, name: string) {
+    const listed = await request(app.getHttpServer())
+      .get(`/files?folderId=${folderId}`)
+      .set(auth())
+      .expect(200);
+    return (listed.body as FileWithContentDto[]).find((file) => file.name === name);
+  }
+
+  it('remaps in-subtree links when duplicating a folder and keeps the link index consistent', async () => {
+    const external = await request(app.getHttpServer())
+      .post('/files')
+      .set(auth())
+      .send({ name: 'dup-external.md', type: 'MARKDOWN' })
+      .expect(201);
+    const externalId = (external.body as FileWithContentDto).id;
+
+    const rootFolder = await request(app.getHttpServer())
+      .post('/folders')
+      .set(auth())
+      .send({ name: 'dup-root' })
+      .expect(201);
+    const rootFolderId = (rootFolder.body as FolderDto).id;
+
+    const nestedFolder = await request(app.getHttpServer())
+      .post('/folders')
+      .set(auth())
+      .send({ name: 'dup-nested', parentId: rootFolderId })
+      .expect(201);
+    const nestedFolderId = (nestedFolder.body as FolderDto).id;
+
+    const docB = await request(app.getHttpServer())
+      .post('/files')
+      .set(auth())
+      .send({ name: 'dup-doc-b.md', type: 'MARKDOWN', folderId: nestedFolderId })
+      .expect(201);
+    const docBId = (docB.body as FileWithContentDto).id;
+
+    const docA = await request(app.getHttpServer())
+      .post('/files')
+      .set(auth())
+      .send({ name: 'dup-doc-a.md', type: 'MARKDOWN', folderId: rootFolderId })
+      .expect(201);
+    const docAId = (docA.body as FileWithContentDto).id;
+
+    const docNote = await request(app.getHttpServer())
+      .post('/files')
+      .set(auth())
+      .send({ name: 'dup-doc.note', type: 'NOTE', folderId: rootFolderId })
+      .expect(201);
+    const docNoteId = (docNote.body as FileWithContentDto).id;
+
+    const brokenTargetId = '00000000-0000-4000-8000-000000009999';
+
+    await request(app.getHttpServer())
+      .patch(`/files/${docAId}/content`)
+      .set(auth())
+      .send({
+        content: {
+          markdown: `${markdownLink(docBId, 'Doc B')} ${markdownLink(externalId, 'External')}`,
+        },
+        expectedContentVersion: 1,
+      })
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .patch(`/files/${docBId}/content`)
+      .set(auth())
+      .send({
+        content: { markdown: markdownLink(docAId, 'Doc A') },
+        expectedContentVersion: 1,
+      })
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .patch(`/files/${docNoteId}/content`)
+      .set(auth())
+      .send({
+        content: noteFileLink(docAId, 'Doc A note'),
+        expectedContentVersion: 1,
+      })
+      .expect(200);
+
+    await request(app.getHttpServer())
+      .post('/files')
+      .set(auth())
+      .send({
+        name: 'dup-broken.md',
+        type: 'MARKDOWN',
+        folderId: rootFolderId,
+        content: { markdown: markdownLink(brokenTargetId, 'Missing') },
+      })
+      .expect(201);
+
+    const duplicated = await request(app.getHttpServer())
+      .post(`/files/duplicate-folder/${rootFolderId}`)
+      .set(auth())
+      .expect(201);
+    const copyRootId = (duplicated.body as FolderDto).id;
+
+    const folders = await request(app.getHttpServer()).get('/folders').set(auth()).expect(200);
+    const copyNestedId = (folders.body as FolderDto[]).find(
+      (folder) => folder.parentId === copyRootId && folder.name === 'dup-nested',
+    )?.id;
+    expect(copyNestedId).toBeDefined();
+
+    const copyDocA = await fileInFolder(copyRootId, 'dup-doc-a.md');
+    const copyDocB = await fileInFolder(copyNestedId!, 'dup-doc-b.md');
+    const copyDocNote = await fileInFolder(copyRootId, 'dup-doc.note');
+    const copyBroken = await fileInFolder(copyRootId, 'dup-broken.md');
+    expect(copyDocA).toBeDefined();
+    expect(copyDocB).toBeDefined();
+    expect(copyDocNote).toBeDefined();
+    expect(copyBroken).toBeDefined();
+
+    const copyDocAFull = await request(app.getHttpServer())
+      .get(`/files/${copyDocA!.id}`)
+      .set(auth())
+      .expect(200);
+    const copyDocBFull = await request(app.getHttpServer())
+      .get(`/files/${copyDocB!.id}`)
+      .set(auth())
+      .expect(200);
+    const copyDocNoteFull = await request(app.getHttpServer())
+      .get(`/files/${copyDocNote!.id}`)
+      .set(auth())
+      .expect(200);
+    const copyBrokenFull = await request(app.getHttpServer())
+      .get(`/files/${copyBroken!.id}`)
+      .set(auth())
+      .expect(200);
+
+    const copyDocAContent = (copyDocAFull.body as FileWithContentDto).content as {
+      markdown: string;
+    };
+    const copyDocBContent = (copyDocBFull.body as FileWithContentDto).content as {
+      markdown: string;
+    };
+    const copyDocNoteContent = (copyDocNoteFull.body as FileWithContentDto).content as {
+      blocks: { content: { props: { fileId: string; text: string } }[] }[];
+    };
+    const copyBrokenContent = (copyBrokenFull.body as FileWithContentDto).content as {
+      markdown: string;
+    };
+
+    expect(copyDocAContent.markdown).toContain(markdownLink(copyDocB!.id, 'Doc B'));
+    expect(copyDocAContent.markdown).toContain(markdownLink(externalId, 'External'));
+    expect(copyDocAContent.markdown).not.toContain(docBId);
+    expect(copyDocBContent.markdown).toBe(markdownLink(copyDocA!.id, 'Doc A'));
+    expect(copyDocBContent.markdown).not.toContain(docAId);
+    expect(copyDocNoteContent.blocks[0].content[0].props).toEqual({
+      fileId: copyDocA!.id,
+      text: 'Doc A note',
+    });
+    expect(copyBrokenContent.markdown).toBe(markdownLink(brokenTargetId, 'Missing'));
+
+    const copyToOriginal = await prisma.fileLink.count({
+      where: {
+        sourceFileId: { in: [copyDocA!.id, copyDocB!.id, copyDocNote!.id] },
+        targetFileId: { in: [docAId, docBId, docNoteId] },
+      },
+    });
+    expect(copyToOriginal).toBe(0);
+
+    const copyInternalLinks = await prisma.fileLink.findMany({
+      where: {
+        sourceFileId: { in: [copyDocA!.id, copyDocB!.id, copyDocNote!.id] },
+        targetFileId: { in: [copyDocA!.id, copyDocB!.id, copyDocNote!.id] },
+      },
+      orderBy: [{ sourceFileId: 'asc' }, { targetFileId: 'asc' }],
+    });
+    expect(copyInternalLinks).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ sourceFileId: copyDocA!.id, targetFileId: copyDocB!.id }),
+        expect.objectContaining({ sourceFileId: copyDocB!.id, targetFileId: copyDocA!.id }),
+        expect.objectContaining({ sourceFileId: copyDocNote!.id, targetFileId: copyDocA!.id }),
+      ]),
+    );
+    expect(copyInternalLinks).toHaveLength(3);
+
+    const externalLink = await prisma.fileLink.findFirst({
+      where: { sourceFileId: copyDocA!.id, targetFileId: externalId },
+    });
+    expect(externalLink).not.toBeNull();
+
+    const brokenLink = await prisma.fileLink.findFirst({
+      where: { sourceFileId: copyBroken!.id, targetFileId: brokenTargetId },
+    });
+    expect(brokenLink).toBeNull();
+
+    const originalDocABacklinks = await request(app.getHttpServer())
+      .get(`/files/${docAId}/backlinks`)
+      .set(auth())
+      .expect(200);
+    expect(originalDocABacklinks.body as FileBacklinkDto[]).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: docBId }),
+        expect.objectContaining({ id: docNoteId }),
+      ]),
+    );
+    expect(
+      (originalDocABacklinks.body as FileBacklinkDto[]).some(
+        (entry) => entry.id === copyDocB!.id || entry.id === copyDocNote!.id,
+      ),
+    ).toBe(false);
+
+    const copyDocABacklinks = await request(app.getHttpServer())
+      .get(`/files/${copyDocA!.id}/backlinks`)
+      .set(auth())
+      .expect(200);
+    expect(copyDocABacklinks.body as FileBacklinkDto[]).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: copyDocB!.id }),
+        expect.objectContaining({ id: copyDocNote!.id }),
+      ]),
+    );
   });
 });
