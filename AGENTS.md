@@ -60,3 +60,20 @@ mellon/
   features).
 - **Running the project** — the `README.md` at the repo root and inside each app
   cover setup and run commands only.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live as GitHub issues in `joaovitorwoliveira/mellon`, driven by the `gh`
+CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five canonical roles, each label string equal to its name. See
+`docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context — one `CONTEXT.md` plus `docs/adr/` at the repo root. See
+`docs/agents/domain.md`.
