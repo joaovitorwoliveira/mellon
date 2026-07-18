@@ -113,6 +113,7 @@ model Workspace {
   invitations Invitation[]
   folders     Folder[]
   files       File[]
+  fileLinks   FileLink[]
 }
 
 model WorkspaceMember {
@@ -181,11 +182,28 @@ model File {
   createdAt   DateTime @default(now()) @db.Timestamptz(6)
   updatedAt   DateTime @updatedAt @db.Timestamptz(6)
 
-  folder    Folder?   @relation(fields: [folderId], references: [id], onDelete: Cascade)
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  createdBy User      @relation("FileCreator", fields: [createdById], references: [id])
+  folder         Folder?    @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  workspace      Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy      User       @relation("FileCreator", fields: [createdById], references: [id])
+  outgoingLinks  FileLink[] @relation("FileLinkSource")
+  incomingLinks  FileLink[] @relation("FileLinkTarget")
 
   @@index([workspaceId, folderId])
   @@index([folderId])
   @@index([searchVector], type: Gin)
+}
+
+model FileLink {
+  id           String   @id @default(uuid()) @db.Uuid
+  workspaceId  String   @db.Uuid
+  sourceFileId String   @db.Uuid
+  targetFileId String   @db.Uuid
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+
+  workspace  Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  sourceFile File      @relation("FileLinkSource", fields: [sourceFileId], references: [id], onDelete: Cascade)
+  targetFile File      @relation("FileLinkTarget", fields: [targetFileId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceFileId, targetFileId])
+  @@index([workspaceId, targetFileId])
 }

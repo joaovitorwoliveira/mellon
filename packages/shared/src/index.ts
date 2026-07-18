@@ -41,6 +41,7 @@ export type {
   NoteContent,
   FileDto,
   FileWithContentDto,
+  FileBacklinkDto,
   CreateFileRequest,
   UpdateFileRequest,
   MoveFileRequest,

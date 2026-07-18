@@ -45,6 +45,13 @@ export type FileDto = {
 
 export type FileWithContentDto = FileDto & { content: JsonValue };
 
+export type FileBacklinkDto = {
+  id: Id;
+  name: string;
+  type: FileType;
+  folderId: Id | null;
+};
+
 export type CreateFileRequest = {
   name: string;
   type: FileType;

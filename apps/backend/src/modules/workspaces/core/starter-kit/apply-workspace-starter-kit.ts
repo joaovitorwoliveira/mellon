@@ -2,6 +2,8 @@ import type { Prisma } from '@prisma/client';
 
 import { computeSearchText, DEFAULT_LOCALE, type JsonValue, type Locale } from '@mellon/shared';
 
+import { fileLinkIndexFromTransaction } from '../../../files/core/helpers/file-link-index.adapter';
+import { syncFileLinksForContent } from '../../../files/core/helpers/sync-file-links.helper';
 import { getWorkspaceStarterKit, STARTER_KIT_FOLDER_NAMES } from './workspace-starter-kit.template';
 
 export type ApplyWorkspaceStarterKitInput = {
@@ -11,7 +13,7 @@ export type ApplyWorkspaceStarterKitInput = {
   locale?: Locale;
 };
 
-type StarterKitDb = Pick<Prisma.TransactionClient, 'folder' | 'file'>;
+type StarterKitDb = Pick<Prisma.TransactionClient, 'folder' | 'file' | 'fileLink'>;
 
 export async function applyWorkspaceStarterKit(
   tx: StarterKitDb,
@@ -41,7 +43,7 @@ export async function applyWorkspaceStarterKit(
   });
 
   for (const [index, file] of starterKit.files.entries()) {
-    await tx.file.create({
+    const created = await tx.file.create({
       data: {
         name: file.name,
         type: file.type,
@@ -52,6 +54,12 @@ export async function applyWorkspaceStarterKit(
         searchText: computeSearchText(file.type, file.content as JsonValue),
         sortOrder: index,
       },
+    });
+    await syncFileLinksForContent(fileLinkIndexFromTransaction(tx), {
+      workspaceId: input.workspaceId,
+      sourceFileId: created.id,
+      fileType: file.type,
+      nextContent: file.content as JsonValue,
     });
   }
 

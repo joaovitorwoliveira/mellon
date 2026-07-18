@@ -85,4 +85,12 @@ describe('FilesController', () => {
     await controller.remove(user, workspace, 'file-1');
     expect(remove).toHaveBeenCalledWith('workspace-1', 'file-1', 'user-1', undefined);
   });
+
+  it('getBacklinks forwards the workspace id and file id', async () => {
+    const getBacklinks = jest.fn().mockResolvedValue([]);
+    const controller = makeController({ getBacklinks });
+
+    await controller.getBacklinks(workspace, 'file-1');
+    expect(getBacklinks).toHaveBeenCalledWith('workspace-1', 'file-1');
+  });
 });

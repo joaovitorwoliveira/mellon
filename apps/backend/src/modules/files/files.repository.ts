@@ -33,6 +33,26 @@ export class FilesRepository implements FileRepositoryContract {
     });
   }
 
+  async findManyIdsInWorkspace(workspaceId: string, ids: string[]): Promise<string[]> {
+    if (ids.length === 0) return [];
+    const rows = await this.prisma.file.findMany({
+      where: { workspaceId, id: { in: ids } },
+      select: { id: true },
+    });
+    return rows.map((row) => row.id);
+  }
+
+  findBacklinkSources(workspaceId: string, targetFileId: string): Promise<FileListRecord[]> {
+    return this.prisma.file.findMany({
+      where: {
+        workspaceId,
+        outgoingLinks: { some: { targetFileId } },
+      },
+      orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
+      omit: { content: true },
+    });
+  }
+
   countInWorkspace(workspaceId: string): Promise<number> {
     return this.prisma.file.count({ where: { workspaceId } });
   }
@@ -123,6 +143,24 @@ export class FilesRepository implements FileRepositoryContract {
 
   async delete(id: string): Promise<void> {
     await this.prisma.file.delete({ where: { id } });
+  }
+
+  async replaceSourceFileLinks(
+    workspaceId: string,
+    sourceFileId: string,
+    targetFileIds: string[],
+  ): Promise<void> {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.fileLink.deleteMany({ where: { sourceFileId } });
+      if (targetFileIds.length === 0) return;
+      await tx.fileLink.createMany({
+        data: targetFileIds.map((targetFileId) => ({
+          workspaceId,
+          sourceFileId,
+          targetFileId,
+        })),
+      });
+    });
   }
 
   findAllAssetBearingContents(): Promise<{ content: JsonValue }[]> {

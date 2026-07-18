@@ -13,6 +13,7 @@ import {
   throwPlanLimitReached,
 } from '../../../../../common/helpers/plan-limit.helper';
 import type { FileRepositoryContract } from '../../../types';
+import { syncFileLinksForContent } from '../../helpers/sync-file-links.helper';
 
 export type CloneSubtreeStructureResult = {
   root: FolderDto;
@@ -22,7 +23,13 @@ export type CloneSubtreeStructureResult = {
 export type DuplicateFolderDeps = {
   filesRepository: Pick<
     FileRepositoryContract,
-    'findManyByWorkspace' | 'findById' | 'create' | 'countInWorkspace' | 'countInFolderSubtree'
+    | 'findManyByWorkspace'
+    | 'findById'
+    | 'create'
+    | 'countInWorkspace'
+    | 'countInFolderSubtree'
+    | 'findManyIdsInWorkspace'
+    | 'replaceSourceFileLinks'
   >;
   findOwnerPlan: (workspaceId: string) => Promise<UserPlan | null>;
   cloneSubtreeStructure: (
@@ -70,7 +77,7 @@ export async function duplicateFolderUseCase(
         const source = await deps.filesRepository.findById(input.workspaceId, file.id);
         if (!source) continue;
         const content = source.content as JsonValue;
-        await deps.filesRepository.create({
+        const created = await deps.filesRepository.create({
           workspaceId: input.workspaceId,
           createdById: input.actorUserId,
           name: source.name,
@@ -78,6 +85,12 @@ export async function duplicateFolderUseCase(
           folderId: newFolderId,
           content,
           searchText: computeSearchText(source.type, content),
+        });
+        await syncFileLinksForContent(deps.filesRepository, {
+          workspaceId: input.workspaceId,
+          sourceFileId: created.id,
+          fileType: source.type,
+          nextContent: content,
         });
       }
     }

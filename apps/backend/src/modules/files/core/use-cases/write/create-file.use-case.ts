@@ -19,11 +19,19 @@ import {
 } from '../../../../../common/helpers/plan-limit.helper';
 import type { FileRepositoryContract } from '../../../types';
 import { defaultContentFor } from '../../helpers/default-content.helper';
+import { syncFileLinksForContent } from '../../helpers/sync-file-links.helper';
 import { toFileWithContentDto } from '../../helpers/to-file-dto.helper';
 import { requireMatchingFileType } from '../../helpers/validate-file-name.helper';
 
 export type CreateFileDeps = {
-  repository: Pick<FileRepositoryContract, 'create' | 'findManyByWorkspace' | 'countInWorkspace'>;
+  repository: Pick<
+    FileRepositoryContract,
+    | 'create'
+    | 'findManyByWorkspace'
+    | 'countInWorkspace'
+    | 'findManyIdsInWorkspace'
+    | 'replaceSourceFileLinks'
+  >;
   getFolder: (workspaceId: string, id: string) => Promise<FolderDto>;
   findOwnerPlan: (workspaceId: string) => Promise<UserPlan | null>;
   emitEvent?: (event: WorkspaceEvent) => void;
@@ -66,6 +74,12 @@ export async function createFileUseCase(
     folderId,
     content,
     searchText: computeSearchText(input.type, content),
+  });
+  await syncFileLinksForContent(deps.repository, {
+    workspaceId: input.workspaceId,
+    sourceFileId: file.id,
+    fileType: input.type,
+    nextContent: content,
   });
   deps.emitEvent?.({
     type: 'file.created',
