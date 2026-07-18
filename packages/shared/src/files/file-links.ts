@@ -13,6 +13,10 @@ export const MELLON_FILE_LINK_PATTERN = new RegExp(
 
 export type FileLinkRewriteMap = Readonly<Record<string, string>>;
 
+export type FileLinkRewriteOptions = {
+  unmapped?: 'keep' | 'plain-text';
+};
+
 function isUuid(value: string): boolean {
   return UUID_REGEX.test(value);
 }
@@ -90,20 +94,34 @@ function markdownHrefForReplacement(replacement: string): string {
   return isUuid(replacement) ? `${MELLON_FILE_LINK_SCHEME}${replacement}` : replacement;
 }
 
-function rewriteMarkdownFileLinks(markdown: string, map: FileLinkRewriteMap): string {
+function rewriteMarkdownFileLinks(
+  markdown: string,
+  map: FileLinkRewriteMap,
+  options?: FileLinkRewriteOptions,
+): string {
   return markdown.replace(
     new RegExp(MELLON_FILE_LINK_PATTERN.source, MELLON_FILE_LINK_PATTERN.flags),
     (full, display: string, id: string) => {
       const replacement = map[id];
-      if (replacement === undefined) return full;
+      if (replacement === undefined) {
+        return options?.unmapped === 'plain-text' ? display : full;
+      }
       return `[${display}](${markdownHrefForReplacement(replacement)})`;
     },
   );
 }
 
+function fileLinkDisplayText(node: Record<string, JsonValue>): string {
+  const props = node.props;
+  if (!props || typeof props !== 'object' || Array.isArray(props)) return '';
+  const text = (props as Record<string, JsonValue>).text;
+  return typeof text === 'string' ? text : '';
+}
+
 function rewriteInlineContent(
   items: JsonValue[],
   map: FileLinkRewriteMap,
+  options?: FileLinkRewriteOptions,
 ): { content: JsonValue[]; changed: boolean } {
   let changed = false;
   const content = items.map((item) => {
@@ -121,9 +139,13 @@ function rewriteInlineContent(
         },
       };
     }
+    if (fileId && options?.unmapped === 'plain-text') {
+      changed = true;
+      return { type: 'text', text: fileLinkDisplayText(record) };
+    }
     const nested = record.content;
     if (Array.isArray(nested)) {
-      const rewritten = rewriteInlineContent(nested, map);
+      const rewritten = rewriteInlineContent(nested, map, options);
       if (rewritten.changed) {
         changed = true;
         return { ...record, content: rewritten.content };
@@ -137,6 +159,7 @@ function rewriteInlineContent(
 function rewriteNoteBlock(
   block: JsonValue,
   map: FileLinkRewriteMap,
+  options?: FileLinkRewriteOptions,
 ): { block: JsonValue; changed: boolean } {
   if (!block || typeof block !== 'object' || Array.isArray(block)) {
     return { block, changed: false };
@@ -147,7 +170,7 @@ function rewriteNoteBlock(
 
   const content = record.content;
   if (Array.isArray(content)) {
-    const rewritten = rewriteInlineContent(content, map);
+    const rewritten = rewriteInlineContent(content, map, options);
     if (rewritten.changed) {
       changed = true;
       next.content = rewritten.content;
@@ -156,7 +179,7 @@ function rewriteNoteBlock(
 
   const children = record.children;
   if (Array.isArray(children)) {
-    const rewrittenChildren = children.map((child) => rewriteNoteBlock(child, map));
+    const rewrittenChildren = children.map((child) => rewriteNoteBlock(child, map, options));
     if (rewrittenChildren.some((entry) => entry.changed)) {
       changed = true;
       next.children = rewrittenChildren.map((entry) => entry.block);
@@ -169,10 +192,11 @@ function rewriteNoteBlock(
 function rewriteNoteBlocks(
   blocks: JsonValue[],
   map: FileLinkRewriteMap,
+  options?: FileLinkRewriteOptions,
 ): { blocks: JsonValue[]; changed: boolean } {
   let changed = false;
   const rewritten = blocks.map((block) => {
-    const result = rewriteNoteBlock(block, map);
+    const result = rewriteNoteBlock(block, map, options);
     if (result.changed) changed = true;
     return result.block;
   });
@@ -197,6 +221,7 @@ export function rewriteFileLinks(
   type: FileType,
   content: JsonValue,
   map: FileLinkRewriteMap,
+  options?: FileLinkRewriteOptions,
 ): JsonValue {
   if (!content || typeof content !== 'object' || Array.isArray(content)) return content;
   const record = content as Record<string, JsonValue>;
@@ -204,13 +229,13 @@ export function rewriteFileLinks(
   switch (type) {
     case 'MARKDOWN': {
       const markdown = markdownFromContent(record);
-      const rewritten = rewriteMarkdownFileLinks(markdown, map);
+      const rewritten = rewriteMarkdownFileLinks(markdown, map, options);
       if (rewritten === markdown) return content;
       return { ...record, markdown: rewritten };
     }
     case 'NOTE': {
       const blocks = blocksFromContent(record);
-      const rewritten = rewriteNoteBlocks(blocks, map);
+      const rewritten = rewriteNoteBlocks(blocks, map, options);
       if (!rewritten.changed) return content;
       return { ...record, blocks: rewritten.blocks };
     }

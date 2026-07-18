@@ -215,4 +215,47 @@ describe('rewriteFileLinks', () => {
 
     expect(content).toEqual(snapshot);
   });
+
+  it('degrades unmapped markdown links to plain text when requested', () => {
+    const content = {
+      markdown: `[Inside](${MELLON_FILE_LINK_SCHEME}${FILE_A}) [Outside](${MELLON_FILE_LINK_SCHEME}${FILE_B})`,
+    };
+
+    expect(
+      rewriteFileLinks(
+        'MARKDOWN',
+        content,
+        { [FILE_A]: '../target.md' },
+        { unmapped: 'plain-text' },
+      ),
+    ).toEqual({
+      markdown: '[Inside](../target.md) Outside',
+    });
+  });
+
+  it('degrades unmapped note file links to plain text when requested', () => {
+    const content = noteContent([
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'fileLink', props: { fileId: FILE_A, text: 'Inside' } },
+          { type: 'fileLink', props: { fileId: FILE_B, text: 'Outside' } },
+        ],
+      },
+    ]);
+
+    expect(
+      rewriteFileLinks('NOTE', content, { [FILE_A]: '../target.md' }, { unmapped: 'plain-text' }),
+    ).toEqual(
+      noteContent([
+        {
+          type: 'paragraph',
+          content: [
+            { type: 'fileLink', props: { fileId: '../target.md', text: 'Inside' } },
+            { type: 'text', text: 'Outside' },
+          ],
+        },
+      ]),
+    );
+  });
 });

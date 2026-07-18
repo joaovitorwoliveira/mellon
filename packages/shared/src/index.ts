@@ -74,7 +74,7 @@ export {
   extractFileLinks,
   rewriteFileLinks,
 } from './files/file-links.js';
-export type { FileLinkRewriteMap } from './files/file-links.js';
+export type { FileLinkRewriteMap, FileLinkRewriteOptions } from './files/file-links.js';
 
 export type {
   FolderDto,

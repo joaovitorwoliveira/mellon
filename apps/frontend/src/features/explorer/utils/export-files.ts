@@ -1,6 +1,6 @@
 import { strToU8, zip } from 'fflate';
 
-import type { JsonValue } from '@mellon/shared';
+import { rewriteFileLinks, type JsonValue } from '@mellon/shared';
 
 import {
   canvasContentFromJson,
@@ -10,6 +10,7 @@ import {
 import { markdownFromContent } from '@/features/editors/markdown/utils/markdown-content';
 import { noteEnvelopeJson } from '@/features/editors/note/utils/note-content';
 import type { FileKind, TreeNode } from '@/features/explorer/types/tree.types';
+import { buildExportLinkRewriteMap } from '@/features/explorer/utils/export-link-paths';
 import { indexById } from '@/features/explorer/utils/tree';
 
 import * as filesApi from '../api/files.api';
@@ -122,14 +123,25 @@ async function mapWithConcurrency<T, R>(
   return results;
 }
 
-async function zipEntryBytes(entry: ZipEntry): Promise<Uint8Array> {
+async function zipEntryBytes(entry: ZipEntry, entries: ZipEntry[]): Promise<Uint8Array> {
   const file = await filesApi.getFile(entry.fileId);
+  const shouldRewriteLinks = entries.length > 1 && (entry.type === 'md' || entry.type === 'note');
+  const linkMap = shouldRewriteLinks ? buildExportLinkRewriteMap(entry.path, entries) : null;
+  const rewriteOptions = { unmapped: 'plain-text' as const };
 
   if (entry.type === 'md') {
-    return strToU8(markdownFromContent(file.content));
+    const content =
+      linkMap === null
+        ? file.content
+        : rewriteFileLinks('MARKDOWN', file.content, linkMap, rewriteOptions);
+    return strToU8(markdownFromContent(content));
   }
   if (entry.type === 'note') {
-    return strToU8(noteEnvelopeJson(file.content));
+    const content =
+      linkMap === null
+        ? file.content
+        : rewriteFileLinks('NOTE', file.content, linkMap, rewriteOptions);
+    return strToU8(noteEnvelopeJson(content));
   }
 
   const refs = extractHydratedCanvasFiles(file.content);
@@ -149,7 +161,7 @@ async function zipEntryBytes(entry: ZipEntry): Promise<Uint8Array> {
 
 export async function buildZipBlob(entries: ZipEntry[]): Promise<Blob> {
   const fileContents = await mapWithConcurrency(entries, 4, async (entry) => {
-    const bytes = await zipEntryBytes(entry);
+    const bytes = await zipEntryBytes(entry, entries);
     return [entry.path, bytes] as const;
   });
 
