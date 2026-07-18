@@ -58,6 +58,46 @@ features) for the patterns all slices follow.
   section, canvas from an existing doc), user-authored skills (paste text /
   connect external repos), multi-user sessions, BYOK.
 
+## Slice 39 — Content confidentiality `[ ]` not started
+
+Users store sensitive material in their workspaces; today the server reads all
+file content in the clear. Goal: reduce (and eventually remove) our access to
+document content. Explored as three levels — the choice is which level, not
+whether to encrypt.
+
+- [ ] **Level 1 — encryption at rest (this slice):** envelope encryption of
+      `File` content with a per-workspace key held in a KMS; the app still
+      decrypts in memory, so it protects against a database dump, a leaked
+      backup, or direct Postgres access — not against us. Design the key model
+      (key per workspace, crypto isolated behind one interface) so Level 2 is
+      reachable without a rewrite. Search moves to a separate index or
+      post-decrypt filtering.
+- _Level 2 — full E2EE (unscheduled, months of work):_ master key derived from
+  the password in the browser (Argon2id), per-workspace CEK enveloped to
+  each member's public key (X25519); the server stores only ciphertext.
+  Breaks, and would each need replacing: server-side `GET /files/search`;
+  the `FileLink`/backlinks index (must be built client-side, ids stay
+  cleartext metadata); the server-authoritative canvas live session (server
+  becomes a dumb relay, reconciliation moves to a client-side CRDT);
+  optimistic-locking conflict resolution for md/`.note`; content previews in
+  email; and any server-side LLM feature — Slices 36–38 are incompatible
+  with it unless the client sends plaintext to the proxy. Invitations become
+  two-phase (invitee generates a keypair, an existing member envelopes the
+  CEK). Password reset destroys the data unless a recovery key exists — the
+  main reason products abandon E2EE.
+- _Level 3 — per-scope hybrid (unscheduled):_ workspaces or folders flagged
+  confidential get E2EE and lose search plus the canvas live session; the
+  rest keeps full features. Avoids sacrificing the whole product for one use
+  case, at the cost of two permanent code paths for persistence, sync, and
+  conflict.
+- **Metadata always leaks,** at every level: membership, file count, sizes,
+  timestamps, the folder tree, the link graph. Filenames are themselves
+  sensitive — encrypting them costs server-side alphabetical ordering. Whatever
+  we ship, say this plainly to users; "we have no access to anything" would be
+  false.
+- _Exit (Level 1):_ content at rest is unreadable from a raw database dump, key
+  material lives only in the KMS, and search still works.
+
 ---
 
 ## Completed
