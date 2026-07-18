@@ -202,6 +202,14 @@ export const ptBR: CatalogShape<typeof en> = {
       wordCount_other: '{count} palavras',
       editedAt: 'editado {edited}',
     },
+    backlinks: {
+      title: 'Backlinks',
+      loading: 'Carregando backlinks…',
+      empty: 'Nenhum arquivo aponta para este ainda.',
+      tooltip_one: '{count} backlink',
+      tooltip_other: '{count} backlinks',
+      entryMeta: '{type} · {folder}',
+    },
     fileMenu: {
       actions: 'Ações do arquivo',
       deleteFailed: 'Não foi possível excluir o arquivo.',

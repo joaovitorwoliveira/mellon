@@ -6,6 +6,7 @@ import { breadcrumb } from '@/features/explorer/utils/tree';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 import { MarkdownViewModeToggle } from '../../markdown/components/MarkdownViewModeToggle';
+import { BacklinksBadge } from './BacklinksBadge';
 import { EditorFileMenu } from './EditorFileMenu';
 
 export function EditorHeader({
@@ -73,6 +74,7 @@ export function EditorHeader({
         {file.type === 'md' && (
           <MarkdownViewModeToggle value={mdViewMode} onChange={setMdViewMode} />
         )}
+        <BacklinksBadge fileId={file.id} />
         {statusLabel && (
           <span
             className={`text-[11px] ${saveStatus === 'error' ? 'text-rose-400' : 'text-text-muted'}`}

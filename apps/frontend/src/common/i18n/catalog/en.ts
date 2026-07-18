@@ -199,6 +199,14 @@ export const en = {
       wordCount_other: '{count} words',
       editedAt: 'edited {edited}',
     },
+    backlinks: {
+      title: 'Backlinks',
+      loading: 'Loading backlinks…',
+      empty: 'Nothing links here yet.',
+      tooltip_one: '{count} backlink',
+      tooltip_other: '{count} backlinks',
+      entryMeta: '{type} · {folder}',
+    },
     fileMenu: {
       actions: 'File actions',
       deleteFailed: 'Could not delete file.',
