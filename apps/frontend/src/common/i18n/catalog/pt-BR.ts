@@ -210,6 +210,11 @@ export const ptBR: CatalogShape<typeof en> = {
       placeholder: '# Comece a escrever em markdown…',
       mermaidInvalid: 'Diagrama Mermaid inválido',
       nothingToPreview: 'Nada para preview ainda.',
+      fileLink: {
+        broken: 'Ausente',
+        brokenTooltip: 'Este arquivo não existe mais no workspace',
+        sourceClickHint: 'clique para seguir links internos',
+      },
       viewMode: {
         ariaLabel: 'Modo de visualização do markdown',
         source: 'Origem',
@@ -227,6 +232,10 @@ export const ptBR: CatalogShape<typeof en> = {
       colorPicker: {
         text: 'Texto',
         background: 'Fundo',
+      },
+      fileLink: {
+        broken: 'Ausente',
+        brokenTooltip: 'Este arquivo não existe mais neste workspace',
       },
     },
     canvas: {

@@ -1,7 +1,8 @@
-import { useRef } from 'react';
+import { useRef, type MouseEvent } from 'react';
 
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
+import { hitTestMarkdownFileLink } from '../../markdown/utils/markdown-file-link-hit-test';
 import { countLines, editorLineHeight, LINE_HEIGHT_RATIO } from '../utils/editor-metrics';
 
 type EditorSurfaceProps = {
@@ -9,9 +10,16 @@ type EditorSurfaceProps = {
   onChange: (value: string) => void;
   placeholder?: string;
   readOnly?: boolean;
+  onFileLinkFollow?: (fileId: string) => void;
 };
 
-export function EditorSurface({ value, onChange, placeholder, readOnly }: EditorSurfaceProps) {
+export function EditorSurface({
+  value,
+  onChange,
+  placeholder,
+  readOnly,
+  onFileLinkFollow,
+}: EditorSurfaceProps) {
   const mono = useAppPrefs((s) => s.editorMono);
   const size = useAppPrefs((s) => s.editorSize);
   const gutterRef = useRef<HTMLDivElement>(null);
@@ -29,6 +37,18 @@ export function EditorSurface({ value, onChange, placeholder, readOnly }: Editor
   const editorStyle = {
     fontSize: `${size}px`,
     lineHeight: LINE_HEIGHT_RATIO,
+  };
+
+  const handleMouseDown = (event: MouseEvent<HTMLTextAreaElement>) => {
+    if (!onFileLinkFollow) return;
+    if (!event.metaKey && !event.ctrlKey) return;
+
+    const offset = event.currentTarget.selectionStart;
+    const fileId = hitTestMarkdownFileLink(value, offset);
+    if (!fileId) return;
+
+    event.preventDefault();
+    onFileLinkFollow(fileId);
   };
 
   return (
@@ -54,6 +74,7 @@ export function EditorSurface({ value, onChange, placeholder, readOnly }: Editor
         ref={textareaRef}
         value={value}
         onChange={(e) => onChange(e.target.value)}
+        onMouseDown={handleMouseDown}
         onScroll={syncGutterScroll}
         placeholder={placeholder}
         readOnly={readOnly}

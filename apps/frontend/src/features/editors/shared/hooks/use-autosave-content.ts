@@ -3,6 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { FileContentConflict, JsonValue } from '@mellon/shared';
 
 import { dirtyRegistry } from '@/common/utils/dirty-registry';
+import { editorDraftCache } from '@/common/utils/editor-draft-cache';
 import { forceSaveRegistry } from '@/common/utils/force-save';
 import { useUpdateFileContent } from '@/features/explorer/hooks/use-tree';
 import { FileConflictError } from '@/features/explorer/utils/file-conflict-error';
@@ -30,10 +31,13 @@ export function useAutosaveContent({
 }: UseAutosaveContentOptions) {
   const updateContent = useUpdateFileContent();
   const contentKey = JSON.stringify(content);
-  const [value, setValue] = useState(() => read(content));
-  const [dirty, setDirty] = useState(false);
+  const savedInitial = read(content);
+  const draft = editorDraftCache.get(fileId);
+  const initialValue = draft && draft.savedValue === savedInitial ? draft.value : savedInitial;
+  const [value, setValue] = useState(() => initialValue);
+  const [dirty, setDirty] = useState(() => initialValue !== savedInitial);
   const [conflict, setConflict] = useState<FileContentConflict | null>(null);
-  const lastSavedRef = useRef(read(content));
+  const lastSavedRef = useRef(savedInitial);
   const valueRef = useRef(value);
   const contentVersionRef = useRef(contentVersion);
   valueRef.current = value;
@@ -61,6 +65,7 @@ export function useAutosaveContent({
     setValue(next);
     setDirty(false);
     setConflict(null);
+    editorDraftCache.clear(fileId);
   }, [fileId, contentKey, dirty, read, content]);
 
   const inFlightRef = useRef(false);
@@ -84,6 +89,7 @@ export function useAutosaveContent({
             lastSavedRef.current = next;
             contentVersionRef.current = file.contentVersion;
             setConflict(null);
+            editorDraftCache.clear(fileId);
             if (valueRef.current !== next) {
               persistRef.current(valueRef.current, file.contentVersion);
               return;
@@ -117,7 +123,13 @@ export function useAutosaveContent({
   const onChange = (next: string) => {
     if (!enabled) return;
     setValue(next);
-    setDirty(next !== lastSavedRef.current);
+    const isDirty = next !== lastSavedRef.current;
+    setDirty(isDirty);
+    if (isDirty) {
+      editorDraftCache.set(fileId, next, lastSavedRef.current);
+    } else {
+      editorDraftCache.clear(fileId);
+    }
     flushSave(next);
   };
 
@@ -132,6 +144,7 @@ export function useAutosaveContent({
         setDirty(false);
         setConflict(null);
         contentVersionRef.current = conflict.contentVersion;
+        editorDraftCache.clear(fileId);
         return;
       }
 
@@ -149,6 +162,7 @@ export function useAutosaveContent({
             lastSavedRef.current = local;
             contentVersionRef.current = file.contentVersion;
             setConflict(null);
+            editorDraftCache.clear(fileId);
             if (valueRef.current !== local) {
               persistRef.current(valueRef.current, file.contentVersion);
               return;

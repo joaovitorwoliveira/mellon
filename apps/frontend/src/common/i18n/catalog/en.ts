@@ -207,6 +207,11 @@ export const en = {
       placeholder: '# Start writing in markdown…',
       mermaidInvalid: 'Invalid Mermaid diagram',
       nothingToPreview: 'Nothing to preview yet.',
+      fileLink: {
+        broken: 'Missing',
+        brokenTooltip: 'This file no longer exists in the workspace',
+        sourceClickHint: 'click to follow internal links',
+      },
       viewMode: {
         ariaLabel: 'Markdown view mode',
         source: 'Source',
@@ -224,6 +229,10 @@ export const en = {
       colorPicker: {
         text: 'Text',
         background: 'Background',
+      },
+      fileLink: {
+        broken: 'Missing',
+        brokenTooltip: 'This file no longer exists in this workspace',
       },
     },
     canvas: {
