@@ -215,6 +215,13 @@ export const ptBR: CatalogShape<typeof en> = {
         brokenTooltip: 'Este arquivo não existe mais no workspace',
         sourceClickHint: 'clique para seguir links internos',
       },
+      wikiLinkPicker: {
+        groupFileNames: 'Nomes de arquivo',
+        groupInDocuments: 'Nos documentos',
+        noMatches: 'Nenhum arquivo correspondente',
+        searching: 'Buscando…',
+        searchFailed: 'Falha na busca',
+      },
       viewMode: {
         ariaLabel: 'Modo de visualização do markdown',
         source: 'Origem',

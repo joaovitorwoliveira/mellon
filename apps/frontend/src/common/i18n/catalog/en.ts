@@ -212,6 +212,13 @@ export const en = {
         brokenTooltip: 'This file no longer exists in the workspace',
         sourceClickHint: 'click to follow internal links',
       },
+      wikiLinkPicker: {
+        groupFileNames: 'File names',
+        groupInDocuments: 'In documents',
+        noMatches: 'No matching files',
+        searching: 'Searching…',
+        searchFailed: 'Search failed',
+      },
       viewMode: {
         ariaLabel: 'Markdown view mode',
         source: 'Source',
