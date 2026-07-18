@@ -279,3 +279,63 @@
   border-color: var(--border-default);
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 28%, transparent);
 }
+
+.mellon-note-editor .note-file-link {
+  display: inline;
+  max-width: 100%;
+  margin: 0 1px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: inherit;
+  font-weight: 500;
+  line-height: inherit;
+  vertical-align: baseline;
+  white-space: break-spaces;
+}
+
+.mellon-note-editor .note-file-link--internal {
+  border: none;
+  background: var(--accent-subtle);
+  color: var(--accent);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.mellon-note-editor .note-file-link--internal:hover {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.mellon-note-editor .note-file-link--broken {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+  color: var(--danger-outline);
+  cursor: default;
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--danger-outline) 55%, transparent);
+}
+
+.mellon-note-editor .note-file-link__label {
+  min-width: 0;
+}
+
+.mellon-note-editor .note-file-link__badge {
+  flex-shrink: 0;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
+  font-size: 0.72em;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.mellon-note-editor a[data-inline-content-type='link'] {
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--text-secondary) 45%, transparent);
+  text-underline-offset: 2px;
+}

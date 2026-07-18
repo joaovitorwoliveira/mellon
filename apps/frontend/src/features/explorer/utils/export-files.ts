@@ -1,6 +1,6 @@
 import { strToU8, zip } from 'fflate';
 
-import type { JsonValue } from '@mellon/shared';
+import { rewriteFileLinks, type JsonValue } from '@mellon/shared';
 
 import {
   canvasContentFromJson,
@@ -9,8 +9,8 @@ import {
 } from '@/features/editors/canvas/utils/canvas-content';
 import { markdownFromContent } from '@/features/editors/markdown/utils/markdown-content';
 import { noteEnvelopeJson } from '@/features/editors/note/utils/note-content';
-import { textFromContent } from '@/features/editors/text/utils/text-content';
 import type { FileKind, TreeNode } from '@/features/explorer/types/tree.types';
+import { buildExportLinkRewriteMap } from '@/features/explorer/utils/export-link-paths';
 import { indexById } from '@/features/explorer/utils/tree';
 
 import * as filesApi from '../api/files.api';
@@ -25,11 +25,9 @@ export function exportDownloadName(name: string): string {
 export function textExportPayload(
   name: string,
   text: string,
-  kind: 'markdown' | 'text',
 ): { blob: Blob; downloadName: string } {
-  const mime = kind === 'markdown' ? 'text/markdown' : 'text/plain';
   return {
-    blob: new Blob([text], { type: mime }),
+    blob: new Blob([text], { type: 'text/markdown' }),
     downloadName: name,
   };
 }
@@ -60,15 +58,15 @@ export function triggerDownload(blob: Blob, name: string): void {
 
 export function downloadUrlData(
   name: string,
-  type: 'md' | 'txt' | 'note',
+  type: 'md' | 'note',
   content: JsonValue,
 ): string | null {
   if (type === 'note') {
     const mime = 'application/json';
     return `${mime}:${name}:data:${mime};charset=utf-8,${encodeURIComponent(noteEnvelopeJson(content))}`;
   }
-  const text = type === 'md' ? markdownFromContent(content) : textFromContent(content);
-  const mime = type === 'md' ? 'text/markdown' : 'text/plain';
+  const text = markdownFromContent(content);
+  const mime = 'text/markdown';
   return `${mime}:${name}:data:${mime};charset=utf-8,${encodeURIComponent(text)}`;
 }
 
@@ -125,14 +123,16 @@ async function mapWithConcurrency<T, R>(
   return results;
 }
 
-async function zipEntryBytes(entry: ZipEntry): Promise<Uint8Array> {
+async function zipEntryBytes(entry: ZipEntry, entries: ZipEntry[]): Promise<Uint8Array> {
   const file = await filesApi.getFile(entry.fileId);
 
   if (entry.type === 'md') {
-    return strToU8(markdownFromContent(file.content));
-  }
-  if (entry.type === 'txt') {
-    return strToU8(textFromContent(file.content));
+    const linkMap = entries.length > 1 ? buildExportLinkRewriteMap(entry.path, entries) : null;
+    const content =
+      linkMap === null
+        ? file.content
+        : rewriteFileLinks('MARKDOWN', file.content, linkMap, { unmapped: 'plain-text' });
+    return strToU8(markdownFromContent(content));
   }
   if (entry.type === 'note') {
     return strToU8(noteEnvelopeJson(file.content));
@@ -155,7 +155,7 @@ async function zipEntryBytes(entry: ZipEntry): Promise<Uint8Array> {
 
 export async function buildZipBlob(entries: ZipEntry[]): Promise<Blob> {
   const fileContents = await mapWithConcurrency(entries, 4, async (entry) => {
-    const bytes = await zipEntryBytes(entry);
+    const bytes = await zipEntryBytes(entry, entries);
     return [entry.path, bytes] as const;
   });
 

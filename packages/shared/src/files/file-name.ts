@@ -3,14 +3,12 @@ import type { FileType } from './types.js';
 
 const EXTENSION_TO_TYPE: Record<(typeof ALLOWED_FILE_EXTENSIONS)[number], FileType> = {
   '.md': 'MARKDOWN',
-  '.txt': 'TEXT',
   '.canvas': 'CANVAS',
   '.note': 'NOTE',
 };
 
 const TYPE_TO_EXTENSION: Record<FileType, (typeof ALLOWED_FILE_EXTENSIONS)[number]> = {
   MARKDOWN: '.md',
-  TEXT: '.txt',
   CANVAS: '.canvas',
   NOTE: '.note',
 };
@@ -50,12 +48,10 @@ export function fileNameStemEnd(name: string): number {
   return split ? split.stem.length : name.length;
 }
 
-export function defaultFileNameForKind(kind: 'md' | 'txt' | 'canvas' | 'note'): string {
+export function defaultFileNameForKind(kind: 'md' | 'canvas' | 'note'): string {
   switch (kind) {
     case 'md':
       return defaultFileNameForType('MARKDOWN');
-    case 'txt':
-      return defaultFileNameForType('TEXT');
     case 'canvas':
       return defaultFileNameForType('CANVAS');
     case 'note':

@@ -1,8 +1,8 @@
-import type { BlockNoteEditor } from '@blocknote/core';
 import type { DefaultSuggestionItem } from '@blocknote/core/extensions';
 import { filterSuggestionItems, getDefaultSlashMenuItems } from '@blocknote/core/extensions';
 import { getDefaultReactSlashMenuItems } from '@blocknote/react';
 
+import type { NoteEditor } from './note-blocknote-schema';
 import { noteSlashMenuKeys } from './note-content';
 import { stripSlashCommandPrefix } from './note-slash-query';
 
@@ -65,10 +65,7 @@ function augmentSlashItem(item: DefaultSuggestionItem): DefaultSuggestionItem {
   };
 }
 
-function wrapSlashAction(
-  editor: BlockNoteEditor,
-  item: DefaultSuggestionItem,
-): DefaultSuggestionItem {
+function wrapSlashAction(editor: NoteEditor, item: DefaultSuggestionItem): DefaultSuggestionItem {
   const action = item.onItemClick;
   return {
     ...item,
@@ -79,7 +76,7 @@ function wrapSlashAction(
   };
 }
 
-export async function filterNoteSlashMenuItems(editor: BlockNoteEditor, query: string) {
+export async function filterNoteSlashMenuItems(editor: NoteEditor, query: string) {
   const allCore = getDefaultSlashMenuItems(editor);
   const allReact = getDefaultReactSlashMenuItems(editor);
   const reactByKey = new Map(allCore.map((item, index) => [item.key, allReact[index]!]));

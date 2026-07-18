@@ -43,6 +43,7 @@ describe('Workspaces plan limits (e2e)', () => {
   });
 
   afterAll(async () => {
+    await prisma.workspace.deleteMany({ where: { ownerId: userId } });
     await prisma.user.deleteMany({ where: { email } });
     await app.close();
   });

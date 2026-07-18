@@ -1,6 +1,7 @@
 import type { Components } from 'react-markdown';
 
 import { CodeBlock } from './CodeBlock';
+import { MarkdownPreviewAnchor } from './MarkdownFileLink';
 
 export const markdownPreviewComponents: Components = {
   h1: ({ children, ...props }) => <h1 {...props}>{children}</h1>,
@@ -23,11 +24,7 @@ export const markdownPreviewComponents: Components = {
   hr: (props) => <hr {...props} />,
   pre: ({ children }) => <>{children}</>,
   code: CodeBlock,
-  a: ({ href, children, ...props }) => (
-    <a href={href} target="_blank" rel="noopener noreferrer" {...props}>
-      {children}
-    </a>
-  ),
+  a: MarkdownPreviewAnchor,
   img: ({ alt, ...props }) => <img alt={alt ?? ''} loading="lazy" {...props} />,
   input: (props) => <input {...props} disabled />,
 };

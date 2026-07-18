@@ -7,10 +7,8 @@ import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
 import { uploadCanvasAsset } from '@/features/editors/canvas/api/assets.api';
 import { markdownContentPayload } from '@/features/editors/markdown/utils/markdown-content';
-import { textContentPayload } from '@/features/editors/text/utils/text-content';
 
 import { useNavigation } from '../store/navigation.store';
-import { kindToFileType } from '../utils/build-tree';
 import type { ImportDropEntry } from '../utils/import-files';
 import {
   findChildFolderId,
@@ -175,12 +173,11 @@ export function useImportFiles() {
           }
 
           const text = await file.text();
-          const isMd = lower.endsWith('.md');
           const created = await createFile.mutateAsync({
             name,
-            type: kindToFileType(isMd ? 'md' : 'txt'),
+            type: 'MARKDOWN',
             folderId: targetFolderId,
-            content: isMd ? markdownContentPayload(text) : textContentPayload(text),
+            content: markdownContentPayload(text),
           });
 
           lastImportedId = created.id;

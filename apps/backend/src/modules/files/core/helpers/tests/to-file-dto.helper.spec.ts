@@ -4,8 +4,8 @@ import { toFileDto, toFileWithContentDto } from '../to-file-dto.helper';
 
 const file: File = {
   id: 'file-1',
-  name: 'note.txt',
-  type: 'TEXT',
+  name: 'note.md',
+  type: 'MARKDOWN',
   folderId: 'folder-1',
   workspaceId: 'workspace-1',
   createdById: 'user-1',
@@ -23,8 +23,8 @@ describe('toFileDto', () => {
 
     expect(dto).toEqual({
       id: 'file-1',
-      name: 'note.txt',
-      type: 'TEXT',
+      name: 'note.md',
+      type: 'MARKDOWN',
       folderId: 'folder-1',
       sortOrder: 3,
       contentVersion: 1,

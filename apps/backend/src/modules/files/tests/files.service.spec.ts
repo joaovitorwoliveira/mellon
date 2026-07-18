@@ -11,12 +11,12 @@ import { FilesService } from '../files.service';
 
 const file: File = {
   id: 'file-1',
-  name: 'note.txt',
-  type: 'TEXT',
+  name: 'note.md',
+  type: 'MARKDOWN',
   folderId: null,
   workspaceId: 'workspace-1',
   createdById: 'user-1',
-  content: { text: '' },
+  content: { markdown: '' },
   contentVersion: 1,
   searchText: null,
   sortOrder: 0,
@@ -59,11 +59,11 @@ describe('FilesService', () => {
     const service = makeService({ create, findManyByWorkspace });
 
     const result = await service.create('workspace-1', 'user-1', {
-      name: 'note.txt',
-      type: 'TEXT',
+      name: 'note.md',
+      type: 'MARKDOWN',
     });
 
-    expect(create).toHaveBeenCalledWith(expect.objectContaining({ content: { text: '' } }));
+    expect(create).toHaveBeenCalledWith(expect.objectContaining({ content: { markdown: '' } }));
     expect(result.id).toBe('file-1');
   });
 
@@ -74,8 +74,8 @@ describe('FilesService', () => {
 
     await expect(
       service.create('workspace-1', 'user-1', {
-        name: 'x',
-        type: 'TEXT',
+        name: 'x.md',
+        type: 'MARKDOWN',
         folderId: 'gone',
       }),
     ).rejects.toBeInstanceOf(NotFoundException);
@@ -93,12 +93,12 @@ describe('FilesService', () => {
   it('duplicate builds a copy name and creates it beside the original', async () => {
     const findById = jest.fn().mockResolvedValue(file);
     const findManyByWorkspace = jest.fn().mockResolvedValue([file]);
-    const create = jest.fn().mockResolvedValue({ ...file, id: 'file-2', name: 'note_copy.txt' });
+    const create = jest.fn().mockResolvedValue({ ...file, id: 'file-2', name: 'note_copy.md' });
     const service = makeService({ findById, findManyByWorkspace, create });
 
     const result = await service.duplicate('workspace-1', 'file-1', 'user-1');
 
-    expect(result.name).toBe('note_copy.txt');
+    expect(result.name).toBe('note_copy.md');
   });
 
   it('duplicateFolder delegates the subtree clone to FoldersService', async () => {

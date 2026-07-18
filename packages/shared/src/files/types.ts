@@ -3,7 +3,6 @@ import { FILE_TYPES } from './constants.js';
 
 export type FileType = (typeof FILE_TYPES)[number];
 
-export type TextContent = { text: string };
 export type MarkdownContent = { markdown: string };
 export type CanvasFileRef = {
   id: string;
@@ -45,6 +44,13 @@ export type FileDto = {
 };
 
 export type FileWithContentDto = FileDto & { content: JsonValue };
+
+export type FileBacklinkDto = {
+  id: Id;
+  name: string;
+  type: FileType;
+  folderId: Id | null;
+};
 
 export type CreateFileRequest = {
   name: string;

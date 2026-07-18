@@ -26,6 +26,8 @@ const baseRepository = {
   findManyByWorkspace: jest.fn().mockResolvedValue([source]),
   create: jest.fn().mockResolvedValue({ ...source, id: 'file-2', name: 'report_copy.md' }),
   countInWorkspace,
+  findManyIdsInWorkspace: jest.fn().mockResolvedValue([]),
+  replaceSourceFileLinks: jest.fn(),
 };
 
 describe('duplicateFileUseCase', () => {
@@ -37,7 +39,14 @@ describe('duplicateFileUseCase', () => {
 
     const result = await duplicateFileUseCase(
       {
-        repository: { findById, findManyByWorkspace, create, countInWorkspace },
+        repository: {
+          findById,
+          findManyByWorkspace,
+          create,
+          countInWorkspace,
+          findManyIdsInWorkspace: jest.fn().mockResolvedValue([]),
+          replaceSourceFileLinks: jest.fn(),
+        },
         findOwnerPlan,
         emitEvent,
       },
@@ -74,7 +83,14 @@ describe('duplicateFileUseCase', () => {
 
     await duplicateFileUseCase(
       {
-        repository: { findById, findManyByWorkspace, create, countInWorkspace },
+        repository: {
+          findById,
+          findManyByWorkspace,
+          create,
+          countInWorkspace,
+          findManyIdsInWorkspace: jest.fn().mockResolvedValue([]),
+          replaceSourceFileLinks: jest.fn(),
+        },
         findOwnerPlan,
       },
       { workspaceId: 'workspace-1', id: 'file-1', actorUserId: 'user-1' },
@@ -94,6 +110,8 @@ describe('duplicateFileUseCase', () => {
             findManyByWorkspace: jest.fn(),
             create,
             countInWorkspace,
+            findManyIdsInWorkspace: jest.fn(),
+            replaceSourceFileLinks: jest.fn(),
           },
           findOwnerPlan,
         },

@@ -152,7 +152,6 @@ export const ptBR: CatalogShape<typeof en> = {
     },
     defaultFileNames: {
       md: 'Sem título.md',
-      txt: 'Sem título.txt',
       canvas: 'Sem título.canvas',
       note: 'Sem título.note',
     },
@@ -177,7 +176,6 @@ export const ptBR: CatalogShape<typeof en> = {
     fileKind: {
       markdown: 'Markdown',
       note: 'Nota',
-      text: 'Texto',
       canvas: 'Canvas',
     },
     export: {
@@ -186,7 +184,7 @@ export const ptBR: CatalogShape<typeof en> = {
       zipFailed: 'Não foi possível criar o ZIP.',
     },
     import: {
-      noSupportedFiles: 'Nenhum arquivo compatível (.md, .txt, .excalidraw, .note).',
+      noSupportedFiles: 'Nenhum arquivo compatível (.md, .excalidraw, .note).',
       someImagesFailed: 'Algumas imagens em "{name}" não puderam ser importadas.',
       importFailed: 'Não foi possível importar "{name}".',
       filesImported_one: 'Arquivo importado.',
@@ -204,6 +202,14 @@ export const ptBR: CatalogShape<typeof en> = {
       wordCount_other: '{count} palavras',
       editedAt: 'editado {edited}',
     },
+    backlinks: {
+      title: 'Backlinks',
+      loading: 'Carregando backlinks…',
+      empty: 'Nenhum arquivo aponta para este ainda.',
+      tooltip_one: '{count} backlink',
+      tooltip_other: '{count} backlinks',
+      entryMeta: '{type} · {folder}',
+    },
     fileMenu: {
       actions: 'Ações do arquivo',
       deleteFailed: 'Não foi possível excluir o arquivo.',
@@ -212,6 +218,18 @@ export const ptBR: CatalogShape<typeof en> = {
       placeholder: '# Comece a escrever em markdown…',
       mermaidInvalid: 'Diagrama Mermaid inválido',
       nothingToPreview: 'Nada para preview ainda.',
+      fileLink: {
+        broken: 'Ausente',
+        brokenTooltip: 'Este arquivo não existe mais no workspace',
+        sourceClickHint: 'clique para seguir links internos',
+      },
+      wikiLinkPicker: {
+        groupFileNames: 'Nomes de arquivo',
+        groupInDocuments: 'Nos documentos',
+        noMatches: 'Nenhum arquivo correspondente',
+        searching: 'Buscando…',
+        searchFailed: 'Falha na busca',
+      },
       viewMode: {
         ariaLabel: 'Modo de visualização do markdown',
         source: 'Origem',
@@ -222,9 +240,6 @@ export const ptBR: CatalogShape<typeof en> = {
         previewTooltip: 'Preview somente leitura',
       },
     },
-    text: {
-      placeholder: 'Comece a escrever…',
-    },
     note: {
       imageTooLarge: 'A imagem é muito grande. O tamanho máximo é 10 MB.',
       colors: 'Cores',
@@ -232,6 +247,17 @@ export const ptBR: CatalogShape<typeof en> = {
       colorPicker: {
         text: 'Texto',
         background: 'Fundo',
+      },
+      fileLink: {
+        broken: 'Ausente',
+        brokenTooltip: 'Este arquivo não existe mais neste workspace',
+      },
+      wikiLinkPicker: {
+        groupFileNames: 'Nomes de arquivo',
+        groupInDocuments: 'Nos documentos',
+        noMatches: 'Nenhum arquivo correspondente',
+        searching: 'Buscando…',
+        searchFailed: 'Falha na busca',
       },
     },
     canvas: {
@@ -254,7 +280,6 @@ export const ptBR: CatalogShape<typeof en> = {
     commandPalette: {
       newMarkdown: 'Novo markdown',
       newNote: 'Nova nota',
-      newText: 'Novo texto',
       newCanvas: 'Novo canvas',
       newFolder: 'Nova pasta',
       newTemplate: 'Novo {name}',

@@ -1,7 +1,8 @@
-import { useRef } from 'react';
+import { useRef, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
+import { hitTestMarkdownFileLink } from '../../markdown/utils/markdown-file-link-hit-test';
 import { countLines, editorLineHeight, LINE_HEIGHT_RATIO } from '../utils/editor-metrics';
 
 type EditorSurfaceProps = {
@@ -9,13 +10,33 @@ type EditorSurfaceProps = {
   onChange: (value: string) => void;
   placeholder?: string;
   readOnly?: boolean;
+  onFileLinkFollow?: (fileId: string) => void;
+  overlay?: ReactNode;
+  onKeyDown?: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
+  onCaretChange?: () => void;
+  textareaRef?: React.RefObject<HTMLTextAreaElement | null>;
+  containerRef?: React.RefObject<HTMLDivElement | null>;
 };
 
-export function EditorSurface({ value, onChange, placeholder, readOnly }: EditorSurfaceProps) {
+export function EditorSurface({
+  value,
+  onChange,
+  placeholder,
+  readOnly,
+  onFileLinkFollow,
+  overlay,
+  onKeyDown,
+  onCaretChange,
+  textareaRef: textareaRefProp,
+  containerRef: containerRefProp,
+}: EditorSurfaceProps) {
   const mono = useAppPrefs((s) => s.editorMono);
   const size = useAppPrefs((s) => s.editorSize);
   const gutterRef = useRef<HTMLDivElement>(null);
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const internalTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const internalContainerRef = useRef<HTMLDivElement>(null);
+  const textareaRef = textareaRefProp ?? internalTextareaRef;
+  const containerRef = containerRefProp ?? internalContainerRef;
 
   const lineHeight = editorLineHeight(size);
   const lines = countLines(value);
@@ -29,6 +50,27 @@ export function EditorSurface({ value, onChange, placeholder, readOnly }: Editor
   const editorStyle = {
     fontSize: `${size}px`,
     lineHeight: LINE_HEIGHT_RATIO,
+  };
+
+  const handleClick = (event: MouseEvent<HTMLTextAreaElement>) => {
+    if (onFileLinkFollow && (event.metaKey || event.ctrlKey)) {
+      const fileId = hitTestMarkdownFileLink(value, event.currentTarget.selectionStart);
+      if (fileId) {
+        onFileLinkFollow(fileId);
+        return;
+      }
+    }
+
+    onCaretChange?.();
+  };
+
+  const handleChange = (nextValue: string) => {
+    onChange(nextValue);
+    onCaretChange?.();
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    onKeyDown?.(event);
   };
 
   return (
@@ -50,19 +92,26 @@ export function EditorSurface({ value, onChange, placeholder, readOnly }: Editor
           </div>
         ))}
       </div>
-      <textarea
-        ref={textareaRef}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onScroll={syncGutterScroll}
-        placeholder={placeholder}
-        readOnly={readOnly}
-        spellCheck
-        className={`m-0 block h-full min-h-0 flex-1 resize-none border-none bg-transparent py-[44px] pr-8 pb-24 pl-6 text-text-secondary outline-none ${
-          mono ? 'font-mono' : 'font-sans'
-        }`}
-        style={editorStyle}
-      />
+      <div ref={containerRef} className="relative min-h-0 flex-1">
+        <textarea
+          ref={textareaRef}
+          value={value}
+          onChange={(e) => handleChange(e.target.value)}
+          onKeyDown={handleKeyDown}
+          onKeyUp={onCaretChange}
+          onSelect={onCaretChange}
+          onClick={handleClick}
+          onScroll={syncGutterScroll}
+          placeholder={placeholder}
+          readOnly={readOnly}
+          spellCheck
+          className={`m-0 block h-full min-h-0 w-full resize-none border-none bg-transparent py-[44px] pr-8 pb-24 pl-6 text-text-secondary outline-none ${
+            mono ? 'font-mono' : 'font-sans'
+          }`}
+          style={editorStyle}
+        />
+        {overlay}
+      </div>
     </div>
   );
 }

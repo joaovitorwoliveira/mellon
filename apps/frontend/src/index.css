@@ -230,6 +230,43 @@ button:focus:not(:focus-visible),
   text-decoration: underline;
 }
 
+.md-preview .md-file-link--internal {
+  display: inline;
+  margin: 0;
+  padding: 0 0.2em;
+  border: none;
+  border-radius: 4px;
+  background: var(--accent-subtle);
+  color: var(--accent);
+  font: inherit;
+  line-height: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.md-preview .md-file-link--internal:hover {
+  text-decoration: underline;
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.md-preview .md-file-link--broken {
+  display: inline;
+  color: var(--danger-fg);
+  text-decoration: line-through;
+  cursor: default;
+}
+
+.md-preview .md-file-link__badge {
+  margin-left: 0.35em;
+  padding: 0 0.3em;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  color: var(--danger-fg);
+  font-size: 0.85em;
+  font-weight: 500;
+  text-decoration: none;
+}
+
 .md-preview hr {
   margin: 28px 0;
   border: none;

@@ -5,12 +5,12 @@ import { updateFileContentUseCase } from '../update-file-content.use-case';
 
 const file: File = {
   id: 'file-1',
-  name: 'note.txt',
-  type: 'TEXT',
+  name: 'note.md',
+  type: 'MARKDOWN',
   folderId: null,
   workspaceId: 'workspace-1',
   createdById: 'user-1',
-  content: { text: 'old' },
+  content: { markdown: 'old' },
   contentVersion: 1,
   searchText: 'old',
   sortOrder: 0,
@@ -23,24 +23,33 @@ describe('updateFileContentUseCase', () => {
     const findById = jest.fn().mockResolvedValue(file);
     const updateContent = jest.fn().mockResolvedValue({
       ...file,
-      content: { text: 'new' },
+      content: { markdown: 'new' },
       contentVersion: 2,
     });
+    const replaceSourceFileLinks = jest.fn();
     const emitEvent = jest.fn();
 
     const result = await updateFileContentUseCase(
-      { repository: { findById, updateContent }, emitEvent },
+      {
+        repository: {
+          findById,
+          updateContent,
+          findManyIdsInWorkspace: jest.fn().mockResolvedValue([]),
+          replaceSourceFileLinks,
+        },
+        emitEvent,
+      },
       {
         workspaceId: 'workspace-1',
         id: 'file-1',
-        content: { text: 'new' },
+        content: { markdown: 'new' },
         expectedContentVersion: 1,
         actorUserId: 'user-1',
       },
     );
 
-    expect(updateContent).toHaveBeenCalledWith('file-1', { text: 'new' }, 1, 'new');
-    expect(result.content).toEqual({ text: 'new' });
+    expect(updateContent).toHaveBeenCalledWith('file-1', { markdown: 'new' }, 1, 'new');
+    expect(result.content).toEqual({ markdown: 'new' });
     expect(emitEvent).toHaveBeenCalledWith(
       expect.objectContaining({
         type: 'file.content.updated',
@@ -48,6 +57,41 @@ describe('updateFileContentUseCase', () => {
         contentVersion: 2,
       }),
     );
+  });
+
+  it('syncs file links after a successful content update', async () => {
+    const targetId = '00000000-0000-4000-8000-000000000020';
+    const linked = {
+      ...file,
+      content: { markdown: `[Target](mellon://file/${targetId})` },
+    };
+    const findById = jest.fn().mockResolvedValue(file);
+    const updateContent = jest.fn().mockResolvedValue({
+      ...linked,
+      contentVersion: 2,
+    });
+    const findManyIdsInWorkspace = jest.fn().mockResolvedValue([targetId]);
+    const replaceSourceFileLinks = jest.fn();
+
+    await updateFileContentUseCase(
+      {
+        repository: {
+          findById,
+          updateContent,
+          findManyIdsInWorkspace,
+          replaceSourceFileLinks,
+        },
+      },
+      {
+        workspaceId: 'workspace-1',
+        id: 'file-1',
+        content: linked.content,
+        expectedContentVersion: 1,
+        actorUserId: 'user-1',
+      },
+    );
+
+    expect(replaceSourceFileLinks).toHaveBeenCalledWith('workspace-1', 'file-1', [targetId]);
   });
 
   it('rejects a missing file', async () => {
@@ -59,12 +103,14 @@ describe('updateFileContentUseCase', () => {
           repository: {
             findById: jest.fn().mockResolvedValue(null),
             updateContent,
+            findManyIdsInWorkspace: jest.fn(),
+            replaceSourceFileLinks: jest.fn(),
           },
         },
         {
           workspaceId: 'workspace-1',
           id: 'gone',
-          content: { text: 'x' },
+          content: { markdown: 'x' },
           expectedContentVersion: 1,
           actorUserId: 'user-1',
         },
@@ -77,7 +123,7 @@ describe('updateFileContentUseCase', () => {
     const emitEvent = jest.fn();
     const staleWinner = {
       ...file,
-      content: { text: 'winner' },
+      content: { markdown: 'winner' },
       contentVersion: 2,
     };
 
@@ -87,13 +133,15 @@ describe('updateFileContentUseCase', () => {
           repository: {
             findById: jest.fn().mockResolvedValueOnce(file).mockResolvedValueOnce(staleWinner),
             updateContent: jest.fn().mockResolvedValue(null),
+            findManyIdsInWorkspace: jest.fn(),
+            replaceSourceFileLinks: jest.fn(),
           },
           emitEvent,
         },
         {
           workspaceId: 'workspace-1',
           id: 'file-1',
-          content: { text: 'new' },
+          content: { markdown: 'new' },
           expectedContentVersion: 1,
           actorUserId: 'user-1',
         },
@@ -111,13 +159,15 @@ describe('updateFileContentUseCase', () => {
           repository: {
             findById: jest.fn().mockResolvedValue(file),
             updateContent: jest.fn(),
+            findManyIdsInWorkspace: jest.fn(),
+            replaceSourceFileLinks: jest.fn(),
           },
           emitEvent,
         },
         {
           workspaceId: 'workspace-1',
           id: 'file-1',
-          content: { text: 'new' },
+          content: { markdown: 'new' },
           expectedContentVersion: 0,
           actorUserId: 'user-1',
         },

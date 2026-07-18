@@ -13,7 +13,13 @@ import {
   UseGuards,
 } from '@nestjs/common';
 
-import type { FileDto, FileSearchResult, FileWithContentDto, FolderDto } from '@mellon/shared';
+import type {
+  FileBacklinkDto,
+  FileDto,
+  FileSearchResult,
+  FileWithContentDto,
+  FolderDto,
+} from '@mellon/shared';
 
 import { CurrentUser } from '../auth/current-user.decorator';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -62,6 +68,14 @@ export class FilesController {
     @Query() dto: SearchFilesDto,
   ): Promise<FileSearchResult[]> {
     return this.filesService.search(workspace.workspaceId, dto.q);
+  }
+
+  @Get(':id/backlinks')
+  getBacklinks(
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Param('id', ParseUUIDPipe) id: string,
+  ): Promise<FileBacklinkDto[]> {
+    return this.filesService.getBacklinks(workspace.workspaceId, id);
   }
 
   @Get(':id')

@@ -3,7 +3,6 @@ import type { FileKind } from '@/features/explorer/types/tree.types';
 
 const DEFAULT_FILE_NAME_KEYS: Record<FileKind, TranslationKey> = {
   md: 'explorer.defaultFileNames.md',
-  txt: 'explorer.defaultFileNames.txt',
   canvas: 'explorer.defaultFileNames.canvas',
   note: 'explorer.defaultFileNames.note',
 };

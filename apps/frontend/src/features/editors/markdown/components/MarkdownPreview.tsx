@@ -5,6 +5,7 @@ import { useTranslation } from '@/common/i18n';
 import { markdownPreviewFontSize } from '@/features/editors/shared/utils/editor-metrics';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
+import { markdownUrlTransform } from '../utils/markdown-url-transform';
 import { markdownPreviewComponents } from './markdown-preview-components';
 
 type MarkdownPreviewProps = {
@@ -23,7 +24,11 @@ export function MarkdownPreview({ markdown, wide = false }: MarkdownPreviewProps
         style={{ fontSize: `${markdownPreviewFontSize(editorSize)}px` }}
       >
         {markdown.trim() ? (
-          <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownPreviewComponents}>
+          <ReactMarkdown
+            remarkPlugins={[remarkGfm]}
+            urlTransform={markdownUrlTransform}
+            components={markdownPreviewComponents}
+          >
             {markdown}
           </ReactMarkdown>
         ) : (

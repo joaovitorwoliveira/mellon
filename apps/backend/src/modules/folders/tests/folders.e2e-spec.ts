@@ -3,7 +3,7 @@ import { Test, type TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 
-import type { AuthResponse, FolderDto, FolderTreeNode } from '@mellon/shared';
+import type { AuthResponse, FolderDto, FolderTreeNode, WorkspaceDto } from '@mellon/shared';
 
 import { AppModule } from '../../../app.module';
 import { PrismaService } from '../../../prisma/prisma.service';
@@ -12,9 +12,13 @@ describe('Folders (e2e)', () => {
   let app: INestApplication<App>;
   let prisma: PrismaService;
   let token: string;
+  let workspaceId: string;
   const email = `e2e-folders-${Date.now()}@test.com`;
   const password = 'plaintext1';
-  const auth = () => ({ Authorization: `Bearer ${token}` });
+  const auth = () => ({
+    Authorization: `Bearer ${token}`,
+    'x-workspace-id': workspaceId,
+  });
 
   beforeAll(async () => {
     const moduleRef: TestingModule = await Test.createTestingModule({
@@ -37,9 +41,20 @@ describe('Folders (e2e)', () => {
       .send({ email, password })
       .expect(201);
     token = (res.body as AuthResponse).accessToken;
+
+    const workspace = await request(app.getHttpServer())
+      .post('/workspaces')
+      .set({ Authorization: `Bearer ${token}` })
+      .send({ name: 'E2E workspace' })
+      .expect(201);
+    workspaceId = (workspace.body as WorkspaceDto).id;
   });
 
   afterAll(async () => {
+    const user = await prisma.user.findUnique({ where: { email } });
+    if (user) {
+      await prisma.workspace.deleteMany({ where: { ownerId: user.id } });
+    }
     await prisma.user.deleteMany({ where: { email } });
     await app.close();
   });

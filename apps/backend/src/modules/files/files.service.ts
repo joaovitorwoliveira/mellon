@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import type {
   ConfirmAssetUploadResponse,
+  FileBacklinkDto,
   FileDto,
   FileSearchResult,
   FileWithContentDto,
@@ -16,6 +17,7 @@ import { AuthService } from '../auth/auth.service';
 import { FoldersService } from '../folders/folders.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { WorkspacesService } from '../workspaces/workspaces.service';
+import { getFileBacklinksUseCase } from './core/use-cases/read/get-file-backlinks.use-case';
 import { getFileUseCase } from './core/use-cases/read/get-file.use-case';
 import { listFilesUseCase } from './core/use-cases/read/list-files.use-case';
 import { searchFilesUseCase } from './core/use-cases/read/search-files.use-case';
@@ -102,6 +104,10 @@ export class FilesService {
       { repository: this.repository, storage: this.storage },
       { workspaceId, id },
     );
+  }
+
+  getBacklinks(workspaceId: string, id: string): Promise<FileBacklinkDto[]> {
+    return getFileBacklinksUseCase({ repository: this.repository }, { workspaceId, id });
   }
 
   update(

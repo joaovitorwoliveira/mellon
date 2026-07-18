@@ -22,7 +22,8 @@ export function importFileName(rawName: string): string | null {
   if (!extension) return null;
 
   const stem = rawName.slice(0, rawName.length - extension.length);
-  const targetExt = extension === '.excalidraw' ? '.canvas' : extension;
+  const targetExt =
+    extension === '.excalidraw' ? '.canvas' : extension === '.txt' ? '.md' : extension;
   const maxStem = MAX_NAME_LENGTH - targetExt.length;
   const truncatedStem = stem.length > maxStem ? stem.slice(0, maxStem) : stem;
   return `${truncatedStem}${targetExt}`;

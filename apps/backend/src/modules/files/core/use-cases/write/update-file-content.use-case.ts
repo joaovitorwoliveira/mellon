@@ -17,10 +17,14 @@ import {
   hydrateCanvasContent,
   hydrateNoteContent,
 } from '../../helpers/canvas-storage.helper';
+import { syncFileLinksForContent } from '../../helpers/sync-file-links.helper';
 import { toFileWithContentDto } from '../../helpers/to-file-dto.helper';
 
 export type UpdateFileContentDeps = {
-  repository: Pick<FileRepositoryContract, 'findById' | 'updateContent'>;
+  repository: Pick<
+    FileRepositoryContract,
+    'findById' | 'updateContent' | 'findManyIdsInWorkspace' | 'replaceSourceFileLinks'
+  >;
   storage?: Pick<StorageService, 'deleteObject' | 'createPresignedGetUrl'>;
   logDeleteFailure?: (key: string, error: unknown) => void;
   emitEvent?: (event: WorkspaceEvent) => void;
@@ -98,6 +102,14 @@ export async function updateFileContentUseCase(
     const latest = await deps.repository.findById(input.workspaceId, input.id);
     throw toConflict(latest ?? file);
   }
+
+  await syncFileLinksForContent(deps.repository, {
+    workspaceId: input.workspaceId,
+    sourceFileId: input.id,
+    fileType: file.type,
+    previousContent: file.content as JsonValue,
+    nextContent: input.content,
+  });
 
   const shouldHydrateCanvas = updated.type === 'CANVAS' && Boolean(storage);
   const shouldHydrateNote = updated.type === 'NOTE' && Boolean(storage);

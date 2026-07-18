@@ -9,7 +9,6 @@ import { MarkdownEditorPane } from './markdown/components/MarkdownEditorPane';
 import { NoteEditorPane } from './note/components/NoteEditorPane';
 import { EditorHeader } from './shared/components/EditorHeader';
 import { EmptyState } from './shared/components/EmptyState';
-import { TextEditorPane } from './text/components/TextEditorPane';
 
 export function EditorsPane() {
   const { t } = useTranslation();
@@ -40,16 +39,6 @@ export function EditorsPane() {
                 onRetry={() => void refetch()}
               />
             </>
-          )}
-          {fileData && file.type === 'txt' && (
-            <TextEditorPane
-              key={file.id}
-              file={file}
-              fileId={file.id}
-              content={fileData.content}
-              contentVersion={fileData.contentVersion}
-              updatedAt={fileData.updatedAt}
-            />
           )}
           {fileData && file.type === 'md' && (
             <MarkdownEditorPane

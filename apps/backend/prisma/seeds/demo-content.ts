@@ -23,7 +23,7 @@ Shared workspace for local development — notes, reference docs, and canvases.
 
 Pending invite: \`invited@mellon.dev\` on this workspace.`;
 
-export const DEV_INBOX_TEXT = `Inbox
+export const DEV_INBOX_MARKDOWN = `Inbox
 
 Quick captures land here before sorting into Notes or Getting started.
 

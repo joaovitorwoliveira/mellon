@@ -34,8 +34,6 @@ export function computeSearchText(type: FileType, content: JsonValue): string {
   const record = content as Record<string, JsonValue>;
 
   switch (type) {
-    case 'TEXT':
-      return typeof record.text === 'string' ? record.text : '';
     case 'MARKDOWN':
       return typeof record.markdown === 'string' ? record.markdown : '';
     case 'NOTE': {

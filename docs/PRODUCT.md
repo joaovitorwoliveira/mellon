@@ -16,7 +16,7 @@ sessions, switching frequently between the file tree, an editor, and settings.
 
 ## Product Purpose
 
-Mellon is a planning workspace for software projects: markdown, plain text,
+Mellon is a planning workspace for software projects: markdown,
 BlockNote notes (`.note`), and visual canvas files organized in an infinitely
 nestable tree, collaborating live over WebSocket. The differentiator is docs
 and canvas side by side — the spec next to the architecture drawing it

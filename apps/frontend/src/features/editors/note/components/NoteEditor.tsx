@@ -21,11 +21,12 @@ import { toast } from '@/common/store/toast.store';
 import '../styles/note-blocknote.css';
 
 import { noteBlockDeleteExtension } from '../utils/note-block-delete-extension';
-import { noteBlockNoteSchema } from '../utils/note-blocknote-schema';
+import { noteBlockNoteSchema, type NoteEditor } from '../utils/note-blocknote-schema';
 import { mellonBlockNoteThemes } from '../utils/note-blocknote-theme';
 import { noteCodeBlockBoundaryExtension } from '../utils/note-code-block-boundary';
 import { blocksForEditor, NOTE_IMAGE_MAX_BYTES } from '../utils/note-content';
 import { filterNoteSlashMenuItems } from '../utils/note-slash-menu';
+import { useNoteWikiLinkMenu } from '../utils/note-wiki-link-menu';
 import { NoteFormattingToolbar } from './NoteFormattingToolbar';
 import { NoteSideMenu } from './NoteSideMenu';
 
@@ -39,6 +40,27 @@ type NoteEditorProps = {
   onBlocksChange: (blocks: JsonValue[]) => void;
   uploadImage: (assetId: string, file: File) => Promise<string>;
 };
+
+function NoteWikiLinkMenuController({
+  editor,
+  editable,
+}: {
+  editor: NoteEditor;
+  editable: boolean;
+}) {
+  const wikiLinkMenu = useNoteWikiLinkMenu(editor);
+  if (!editable) return null;
+
+  return (
+    <SuggestionMenuController
+      triggerCharacter="["
+      shouldOpen={wikiLinkMenu.shouldOpen}
+      getItems={wikiLinkMenu.getItems}
+      suggestionMenuComponent={wikiLinkMenu.suggestionMenuComponent}
+      onItemClick={wikiLinkMenu.onItemClick}
+    />
+  );
+}
 
 function NoteEditorInner({
   content,
@@ -114,6 +136,7 @@ function NoteEditorInner({
         onChange={stableOnChange}
       >
         {slashMenu}
+        <NoteWikiLinkMenuController editor={editor} editable={editable} />
         <FormattingToolbarController formattingToolbar={NoteFormattingToolbar} />
         <SideMenuController sideMenu={NoteSideMenu} />
       </BlockNoteView>

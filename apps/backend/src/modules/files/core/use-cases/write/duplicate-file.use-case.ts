@@ -16,12 +16,18 @@ import {
   throwPlanLimitReached,
 } from '../../../../../common/helpers/plan-limit.helper';
 import type { FileRepositoryContract } from '../../../types';
+import { syncFileLinksForContent } from '../../helpers/sync-file-links.helper';
 import { toFileWithContentDto } from '../../helpers/to-file-dto.helper';
 
 export type DuplicateFileDeps = {
   repository: Pick<
     FileRepositoryContract,
-    'findById' | 'findManyByWorkspace' | 'create' | 'countInWorkspace'
+    | 'findById'
+    | 'findManyByWorkspace'
+    | 'create'
+    | 'countInWorkspace'
+    | 'findManyIdsInWorkspace'
+    | 'replaceSourceFileLinks'
   >;
   findOwnerPlan: (workspaceId: string) => Promise<UserPlan | null>;
   emitEvent?: (event: WorkspaceEvent) => void;
@@ -68,6 +74,12 @@ export async function duplicateFileUseCase(
     folderId: source.folderId,
     content,
     searchText: computeSearchText(source.type, content),
+  });
+  await syncFileLinksForContent(deps.repository, {
+    workspaceId: input.workspaceId,
+    sourceFileId: copy.id,
+    fileType: source.type,
+    nextContent: content,
   });
 
   deps.emitEvent?.({

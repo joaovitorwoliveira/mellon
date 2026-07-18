@@ -2,6 +2,8 @@ import {
   computeSearchText,
   entitlementsForPlan,
   maxFilesPerWorkspaceMessage,
+  rewriteFileLinks,
+  type FileType,
   type FolderDto,
   type JsonValue,
   type UserPlan,
@@ -13,6 +15,7 @@ import {
   throwPlanLimitReached,
 } from '../../../../../common/helpers/plan-limit.helper';
 import type { FileRepositoryContract } from '../../../types';
+import { syncFileLinksForContent } from '../../helpers/sync-file-links.helper';
 
 export type CloneSubtreeStructureResult = {
   root: FolderDto;
@@ -22,7 +25,14 @@ export type CloneSubtreeStructureResult = {
 export type DuplicateFolderDeps = {
   filesRepository: Pick<
     FileRepositoryContract,
-    'findManyByWorkspace' | 'findById' | 'create' | 'countInWorkspace' | 'countInFolderSubtree'
+    | 'findManyByWorkspace'
+    | 'findById'
+    | 'create'
+    | 'countInWorkspace'
+    | 'countInFolderSubtree'
+    | 'findManyIdsInWorkspace'
+    | 'replaceSourceFileLinks'
+    | 'updateContent'
   >;
   findOwnerPlan: (workspaceId: string) => Promise<UserPlan | null>;
   cloneSubtreeStructure: (
@@ -63,14 +73,24 @@ export async function duplicateFolderUseCase(
     input.actorUserId,
   );
 
+  type CreatedFileCopy = {
+    copyId: string;
+    fileType: FileType;
+    content: JsonValue;
+    contentVersion: number;
+  };
+
+  const folderEntries = Object.entries(idMap);
+  const createdCopies: CreatedFileCopy[] = [];
+
   try {
-    for (const [oldFolderId, newFolderId] of Object.entries(idMap)) {
+    for (const [oldFolderId, newFolderId] of folderEntries) {
       const files = await deps.filesRepository.findManyByWorkspace(input.workspaceId, oldFolderId);
       for (const file of files) {
         const source = await deps.filesRepository.findById(input.workspaceId, file.id);
         if (!source) continue;
         const content = source.content as JsonValue;
-        await deps.filesRepository.create({
+        const created = await deps.filesRepository.create({
           workspaceId: input.workspaceId,
           createdById: input.actorUserId,
           name: source.name,
@@ -79,7 +99,35 @@ export async function duplicateFolderUseCase(
           content,
           searchText: computeSearchText(source.type, content),
         });
+        idMap[source.id] = created.id;
+        createdCopies.push({
+          copyId: created.id,
+          fileType: source.type,
+          content,
+          contentVersion: created.contentVersion,
+        });
       }
+    }
+
+    for (const copy of createdCopies) {
+      const rewritten = rewriteFileLinks(copy.fileType, copy.content, idMap);
+      if (rewritten !== copy.content) {
+        const updated = await deps.filesRepository.updateContent(
+          copy.copyId,
+          rewritten,
+          copy.contentVersion,
+          computeSearchText(copy.fileType, rewritten),
+        );
+        if (!updated) {
+          throw new Error('Failed to rewrite links in duplicated file');
+        }
+      }
+      await syncFileLinksForContent(deps.filesRepository, {
+        workspaceId: input.workspaceId,
+        sourceFileId: copy.copyId,
+        fileType: copy.fileType,
+        nextContent: rewritten,
+      });
     }
   } catch (error) {
     await deps.deleteFolderSubtree(root.id);

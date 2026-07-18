@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
+import type { JsonValue } from '@mellon/shared';
+
 import {
   blocksForEditor,
   blocksForPersist,
@@ -117,5 +119,24 @@ describe('noteContentPayload', () => {
       blocks: [{ type: 'paragraph', content: 'x' }],
       assets: {},
     });
+  });
+
+  it('round-trips file link inline nodes unchanged', () => {
+    const blocks = [
+      {
+        type: 'paragraph',
+        content: [
+          { type: 'text', text: 'See ' },
+          {
+            type: 'fileLink',
+            props: { fileId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', text: 'Doc A' },
+          },
+        ],
+      },
+    ] as JsonValue[];
+
+    const payload = noteContentPayload(blocks, {});
+    expect(blocksForEditor(payload)).toEqual(blocks);
+    expect(blocksForPersist(blocks, {})).toEqual(blocks);
   });
 });

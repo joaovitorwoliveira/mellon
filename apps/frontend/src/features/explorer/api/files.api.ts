@@ -1,5 +1,6 @@
 import type {
   CreateFileRequest,
+  FileBacklinkDto,
   FileDto,
   FileSearchResult,
   FileWithContentDto,
@@ -20,6 +21,10 @@ export function searchFiles(query: string): Promise<FileSearchResult[]> {
 
 export function getFile(id: string): Promise<FileWithContentDto> {
   return apiClient.get(`/files/${id}`);
+}
+
+export function getFileBacklinks(id: string): Promise<FileBacklinkDto[]> {
+  return apiClient.get(`/files/${id}/backlinks`);
 }
 
 export function createFile(body: CreateFileRequest): Promise<FileWithContentDto> {

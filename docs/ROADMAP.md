@@ -7,25 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 35 — Wiki-links & backlinks `[ ]` not started
-
-- [ ] **Link syntax:** typing `[[` in md and `.note` opens a file
-      autocomplete; the result renders as a clickable link that opens the target
-      file.
-- [ ] **Stable references:** store links by file id (with display text), not
-      by name, so links survive rename/move; decide the md serialization (e.g. a
-      `mellon://file/<id>` link target) and the `.note` inline-content shape.
-- [ ] **Backlinks index:** extract references server-side on content save into
-      a link table (new Prisma model) so "referenced by" is a query, not a scan;
-      surface backlinks in the editor UI.
-- [ ] **Lifecycle states:** broken-link rendering when the target is deleted;
-      display-text behavior on rename.
-- [ ] **Cross-type links:** linking to `.canvas` files covers the md → canvas
-      cross-link noted as future polish in [CANVAS.md](CANVAS.md).
-- _Exit:_ type `[[` to link another file, open the target from the link, and
-  see its backlinks; links survive rename. Ships first: it defines the
-  file-reference format that assistant-generated docs (Slice 37) emit.
-
 ## Slice 36 — Assistant foundation `[ ]` not started
 
 - [ ] **LLM proxy:** backend-proxied LLM API calls, key server-side only;
@@ -157,3 +138,5 @@ commits for detail instead of growing the summary here.
 - [x] **Slice 34 — GitHub docs sync (deferred):** mirror/divergence/writeback built on a
       dormant branch, not merged — enterprise-shaped, off-thesis (planning workspace, not
       repo mirror). Direction reset toward the assistant (Slices 36–38) and [PRODUCT.md](PRODUCT.md).
+- [x] **Slice 35 — Wiki-links & backlinks:** `[[` picker in md/`.note` linking by file id, so
+      renames never break; `FileLink` index behind `GET /files/:id/backlinks`; `TEXT` type removed.

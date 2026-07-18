@@ -149,7 +149,6 @@ export const en = {
     },
     defaultFileNames: {
       md: 'Untitled.md',
-      txt: 'Untitled.txt',
       canvas: 'Untitled.canvas',
       note: 'Untitled.note',
     },
@@ -174,7 +173,6 @@ export const en = {
     fileKind: {
       markdown: 'Markdown',
       note: 'Note',
-      text: 'Text',
       canvas: 'Canvas',
     },
     export: {
@@ -183,7 +181,7 @@ export const en = {
       zipFailed: 'Could not create ZIP.',
     },
     import: {
-      noSupportedFiles: 'No supported files (.md, .txt, .excalidraw, .note).',
+      noSupportedFiles: 'No supported files (.md, .excalidraw, .note).',
       someImagesFailed: 'Some images in "{name}" could not be imported.',
       importFailed: 'Could not import "{name}".',
       filesImported_one: 'File imported.',
@@ -201,6 +199,14 @@ export const en = {
       wordCount_other: '{count} words',
       editedAt: 'edited {edited}',
     },
+    backlinks: {
+      title: 'Backlinks',
+      loading: 'Loading backlinks…',
+      empty: 'Nothing links here yet.',
+      tooltip_one: '{count} backlink',
+      tooltip_other: '{count} backlinks',
+      entryMeta: '{type} · {folder}',
+    },
     fileMenu: {
       actions: 'File actions',
       deleteFailed: 'Could not delete file.',
@@ -209,6 +215,18 @@ export const en = {
       placeholder: '# Start writing in markdown…',
       mermaidInvalid: 'Invalid Mermaid diagram',
       nothingToPreview: 'Nothing to preview yet.',
+      fileLink: {
+        broken: 'Missing',
+        brokenTooltip: 'This file no longer exists in the workspace',
+        sourceClickHint: 'click to follow internal links',
+      },
+      wikiLinkPicker: {
+        groupFileNames: 'File names',
+        groupInDocuments: 'In documents',
+        noMatches: 'No matching files',
+        searching: 'Searching…',
+        searchFailed: 'Search failed',
+      },
       viewMode: {
         ariaLabel: 'Markdown view mode',
         source: 'Source',
@@ -219,9 +237,6 @@ export const en = {
         previewTooltip: 'Read-only preview',
       },
     },
-    text: {
-      placeholder: 'Start writing…',
-    },
     note: {
       imageTooLarge: 'Image is too large. Maximum size is 10 MB.',
       colors: 'Colors',
@@ -229,6 +244,17 @@ export const en = {
       colorPicker: {
         text: 'Text',
         background: 'Background',
+      },
+      fileLink: {
+        broken: 'Missing',
+        brokenTooltip: 'This file no longer exists in this workspace',
+      },
+      wikiLinkPicker: {
+        groupFileNames: 'File names',
+        groupInDocuments: 'In documents',
+        noMatches: 'No matching files',
+        searching: 'Searching…',
+        searchFailed: 'Search failed',
       },
     },
     canvas: {
@@ -251,7 +277,6 @@ export const en = {
     commandPalette: {
       newMarkdown: 'New markdown',
       newNote: 'New note',
-      newText: 'New text',
       newCanvas: 'New canvas',
       newFolder: 'New folder',
       newTemplate: 'New {name}',

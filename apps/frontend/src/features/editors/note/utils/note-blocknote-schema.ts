@@ -6,9 +6,14 @@ import {
   type BlockNoteEditor,
 } from '@blocknote/core';
 
+import { noteFileLinkSpec } from './note-file-link-spec';
+
 export const noteBlockNoteSchema = BlockNoteSchema.create().extend({
   blockSpecs: {
     codeBlock: createCodeBlockSpec(codeBlockOptions),
+  },
+  inlineContentSpecs: {
+    fileLink: noteFileLinkSpec,
   },
 });
 
