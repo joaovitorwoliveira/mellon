@@ -1,6 +1,7 @@
 # Mellon — Agent Guide
 
-Mellon is a knowledge workspace where teams organize files in an infinitely
+Mellon is a planning workspace for software projects — docs and visual
+canvases side by side — where users organize files in an infinitely
 nestable folder tree. File types are `.md` (markdown), `.txt` (plain text),
 `.note` (BlockNote WYSIWYG), and `.canvas` (visual board). Files live inside a **workspace** (the tenant
 that owns the tree); a workspace has role-scoped members (`OWNER` / `MEMBER` /

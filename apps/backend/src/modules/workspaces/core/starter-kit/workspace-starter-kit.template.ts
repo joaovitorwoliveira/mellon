@@ -1,6 +1,6 @@
 import { DEFAULT_LOCALE, type Locale } from '@mellon/shared';
 
-import { canvasArrow, canvasRect, canvasText } from './canvas-elements.helper';
+import { canvasRect, canvasText } from './canvas-elements.helper';
 
 export const STARTER_KIT_FOLDER_NAME = 'Getting started';
 export const STARTER_KIT_FOLDER_NAME_PT_BR = 'Primeiros passos';
@@ -24,7 +24,7 @@ automatically — and press **Ctrl/⌘ K** to jump anywhere quickly.
 
 **The files in this folder show what each format can do:**
 - **Getting started.note** — block doc with slash commands, checklists, and toggles
-- **Board.canvas** — visual board; open the library (top right) for system-design components
+- **Board.canvas** — visual board with shapes, connectors, and system-design components
 - This file is markdown — headings, lists, links, and code blocks
 
 **Work as a team:**
@@ -41,7 +41,7 @@ são salvas automaticamente — e pressione **Ctrl/⌘ K** para ir a qualquer lu
 
 **Os arquivos nesta pasta mostram o que cada formato pode fazer:**
 - **Primeiros passos.note** — documento em blocos com comandos /, checklists e toggles
-- **Quadro.canvas** — quadro visual; abra a biblioteca (canto superior direito) para componentes de design de sistema
+- **Quadro.canvas** — quadro visual com formas, conectores e componentes de design de sistema
 - Este arquivo é markdown — títulos, listas, links e blocos de código
 
 **Trabalhe em equipe:**
@@ -56,7 +56,6 @@ const STARTER_KIT_CANVAS_LABELS = {
     dragShapes: 'Drag shapes',
     connectIdeas: 'Connect ideas',
     systemDesign: 'System design',
-    library: 'Library',
     hint: 'Scroll to zoom · Space + drag to pan',
   },
   'pt-BR': {
@@ -64,7 +63,6 @@ const STARTER_KIT_CANVAS_LABELS = {
     dragShapes: 'Arraste formas',
     connectIdeas: 'Conecte ideias',
     systemDesign: 'Design de sistema',
-    library: 'Biblioteca',
     hint: 'Role para zoom · Espaço + arrastar para mover',
   },
 } as const;
@@ -105,8 +103,6 @@ export function buildStarterKitCanvasContent(locale: Locale = DEFAULT_LOCALE) {
         backgroundColor: '#ffe8cc',
       }),
       canvasText('starter-label-design', 208, 8, labels.systemDesign),
-      canvasArrow('starter-library-arrow', 360, -50, 720, -320),
-      canvasText('starter-library-hint', 440, -220, labels.library, 18),
       canvasText('starter-hint', -300, 100, labels.hint, 16),
     ],
     appState: { viewBackgroundColor: '#ffffff' },

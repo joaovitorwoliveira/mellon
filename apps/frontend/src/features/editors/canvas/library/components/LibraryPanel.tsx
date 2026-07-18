@@ -37,22 +37,24 @@ export function LibraryPanel({ apiRef, queueCommit, disabled }: LibraryPanelProp
 
   return (
     <div ref={panelRef} className="relative">
-      <Tooltip label={t('editors.canvas.insertComponent')} side="left">
+      <Tooltip label={t('editors.canvas.insertComponent')} side="bottom">
         <button
           type="button"
-          className="flex h-8 w-8 items-center justify-center rounded-[7px] border border-accent bg-bg-overlay text-accent shadow-[var(--shadow-md)] transition-colors hover:bg-accent-subtle"
+          className="mellon-canvas-library-trigger"
           aria-label={t('editors.canvas.insertComponent')}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
-          <LayoutGridIcon size={16} />
+          <span className="mellon-canvas-library-trigger__icon">
+            <LayoutGridIcon size={16} />
+          </span>
         </button>
       </Tooltip>
 
       {open && (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+6px)] z-50 grid max-h-[420px] w-[264px] grid-cols-3 gap-1 overflow-y-auto rounded-[9px] border border-border-default bg-bg-overlay p-2 shadow-[var(--shadow-md)]"
+          className="absolute left-0 top-[calc(100%+6px)] z-50 grid max-h-[420px] w-[264px] grid-cols-3 gap-1 overflow-y-auto rounded-[9px] border border-border-default bg-bg-overlay p-2 shadow-[var(--shadow-md)]"
         >
           {LIBRARY_MANIFEST.map((item) => (
             <button

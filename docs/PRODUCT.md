@@ -6,19 +6,25 @@ product
 
 ## Users
 
-Small-to-mid teams organizing internal knowledge in a nestable folder tree
-(docs, plain text, BlockNote notes, canvases). Users work in real time together — editing files,
-seeing teammates' presence, resolving conflicts on concurrent edits. Context:
-focused work sessions, switching frequently between the file tree, an editor,
-and settings.
+Primary: a solo dev planning a side project. Secondary: small teams (2–3 devs)
+shaping an idea together, and people starting a new project inside a company.
+The job to be done is technical planning documentation — roadmaps, architecture
+drawings, user journeys — kept alive as the project evolves, not just at
+kickoff. Users work in real time together — editing files, seeing teammates'
+presence, resolving conflicts on concurrent edits. Context: focused work
+sessions, switching frequently between the file tree, an editor, and settings.
 
 ## Product Purpose
 
-Mellon is a knowledge workspace: teams organize markdown, plain text, BlockNote
-notes (`.note`), and visual canvas files in an infinitely nestable tree, collaborating live over
-WebSocket. Success looks like finding and editing the right file with minimal
-friction, trusting that changes sync instantly and safely across teammates,
-and a UI that gets out of the way of the content.
+Mellon is a planning workspace for software projects: markdown, plain text,
+BlockNote notes (`.note`), and visual canvas files organized in an infinitely
+nestable tree, collaborating live over WebSocket. The differentiator is docs
+and canvas side by side — the spec next to the architecture drawing it
+describes — with an AI planning assistant elaborating both (roadmap Slices
+36–38). Storage is table stakes, not the product. Success looks like going
+from an idea to an interlinked plan with minimal friction, trusting that
+changes sync instantly and safely across teammates, and a UI that gets out of
+the way of the content.
 
 ## Brand Personality
 

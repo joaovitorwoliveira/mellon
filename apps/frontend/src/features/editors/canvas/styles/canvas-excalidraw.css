@@ -2,13 +2,94 @@
   display: none !important;
 }
 
+.mellon-canvas-editor .App-menu_top {
+  grid-template-columns: 1fr auto 1fr;
+  grid-gap: 0.5rem;
+}
+
+@media (min-width: 1536px) {
+  .mellon-canvas-editor .App-menu_top {
+    grid-template-columns: 1fr auto 1fr;
+    grid-gap: 0.5rem;
+  }
+}
+
+.mellon-canvas-editor .App-menu_top > *:last-child {
+  justify-self: start;
+}
+
 .mellon-canvas-editor .layer-ui__wrapper__top-right {
+  display: flex;
+  width: auto;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.mellon-canvas-editor .layer-ui__wrapper__top-right .default-sidebar-trigger,
+.mellon-canvas-editor .layer-ui__wrapper__top-right .sidebar-trigger,
+.mellon-canvas-editor .layer-ui__wrapper__top-right .UserList__wrapper,
+.mellon-canvas-editor .layer-ui__wrapper__top-right .Stats {
   display: none !important;
+}
+
+.mellon-canvas-editor .mellon-canvas-library-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: calc(var(--lg-button-size) + 2 * var(--space-factor));
+  height: calc(var(--lg-button-size) + 2 * var(--space-factor));
+  padding: var(--space-factor);
+  border: none;
+  border-radius: var(--border-radius-lg);
+  background: var(--island-bg-color);
+  box-shadow: var(--shadow-island);
+  color: var(--icon-fill-color);
+  cursor: pointer;
+}
+
+.mellon-canvas-editor .mellon-canvas-library-trigger__icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--lg-button-size);
+  height: var(--lg-button-size);
+  border-radius: var(--border-radius-lg);
+  color: inherit;
+}
+
+.mellon-canvas-editor .mellon-canvas-library-trigger:hover .mellon-canvas-library-trigger__icon,
+.mellon-canvas-editor .mellon-canvas-library-trigger:active .mellon-canvas-library-trigger__icon {
+  background: var(--button-hover-bg);
+}
+
+.mellon-canvas-editor .mellon-canvas-library-trigger[aria-expanded='true'] .mellon-canvas-library-trigger__icon {
+  background: var(--color-surface-primary-container);
+  color: var(--color-on-primary-container);
 }
 
 .mellon-canvas-editor .excalidraw,
 .mellon-canvas-editor .excalidraw.theme--dark {
   --default-bg-color: var(--bg-base);
+  --input-bg-color: var(--bg-base);
+  --input-border-color: var(--border-default);
+  --input-hover-bg-color: var(--bg-elevated);
+  --island-bg-color: var(--bg-overlay);
+  --popup-secondary-bg-color: var(--bg-elevated);
+  --default-border-color: var(--border-subtle);
+  --sidebar-border-color: var(--border-subtle);
+  --color-border-outline: var(--border-default);
+  --color-border-outline-variant: var(--border-subtle);
+  --color-surface-high: var(--border-default);
+  --color-surface-mid: var(--bg-elevated);
+  --color-surface-low: var(--bg-surface);
+  --color-surface-lowest: var(--bg-base);
+  --color-on-surface: var(--text-primary);
+  --button-gray-1: var(--border-default);
+  --button-gray-2: var(--bg-elevated);
+  --button-gray-3: var(--bg-surface);
+  --shadow-island: var(--shadow-md);
   --color-selection: var(--accent);
   --color-primary: var(--accent);
   --color-primary-darker: color-mix(in srgb, var(--accent) 85%, black);
