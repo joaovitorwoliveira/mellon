@@ -154,7 +154,7 @@ export function BacklinksBadge({ fileId }: BacklinksBadgeProps) {
 
   return (
     <div ref={containerRef} className="relative flex-none">
-      <Tooltip label={tooltip}>
+      <Tooltip label={tooltip} side="bottom">
         <button
           type="button"
           onClick={openPopover}
