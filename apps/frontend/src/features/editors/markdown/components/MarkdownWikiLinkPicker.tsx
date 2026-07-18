@@ -2,8 +2,8 @@ import { useEffect, useRef } from 'react';
 
 import { FileTypeIcon } from '@/features/explorer/components/FileTypeIcon';
 
+import type { SnippetSegment, WikiLinkCandidate } from '../../shared/utils/wiki-link-candidates';
 import { PICKER_MAX_HEIGHT, PICKER_WIDTH } from '../hooks/use-textarea-caret-position';
-import type { SnippetSegment, WikiLinkCandidate } from '../utils/wiki-link-candidates';
 
 type PickerGroup = {
   name: string;

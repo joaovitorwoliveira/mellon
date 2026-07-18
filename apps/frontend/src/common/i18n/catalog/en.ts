@@ -249,6 +249,13 @@ export const en = {
         broken: 'Missing',
         brokenTooltip: 'This file no longer exists in this workspace',
       },
+      wikiLinkPicker: {
+        groupFileNames: 'File names',
+        groupInDocuments: 'In documents',
+        noMatches: 'No matching files',
+        searching: 'Searching…',
+        searchFailed: 'Search failed',
+      },
     },
     canvas: {
       imagesLoadFailed: 'Failed to load canvas images',

@@ -1,25 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 
-import { useDebouncedValue } from '@/common/hooks/use-debounced-value';
 import { useTranslation } from '@/common/i18n';
-import {
-  SEARCH_MIN_QUERY_LENGTH,
-  useFileSearch,
-  useTree,
-} from '@/features/explorer/hooks/use-tree';
-import { allFiles, indexById } from '@/features/explorer/utils/tree';
 
+import { useWikiLinkCandidateGroups } from '../../shared/hooks/use-wiki-link-candidate-groups';
+import type { WikiLinkCandidate } from '../../shared/utils/wiki-link-candidates';
 import { MarkdownWikiLinkPicker } from '../components/MarkdownWikiLinkPicker';
 import { detectMarkdownWikiLinkTrigger } from '../utils/detect-markdown-wiki-link-trigger';
 import { insertMarkdownWikiLink } from '../utils/format-markdown-file-link';
-import {
-  filterWikiLinkNameCandidates,
-  mapWikiLinkSearchCandidates,
-  type WikiLinkCandidate,
-} from '../utils/wiki-link-candidates';
 import { useTextareaCaretPosition } from './use-textarea-caret-position';
-
-const SEARCH_DEBOUNCE_MS = 250;
 
 type UseMarkdownWikiLinkPickerOptions = {
   value: string;
@@ -37,7 +25,6 @@ export function useMarkdownWikiLinkPicker({
   containerRef,
 }: UseMarkdownWikiLinkPickerOptions) {
   const { t } = useTranslation();
-  const { data: tree = [] } = useTree();
   const [caretOffset, setCaretOffset] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const dismissedTriggerStartRef = useRef<number | null>(null);
@@ -47,10 +34,6 @@ export function useMarkdownWikiLinkPicker({
     if (!textarea) return;
     setCaretOffset(textarea.selectionStart);
   }, [textareaRef]);
-
-  useEffect(() => {
-    syncCaret();
-  }, [syncCaret, value]);
 
   const trigger = useMemo(
     () => detectMarkdownWikiLinkTrigger(value, caretOffset),
@@ -70,58 +53,15 @@ export function useMarkdownWikiLinkPicker({
   const isOpen =
     !readOnly && trigger !== null && dismissedTriggerStartRef.current !== trigger.triggerStart;
 
-  const debouncedQuery = useDebouncedValue(trigger?.query ?? '', SEARCH_DEBOUNCE_MS);
-  const {
-    data: searchResults,
-    isFetching: isSearchFetching,
-    isError: isSearchError,
-  } = useFileSearch(debouncedQuery);
-
-  const rootLabel = t('explorer.tree.rootLabel');
-  const treeIndex = useMemo(() => indexById(tree), [tree]);
-  const files = useMemo(() => allFiles(tree, rootLabel), [rootLabel, tree]);
-
-  const nameCandidates = useMemo(
-    () => filterWikiLinkNameCandidates(files, trigger?.query ?? ''),
-    [files, trigger?.query],
+  const labels = useMemo(
+    () => ({
+      groupFileNames: t('editors.markdown.wikiLinkPicker.groupFileNames'),
+      groupInDocuments: t('editors.markdown.wikiLinkPicker.groupInDocuments'),
+    }),
+    [t],
   );
 
-  const showDocumentMatches = debouncedQuery.trim().length >= SEARCH_MIN_QUERY_LENGTH;
-  const documentCandidates = useMemo(
-    () =>
-      showDocumentMatches
-        ? mapWikiLinkSearchCandidates(searchResults ?? [], treeIndex, rootLabel)
-        : [],
-    [rootLabel, searchResults, showDocumentMatches, treeIndex],
-  );
-
-  const groups = useMemo(() => {
-    const next: {
-      name: string;
-      items: WikiLinkCandidate[];
-      status?: 'loading' | 'error';
-    }[] = [
-      {
-        name: t('editors.markdown.wikiLinkPicker.groupFileNames'),
-        items: nameCandidates,
-      },
-    ];
-
-    if (showDocumentMatches) {
-      next.push({
-        name: t('editors.markdown.wikiLinkPicker.groupInDocuments'),
-        items: documentCandidates,
-        status: isSearchError
-          ? ('error' as const)
-          : isSearchFetching && documentCandidates.length === 0
-            ? ('loading' as const)
-            : undefined,
-      });
-    }
-
-    return next;
-  }, [documentCandidates, isSearchError, isSearchFetching, nameCandidates, showDocumentMatches, t]);
-
+  const groups = useWikiLinkCandidateGroups(trigger?.query ?? '', labels);
   const flat = useMemo(() => groups.flatMap((group) => group.items), [groups]);
   const boundedActiveIndex = Math.min(activeIndex, Math.max(0, flat.length - 1));
 

@@ -252,6 +252,13 @@ export const ptBR: CatalogShape<typeof en> = {
         broken: 'Ausente',
         brokenTooltip: 'Este arquivo não existe mais neste workspace',
       },
+      wikiLinkPicker: {
+        groupFileNames: 'Nomes de arquivo',
+        groupInDocuments: 'Nos documentos',
+        noMatches: 'Nenhum arquivo correspondente',
+        searching: 'Buscando…',
+        searchFailed: 'Falha na busca',
+      },
     },
     canvas: {
       imagesLoadFailed: 'Falha ao carregar as imagens do canvas',

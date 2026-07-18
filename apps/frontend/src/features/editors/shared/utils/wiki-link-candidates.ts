@@ -14,6 +14,12 @@ export type WikiLinkCandidate = {
 
 export type SnippetSegment = { text: string; highlighted: boolean };
 
+export type WikiLinkPickerGroup = {
+  name: string;
+  items: WikiLinkCandidate[];
+  status?: 'loading' | 'error';
+};
+
 export function filterWikiLinkNameCandidates(
   files: { node: FileNode; parent: string }[],
   query: string,
