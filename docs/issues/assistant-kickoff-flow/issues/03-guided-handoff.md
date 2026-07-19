@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: resolved
 
 # 03 — Guided handoff to next stage
 
@@ -18,8 +18,18 @@ Stage advancement remains UI-gated only: this is a deliberate click, never infer
 
 ## Acceptance criteria
 
-- [ ] After materializing a document, a guided-handoff action is shown, labeled with the next stage's name (e.g. "Continue to Grill").
-- [ ] Clicking it opens the newly created document in the editor.
-- [ ] Clicking it also switches the assistant panel's active skill to the next stage's skill, in the same action.
-- [ ] The action is only available immediately after a materialization completes for that document — it does not appear speculatively before materialization.
-- [ ] No stage/skill change happens from parsing the model's conversational text; only this explicit click changes stage.
+- [x] After materializing a document, a guided-handoff action is shown, labeled with the next stage's name (e.g. "Continue to Grill").
+- [x] Clicking it opens the newly created document in the editor.
+- [x] Clicking it also switches the assistant panel's active skill to the next stage's skill, in the same action.
+- [x] The action is only available immediately after a materialization completes for that document — it does not appear speculatively before materialization.
+- [x] No stage/skill change happens from parsing the model's conversational text; only this explicit click changes stage.
+
+## Answer
+
+Guided handoff is UI-only wiring after materialization succeeds.
+
+- Shared `KICKOFF_STAGE_SKILL_IDS` + `getNextKickoffSkillId()` define Brainstorm → Grill → Spec (Diagram slots in when that skill lands).
+- On materialize success, `AssistantPanel` stores a pending handoff for the new file when a next stage exists, and shows "Continue to {stage}".
+- Click expands the parent folder, `select`s the new file (editor open-file context), and sets `selectedSkillId` to the next stage — never from model text.
+- Materialize also inserts the file into the tree/file Query cache so the editor can open it immediately.
+- Handoff clears on click, skill picker change, or clear conversation; Spec currently has no next stage so no button after Spec materialize.
