@@ -25,6 +25,10 @@ const SKILL_LABELS = {
     name: 'assistant.skills.spec.name',
     description: 'assistant.skills.spec.description',
   },
+  diagram: {
+    name: 'assistant.skills.diagram.name',
+    description: 'assistant.skills.diagram.description',
+  },
 } as const satisfies Record<SkillId, { name: TranslationKey; description: TranslationKey }>;
 
 export function AssistantSkillPicker({ value, onChange, disabled }: AssistantSkillPickerProps) {

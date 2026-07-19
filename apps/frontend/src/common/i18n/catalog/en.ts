@@ -568,6 +568,11 @@ export const en = {
         description:
           'Turn a discussed idea into a structured written specification, synthesized rather than interviewed.',
       },
+      diagram: {
+        name: 'Diagram',
+        description:
+          "Turn a described architecture into a constrained system-design diagram IR for Mellon's canvas component library.",
+      },
     },
     usage: {
       percentUsed: '{percent}% used',
