@@ -71,12 +71,6 @@ export function AssistantComposer({
 
   return (
     <div ref={containerRef} className="relative flex-none border-t border-border-subtle p-3">
-      <div className="mb-2 flex flex-col gap-1">
-        <AssistantSkillPicker value={skillId} onChange={onSkillChange} disabled={isStreaming} />
-        <p className="text-[11px] leading-snug text-text-muted">
-          {t('assistant.skillPicker.hint')}
-        </p>
-      </div>
       <textarea
         ref={textareaRef}
         value={value}
@@ -99,14 +93,19 @@ export function AssistantComposer({
         className="w-full resize-none rounded-lg border border-border-default bg-bg-surface px-3 py-2.5 text-[13px] text-text-primary transition-colors placeholder:text-text-muted focus:border-accent-border disabled:cursor-not-allowed disabled:opacity-60"
       />
       {mentionPicker.overlay}
-      <div className="mt-2 flex items-center justify-between gap-2">
-        <span className={`text-[11px] ${overLimit ? 'text-danger-fg' : 'text-text-muted'}`}>
-          {t('assistant.composer.charCount', {
-            chars: trimmed.length,
-            max: MAX_ASSISTANT_MESSAGE_LENGTH,
-          })}
-        </span>
-        <div className="flex items-center gap-2">
+      <div className="mt-2 flex h-8 items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <AssistantSkillPicker value={skillId} onChange={onSkillChange} disabled={isStreaming} />
+          {overLimit && (
+            <span className="flex-none text-[11px] text-danger-fg">
+              {t('assistant.composer.charCount', {
+                chars: trimmed.length,
+                max: MAX_ASSISTANT_MESSAGE_LENGTH,
+              })}
+            </span>
+          )}
+        </div>
+        <div className="flex flex-none items-center gap-3">
           {usage && (
             <UsageIndicator
               unlimited={usage.unlimited}

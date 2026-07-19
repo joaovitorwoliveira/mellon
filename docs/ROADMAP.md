@@ -7,62 +7,39 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 37 — Assistant kickoff flow `[x]` done
+## Slice 38 — Assistant final refinement `[ ]` not started
 
-Full spec: [docs/issues/assistant-kickoff-flow/spec.md](issues/assistant-kickoff-flow/spec.md).
+Closes out the assistant: a neutral agent plus clarity passes over flow and
+skills. Topics to shape when the slice starts — intentionally not fully specced.
 
-- [x] **Staged conversation:** Brainstorm → Grill → Spec → Diagram — one Skill
-      governs a normal multi-turn conversation per stage, advancing only on
-      explicit user action (no free-form agent loop — no tool-calling context
-      retrieval is introduced). Any stage can be entered directly; current
-      stage visible via the existing Slice 36 skill picker highlight (no new
-      indicator UI).
-- [x] **Stage skills:** Brainstorm / Grill / Spec already exist (Slice 36).
-      Diagram is a new skill, built for Mellon: no market skill emits our
-      Excalidraw-based data model (Slice 31 library + canvas content shape).
-- [x] **Stage boundaries:** stage advance happens only through an explicit UI
-      action (Materialize / Guided handoff), never inferred from model text —
-      observed in Slice 36, where Brainstorm announced the idea was ready to
-      write down and then, on a bare "yes", slid straight into spec-level
-      questions inside the same session.
-- [x] **Doc materialization:** any stage's conversation can be turned into a
-      `.md` document via an explicit "write to document" action — one extra
-      synthesis pass into prose, not a transcript dump. Spec stage keeps the
-      existing `spec` Skill structure (Problem/Solution/User stories/
-      Decisions/Out of scope/Open questions) as the materialized doc. Each new
-      doc references the prior stage's doc via a Slice 35 `[[wikilink]]` rather
-      than duplicating its content; files appear in the tree live.
-- [x] **Guided handoff:** after materializing, a one-click action opens the new
-      doc and switches the assistant panel to the next stage's skill together.
-- [x] **Context sources:** a stage sees only chat history, the currently open
-      file, and files the user explicitly `@mention`s (new composer picker,
-      analogous to the existing `[[` wiki-link picker) — never an autonomous
-      project-wide search or fetch.
-- [x] **Canvas generation:** Diagram stage emits a constrained intermediate
-      representation (components + connections + layout hints); backend
-      validates and converts to Excalidraw JSON — the model never emits raw
-      Excalidraw. On validation failure, one bounded retry feeding the error
-      back to the model, then a clear error to the user (no silent fallback,
-      no partial canvas). Output lands as normal editable elements on a new
-      canvas file, inserted via the same viewport-center-insert mechanism
-      Slice 31's library already uses.
-- [x] **Diagram types:** system design (Slice 31's 12-component library) and
-      user flow/journey — both in scope for this slice. User flow needs a new,
-      comparably-sized set of flow-specific canvas components (steps, decision
-      branches) that don't exist yet; accepted as in-scope work, not deferred.
-- _Exit:_ describe an idea in the panel, walk the stages (or start mid-flow),
-  and get an interlinked doc chain plus an architecture or user-flow canvas.
-
-## Slice 38 — Assistant file-context chat `[ ]` not started
-
-- [ ] **Open-file context:** the same panel converses about the currently open
-      file — questions and text suggestions only, no write actions on existing
-      files yet.
+- [ ] **Neutral Chat agent:** a fifth agent with no predefined kickoff actions —
+      knows Mellon's structure and the open-file / `@mention` context (already
+      wired in Slice 37) and just answers questions and drafts text on request.
+- [ ] **Flow clarity:** the journey is still confusing — starting a new
+      conversation, switching agents, asking about context, and "draft content
+      for me" vs "write a file" are not obviously distinct. Define how the whole
+      flow works end to end and make the UI say it.
+- [ ] **Skills refinement:** revise skill content and naming — Brainstorm /
+      Grill / Spec / Diagram are roughly right, but names should make plainer
+      to the user what each one does and when to reach for it.
 - _Later (unscheduled):_ write actions on existing files (feature docs, expand
   section, canvas from an existing doc), user-authored skills (paste text /
   connect external repos), multi-user sessions, BYOK.
 
-## Slice 39 — Content confidentiality `[ ]` not started
+## Slice 39 — UI refinement pass `[ ]` not started
+
+A polish pass over surfaces that accumulated small inconsistencies during the
+assistant slices — no new features, only refinement.
+
+- [ ] **Text editors (md / note):** review and refine detailing — type sizes,
+      colors, spacing, and visual inconsistencies across source / split /
+      preview and the BlockNote editor.
+- [ ] **Assistant chat:** interaction, response, and user-feedback refinements —
+      loading and streaming states, action affordances, error and empty states.
+- _Exit:_ md / note editing and the assistant panel feel consistent in sizing,
+  color, and feedback, with the known rough edges resolved.
+
+## Slice 40 — Content confidentiality `[ ]` not started
 
 Users store sensitive material in their workspaces; today the server reads all
 file content in the clear. Goal: reduce (and eventually remove) our access to
@@ -188,3 +165,6 @@ commits for detail instead of growing the summary here.
       server-side, model per plan), per-workspace monthly quota on the Slice 30 entitlements
       plus a per-user rate limit; skills as versioned markdown codegen'd into a catalogue
       (`brainstorm` / `grill` / `spec`); resizable chat panel with SSE streaming and a skill picker.
+- [x] **Slice 37 — Assistant kickoff flow:** staged Brainstorm → Grill → Spec → Diagram
+      conversation with explicit materialize + guided handoff into wikilinked docs; Diagram stage
+      emits validated IR converted server-side to Excalidraw (system design + user flow).

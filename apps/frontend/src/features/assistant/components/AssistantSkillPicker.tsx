@@ -23,7 +23,7 @@ export function AssistantSkillPicker({ value, onChange, disabled }: AssistantSki
   const selected = ASSISTANT_SKILL_LABELS[value];
 
   return (
-    <div ref={containerRef} className="relative min-w-0 flex-1">
+    <div ref={containerRef} className="relative min-w-0">
       <button
         type="button"
         disabled={disabled}
@@ -32,13 +32,13 @@ export function AssistantSkillPicker({ value, onChange, disabled }: AssistantSki
         aria-expanded={open}
         aria-label={t('assistant.skillPicker.label')}
         title={t('assistant.skillPicker.tooltip')}
-        className="flex h-9 w-full min-w-0 items-center gap-2 rounded-[7px] border border-border-default bg-bg-surface px-2.5 text-left transition-colors hover:bg-bg-elevated disabled:cursor-not-allowed disabled:opacity-60"
+        className="flex h-8 min-w-0 max-w-[200px] items-center gap-1 rounded-[7px] border-none bg-transparent px-2 text-left transition-colors hover:bg-bg-elevated disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <span className="min-w-0 flex-1 truncate text-[12.5px]">
+        <span className="min-w-0 flex-1 truncate text-[12px]">
           <span className="text-text-muted">{t('assistant.skillPicker.agentPrefix')}</span>
-          <span className="font-medium text-text-primary">{t(selected.name)}</span>
+          <span className="font-medium text-text-secondary">{t(selected.name)}</span>
         </span>
-        <ChevronDownIcon size={13} className="flex-none text-text-muted" />
+        <ChevronDownIcon size={12} className="flex-none text-text-muted" />
       </button>
 
       {open && (

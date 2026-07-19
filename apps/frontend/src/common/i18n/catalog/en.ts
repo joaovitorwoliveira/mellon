@@ -370,8 +370,6 @@ export const en = {
       logOutMessage: "You'll need to sign in again to access your workspace.",
       toggleSidebar: 'Toggle sidebar',
       toggleSidebarWithShortcut: 'Toggle sidebar ({shortcut})',
-      toggleAssistant: 'Toggle assistant',
-      toggleAssistantWithShortcut: 'Toggle assistant ({shortcut})',
       paidPlan: 'Paid plan',
       freePlan: 'Free plan',
       resizeSidebar: 'Resize sidebar',
@@ -550,10 +548,12 @@ export const en = {
       title: 'Assistant',
       resize: 'Resize assistant panel',
     },
+    launcher: {
+      tooltip: 'Open assistant chat ({shortcut})',
+    },
     skillPicker: {
       label: 'Choose assistant agent',
       agentPrefix: 'Agent: ',
-      hint: 'This sets how the assistant helps in this chat. Switch anytime.',
       tooltip: 'Pick an agent for this conversation — Brainstorm, Grill, Spec, or Diagram.',
       menuLabel: 'Agents',
       menuHint: 'Each agent has a different style. Your choice only changes this chat.',
@@ -586,7 +586,7 @@ export const en = {
       unlimited: 'Unlimited this month',
     },
     actions: {
-      clearConversation: 'Clear conversation',
+      newConversation: 'New conversation',
       writeToDocument: 'Write to document',
       writeToDocumentPending: 'Writing document…',
       generateDiagram: 'Generate diagram',
@@ -621,11 +621,11 @@ export const en = {
         writing: 'Creating the canvas…',
       },
     },
-    clearConfirm: {
-      title: 'Clear conversation?',
+    newConversationConfirm: {
+      title: 'Start a new conversation?',
       message: 'This starts a fresh conversation. The current one cannot be recovered.',
-      confirm: 'Clear conversation',
-      failed: 'Could not clear the conversation.',
+      confirm: 'New conversation',
+      failed: 'Could not start a new conversation.',
     },
     empty: {
       description:

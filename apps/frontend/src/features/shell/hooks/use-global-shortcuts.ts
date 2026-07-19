@@ -39,7 +39,7 @@ export function useGlobalShortcuts() {
   useShortcut(
     SHORTCUTS.toggleAssistant.binding,
     () => useAppPrefs.getState().toggleAssistantPanel(),
-    { capture: true, enabled: canUseAssistant },
+    { capture: true, ignoreInputs: true, enabled: canUseAssistant },
   );
 
   useShortcut(

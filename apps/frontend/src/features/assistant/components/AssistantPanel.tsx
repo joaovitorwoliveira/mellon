@@ -10,7 +10,7 @@ import {
 } from '@mellon/shared';
 
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
-import { CloseIcon, SparklesIcon, SpinnerIcon, TrashIcon } from '@/common/components/icons';
+import { BotIcon, CloseIcon, PlusIcon, SpinnerIcon } from '@/common/components/icons';
 import {
   Button,
   EditorSkeleton,
@@ -75,7 +75,7 @@ export function AssistantPanel() {
   const generateDiagram = useGenerateDiagramCanvas();
 
   const [selectedSkillId, setSelectedSkillId] = useState<SkillId>(DEFAULT_SKILL_ID);
-  const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
+  const [newConversationConfirmOpen, setNewConversationConfirmOpen] = useState(false);
   const [pendingHandoff, setPendingHandoff] = useState<PendingGuidedHandoff | null>(null);
   const [diagramError, setDiagramError] = useState<string | null>(null);
   const skillSyncedRef = useRef(false);
@@ -106,12 +106,13 @@ export function AssistantPanel() {
     setSelectedSkillId(sessionSkill.id);
   }, [sessionSkill]);
 
-  const handleClear = () => {
-    setClearConfirmOpen(false);
+  const handleNewConversation = () => {
+    setNewConversationConfirmOpen(false);
     setPendingHandoff(null);
     setDiagramError(null);
     clearSession.mutate(undefined, {
-      onError: (err) => toast.error(errorMessage(err) ?? t('assistant.clearConfirm.failed')),
+      onError: (err) =>
+        toast.error(errorMessage(err) ?? t('assistant.newConversationConfirm.failed')),
     });
   };
 
@@ -191,8 +192,8 @@ export function AssistantPanel() {
     >
       <AssistantPanelResizeHandle />
 
-      <div className="flex h-[48px] flex-none items-center gap-2 border-b border-border-subtle px-3">
-        <SparklesIcon size={15} className="flex-none text-text-muted" />
+      <div className="flex h-[48px] flex-none items-center gap-2.5 border-b border-border-subtle px-3">
+        <BotIcon size={20} className="flex-none text-text-muted" />
         <div className="min-w-0 flex-1">
           <div className="truncate text-[13px] font-medium text-text-primary">
             {t('assistant.panel.title')}
@@ -202,19 +203,21 @@ export function AssistantPanel() {
           </div>
         </div>
         <IconButton
-          onClick={() => setClearConfirmOpen(true)}
+          onClick={() => setNewConversationConfirmOpen(true)}
           disabled={isLoading || !session || session.messages.length === 0 || isBusy}
-          aria-label={t('assistant.actions.clearConversation')}
-          tooltip={t('assistant.actions.clearConversation')}
-          tooltipSide="bottom"
+          aria-label={t('assistant.actions.newConversation')}
+          tooltip={t('assistant.actions.newConversation')}
+          tooltipSide="left"
+          className="h-[30px] w-[30px]"
         >
-          <TrashIcon size={14} />
+          <PlusIcon size={17} />
         </IconButton>
         <IconButton
           onClick={() => setAssistantPanelOpen(false)}
           aria-label={t('assistant.actions.close')}
+          className="h-[30px] w-[30px]"
         >
-          <CloseIcon size={14} />
+          <CloseIcon size={17} />
         </IconButton>
       </div>
 
@@ -239,7 +242,7 @@ export function AssistantPanel() {
               <p>{assistant.truncationMessage}</p>
               <button
                 type="button"
-                onClick={() => setClearConfirmOpen(true)}
+                onClick={() => setNewConversationConfirmOpen(true)}
                 className="mt-1 text-accent hover:underline"
               >
                 {t('assistant.truncation.startFresh')}
@@ -348,13 +351,13 @@ export function AssistantPanel() {
         </>
       )}
 
-      {clearConfirmOpen && (
+      {newConversationConfirmOpen && (
         <ConfirmDialog
-          title={t('assistant.clearConfirm.title')}
-          message={t('assistant.clearConfirm.message')}
-          confirmLabel={t('assistant.clearConfirm.confirm')}
-          onConfirm={handleClear}
-          onCancel={() => setClearConfirmOpen(false)}
+          title={t('assistant.newConversationConfirm.title')}
+          message={t('assistant.newConversationConfirm.message')}
+          confirmLabel={t('assistant.newConversationConfirm.confirm')}
+          onConfirm={handleNewConversation}
+          onCancel={() => setNewConversationConfirmOpen(false)}
         />
       )}
     </aside>

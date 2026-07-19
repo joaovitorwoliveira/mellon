@@ -373,8 +373,6 @@ export const ptBR: CatalogShape<typeof en> = {
       logOutMessage: 'Você precisará entrar novamente para acessar seu workspace.',
       toggleSidebar: 'Alternar barra lateral',
       toggleSidebarWithShortcut: 'Alternar barra lateral ({shortcut})',
-      toggleAssistant: 'Alternar assistente',
-      toggleAssistantWithShortcut: 'Alternar assistente ({shortcut})',
       paidPlan: 'Plano pago',
       freePlan: 'Plano gratuito',
       resizeSidebar: 'Redimensionar barra lateral',
@@ -554,10 +552,12 @@ export const ptBR: CatalogShape<typeof en> = {
       title: 'Assistente',
       resize: 'Redimensionar painel do assistente',
     },
+    launcher: {
+      tooltip: 'Abrir o chat do assistente ({shortcut})',
+    },
     skillPicker: {
       label: 'Escolher agente do assistente',
       agentPrefix: 'Agente: ',
-      hint: 'Define como o assistente ajuda nesta conversa. Você pode trocar a qualquer momento.',
       tooltip: 'Escolha um agente para esta conversa — Brainstorm, Grill, Spec ou Diagram.',
       menuLabel: 'Agentes',
       menuHint: 'Cada agente tem um estilo diferente. A escolha vale só para este chat.',
@@ -590,7 +590,7 @@ export const ptBR: CatalogShape<typeof en> = {
       unlimited: 'Ilimitado neste mês',
     },
     actions: {
-      clearConversation: 'Limpar conversa',
+      newConversation: 'Nova conversa',
       writeToDocument: 'Escrever no documento',
       writeToDocumentPending: 'Escrevendo documento…',
       generateDiagram: 'Gerar diagrama',
@@ -625,11 +625,11 @@ export const ptBR: CatalogShape<typeof en> = {
         writing: 'Criando o canvas…',
       },
     },
-    clearConfirm: {
-      title: 'Limpar conversa?',
+    newConversationConfirm: {
+      title: 'Começar uma nova conversa?',
       message: 'Isso inicia uma conversa nova. A atual não poderá ser recuperada.',
-      confirm: 'Limpar conversa',
-      failed: 'Não foi possível limpar a conversa.',
+      confirm: 'Nova conversa',
+      failed: 'Não foi possível iniciar uma nova conversa.',
     },
     empty: {
       description:

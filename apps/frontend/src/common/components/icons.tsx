@@ -369,9 +369,14 @@ export const PanelLeftIcon = (p: IconProps) => (
   </Icon>
 );
 
-export const SparklesIcon = (p: IconProps) => (
-  <Icon strokeWidth={0} {...p}>
-    <path d="M12 2 14 10 22 12 14 14 12 22 10 14 2 12 10 10Z" fill="currentColor" stroke="none" />
+export const BotIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <path d="M12 5V2" />
+    <rect x="4" y="5" width="16" height="14" rx="3" />
+    <path d="M2 12h2" />
+    <path d="M20 12h2" />
+    <path d="M9 11v2" />
+    <path d="M15 11v2" />
   </Icon>
 );
 
