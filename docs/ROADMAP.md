@@ -7,23 +7,6 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 36 — Assistant foundation `[ ]` not started
-
-- [ ] **LLM proxy:** backend-proxied LLM API calls, key server-side only;
-      provider/model picked at spec time favoring cost (likely Kimi, not
-      decided); per-workspace monthly usage quota enforced through the Slice 30
-      entitlements (FREE = quota sized from per-kickoff token-cost estimation;
-      PAID = unlimited once billing exists). No BYOK.
-- [ ] **Skill model:** a _Skill_ is a named, packaged instruction set for one
-      assistant stage; built-in curated catalog with a default per stage and a
-      small selectable set. User-authored skills deferred.
-- [ ] **Chat panel:** dockable right-side panel following the resizable-sidebar
-      pattern; sessions are individual (teammates see resulting file mutations
-      via existing realtime, not the chat). In-product naming for the
-      assistant and skills decided at spec time.
-- _Exit:_ open the panel, hold a quota-metered conversation through the backend
-  proxy, switch the stage skill.
-
 ## Slice 37 — Assistant kickoff flow `[ ]` not started
 
 - [ ] **Staged conversation:** Brainstorm → Grill → Spec → Diagram; current
@@ -34,6 +17,13 @@ features) for the patterns all slices follow.
       development skills for Spec). Diagram needs a custom skill built for
       Mellon: no market skill emits our Excalidraw-based data model
       (Slice 31 library + canvas content shape).
+- [ ] **Stage boundaries:** a skill must stop at the end of its own stage and
+      hand off instead of doing the next stage's work — observed in Slice 36,
+      where Brainstorm announced the idea was ready to write down and then, on a
+      bare "yes", slid straight into spec-level questions inside the same
+      session. Enforce it in both places: the stage machine advances only on an
+      explicit stage change, and each skill body forbids taking over a
+      downstream stage.
 - [ ] **Doc materialization:** Spec stage creates a project folder with filled
       design doc + roadmap from the Slice 32 templates; generated docs
       interlinked with the Slice 35 wiki-link format; files appear in the tree
@@ -180,3 +170,7 @@ commits for detail instead of growing the summary here.
       repo mirror). Direction reset toward the assistant (Slices 36–38) and [PRODUCT.md](PRODUCT.md).
 - [x] **Slice 35 — Wiki-links & backlinks:** `[[` picker in md/`.note` linking by file id, so
       renames never break; `FileLink` index behind `GET /files/:id/backlinks`; `TEXT` type removed.
+- [x] **Slice 36 — Assistant foundation:** backend LLM proxy over Kimi / Moonshot (key
+      server-side, model per plan), per-workspace monthly quota on the Slice 30 entitlements
+      plus a per-user rate limit; skills as versioned markdown codegen'd into a catalogue
+      (`brainstorm` / `grill` / `spec`); resizable chat panel with SSE streaming and a skill picker.
