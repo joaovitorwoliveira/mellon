@@ -7,38 +7,38 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 37 — Assistant kickoff flow `[~]` in progress
+## Slice 37 — Assistant kickoff flow `[x]` done
 
 Full spec: [docs/issues/assistant-kickoff-flow/spec.md](issues/assistant-kickoff-flow/spec.md).
 
-- [ ] **Staged conversation:** Brainstorm → Grill → Spec → Diagram — one Skill
+- [x] **Staged conversation:** Brainstorm → Grill → Spec → Diagram — one Skill
       governs a normal multi-turn conversation per stage, advancing only on
       explicit user action (no free-form agent loop — no tool-calling context
       retrieval is introduced). Any stage can be entered directly; current
       stage visible via the existing Slice 36 skill picker highlight (no new
       indicator UI).
-- [ ] **Stage skills:** Brainstorm / Grill / Spec already exist (Slice 36).
+- [x] **Stage skills:** Brainstorm / Grill / Spec already exist (Slice 36).
       Diagram is a new skill, built for Mellon: no market skill emits our
       Excalidraw-based data model (Slice 31 library + canvas content shape).
-- [ ] **Stage boundaries:** stage advance happens only through an explicit UI
+- [x] **Stage boundaries:** stage advance happens only through an explicit UI
       action (Materialize / Guided handoff), never inferred from model text —
       observed in Slice 36, where Brainstorm announced the idea was ready to
       write down and then, on a bare "yes", slid straight into spec-level
       questions inside the same session.
-- [ ] **Doc materialization:** any stage's conversation can be turned into a
+- [x] **Doc materialization:** any stage's conversation can be turned into a
       `.md` document via an explicit "write to document" action — one extra
       synthesis pass into prose, not a transcript dump. Spec stage keeps the
       existing `spec` Skill structure (Problem/Solution/User stories/
       Decisions/Out of scope/Open questions) as the materialized doc. Each new
       doc references the prior stage's doc via a Slice 35 `[[wikilink]]` rather
       than duplicating its content; files appear in the tree live.
-- [ ] **Guided handoff:** after materializing, a one-click action opens the new
+- [x] **Guided handoff:** after materializing, a one-click action opens the new
       doc and switches the assistant panel to the next stage's skill together.
-- [ ] **Context sources:** a stage sees only chat history, the currently open
+- [x] **Context sources:** a stage sees only chat history, the currently open
       file, and files the user explicitly `@mention`s (new composer picker,
       analogous to the existing `[[` wiki-link picker) — never an autonomous
       project-wide search or fetch.
-- [ ] **Canvas generation:** Diagram stage emits a constrained intermediate
+- [x] **Canvas generation:** Diagram stage emits a constrained intermediate
       representation (components + connections + layout hints); backend
       validates and converts to Excalidraw JSON — the model never emits raw
       Excalidraw. On validation failure, one bounded retry feeding the error
@@ -46,7 +46,7 @@ Full spec: [docs/issues/assistant-kickoff-flow/spec.md](issues/assistant-kickoff
       no partial canvas). Output lands as normal editable elements on a new
       canvas file, inserted via the same viewport-center-insert mechanism
       Slice 31's library already uses.
-- [ ] **Diagram types:** system design (Slice 31's 12-component library) and
+- [x] **Diagram types:** system design (Slice 31's 12-component library) and
       user flow/journey — both in scope for this slice. User flow needs a new,
       comparably-sized set of flow-specific canvas components (steps, decision
       branches) that don't exist yet; accepted as in-scope work, not deferred.

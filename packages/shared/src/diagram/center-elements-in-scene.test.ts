@@ -30,9 +30,15 @@ describe('centerElementsInScene', () => {
 });
 
 describe('canvasContentFromDiagramElements', () => {
-  it('builds canvas content with centered elements and empty appState/files', () => {
+  it('builds canvas content with centered elements, selection, and empty files', () => {
     const content = canvasContentFromDiagramElements(LIBRARY_ITEM_ELEMENTS.actor);
-    expect(content.appState).toEqual({});
+    const selectedElementIds: Record<string, true> = {};
+    for (const element of LIBRARY_ITEM_ELEMENTS.actor) {
+      if (element.containerId) continue;
+      selectedElementIds[element.id] = true;
+    }
+
+    expect(content.appState).toEqual({ selectedElementIds });
     expect(content.files).toEqual({});
     expect(content.elements.length).toBe(LIBRARY_ITEM_ELEMENTS.actor.length);
   });

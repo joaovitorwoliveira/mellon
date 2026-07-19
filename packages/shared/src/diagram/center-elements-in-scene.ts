@@ -40,9 +40,16 @@ export function centerElementsInScene(elements: readonly LibraryElement[]): Libr
 export function canvasContentFromDiagramElements(
   elements: readonly LibraryElement[],
 ): CanvasContent {
+  const centered = centerElementsInScene(elements);
+  const selectedElementIds: Record<string, true> = {};
+  for (const element of centered) {
+    if (element.containerId) continue;
+    selectedElementIds[element.id] = true;
+  }
+
   return {
-    elements: centerElementsInScene(elements) as unknown as JsonValue[],
-    appState: {},
+    elements: centered as unknown as JsonValue[],
+    appState: { selectedElementIds },
     files: {},
   };
 }

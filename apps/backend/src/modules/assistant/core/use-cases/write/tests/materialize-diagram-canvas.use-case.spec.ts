@@ -170,7 +170,11 @@ describe('materializeDiagramCanvasUseCase', () => {
     const createArg = jest.mocked(deps.createFile).mock.calls[0][0];
     expect(createArg.type).toBe('CANVAS');
     expect(createArg.name).toBe('Diagram.canvas');
-    expect(createArg.content.appState).toEqual({});
+    const appState = createArg.content.appState as {
+      selectedElementIds?: Record<string, true>;
+    };
+    expect(appState.selectedElementIds).toBeDefined();
+    expect(Object.keys(appState.selectedElementIds ?? {}).length).toBeGreaterThan(0);
     expect(createArg.content.files).toEqual({});
     expect(Array.isArray(createArg.content.elements)).toBe(true);
     expect(createArg.content.elements.length).toBeGreaterThan(0);
