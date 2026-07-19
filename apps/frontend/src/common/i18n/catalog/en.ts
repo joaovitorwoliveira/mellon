@@ -579,6 +579,9 @@ export const en = {
       writeToDocument: 'Write to document',
       close: 'Close assistant',
     },
+    guidedHandoff: {
+      continue: 'Continue to {stage}',
+    },
     materialize: {
       success: 'Document created: {name}',
       failed: 'Could not write the conversation to a document.',

@@ -583,6 +583,9 @@ export const ptBR: CatalogShape<typeof en> = {
       writeToDocument: 'Escrever no documento',
       close: 'Fechar assistente',
     },
+    guidedHandoff: {
+      continue: 'Continuar para {stage}',
+    },
     materialize: {
       success: 'Documento criado: {name}',
       failed: 'Não foi possível escrever a conversa em um documento.',

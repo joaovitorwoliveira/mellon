@@ -171,14 +171,22 @@ export {
   ASSISTANT_STREAM_EVENT_TRUNCATION_NOTICE,
 } from './assistant/types.js';
 
-export type { SkillId, SkillStage, Skill, DocumentStageSkillId } from './skills/index.js';
+export type {
+  SkillId,
+  SkillStage,
+  Skill,
+  DocumentStageSkillId,
+  KickoffStageSkillId,
+} from './skills/index.js';
 export {
   SKILLS,
   SKILL_IDS,
   DEFAULT_SKILL_ID,
   DOCUMENT_STAGE_SKILL_IDS,
+  KICKOFF_STAGE_SKILL_IDS,
   getSkill,
   isDocumentStageSkillId,
+  getNextKickoffSkillId,
 } from './skills/index.js';
 
 export { EMAIL_PREVIEWS } from './mail/preview.js';

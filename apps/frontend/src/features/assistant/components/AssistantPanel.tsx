@@ -1,16 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 
-import { DEFAULT_SKILL_ID, getSkill, isDocumentStageSkillId, type SkillId } from '@mellon/shared';
+import {
+  DEFAULT_SKILL_ID,
+  getNextKickoffSkillId,
+  getSkill,
+  isDocumentStageSkillId,
+  type DocumentStageSkillId,
+  type SkillId,
+} from '@mellon/shared';
 
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import { CloseIcon, FileMdIcon, SparklesIcon, TrashIcon } from '@/common/components/icons';
-import { EditorSkeleton, FormError, IconButton, QueryErrorPane } from '@/common/components/ui';
+import {
+  Button,
+  EditorSkeleton,
+  FormError,
+  IconButton,
+  QueryErrorPane,
+} from '@/common/components/ui';
 import { useErrorMessage } from '@/common/hooks/use-error-message';
-import { useTranslation } from '@/common/i18n';
+import { useTranslation, type TranslationKey } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
 import { useTree } from '@/features/explorer/hooks/use-tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
-import { indexById, resolveCreateParentId } from '@/features/explorer/utils/tree';
+import { folderPathIds, indexById, resolveCreateParentId } from '@/features/explorer/utils/tree';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 import { useAssistantPanelResize } from '../hooks/use-assistant-panel-resize';
@@ -26,12 +39,26 @@ import { AssistantMessageList } from './AssistantMessageList';
 import { AssistantPanelResizeHandle } from './AssistantPanelResizeHandle';
 import { AssistantSkillPicker } from './AssistantSkillPicker';
 
+type PendingGuidedHandoff = {
+  fileId: string;
+  folderId: string | null;
+  fromSkillId: DocumentStageSkillId;
+};
+
+const SKILL_NAME_KEYS = {
+  brainstorm: 'assistant.skills.brainstorm.name',
+  grill: 'assistant.skills.grill.name',
+  spec: 'assistant.skills.spec.name',
+} as const satisfies Record<SkillId, TranslationKey>;
+
 export function AssistantPanel() {
   const { t } = useTranslation();
   const errorMessage = useErrorMessage();
   const setAssistantPanelOpen = useAppPrefs((s) => s.setAssistantPanelOpen);
   const { panelWidth } = useAssistantPanelResize();
   const selectedId = useNavigation((s) => s.selected);
+  const select = useNavigation((s) => s.select);
+  const expandFolders = useNavigation((s) => s.expandFolders);
   const { data: tree = [] } = useTree();
 
   const openFileId = useMemo(() => {
@@ -46,11 +73,10 @@ export function AssistantPanel() {
   const clearSession = useClearAssistantSession();
   const assistant = useSendAssistantMessage();
   const materialize = useMaterializeStageDocument();
-  const { data: tree = [] } = useTree();
-  const selected = useNavigation((s) => s.selected);
 
   const [selectedSkillId, setSelectedSkillId] = useState<SkillId>(DEFAULT_SKILL_ID);
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
+  const [pendingHandoff, setPendingHandoff] = useState<PendingGuidedHandoff | null>(null);
   const skillSyncedRef = useRef(false);
 
   const sessionSkill = session ? getSkill(session.skillId) : null;
@@ -61,6 +87,10 @@ export function AssistantPanel() {
     !assistant.isStreaming &&
     !materialize.isPending;
 
+  const nextHandoffSkillId = pendingHandoff
+    ? getNextKickoffSkillId(pendingHandoff.fromSkillId)
+    : null;
+
   useEffect(() => {
     if (!sessionSkill || skillSyncedRef.current) return;
     skillSyncedRef.current = true;
@@ -69,30 +99,51 @@ export function AssistantPanel() {
 
   const handleClear = () => {
     setClearConfirmOpen(false);
+    setPendingHandoff(null);
     clearSession.mutate(undefined, {
       onError: (err) => toast.error(errorMessage(err) ?? t('assistant.clearConfirm.failed')),
     });
   };
 
   const handleMaterialize = () => {
-    if (!canMaterialize) return;
-    const folderId = resolveCreateParentId(tree, selected);
-    const selectedNode = selected ? indexById(tree)[selected] : undefined;
+    if (!canMaterialize || !isDocumentStageSkillId(selectedSkillId)) return;
+    const folderId = resolveCreateParentId(tree, selectedId);
+    const selectedNode = selectedId ? indexById(tree)[selectedId] : undefined;
     const previousDocumentId =
       selectedNode && (selectedNode.type === 'md' || selectedNode.type === 'note')
         ? selectedNode.id
         : undefined;
+    const fromSkillId = selectedSkillId;
     materialize.mutate(
-      { skillId: selectedSkillId, folderId, previousDocumentId },
+      { skillId: fromSkillId, folderId, previousDocumentId },
       {
         onSuccess: (file) => {
           toast.success(t('assistant.materialize.success', { name: file.name }));
+          if (getNextKickoffSkillId(fromSkillId)) {
+            setPendingHandoff({
+              fileId: file.id,
+              folderId: file.folderId,
+              fromSkillId,
+            });
+          } else {
+            setPendingHandoff(null);
+          }
         },
         onError: (err) => {
           toast.error(errorMessage(err) ?? t('assistant.materialize.failed'));
         },
       },
     );
+  };
+
+  const handleGuidedHandoff = () => {
+    if (!pendingHandoff || !nextHandoffSkillId) return;
+    if (pendingHandoff.folderId) {
+      expandFolders(folderPathIds(tree, pendingHandoff.folderId));
+    }
+    select(pendingHandoff.fileId);
+    setSelectedSkillId(nextHandoffSkillId);
+    setPendingHandoff(null);
   };
 
   return (
@@ -106,7 +157,10 @@ export function AssistantPanel() {
         <SparklesIcon size={15} className="flex-none text-text-muted" />
         <AssistantSkillPicker
           value={selectedSkillId}
-          onChange={setSelectedSkillId}
+          onChange={(skillId) => {
+            setSelectedSkillId(skillId);
+            setPendingHandoff(null);
+          }}
           disabled={assistant.isStreaming || materialize.isPending}
         />
         {isDocumentStageSkillId(selectedSkillId) && (
@@ -175,6 +229,21 @@ export function AssistantPanel() {
           {assistant.errorMessage && (
             <div className="flex-none border-t border-border-subtle px-3 py-2.5">
               <FormError>{assistant.errorMessage}</FormError>
+            </div>
+          )}
+
+          {nextHandoffSkillId && (
+            <div className="flex flex-none border-t border-border-subtle px-3 py-2.5">
+              <Button
+                variant="accent-subtle"
+                size="sm"
+                className="w-full"
+                onClick={handleGuidedHandoff}
+              >
+                {t('assistant.guidedHandoff.continue', {
+                  stage: t(SKILL_NAME_KEYS[nextHandoffSkillId]),
+                })}
+              </Button>
             </div>
           )}
 
