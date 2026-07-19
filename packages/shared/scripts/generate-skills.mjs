@@ -6,6 +6,7 @@
 // build time, and its output must stay a plain TS import for tsc / Vite /
 // ts-jest to consume identically.
 
+import { execFileSync } from 'node:child_process';
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -172,6 +173,12 @@ export type GeneratedSkillStage = GeneratedSkill['stage'];
 `;
 
   writeFileSync(OUTPUT_FILE, output);
+  const repoRoot = join(SCRIPT_DIR, '..', '..', '..');
+  execFileSync(
+    'pnpm',
+    ['exec', 'prettier', '--config', '.prettierrc.json', '--write', OUTPUT_FILE],
+    { cwd: repoRoot, stdio: 'inherit' },
+  );
   console.log(`[generate-skills] wrote ${skills.length} skill(s) to ${OUTPUT_FILE}`);
 }
 
