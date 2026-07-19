@@ -1,0 +1,95 @@
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+
+import type {
+  AssistantSessionDto,
+  AssistantStreamEvent,
+  AssistantUsageDto,
+  Locale,
+  UserPlan,
+} from '@mellon/shared';
+
+import { LLM_PROVIDER } from '../../llm/llm.tokens';
+import type { LlmProvider } from '../../llm/types';
+import { AuthService } from '../auth/auth.service';
+import { WorkspacesService } from '../workspaces/workspaces.service';
+import { AssistantRepository } from './assistant.repository';
+import { resolveModelId } from './core/helpers/resolve-model-id.helper';
+import { getSessionUseCase } from './core/use-cases/read/get-session.use-case';
+import { getUsageUseCase } from './core/use-cases/read/get-usage.use-case';
+import { clearSessionUseCase } from './core/use-cases/write/clear-session.use-case';
+import { sendMessageUseCase } from './core/use-cases/write/send-message.use-case';
+import type { SendAssistantMessageDto } from './dtos/send-assistant-message.dto';
+
+@Injectable()
+export class AssistantService {
+  private readonly logger = new Logger(AssistantService.name);
+  private readonly modelIds: { free: string | undefined; paid: string | undefined };
+
+  constructor(
+    private readonly repository: AssistantRepository,
+    @Inject(LLM_PROVIDER) private readonly llmProvider: LlmProvider,
+    private readonly workspacesService: WorkspacesService,
+    private readonly authService: AuthService,
+    config: ConfigService,
+  ) {
+    this.modelIds = {
+      free: config.get<string>('MOONSHOT_MODEL_FREE'),
+      paid: config.get<string>('MOONSHOT_MODEL_PAID'),
+    };
+  }
+
+  private readonly findOwnerPlan = async (workspaceId: string): Promise<UserPlan | null> => {
+    const workspace = await this.workspacesService.findById(workspaceId);
+    if (!workspace) return null;
+    return this.authService.findPlanById(workspace.ownerId);
+  };
+
+  private readonly resolveModel = (plan: UserPlan): string => resolveModelId(plan, this.modelIds);
+
+  private readonly logProviderError = (message: string, error: unknown): void => {
+    this.logger.error(message, error instanceof Error ? error.stack : error);
+  };
+
+  getSession(workspaceId: string, userId: string): Promise<AssistantSessionDto> {
+    return getSessionUseCase({ repository: this.repository }, { workspaceId, userId });
+  }
+
+  sendMessage(
+    workspaceId: string,
+    userId: string,
+    dto: SendAssistantMessageDto,
+    locale: Locale,
+    signal: AbortSignal,
+  ): AsyncGenerator<AssistantStreamEvent> {
+    return sendMessageUseCase(
+      {
+        repository: this.repository,
+        llmProvider: this.llmProvider,
+        findOwnerPlan: this.findOwnerPlan,
+        resolveModel: this.resolveModel,
+        now: () => new Date(),
+        logProviderError: this.logProviderError,
+      },
+      {
+        workspaceId,
+        userId,
+        content: dto.content,
+        skillId: dto.skillId,
+        locale,
+        signal,
+      },
+    );
+  }
+
+  clearSession(workspaceId: string, userId: string): Promise<void> {
+    return clearSessionUseCase({ repository: this.repository }, { workspaceId, userId });
+  }
+
+  getUsage(workspaceId: string): Promise<AssistantUsageDto> {
+    return getUsageUseCase(
+      { repository: this.repository, findOwnerPlan: this.findOwnerPlan, now: () => new Date() },
+      { workspaceId },
+    );
+  }
+}

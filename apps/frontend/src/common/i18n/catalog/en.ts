@@ -339,6 +339,7 @@ export const en = {
       commandPalette: 'Command palette',
       openSettings: 'Settings',
       toggleSidebar: 'Toggle sidebar',
+      toggleAssistant: 'Toggle assistant',
       saveFile: 'Save file',
       closeOverlay: 'Close palette or settings',
       treeMove: 'Move selection',
@@ -369,6 +370,8 @@ export const en = {
       logOutMessage: "You'll need to sign in again to access your workspace.",
       toggleSidebar: 'Toggle sidebar',
       toggleSidebarWithShortcut: 'Toggle sidebar ({shortcut})',
+      toggleAssistant: 'Toggle assistant',
+      toggleAssistantWithShortcut: 'Toggle assistant ({shortcut})',
       paidPlan: 'Paid plan',
       freePlan: 'Free plan',
       resizeSidebar: 'Resize sidebar',
@@ -541,6 +544,57 @@ export const en = {
       askOwnerHint: 'Ask a workspace owner to invite your email to join.',
     },
     invitationReceived: 'You\'ve been invited to "{name}".',
+  },
+  assistant: {
+    panel: {
+      resize: 'Resize assistant panel',
+    },
+    skillPicker: {
+      label: 'Assistant skill',
+    },
+    usage: {
+      remaining: '{remaining} tokens left this month',
+      unlimited: 'Unlimited this month',
+    },
+    actions: {
+      clearConversation: 'Clear conversation',
+      close: 'Close assistant',
+    },
+    clearConfirm: {
+      title: 'Clear conversation?',
+      message: 'This starts a fresh conversation. The current one cannot be recovered.',
+      confirm: 'Clear conversation',
+      failed: 'Could not clear the conversation.',
+    },
+    empty: {
+      description:
+        'Ask anything about the project you are planning. Pick a skill above to set the tone.',
+    },
+    message: {
+      thinking: 'Thinking…',
+      incomplete: 'Cut off',
+      failed: 'Failed',
+    },
+    composer: {
+      placeholder: 'Message the assistant…',
+      charCount: '{chars} / {max}',
+      send: 'Send',
+      stop: 'Stop',
+    },
+    truncation: {
+      startFresh: 'Start a fresh conversation',
+    },
+    session: {
+      loadFailed: 'Could not load the conversation.',
+    },
+    errors: {
+      conflict:
+        'Another tab or window is generating a response. Wait for it to finish before sending another message.',
+      quotaExhausted: "You've used this workspace's AI quota for this month. It resets on {date}.",
+      providerUnavailable: 'The assistant is temporarily unavailable. Try again in a moment.',
+      connectionLost:
+        'The connection dropped while the assistant was replying. What arrived so far was saved.',
+    },
   },
   errors: {
     generic: 'Something went wrong. Please try again.',

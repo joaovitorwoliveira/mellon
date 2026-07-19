@@ -77,3 +77,11 @@ The five canonical roles, each label string equal to its name. See
 
 Single-context — one `CONTEXT.md` plus `docs/adr/` at the repo root. See
 `docs/agents/domain.md`.
+
+### AI assistant skill catalogue
+
+The in-product assistant's skills (`brainstorm`, `grill`, `spec`) live as
+versioned markdown in `packages/shared/src/skills/definitions/`, codegen'd
+into `packages/shared/src/skills/generated/skill-catalogue.ts`. Upstream
+attribution and licence for the adapted skill bodies are recorded in
+`packages/shared/src/skills/definitions/ATTRIBUTION.md`.

@@ -7,6 +7,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { HealthModule } from './health/health.module';
+import { AssistantModule } from './modules/assistant/assistant.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { FeedbackModule } from './modules/feedback/feedback.module';
 import { FilesModule } from './modules/files/files.module';
@@ -30,6 +31,7 @@ import { PrismaModule } from './prisma/prisma.module';
     FilesModule,
     RealtimeModule,
     FeedbackModule,
+    AssistantModule,
   ],
   controllers: [AppController],
   providers: [

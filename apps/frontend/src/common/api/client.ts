@@ -39,9 +39,8 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+export function buildAuthHeaders(): Record<string, string> {
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
     'Accept-Language': localeProvider(),
   };
   const token = getAuthToken();
@@ -50,6 +49,24 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   if (workspaceId) headers['X-Workspace-Id'] = workspaceId;
   const socketId = socketIdProvider();
   if (socketId) headers['X-Socket-Id'] = socketId;
+  return headers;
+}
+
+export async function throwApiError(response: Response): Promise<never> {
+  const body = await parseErrorBody(response);
+  throw new ApiError(
+    response.status,
+    formatErrorMessage(response.status, body),
+    body,
+    extractErrorCode(response.status, body),
+  );
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...buildAuthHeaders(),
+  };
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,
@@ -57,15 +74,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-  if (!response.ok) {
-    const body = await parseErrorBody(response);
-    throw new ApiError(
-      response.status,
-      formatErrorMessage(response.status, body),
-      body,
-      extractErrorCode(response.status, body),
-    );
-  }
+  if (!response.ok) return throwApiError(response);
   if (response.status === NO_CONTENT) return undefined as T;
   return (await response.json()) as T;
 }

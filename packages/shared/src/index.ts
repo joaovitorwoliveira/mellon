@@ -132,6 +132,7 @@ export {
   maxOwnedWorkspacesMessage,
   maxMembersPerWorkspaceMessage,
   maxFilesPerWorkspaceMessage,
+  maxLlmTokensPerMonthMessage,
 } from './plans/entitlements.js';
 
 export type { FeedbackType, SubmitFeedbackRequest } from './feedback/types.js';
@@ -145,6 +146,31 @@ export {
 
 export { DUPLICATE_NAME_HINT } from './files/constants.js';
 export { buildCopyName, nameCollides } from './files/duplicate-name.js';
+
+export type {
+  AssistantMessageRole,
+  AssistantMessageStatus,
+  AssistantMessageDto,
+  AssistantSessionDto,
+  SendAssistantMessageRequest,
+  AssistantUsageDto,
+  AssistantTextDeltaEvent,
+  AssistantCompletionEvent,
+  AssistantErrorEvent,
+  AssistantTruncationNoticeEvent,
+  AssistantStreamEvent,
+} from './assistant/types.js';
+export {
+  MAX_ASSISTANT_MESSAGE_LENGTH,
+  ASSISTANT_USAGE_UNLIMITED_SENTINEL,
+  ASSISTANT_STREAM_EVENT_TEXT_DELTA,
+  ASSISTANT_STREAM_EVENT_COMPLETION,
+  ASSISTANT_STREAM_EVENT_ERROR,
+  ASSISTANT_STREAM_EVENT_TRUNCATION_NOTICE,
+} from './assistant/types.js';
+
+export type { SkillId, SkillStage, Skill } from './skills/index.js';
+export { SKILLS, SKILL_IDS, DEFAULT_SKILL_ID, getSkill } from './skills/index.js';
 
 export { EMAIL_PREVIEWS } from './mail/preview.js';
 export { welcomeWithVerification, welcome } from './mail/templates/welcome.js';

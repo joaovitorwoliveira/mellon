@@ -50,6 +50,17 @@ enum WorkspaceRole {
   GUEST
 }
 
+enum AssistantMessageRole {
+  USER
+  ASSISTANT
+}
+
+enum AssistantMessageStatus {
+  COMPLETE
+  INCOMPLETE
+  FAILED
+}
+
 model User {
   id              String    @id @default(uuid()) @db.Uuid
   email           String    @unique
@@ -69,6 +80,7 @@ model User {
   verificationTokens VerificationToken[]
   folders            Folder[]            @relation("FolderCreator")
   files              File[]              @relation("FileCreator")
+  assistantSessions  AssistantSession[]
 }
 
 model OAuthAccount {
@@ -108,12 +120,14 @@ model Workspace {
   createdAt DateTime @default(now()) @db.Timestamptz(6)
   updatedAt DateTime @updatedAt @db.Timestamptz(6)
 
-  owner       User              @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  members     WorkspaceMember[]
-  invitations Invitation[]
-  folders     Folder[]
-  files       File[]
-  fileLinks   FileLink[]
+  owner             User               @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members           WorkspaceMember[]
+  invitations       Invitation[]
+  folders           Folder[]
+  files             File[]
+  fileLinks         FileLink[]
+  assistantSessions AssistantSession[]
+  assistantUsages   AssistantUsage[]
 }
 
 model WorkspaceMember {
@@ -168,25 +182,25 @@ model Folder {
 }
 
 model File {
-  id          String   @id @default(uuid()) @db.Uuid
-  name        String
-  type        FileType
-  folderId    String?  @db.Uuid
-  workspaceId String   @db.Uuid
-  createdById String   @db.Uuid
-  content        Json @db.JsonB
-  contentVersion Int  @default(1)
-  sortOrder      Int  @default(0)
+  id             String                   @id @default(uuid()) @db.Uuid
+  name           String
+  type           FileType
+  folderId       String?                  @db.Uuid
+  workspaceId    String                   @db.Uuid
+  createdById    String                   @db.Uuid
+  content        Json                     @db.JsonB
+  contentVersion Int                      @default(1)
+  sortOrder      Int                      @default(0)
   searchText     String?
   searchVector   Unsupported("tsvector")?
-  createdAt   DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt   DateTime @updatedAt @db.Timestamptz(6)
+  createdAt      DateTime                 @default(now()) @db.Timestamptz(6)
+  updatedAt      DateTime                 @updatedAt @db.Timestamptz(6)
 
-  folder         Folder?    @relation(fields: [folderId], references: [id], onDelete: Cascade)
-  workspace      Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
-  createdBy      User       @relation("FileCreator", fields: [createdById], references: [id])
-  outgoingLinks  FileLink[] @relation("FileLinkSource")
-  incomingLinks  FileLink[] @relation("FileLinkTarget")
+  folder        Folder?    @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  workspace     Workspace  @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy     User       @relation("FileCreator", fields: [createdById], references: [id])
+  outgoingLinks FileLink[] @relation("FileLinkSource")
+  incomingLinks FileLink[] @relation("FileLinkTarget")
 
   @@index([workspaceId, folderId])
   @@index([folderId])
@@ -206,4 +220,48 @@ model FileLink {
 
   @@unique([sourceFileId, targetFileId])
   @@index([workspaceId, targetFileId])
+}
+
+model AssistantSession {
+  id                  String    @id @default(uuid()) @db.Uuid
+  workspaceId         String    @db.Uuid
+  userId              String    @db.Uuid
+  skillId             String
+  generationStartedAt DateTime? @db.Timestamptz(6)
+  createdAt           DateTime  @default(now()) @db.Timestamptz(6)
+  updatedAt           DateTime  @updatedAt @db.Timestamptz(6)
+
+  workspace Workspace          @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  AssistantMessage[]
+
+  @@unique([workspaceId, userId])
+  @@index([userId])
+}
+
+model AssistantMessage {
+  id        String                 @id @default(uuid()) @db.Uuid
+  sessionId String                 @db.Uuid
+  role      AssistantMessageRole
+  content   String
+  status    AssistantMessageStatus
+  createdAt DateTime               @default(now()) @db.Timestamptz(6)
+
+  session AssistantSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId, createdAt])
+}
+
+model AssistantUsage {
+  id           String   @id @default(uuid()) @db.Uuid
+  workspaceId  String   @db.Uuid
+  periodStart  DateTime @db.Timestamptz(6)
+  inputTokens  Int      @default(0)
+  outputTokens Int      @default(0)
+  createdAt    DateTime @default(now()) @db.Timestamptz(6)
+  updatedAt    DateTime @updatedAt @db.Timestamptz(6)
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, periodStart])
 }

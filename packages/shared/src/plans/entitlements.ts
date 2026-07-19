@@ -4,6 +4,7 @@ export type PlanEntitlements = {
   maxOwnedWorkspaces: number;
   maxMembersPerWorkspace: number;
   maxFilesPerWorkspace: number;
+  maxLlmTokensPerMonth: number;
 };
 
 export const PLAN_ENTITLEMENTS: Record<UserPlan, PlanEntitlements> = {
@@ -11,11 +12,13 @@ export const PLAN_ENTITLEMENTS: Record<UserPlan, PlanEntitlements> = {
     maxOwnedWorkspaces: 3,
     maxMembersPerWorkspace: 5,
     maxFilesPerWorkspace: 500,
+    maxLlmTokensPerMonth: 1_000_000,
   },
   PAID: {
     maxOwnedWorkspaces: 10,
     maxMembersPerWorkspace: 20,
     maxFilesPerWorkspace: 5000,
+    maxLlmTokensPerMonth: Number.POSITIVE_INFINITY,
   },
 };
 
@@ -39,4 +42,8 @@ export function maxMembersPerWorkspaceMessage(plan: UserPlan, limit: number): st
 
 export function maxFilesPerWorkspaceMessage(plan: UserPlan, limit: number): string {
   return `This workspace can have at most ${limit} files on the ${planLabel(plan)} plan.`;
+}
+
+export function maxLlmTokensPerMonthMessage(plan: UserPlan, limit: number): string {
+  return `You can use at most ${limit} AI tokens per month on the ${planLabel(plan)} plan.`;
 }
