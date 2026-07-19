@@ -373,8 +373,6 @@ export const ptBR: CatalogShape<typeof en> = {
       logOutMessage: 'Você precisará entrar novamente para acessar seu workspace.',
       toggleSidebar: 'Alternar barra lateral',
       toggleSidebarWithShortcut: 'Alternar barra lateral ({shortcut})',
-      toggleAssistant: 'Alternar assistente',
-      toggleAssistantWithShortcut: 'Alternar assistente ({shortcut})',
       paidPlan: 'Plano pago',
       freePlan: 'Plano gratuito',
       resizeSidebar: 'Redimensionar barra lateral',
@@ -551,28 +549,91 @@ export const ptBR: CatalogShape<typeof en> = {
   },
   assistant: {
     panel: {
+      title: 'Assistente',
       resize: 'Redimensionar painel do assistente',
     },
+    launcher: {
+      tooltip: 'Abrir o chat do assistente ({shortcut})',
+    },
     skillPicker: {
-      label: 'Skill do assistente',
+      label: 'Escolher agente do assistente',
+      agentPrefix: 'Agente: ',
+      tooltip: 'Escolha um agente para esta conversa — Brainstorm, Grill, Spec ou Diagram.',
+      menuLabel: 'Agentes',
+      menuHint: 'Cada agente tem um estilo diferente. A escolha vale só para este chat.',
+    },
+    skills: {
+      brainstorm: {
+        name: 'Brainstorm',
+        description:
+          'Dê forma a uma ideia vaga de projeto de software, uma pergunta concreta por vez.',
+      },
+      grill: {
+        name: 'Grill',
+        description:
+          'Coloque um plano à prova atacando a premissa mais fraca até ela resistir ou quebrar.',
+      },
+      spec: {
+        name: 'Spec',
+        description:
+          'Transforme uma ideia discutida em uma especificação escrita estruturada, sintetizada em vez de entrevistada.',
+      },
+      diagram: {
+        name: 'Diagram',
+        description:
+          'Planeje um diagrama de arquitetura ou jornada do usuário e crie no canvas com Gerar diagrama.',
+      },
     },
     usage: {
-      remaining: '{remaining} tokens restantes neste mês',
+      percentUsed: '{percent}% usado',
+      remainingDetail: '{remaining} de {limit} tokens restantes neste mês',
       unlimited: 'Ilimitado neste mês',
     },
     actions: {
-      clearConversation: 'Limpar conversa',
+      newConversation: 'Nova conversa',
+      writeToDocument: 'Escrever no documento',
+      writeToDocumentPending: 'Escrevendo documento…',
+      generateDiagram: 'Gerar diagrama',
+      generateDiagramPending: 'Gerando diagrama…',
       close: 'Fechar assistente',
     },
-    clearConfirm: {
-      title: 'Limpar conversa?',
+    guidedHandoff: {
+      continue: 'Continuar para {stage}',
+    },
+    materialize: {
+      success: 'Documento criado: {name}',
+      failed: 'Não foi possível escrever a conversa em um documento.',
+      progress: 'Sintetizando a conversa em um documento…',
+    },
+    generateDiagram: {
+      success: 'Canvas criado: {name}',
+      failed: 'Não foi possível gerar um diagrama a partir desta conversa.',
+      progress: 'Gerando um canvas a partir desta conversa…',
+    },
+    activity: {
+      thinking: 'Pensando…',
+      reading: 'Lendo o contexto…',
+      drafting: 'Escrevendo a resposta…',
+      materialize: {
+        reading: 'Lendo a conversa…',
+        synthesizing: 'Sintetizando o documento…',
+        writing: 'Criando o arquivo…',
+      },
+      generateDiagram: {
+        reading: 'Lendo a conversa…',
+        building: 'Montando o diagrama…',
+        writing: 'Criando o canvas…',
+      },
+    },
+    newConversationConfirm: {
+      title: 'Começar uma nova conversa?',
       message: 'Isso inicia uma conversa nova. A atual não poderá ser recuperada.',
-      confirm: 'Limpar conversa',
-      failed: 'Não foi possível limpar a conversa.',
+      confirm: 'Nova conversa',
+      failed: 'Não foi possível iniciar uma nova conversa.',
     },
     empty: {
       description:
-        'Pergunte qualquer coisa sobre o projeto que você está planejando. Escolha uma skill acima para definir o tom.',
+        'Pergunte qualquer coisa sobre o projeto que você está planejando. Escolha uma skill abaixo para definir o tom.',
     },
     message: {
       thinking: 'Pensando…',
@@ -580,10 +641,17 @@ export const ptBR: CatalogShape<typeof en> = {
       failed: 'Falhou',
     },
     composer: {
-      placeholder: 'Envie uma mensagem para o assistente…',
+      placeholder: 'Envie uma mensagem para o assistente… (@ para mencionar um arquivo)',
       charCount: '{chars} / {max}',
       send: 'Enviar',
       stop: 'Parar',
+    },
+    mentionPicker: {
+      groupFileNames: 'Nomes de arquivos',
+      groupInDocuments: 'Nos documentos',
+      noMatches: 'Nenhum arquivo correspondente',
+      searching: 'Buscando…',
+      searchFailed: 'Falha na busca',
     },
     truncation: {
       startFresh: 'Iniciar uma conversa nova',

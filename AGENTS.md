@@ -65,8 +65,8 @@ mellon/
 
 ### Issue tracker
 
-Issues live as GitHub issues in `joaovitorwoliveira/mellon`, driven by the `gh`
-CLI. See `docs/agents/issue-tracker.md`.
+Issues and specs live as local markdown under `docs/issues/<feature-slug>/`.
+See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 

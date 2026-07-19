@@ -1,5 +1,6 @@
 import { EditorSkeleton, QueryErrorPane } from '@/common/components/ui';
 import { useTranslation } from '@/common/i18n';
+import { AssistantLauncherButton } from '@/features/assistant/components/AssistantLauncherButton';
 import { useFile, useTree } from '@/features/explorer/hooks/use-tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { indexById } from '@/features/explorer/utils/tree';
@@ -20,9 +21,14 @@ export function EditorsPane() {
   const { data: fileData, isLoading, isError, refetch } = useFile(file?.id ?? null);
 
   return (
-    <main className="flex min-w-0 flex-1 flex-col bg-bg-base">
+    <main className="relative flex min-w-0 flex-1 flex-col bg-bg-base">
       {!file ? (
-        <EmptyState />
+        <>
+          <div className="absolute right-[22px] top-2">
+            <AssistantLauncherButton />
+          </div>
+          <EmptyState />
+        </>
       ) : (
         <div className="flex min-h-0 flex-1 flex-col">
           {isLoading && (

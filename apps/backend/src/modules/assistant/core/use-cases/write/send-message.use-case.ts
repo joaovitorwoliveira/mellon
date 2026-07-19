@@ -15,6 +15,8 @@ import {
   maxLlmTokensPerMonthMessage,
   type AssistantStreamEvent,
   type AssistantUsageDto,
+  type FileType,
+  type JsonValue,
   type Locale,
   type UserPlan,
 } from '@mellon/shared';
@@ -28,6 +30,11 @@ import type { LlmProvider, LlmUsage } from '../../../../../llm/types';
 import type { AssistantRepositoryContract } from '../../../types';
 import { assemblePromptMessages } from '../../helpers/assemble-prompt-messages.helper';
 import { buildOutputLanguageInstruction } from '../../helpers/build-output-language-instruction.helper';
+import {
+  buildPromptContextFiles,
+  mergeMentionedFileIds,
+  type LoadedWorkspaceFile,
+} from '../../helpers/build-prompt-context-files.helper';
 import { toAssistantUsageDto } from '../../helpers/to-assistant-usage-dto.helper';
 import { getUtcMonthStart } from '../../helpers/usage-period.helper';
 
@@ -44,6 +51,7 @@ export type SendMessageDeps = {
     AssistantRepositoryContract,
     | 'findOrCreateSession'
     | 'updateSessionSkill'
+    | 'updateSessionMentionedFileIds'
     | 'tryAcquireLock'
     | 'releaseLock'
     | 'createMessage'
@@ -53,6 +61,7 @@ export type SendMessageDeps = {
   llmProvider: LlmProvider;
   findOwnerPlan: (workspaceId: string) => Promise<UserPlan | null>;
   resolveModel: (plan: UserPlan) => string;
+  findFilesByIds: (workspaceId: string, ids: string[]) => Promise<LoadedWorkspaceFile[]>;
   now: () => Date;
   logProviderError?: (message: string, error: unknown) => void;
 };
@@ -62,6 +71,8 @@ export type SendMessageInput = {
   userId: string;
   content: string;
   skillId: string;
+  mentionedFileIds?: string[];
+  openFileId?: string | null;
   locale: Locale;
   signal: AbortSignal;
 };
@@ -93,6 +104,20 @@ async function debitUsage(
     usage.outputTokens,
   );
   return toAssistantUsageDto(row, limit, periodStart);
+}
+
+function toLoadedFile(file: {
+  id: string;
+  name: string;
+  type: FileType;
+  content: JsonValue;
+}): LoadedWorkspaceFile {
+  return {
+    id: file.id,
+    name: file.name,
+    type: file.type,
+    content: file.content,
+  };
 }
 
 export async function* sendMessageUseCase(
@@ -132,6 +157,13 @@ export async function* sendMessageUseCase(
       await deps.repository.updateSessionSkill(session.id, input.skillId);
     }
 
+    const newlyMentioned = input.mentionedFileIds ?? [];
+    const priorMentioned = session.mentionedFileIds ?? [];
+    const mentionedFileIds = mergeMentionedFileIds(priorMentioned, newlyMentioned);
+    if (mentionedFileIds.length !== priorMentioned.length) {
+      await deps.repository.updateSessionMentionedFileIds(session.id, mentionedFileIds);
+    }
+
     await deps.repository.createMessage({
       sessionId: session.id,
       role: 'USER',
@@ -139,8 +171,25 @@ export async function* sendMessageUseCase(
       status: 'COMPLETE',
     });
 
+    const idsToLoad = [...mentionedFileIds];
+    if (input.openFileId && !idsToLoad.includes(input.openFileId)) {
+      idsToLoad.push(input.openFileId);
+    }
+    const loadedFiles = await deps.findFilesByIds(input.workspaceId, idsToLoad);
+    const byId = new Map(loadedFiles.map((file) => [file.id, toLoadedFile(file)]));
+    const mentionedFiles = mentionedFileIds
+      .map((id) => byId.get(id))
+      .filter((file): file is LoadedWorkspaceFile => file !== undefined);
+    const openFile = input.openFileId ? (byId.get(input.openFileId) ?? null) : null;
+    const contextFiles = buildPromptContextFiles({ mentionedFiles, openFile });
+
     const systemPrompt = `${skill.systemPrompt}\n\n${buildOutputLanguageInstruction(input.locale)}`;
-    const assembled = assemblePromptMessages(session.messages, input.content);
+    const assembled = assemblePromptMessages(
+      session.messages,
+      input.content,
+      undefined,
+      contextFiles,
+    );
     const model = deps.resolveModel(plan);
 
     let assistantText = '';

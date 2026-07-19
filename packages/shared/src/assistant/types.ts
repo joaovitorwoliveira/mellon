@@ -19,9 +19,24 @@ export type AssistantSessionDto = {
   updatedAt: string;
 };
 
+export const MAX_ASSISTANT_MENTIONED_FILES = 20;
+
 export type SendAssistantMessageRequest = {
   content: string;
   skillId: string;
+  mentionedFileIds?: Id[];
+  openFileId?: Id | null;
+};
+
+export type MaterializeStageDocumentRequest = {
+  skillId: string;
+  folderId?: Id | null;
+  previousDocumentId?: Id | null;
+};
+
+export type GenerateDiagramCanvasRequest = {
+  folderId?: Id | null;
+  openFileId?: Id | null;
 };
 
 export type AssistantUsageDto = {

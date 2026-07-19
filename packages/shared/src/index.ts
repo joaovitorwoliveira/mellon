@@ -153,6 +153,8 @@ export type {
   AssistantMessageDto,
   AssistantSessionDto,
   SendAssistantMessageRequest,
+  MaterializeStageDocumentRequest,
+  GenerateDiagramCanvasRequest,
   AssistantUsageDto,
   AssistantTextDeltaEvent,
   AssistantCompletionEvent,
@@ -162,6 +164,7 @@ export type {
 } from './assistant/types.js';
 export {
   MAX_ASSISTANT_MESSAGE_LENGTH,
+  MAX_ASSISTANT_MENTIONED_FILES,
   ASSISTANT_USAGE_UNLIMITED_SENTINEL,
   ASSISTANT_STREAM_EVENT_TEXT_DELTA,
   ASSISTANT_STREAM_EVENT_COMPLETION,
@@ -169,9 +172,64 @@ export {
   ASSISTANT_STREAM_EVENT_TRUNCATION_NOTICE,
 } from './assistant/types.js';
 
-export type { SkillId, SkillStage, Skill } from './skills/index.js';
-export { SKILLS, SKILL_IDS, DEFAULT_SKILL_ID, getSkill } from './skills/index.js';
+export type {
+  SkillId,
+  SkillStage,
+  Skill,
+  DocumentStageSkillId,
+  KickoffStageSkillId,
+} from './skills/index.js';
+export {
+  SKILLS,
+  SKILL_IDS,
+  DEFAULT_SKILL_ID,
+  DOCUMENT_STAGE_SKILL_IDS,
+  KICKOFF_STAGE_SKILL_IDS,
+  getSkill,
+  isDocumentStageSkillId,
+  getNextKickoffSkillId,
+} from './skills/index.js';
 
+export type {
+  LibraryComponentFamily,
+  LibraryElement,
+  LibraryManifestItem,
+  CloneLibraryElementsOptions,
+} from './canvas-library/index.js';
+export {
+  LIBRARY_PALETTE,
+  LIBRARY_ITEM_ELEMENTS,
+  LIBRARY_MANIFEST,
+  cloneLibraryElements,
+} from './canvas-library/index.js';
+
+export type {
+  SystemDesignComponentId,
+  UserFlowComponentId,
+  DiagramType,
+  DiagramComponent,
+  DiagramConnection,
+  DiagramLayoutHint,
+  SystemDesignDiagramIr,
+  UserFlowDiagramIr,
+  DiagramIr,
+  DiagramValidationError,
+  DiagramValidationResult,
+  ConvertDiagramIrOptions,
+} from './diagram/index.js';
+export {
+  SYSTEM_DESIGN_COMPONENT_IDS,
+  USER_FLOW_COMPONENT_IDS,
+  validateDiagramIr,
+  convertDiagramIrToElements,
+  DIAGRAM_COLUMN_WIDTH,
+  DIAGRAM_ROW_HEIGHT,
+  LIBRARY_DEFAULT_LABELS,
+  parseDiagramIrJson,
+  centerElementsInScene,
+  canvasContentFromDiagramElements,
+  DIAGRAM_IR_GENERATION_SYSTEM_PROMPT,
+} from './diagram/index.js';
 export { EMAIL_PREVIEWS } from './mail/preview.js';
 export { welcomeWithVerification, welcome } from './mail/templates/welcome.js';
 export { passwordReset } from './mail/templates/password-reset.js';

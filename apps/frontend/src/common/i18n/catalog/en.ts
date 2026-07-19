@@ -370,8 +370,6 @@ export const en = {
       logOutMessage: "You'll need to sign in again to access your workspace.",
       toggleSidebar: 'Toggle sidebar',
       toggleSidebarWithShortcut: 'Toggle sidebar ({shortcut})',
-      toggleAssistant: 'Toggle assistant',
-      toggleAssistantWithShortcut: 'Toggle assistant ({shortcut})',
       paidPlan: 'Paid plan',
       freePlan: 'Free plan',
       resizeSidebar: 'Resize sidebar',
@@ -547,28 +545,91 @@ export const en = {
   },
   assistant: {
     panel: {
+      title: 'Assistant',
       resize: 'Resize assistant panel',
     },
+    launcher: {
+      tooltip: 'Open assistant chat ({shortcut})',
+    },
     skillPicker: {
-      label: 'Assistant skill',
+      label: 'Choose assistant agent',
+      agentPrefix: 'Agent: ',
+      tooltip: 'Pick an agent for this conversation — Brainstorm, Grill, Spec, or Diagram.',
+      menuLabel: 'Agents',
+      menuHint: 'Each agent has a different style. Your choice only changes this chat.',
+    },
+    skills: {
+      brainstorm: {
+        name: 'Brainstorm',
+        description:
+          'Turn a vague software project idea into shape, one concrete question at a time.',
+      },
+      grill: {
+        name: 'Grill',
+        description:
+          'Relentlessly stress-test a plan by attacking its weakest assumption until it survives or breaks.',
+      },
+      spec: {
+        name: 'Spec',
+        description:
+          'Turn a discussed idea into a structured written specification, synthesized rather than interviewed.',
+      },
+      diagram: {
+        name: 'Diagram',
+        description:
+          'Plan a system-design or user-flow diagram, then create it on canvas with Generate diagram.',
+      },
     },
     usage: {
-      remaining: '{remaining} tokens left this month',
+      percentUsed: '{percent}% used',
+      remainingDetail: '{remaining} of {limit} tokens left this month',
       unlimited: 'Unlimited this month',
     },
     actions: {
-      clearConversation: 'Clear conversation',
+      newConversation: 'New conversation',
+      writeToDocument: 'Write to document',
+      writeToDocumentPending: 'Writing document…',
+      generateDiagram: 'Generate diagram',
+      generateDiagramPending: 'Generating diagram…',
       close: 'Close assistant',
     },
-    clearConfirm: {
-      title: 'Clear conversation?',
+    guidedHandoff: {
+      continue: 'Continue to {stage}',
+    },
+    materialize: {
+      success: 'Document created: {name}',
+      failed: 'Could not write the conversation to a document.',
+      progress: 'Synthesizing the conversation into a document…',
+    },
+    generateDiagram: {
+      success: 'Canvas created: {name}',
+      failed: 'Could not generate a diagram from this conversation.',
+      progress: 'Generating a canvas from this conversation…',
+    },
+    activity: {
+      thinking: 'Thinking…',
+      reading: 'Reading context…',
+      drafting: 'Drafting a reply…',
+      materialize: {
+        reading: 'Reading the conversation…',
+        synthesizing: 'Synthesizing the document…',
+        writing: 'Creating the file…',
+      },
+      generateDiagram: {
+        reading: 'Reading the conversation…',
+        building: 'Building the diagram…',
+        writing: 'Creating the canvas…',
+      },
+    },
+    newConversationConfirm: {
+      title: 'Start a new conversation?',
       message: 'This starts a fresh conversation. The current one cannot be recovered.',
-      confirm: 'Clear conversation',
-      failed: 'Could not clear the conversation.',
+      confirm: 'New conversation',
+      failed: 'Could not start a new conversation.',
     },
     empty: {
       description:
-        'Ask anything about the project you are planning. Pick a skill above to set the tone.',
+        'Ask anything about the project you are planning. Pick a skill below to set the tone.',
     },
     message: {
       thinking: 'Thinking…',
@@ -576,10 +637,17 @@ export const en = {
       failed: 'Failed',
     },
     composer: {
-      placeholder: 'Message the assistant…',
+      placeholder: 'Message the assistant… (@ to mention a file)',
       charCount: '{chars} / {max}',
       send: 'Send',
       stop: 'Stop',
+    },
+    mentionPicker: {
+      groupFileNames: 'File names',
+      groupInDocuments: 'In documents',
+      noMatches: 'No matching files',
+      searching: 'Searching…',
+      searchFailed: 'Search failed',
     },
     truncation: {
       startFresh: 'Start a fresh conversation',

@@ -1,5 +1,6 @@
 import { ChevronRightIcon } from '@/common/components/icons';
 import { useTranslation } from '@/common/i18n';
+import { AssistantLauncherButton } from '@/features/assistant/components/AssistantLauncherButton';
 import { useTree } from '@/features/explorer/hooks/use-tree';
 import type { FileNode } from '@/features/explorer/types/tree.types';
 import { breadcrumb } from '@/features/explorer/utils/tree';
@@ -84,6 +85,7 @@ export function EditorHeader({
         )}
         <span className="text-[11.5px] tabular-nums text-text-muted">{meta}</span>
         <EditorFileMenu file={file} />
+        <AssistantLauncherButton />
       </div>
     </div>
   );

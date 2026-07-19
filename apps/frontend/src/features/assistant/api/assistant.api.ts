@@ -1,6 +1,9 @@
 import type {
   AssistantSessionDto,
   AssistantUsageDto,
+  FileWithContentDto,
+  GenerateDiagramCanvasRequest,
+  MaterializeStageDocumentRequest,
   SendAssistantMessageRequest,
 } from '@mellon/shared';
 
@@ -16,6 +19,18 @@ export function getAssistantUsage(): Promise<AssistantUsageDto> {
 
 export function clearAssistantSession(): Promise<void> {
   return apiClient.delete('/assistant/session');
+}
+
+export function materializeStageDocument(
+  input: MaterializeStageDocumentRequest,
+): Promise<FileWithContentDto> {
+  return apiClient.post('/assistant/materialize', input);
+}
+
+export function generateDiagramCanvas(
+  input: GenerateDiagramCanvasRequest,
+): Promise<FileWithContentDto> {
+  return apiClient.post('/assistant/generate-diagram', input);
 }
 
 export async function* streamAssistantMessage(

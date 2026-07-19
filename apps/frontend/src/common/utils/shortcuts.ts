@@ -22,7 +22,7 @@ export const SHORTCUTS = {
     group: 'Workspace',
   },
   toggleAssistant: {
-    binding: 'mod+j',
+    binding: 'mod+i',
     labelKey: 'shell.shortcuts.toggleAssistant',
     group: 'Workspace',
   },

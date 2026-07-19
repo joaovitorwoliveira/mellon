@@ -3,7 +3,14 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-import { DEFAULT_SKILL_ID, getSkill, SKILL_IDS, SKILLS } from './index.js';
+import {
+  DEFAULT_SKILL_ID,
+  getNextKickoffSkillId,
+  getSkill,
+  KICKOFF_STAGE_SKILL_IDS,
+  SKILL_IDS,
+  SKILLS,
+} from './index.js';
 
 const DEFINITIONS_DIR = join(dirname(fileURLToPath(import.meta.url)), 'definitions');
 const ATTRIBUTION_FILE_NAME = 'ATTRIBUTION.md';
@@ -52,5 +59,14 @@ describe('skill catalogue', () => {
   it('getSkill returns the skill for a known id and null for an unknown one', () => {
     expect(getSkill('brainstorm')?.id).toBe('brainstorm');
     expect(getSkill('does-not-exist')).toBeNull();
+  });
+
+  it('orders kickoff stages brainstorm → grill → spec → diagram', () => {
+    expect([...KICKOFF_STAGE_SKILL_IDS]).toEqual(['brainstorm', 'grill', 'spec', 'diagram']);
+    expect(getNextKickoffSkillId('brainstorm')).toBe('grill');
+    expect(getNextKickoffSkillId('grill')).toBe('spec');
+    expect(getNextKickoffSkillId('spec')).toBe('diagram');
+    expect(getNextKickoffSkillId('diagram')).toBeNull();
+    expect(getNextKickoffSkillId('unknown')).toBeNull();
   });
 });

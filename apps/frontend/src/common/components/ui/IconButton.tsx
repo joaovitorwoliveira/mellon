@@ -17,7 +17,7 @@ export function IconButton({
 }: IconButtonProps) {
   const button = (
     <button
-      className={`flex items-center justify-center rounded-[7px] border-none bg-transparent text-text-muted transition-colors hover:bg-bg-elevated hover:text-text-secondary ${className}`}
+      className={`flex cursor-pointer items-center justify-center rounded-[7px] border-none bg-transparent text-text-muted transition-colors hover:bg-bg-elevated hover:text-text-secondary disabled:cursor-not-allowed ${className}`}
       {...props}
     >
       {children}

@@ -7,58 +7,39 @@ Incremental slices, each independently shippable. Foundation → working v1.
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 36 — Assistant foundation `[ ]` not started
+## Slice 38 — Assistant final refinement `[ ]` not started
 
-- [ ] **LLM proxy:** backend-proxied LLM API calls, key server-side only;
-      provider/model picked at spec time favoring cost (likely Kimi, not
-      decided); per-workspace monthly usage quota enforced through the Slice 30
-      entitlements (FREE = quota sized from per-kickoff token-cost estimation;
-      PAID = unlimited once billing exists). No BYOK.
-- [ ] **Skill model:** a _Skill_ is a named, packaged instruction set for one
-      assistant stage; built-in curated catalog with a default per stage and a
-      small selectable set. User-authored skills deferred.
-- [ ] **Chat panel:** dockable right-side panel following the resizable-sidebar
-      pattern; sessions are individual (teammates see resulting file mutations
-      via existing realtime, not the chat). In-product naming for the
-      assistant and skills decided at spec time.
-- _Exit:_ open the panel, hold a quota-metered conversation through the backend
-  proxy, switch the stage skill.
+Closes out the assistant: a neutral agent plus clarity passes over flow and
+skills. Topics to shape when the slice starts — intentionally not fully specced.
 
-## Slice 37 — Assistant kickoff flow `[ ]` not started
-
-- [ ] **Staged conversation:** Brainstorm → Grill → Spec → Diagram; current
-      stage visible and skippable; one focused LLM interaction per stage with
-      its skill as system instructions (no free-form agent loop).
-- [ ] **Stage skills:** Brainstorm / Grill / Spec adapt well-known market
-      skills (e.g. grill-me for the interview stages, popular spec-driven
-      development skills for Spec). Diagram needs a custom skill built for
-      Mellon: no market skill emits our Excalidraw-based data model
-      (Slice 31 library + canvas content shape).
-- [ ] **Doc materialization:** Spec stage creates a project folder with filled
-      design doc + roadmap from the Slice 32 templates; generated docs
-      interlinked with the Slice 35 wiki-link format; files appear in the tree
-      live.
-- [ ] **Canvas generation:** Diagram stage emits a constrained intermediate
-      representation (Slice 31 components + connections + layout hints);
-      backend validates and converts to Excalidraw JSON — the model never emits
-      raw Excalidraw. Output is an editable suggestion.
-- [ ] **Diagram types (to decide):** which diagrams the Diagram stage offers —
-      system design, user flow/journey, others. Suggestion: start with system
-      design only (the Slice 31 library already covers it); add user flow later
-      once its canvas components exist.
-- _Exit:_ describe an idea in the panel, walk the stages, and get an
-  interlinked doc tree plus an architecture canvas.
-
-## Slice 38 — Assistant file-context chat `[ ]` not started
-
-- [ ] **Open-file context:** the same panel converses about the currently open
-      file — questions and text suggestions only, no write actions on existing
-      files yet.
+- [ ] **Neutral Chat agent:** a fifth agent with no predefined kickoff actions —
+      knows Mellon's structure and the open-file / `@mention` context (already
+      wired in Slice 37) and just answers questions and drafts text on request.
+- [ ] **Flow clarity:** the journey is still confusing — starting a new
+      conversation, switching agents, asking about context, and "draft content
+      for me" vs "write a file" are not obviously distinct. Define how the whole
+      flow works end to end and make the UI say it.
+- [ ] **Skills refinement:** revise skill content and naming — Brainstorm /
+      Grill / Spec / Diagram are roughly right, but names should make plainer
+      to the user what each one does and when to reach for it.
 - _Later (unscheduled):_ write actions on existing files (feature docs, expand
   section, canvas from an existing doc), user-authored skills (paste text /
   connect external repos), multi-user sessions, BYOK.
 
-## Slice 39 — Content confidentiality `[ ]` not started
+## Slice 39 — UI refinement pass `[ ]` not started
+
+A polish pass over surfaces that accumulated small inconsistencies during the
+assistant slices — no new features, only refinement.
+
+- [ ] **Text editors (md / note):** review and refine detailing — type sizes,
+      colors, spacing, and visual inconsistencies across source / split /
+      preview and the BlockNote editor.
+- [ ] **Assistant chat:** interaction, response, and user-feedback refinements —
+      loading and streaming states, action affordances, error and empty states.
+- _Exit:_ md / note editing and the assistant panel feel consistent in sizing,
+  color, and feedback, with the known rough edges resolved.
+
+## Slice 40 — Content confidentiality `[ ]` not started
 
 Users store sensitive material in their workspaces; today the server reads all
 file content in the clear. Goal: reduce (and eventually remove) our access to
@@ -180,3 +161,10 @@ commits for detail instead of growing the summary here.
       repo mirror). Direction reset toward the assistant (Slices 36–38) and [PRODUCT.md](PRODUCT.md).
 - [x] **Slice 35 — Wiki-links & backlinks:** `[[` picker in md/`.note` linking by file id, so
       renames never break; `FileLink` index behind `GET /files/:id/backlinks`; `TEXT` type removed.
+- [x] **Slice 36 — Assistant foundation:** backend LLM proxy over Kimi / Moonshot (key
+      server-side, model per plan), per-workspace monthly quota on the Slice 30 entitlements
+      plus a per-user rate limit; skills as versioned markdown codegen'd into a catalogue
+      (`brainstorm` / `grill` / `spec`); resizable chat panel with SSE streaming and a skill picker.
+- [x] **Slice 37 — Assistant kickoff flow:** staged Brainstorm → Grill → Spec → Diagram
+      conversation with explicit materialize + guided handoff into wikilinked docs; Diagram stage
+      emits validated IR converted server-side to Excalidraw (system design + user flow).

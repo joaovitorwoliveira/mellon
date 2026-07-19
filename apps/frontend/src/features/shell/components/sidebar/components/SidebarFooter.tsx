@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
-import { BellIcon, PanelLeftIcon, SettingsIcon, SparklesIcon } from '@/common/components/icons';
+import { BellIcon, PanelLeftIcon, SettingsIcon } from '@/common/components/icons';
 import { IconButton, MenuItem, Tooltip } from '@/common/components/ui';
 import { UserAvatar } from '@/common/components/UserAvatar';
 import { useClickOutside } from '@/common/hooks/use-click-outside';
@@ -16,7 +16,6 @@ import { useAuth } from '@/features/auth/store/auth.store';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 import { useSettingsNavigation } from '@/features/shell/hooks/use-settings-navigation';
 import { NotificationsPanel } from '@/features/workspaces/components/NotificationsPanel';
-import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 import { useMyInvitations } from '@/features/workspaces/hooks/use-workspaces';
 
 type SidebarFooterProps = {
@@ -32,8 +31,6 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
   const { openSettings, closeSettings } = useSettingsNavigation();
   const logout = useLogout();
   const toggleSidebar = useAppPrefs((s) => s.toggleSidebar);
-  const toggleAssistantPanel = useAppPrefs((s) => s.toggleAssistantPanel);
-  const canUseAssistant = useWorkspaceCanEdit();
   const user = useAuth((s) => s.user);
   const [bellOpen, setBellOpen] = useState(false);
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
@@ -45,7 +42,6 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
   const accountMenuPanelRef = useRef<HTMLDivElement>(null);
   const settingsShortcut = formatBinding(SHORTCUTS.openSettings.binding).join('');
   const sidebarShortcut = formatBinding(SHORTCUTS.toggleSidebar.binding).join('');
-  const assistantShortcut = formatBinding(SHORTCUTS.toggleAssistant.binding).join('');
   const inSettings = isSettingsPath(location.pathname);
 
   useClickOutside([bellRef, panelRef], () => setBellOpen(false), bellOpen);
@@ -154,22 +150,6 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
               <PanelLeftIcon size={15} />
             </IconButton>
           </Tooltip>
-          {canUseAssistant && (
-            <Tooltip
-              label={t('shell.sidebar.toggleAssistantWithShortcut', {
-                shortcut: assistantShortcut,
-              })}
-              side="right"
-            >
-              <IconButton
-                onClick={toggleAssistantPanel}
-                className="h-[36px] w-[36px]"
-                aria-label={t('shell.sidebar.toggleAssistant')}
-              >
-                <SparklesIcon size={15} />
-              </IconButton>
-            </Tooltip>
-          )}
         </div>
 
         {logoutOpen && (
@@ -269,18 +249,6 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
             </div>
           )}
         </div>
-        {canUseAssistant && (
-          <IconButton
-            onClick={toggleAssistantPanel}
-            className="h-[28px] w-[28px]"
-            aria-label={t('shell.sidebar.toggleAssistant')}
-            tooltip={t('shell.sidebar.toggleAssistantWithShortcut', {
-              shortcut: assistantShortcut,
-            })}
-          >
-            <SparklesIcon size={15} />
-          </IconButton>
-        )}
         <IconButton
           onClick={toggleSidebar}
           className="h-[28px] w-[28px]"
