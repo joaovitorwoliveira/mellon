@@ -228,6 +228,7 @@ export {
   parseDiagramIrJson,
   centerElementsInScene,
   canvasContentFromDiagramElements,
+  DIAGRAM_IR_GENERATION_SYSTEM_PROMPT,
 } from './diagram/index.js';
 export { EMAIL_PREVIEWS } from './mail/preview.js';
 export { welcomeWithVerification, welcome } from './mail/templates/welcome.js';

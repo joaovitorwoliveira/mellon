@@ -182,4 +182,39 @@ describe('convertDiagramIrToElements', () => {
     expect(connectionLabel).toBeDefined();
     expect(connectionLabel?.width).toBeGreaterThan(80);
   });
+
+  it('anchors arrows to shape borders and offsets connection labels off the line', () => {
+    const validation = validateDiagramIr(validSystemDesignIr);
+    expect(validation.ok).toBe(true);
+    if (!validation.ok) return;
+
+    const elements = convertDiagramIrToElements(validation.ir, sequentialIds());
+    const apiShape = elements.find(
+      (element) =>
+        element.type === 'rectangle' &&
+        element.x >= DIAGRAM_COLUMN_WIDTH &&
+        element.x < DIAGRAM_COLUMN_WIDTH * 2,
+    );
+    const arrows = elements.filter((element) => element.type === 'arrow');
+    const arrow = arrows[1];
+    const sqlLabel = elements.find((element) => element.type === 'text' && element.text === 'SQL');
+
+    expect(apiShape).toBeDefined();
+    expect(arrow).toBeDefined();
+    expect(sqlLabel).toBeDefined();
+    if (!apiShape || !arrow || !sqlLabel || !arrow.points?.[1]) return;
+
+    const apiRight = apiShape.x + apiShape.width;
+    expect(arrow.x).toBeCloseTo(apiRight, 0);
+    expect(arrow.y).toBeGreaterThanOrEqual(apiShape.y - 1);
+    expect(arrow.y).toBeLessThanOrEqual(apiShape.y + apiShape.height + 1);
+
+    const [dx, dy] = arrow.points[1];
+    const midX = arrow.x + dx / 2;
+    const midY = arrow.y + dy / 2;
+    const labelCenterX = sqlLabel.x + sqlLabel.width / 2;
+    const labelCenterY = sqlLabel.y + sqlLabel.height / 2;
+    const distanceFromMid = Math.hypot(labelCenterX - midX, labelCenterY - midY);
+    expect(distanceFromMid).toBeGreaterThan(10);
+  });
 });

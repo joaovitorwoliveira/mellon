@@ -6,8 +6,8 @@ import { LIBRARY_ITEM_ELEMENTS, type LibraryElement } from '../canvas-library/li
 import type { LibraryComponentFamily } from '../canvas-library/library-palette.js';
 import type { DiagramIr } from './types.js';
 
-export const DIAGRAM_COLUMN_WIDTH = 320;
-export const DIAGRAM_ROW_HEIGHT = 260;
+export const DIAGRAM_COLUMN_WIDTH = 360;
+export const DIAGRAM_ROW_HEIGHT = 300;
 
 export const LIBRARY_DEFAULT_LABELS: Record<LibraryComponentFamily, string> = {
   database: 'Relational DB',
@@ -45,22 +45,24 @@ const MIN_TEXT_WIDTH = 40;
 const DEFAULT_LABEL_FONT_SIZE = 22;
 const DEFAULT_CONNECTION_FONT_SIZE = 16;
 const DEFAULT_LINE_HEIGHT = 1.25;
+const CONNECTION_LABEL_OFFSET = 22;
 
-type ComponentPlacement = {
-  irId: string;
-  elements: LibraryElement[];
+type Bounds = {
   minX: number;
   minY: number;
   maxX: number;
   maxY: number;
 };
 
-function boundsOf(elements: readonly LibraryElement[]): {
-  minX: number;
-  minY: number;
-  maxX: number;
-  maxY: number;
-} {
+type Point = { x: number; y: number };
+
+type ComponentPlacement = {
+  irId: string;
+  elements: LibraryElement[];
+  shape: Bounds;
+};
+
+function boundsOf(elements: readonly LibraryElement[]): Bounds {
   let minX = Number.POSITIVE_INFINITY;
   let minY = Number.POSITIVE_INFINITY;
   let maxX = Number.NEGATIVE_INFINITY;
@@ -74,6 +76,38 @@ function boundsOf(elements: readonly LibraryElement[]): {
   }
 
   return { minX, minY, maxX, maxY };
+}
+
+function shapeBoundsOf(elements: readonly LibraryElement[]): Bounds {
+  const shapes = elements.filter((element) => element.type !== 'text');
+  return boundsOf(shapes.length > 0 ? shapes : elements);
+}
+
+function centerOf(bounds: Bounds): Point {
+  return {
+    x: (bounds.minX + bounds.maxX) / 2,
+    y: (bounds.minY + bounds.maxY) / 2,
+  };
+}
+
+function exitPointOnBounds(bounds: Bounds, toward: Point): Point {
+  const center = centerOf(bounds);
+  const dx = toward.x - center.x;
+  const dy = toward.y - center.y;
+  if (dx === 0 && dy === 0) {
+    return center;
+  }
+
+  const halfWidth = (bounds.maxX - bounds.minX) / 2;
+  const halfHeight = (bounds.maxY - bounds.minY) / 2;
+  const scaleX = dx === 0 ? Number.POSITIVE_INFINITY : halfWidth / Math.abs(dx);
+  const scaleY = dy === 0 ? Number.POSITIVE_INFINITY : halfHeight / Math.abs(dy);
+  const scale = Math.min(scaleX, scaleY);
+
+  return {
+    x: center.x + dx * scale,
+    y: center.y + dy * scale,
+  };
 }
 
 function offsetElements(
@@ -172,18 +206,18 @@ function createArrow(
   const createId = options.createId ?? (() => crypto.randomUUID());
   const createSeed = options.createSeed ?? (() => Math.floor(Math.random() * 2 ** 31));
 
-  const fromX = (from.minX + from.maxX) / 2;
-  const fromY = (from.minY + from.maxY) / 2;
-  const toX = (to.minX + to.maxX) / 2;
-  const toY = (to.minY + to.maxY) / 2;
-  const dx = toX - fromX;
-  const dy = toY - fromY;
+  const fromCenter = centerOf(from.shape);
+  const toCenter = centerOf(to.shape);
+  const start = exitPointOnBounds(from.shape, toCenter);
+  const end = exitPointOnBounds(to.shape, fromCenter);
+  const dx = end.x - start.x;
+  const dy = end.y - start.y;
 
   const arrow: LibraryElement = {
     type: 'arrow',
     id: createId(),
-    x: fromX,
-    y: fromY,
+    x: start.x,
+    y: start.y,
     width: Math.abs(dx),
     height: Math.abs(dy),
     strokeColor: '#495057',
@@ -223,8 +257,11 @@ function createArrow(
 
   const wrapped = wrapText(label, DEFAULT_CONNECTION_FONT_SIZE, MAX_CONNECTION_LABEL_WIDTH);
   const { width, height } = sizeTextBox(wrapped, DEFAULT_CONNECTION_FONT_SIZE, DEFAULT_LINE_HEIGHT);
-  const midX = fromX + dx / 2;
-  const midY = fromY + dy / 2;
+  const length = Math.hypot(dx, dy) || 1;
+  const offsetX = (-dy / length) * CONNECTION_LABEL_OFFSET;
+  const offsetY = (dx / length) * CONNECTION_LABEL_OFFSET;
+  const midX = start.x + dx / 2 + offsetX;
+  const midY = start.y + dy / 2 + offsetY;
 
   const text: LibraryElement = {
     type: 'text',
@@ -289,12 +326,11 @@ export function convertDiagramIrToElements(
     const targetX = hint.column * DIAGRAM_COLUMN_WIDTH;
     const targetY = hint.row * DIAGRAM_ROW_HEIGHT;
     const positioned = offsetElements(cloned, targetX - bounds.minX, targetY - bounds.minY);
-    const placedBounds = boundsOf(positioned);
 
     placements.set(component.id, {
       irId: component.id,
       elements: positioned,
-      ...placedBounds,
+      shape: shapeBoundsOf(positioned),
     });
     elements.push(...positioned);
   }

@@ -25,3 +25,4 @@ export {
   centerElementsInScene,
   canvasContentFromDiagramElements,
 } from './center-elements-in-scene.js';
+export { DIAGRAM_IR_GENERATION_SYSTEM_PROMPT } from './diagram-ir-generation-prompt.js';

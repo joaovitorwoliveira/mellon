@@ -1,6 +1,6 @@
 import {
   convertDiagramIrToElements,
-  getSkill,
+  DIAGRAM_IR_GENERATION_SYSTEM_PROMPT,
   parseDiagramIrJson,
   validateDiagramIr,
   type DiagramIr,
@@ -123,22 +123,17 @@ export async function generateDiagramUseCase(
   deps: GenerateDiagramDeps,
   input: GenerateDiagramInput,
 ): Promise<GenerateDiagramResult> {
-  const skill = getSkill('diagram');
-  if (!skill) {
-    return {
-      ok: false,
-      error: 'Diagram skill is not registered.',
-      attempts: 1,
-      validationErrors: ['Diagram skill is not registered.'],
-    };
-  }
-
   const baseMessages: LlmMessage[] = [
     ...(input.conversationMessages ?? []),
     { role: 'user', content: input.content },
   ];
 
-  const first = await requestIr(deps, skill.systemPrompt, baseMessages, input.signal);
+  const first = await requestIr(
+    deps,
+    DIAGRAM_IR_GENERATION_SYSTEM_PROMPT,
+    baseMessages,
+    input.signal,
+  );
   const firstAttempt = attemptFromText(first.text);
   if (firstAttempt.ok) {
     return {
@@ -158,7 +153,12 @@ export async function generateDiagramUseCase(
     },
   ];
 
-  const second = await requestIr(deps, skill.systemPrompt, retryMessages, input.signal);
+  const second = await requestIr(
+    deps,
+    DIAGRAM_IR_GENERATION_SYSTEM_PROMPT,
+    retryMessages,
+    input.signal,
+  );
   const secondAttempt = attemptFromText(second.text);
   if (secondAttempt.ok) {
     return {

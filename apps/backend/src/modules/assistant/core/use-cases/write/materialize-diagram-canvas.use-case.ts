@@ -7,6 +7,7 @@ import {
 import {
   canvasContentFromDiagramElements,
   DEFAULT_SKILL_ID,
+  DIAGRAM_IR_GENERATION_SYSTEM_PROMPT,
   entitlementsForPlan,
   getSkill,
   maxLlmTokensPerMonthMessage,
@@ -203,7 +204,7 @@ export async function materializeDiagramCanvasUseCase(
 
     const promptTexts = assembled.messages.map((message) => message.content);
     const usage = estimateLocalUsage(
-      skill.systemPrompt,
+      DIAGRAM_IR_GENERATION_SYSTEM_PROMPT,
       promptTexts,
       generation.ok ? JSON.stringify(generation.ir) : generation.error,
     );
