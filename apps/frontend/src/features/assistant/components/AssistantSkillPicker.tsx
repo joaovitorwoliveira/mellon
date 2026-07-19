@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
 
-import { SKILL_IDS, SKILLS, type SkillId } from '@mellon/shared';
+import { SKILL_IDS, type SkillId } from '@mellon/shared';
 
 import { ChevronDownIcon } from '@/common/components/icons';
 import { useClickOutside } from '@/common/hooks/use-click-outside';
-import { useTranslation } from '@/common/i18n';
+import { useTranslation, type TranslationKey } from '@/common/i18n';
 
 type AssistantSkillPickerProps = {
   value: SkillId;
@@ -12,13 +12,28 @@ type AssistantSkillPickerProps = {
   disabled?: boolean;
 };
 
+const SKILL_LABELS = {
+  brainstorm: {
+    name: 'assistant.skills.brainstorm.name',
+    description: 'assistant.skills.brainstorm.description',
+  },
+  grill: {
+    name: 'assistant.skills.grill.name',
+    description: 'assistant.skills.grill.description',
+  },
+  spec: {
+    name: 'assistant.skills.spec.name',
+    description: 'assistant.skills.spec.description',
+  },
+} as const satisfies Record<SkillId, { name: TranslationKey; description: TranslationKey }>;
+
 export function AssistantSkillPicker({ value, onChange, disabled }: AssistantSkillPickerProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   useClickOutside([containerRef], () => setOpen(false), open);
 
-  const selected = SKILLS[value];
+  const selected = SKILL_LABELS[value];
 
   return (
     <div ref={containerRef} className="relative min-w-0 flex-1">
@@ -31,7 +46,7 @@ export function AssistantSkillPicker({ value, onChange, disabled }: AssistantSki
         aria-label={t('assistant.skillPicker.label')}
         className="flex h-8 w-full min-w-0 items-center gap-1.5 rounded-[7px] border border-border-default bg-bg-surface px-2.5 text-left text-[12.5px] text-text-primary transition-colors hover:bg-bg-elevated disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <span className="min-w-0 flex-1 truncate font-medium">{selected.name}</span>
+        <span className="min-w-0 flex-1 truncate font-medium">{t(selected.name)}</span>
         <ChevronDownIcon size={13} className="flex-none text-text-muted" />
       </button>
 
@@ -41,7 +56,7 @@ export function AssistantSkillPicker({ value, onChange, disabled }: AssistantSki
           className="absolute left-0 top-[calc(100%+6px)] z-50 w-[280px] overflow-hidden rounded-[10px] border border-border-default bg-bg-overlay py-1 shadow-[var(--shadow-md)]"
         >
           {SKILL_IDS.map((id) => {
-            const skill = SKILLS[id];
+            const labels = SKILL_LABELS[id];
             const isSelected = id === value;
             return (
               <button
@@ -59,10 +74,10 @@ export function AssistantSkillPicker({ value, onChange, disabled }: AssistantSki
                 <span
                   className={`text-[12.5px] font-medium ${isSelected ? 'text-accent' : 'text-text-primary'}`}
                 >
-                  {skill.name}
+                  {t(labels.name)}
                 </span>
                 <span className="text-[11px] leading-snug text-text-muted">
-                  {skill.description}
+                  {t(labels.description)}
                 </span>
               </button>
             );

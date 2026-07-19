@@ -552,8 +552,26 @@ export const en = {
     skillPicker: {
       label: 'Assistant skill',
     },
+    skills: {
+      brainstorm: {
+        name: 'Brainstorm',
+        description:
+          'Turn a vague software project idea into shape, one concrete question at a time.',
+      },
+      grill: {
+        name: 'Grill',
+        description:
+          'Relentlessly stress-test a plan by attacking its weakest assumption until it survives or breaks.',
+      },
+      spec: {
+        name: 'Spec',
+        description:
+          'Turn a discussed idea into a structured written specification, synthesized rather than interviewed.',
+      },
+    },
     usage: {
-      remaining: '{remaining} tokens left this month',
+      percentUsed: '{percent}% used',
+      remainingDetail: '{remaining} of {limit} tokens left this month',
       unlimited: 'Unlimited this month',
     },
     actions: {

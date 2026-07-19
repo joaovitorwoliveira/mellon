@@ -54,7 +54,7 @@ export function LibraryPanel({ apiRef, queueCommit, disabled }: LibraryPanelProp
       {open && (
         <div
           role="menu"
-          className="absolute left-0 top-[calc(100%+6px)] z-50 grid max-h-[420px] w-[264px] grid-cols-3 gap-1 overflow-y-auto rounded-[9px] border border-border-default bg-bg-overlay p-2 shadow-[var(--shadow-md)]"
+          className="absolute right-0 top-[calc(100%+6px)] z-50 grid max-h-[420px] w-[264px] grid-cols-3 gap-1 overflow-y-auto rounded-[9px] border border-border-default bg-bg-overlay p-2 shadow-[var(--shadow-md)]"
         >
           {LIBRARY_MANIFEST.map((item) => (
             <button

@@ -4,15 +4,9 @@ import { DEFAULT_SKILL_ID, getSkill, type SkillId } from '@mellon/shared';
 
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
 import { CloseIcon, SparklesIcon, TrashIcon } from '@/common/components/icons';
-import {
-  Badge,
-  EditorSkeleton,
-  FormError,
-  IconButton,
-  QueryErrorPane,
-} from '@/common/components/ui';
+import { EditorSkeleton, FormError, IconButton, QueryErrorPane } from '@/common/components/ui';
 import { useErrorMessage } from '@/common/hooks/use-error-message';
-import { formatNumber, useTranslation } from '@/common/i18n';
+import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
@@ -29,7 +23,7 @@ import { AssistantPanelResizeHandle } from './AssistantPanelResizeHandle';
 import { AssistantSkillPicker } from './AssistantSkillPicker';
 
 export function AssistantPanel() {
-  const { t, locale } = useTranslation();
+  const { t } = useTranslation();
   const errorMessage = useErrorMessage();
   const setAssistantPanelOpen = useAppPrefs((s) => s.setAssistantPanelOpen);
   const { panelWidth } = useAssistantPanelResize();
@@ -58,8 +52,6 @@ export function AssistantPanel() {
     });
   };
 
-  const isUnlimited = usage?.unlimited ?? false;
-
   return (
     <aside
       className="relative flex flex-none flex-col border-l border-border-subtle bg-bg-surface"
@@ -74,27 +66,18 @@ export function AssistantPanel() {
           onChange={setSelectedSkillId}
           disabled={assistant.isStreaming}
         />
-        {usage && (
-          <Badge variant="muted" className="flex-none whitespace-nowrap">
-            {isUnlimited
-              ? t('assistant.usage.unlimited')
-              : t('assistant.usage.remaining', {
-                  remaining: formatNumber(usage.remaining, locale),
-                })}
-          </Badge>
-        )}
         <IconButton
           onClick={() => setClearConfirmOpen(true)}
           disabled={isLoading || !session || session.messages.length === 0 || assistant.isStreaming}
           aria-label={t('assistant.actions.clearConversation')}
           tooltip={t('assistant.actions.clearConversation')}
+          tooltipSide="bottom"
         >
           <TrashIcon size={14} />
         </IconButton>
         <IconButton
           onClick={() => setAssistantPanelOpen(false)}
           aria-label={t('assistant.actions.close')}
-          tooltip={t('assistant.actions.close')}
         >
           <CloseIcon size={14} />
         </IconButton>
@@ -139,6 +122,7 @@ export function AssistantPanel() {
             isStreaming={assistant.isStreaming}
             onSend={(content) => void assistant.send({ content, skillId: selectedSkillId })}
             onStop={assistant.stop}
+            usage={usage}
           />
         </>
       )}

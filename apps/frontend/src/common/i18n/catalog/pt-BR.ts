@@ -556,8 +556,26 @@ export const ptBR: CatalogShape<typeof en> = {
     skillPicker: {
       label: 'Skill do assistente',
     },
+    skills: {
+      brainstorm: {
+        name: 'Brainstorm',
+        description:
+          'Dê forma a uma ideia vaga de projeto de software, uma pergunta concreta por vez.',
+      },
+      grill: {
+        name: 'Grill',
+        description:
+          'Coloque um plano à prova atacando a premissa mais fraca até ela resistir ou quebrar.',
+      },
+      spec: {
+        name: 'Spec',
+        description:
+          'Transforme uma ideia discutida em uma especificação escrita estruturada, sintetizada em vez de entrevistada.',
+      },
+    },
     usage: {
-      remaining: '{remaining} tokens restantes neste mês',
+      percentUsed: '{percent}% usado',
+      remainingDetail: '{remaining} de {limit} tokens restantes neste mês',
       unlimited: 'Ilimitado neste mês',
     },
     actions: {
