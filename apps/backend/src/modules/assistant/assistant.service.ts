@@ -170,6 +170,7 @@ export class AssistantService {
     workspaceId: string,
     userId: string,
     dto: GenerateDiagramCanvasDto,
+    locale: Locale,
     signal: AbortSignal,
   ): Promise<FileWithContentDto> {
     return materializeDiagramCanvasUseCase(
@@ -194,6 +195,7 @@ export class AssistantService {
       {
         workspaceId,
         userId,
+        locale,
         folderId: dto.folderId,
         openFileId: dto.openFileId,
         signal,

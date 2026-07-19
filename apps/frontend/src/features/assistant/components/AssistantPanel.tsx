@@ -10,13 +10,7 @@ import {
 } from '@mellon/shared';
 
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
-import {
-  CanvasIcon,
-  CloseIcon,
-  FileMdIcon,
-  SparklesIcon,
-  TrashIcon,
-} from '@/common/components/icons';
+import { CloseIcon, SparklesIcon, SpinnerIcon, TrashIcon } from '@/common/components/icons';
 import {
   Button,
   EditorSkeleton,
@@ -25,8 +19,9 @@ import {
   QueryErrorPane,
 } from '@/common/components/ui';
 import { useErrorMessage } from '@/common/hooks/use-error-message';
-import { useTranslation, type TranslationKey } from '@/common/i18n';
+import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
+import { FileTypeIcon } from '@/features/explorer/components/FileTypeIcon';
 import { useTree } from '@/features/explorer/hooks/use-tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { folderPathIds, indexById, resolveCreateParentId } from '@/features/explorer/utils/tree';
@@ -41,23 +36,16 @@ import {
 import { useGenerateDiagramCanvas } from '../hooks/use-generate-diagram-canvas';
 import { useMaterializeStageDocument } from '../hooks/use-materialize-stage-document';
 import { useSendAssistantMessage } from '../hooks/use-send-assistant-message';
+import { ASSISTANT_SKILL_LABELS } from '../utils/assistant-skill-labels';
 import { AssistantComposer } from './AssistantComposer';
 import { AssistantMessageList } from './AssistantMessageList';
 import { AssistantPanelResizeHandle } from './AssistantPanelResizeHandle';
-import { AssistantSkillPicker } from './AssistantSkillPicker';
 
 type PendingGuidedHandoff = {
   fileId: string;
   folderId: string | null;
   fromSkillId: DocumentStageSkillId;
 };
-
-const SKILL_NAME_KEYS = {
-  brainstorm: 'assistant.skills.brainstorm.name',
-  grill: 'assistant.skills.grill.name',
-  spec: 'assistant.skills.spec.name',
-  diagram: 'assistant.skills.diagram.name',
-} as const satisfies Record<SkillId, TranslationKey>;
 
 export function AssistantPanel() {
   const { t } = useTranslation();
@@ -69,12 +57,14 @@ export function AssistantPanel() {
   const expandFolders = useNavigation((s) => s.expandFolders);
   const { data: tree = [] } = useTree();
 
-  const openFileId = useMemo(() => {
+  const openFile = useMemo(() => {
     if (!selectedId) return null;
     const node = indexById(tree)[selectedId];
     if (!node || node.type === 'folder') return null;
-    return node.id;
+    return node;
   }, [selectedId, tree]);
+
+  const openFileId = openFile?.id ?? null;
 
   const { data: session, isLoading, isError, refetch } = useAssistantSession();
   const { data: usage } = useAssistantUsage();
@@ -91,14 +81,23 @@ export function AssistantPanel() {
 
   const sessionSkill = session ? getSkill(session.skillId) : null;
   const isBusy = assistant.isStreaming || materialize.isPending || generateDiagram.isPending;
-  const canMaterialize =
-    isDocumentStageSkillId(selectedSkillId) && !!session && session.messages.length > 0 && !isBusy;
-  const canGenerateDiagram =
-    selectedSkillId === 'diagram' && !!session && session.messages.length > 0 && !isBusy;
+  const showMaterializeAction =
+    isDocumentStageSkillId(selectedSkillId) && !!session && session.messages.length > 0;
+  const showGenerateDiagramAction =
+    selectedSkillId === 'diagram' && !!session && session.messages.length > 0;
+  const canMaterialize = showMaterializeAction && !isBusy;
+  const canGenerateDiagram = showGenerateDiagramAction && !isBusy;
 
   const nextHandoffSkillId = pendingHandoff
     ? getNextKickoffSkillId(pendingHandoff.fromSkillId)
     : null;
+
+  const showStageActions =
+    showMaterializeAction ||
+    showGenerateDiagramAction ||
+    !!nextHandoffSkillId ||
+    materialize.isPending ||
+    generateDiagram.isPending;
 
   useEffect(() => {
     if (!sessionSkill || skillSyncedRef.current) return;
@@ -113,6 +112,12 @@ export function AssistantPanel() {
     clearSession.mutate(undefined, {
       onError: (err) => toast.error(errorMessage(err) ?? t('assistant.clearConfirm.failed')),
     });
+  };
+
+  const handleSkillChange = (skillId: SkillId) => {
+    setSelectedSkillId(skillId);
+    setPendingHandoff(null);
+    setDiagramError(null);
   };
 
   const handleMaterialize = () => {
@@ -187,37 +192,14 @@ export function AssistantPanel() {
 
       <div className="flex h-[48px] flex-none items-center gap-2 border-b border-border-subtle px-3">
         <SparklesIcon size={15} className="flex-none text-text-muted" />
-        <AssistantSkillPicker
-          value={selectedSkillId}
-          onChange={(skillId) => {
-            setSelectedSkillId(skillId);
-            setPendingHandoff(null);
-            setDiagramError(null);
-          }}
-          disabled={isBusy}
-        />
-        {isDocumentStageSkillId(selectedSkillId) && (
-          <IconButton
-            onClick={handleMaterialize}
-            disabled={!canMaterialize}
-            aria-label={t('assistant.actions.writeToDocument')}
-            tooltip={t('assistant.actions.writeToDocument')}
-            tooltipSide="bottom"
-          >
-            <FileMdIcon size={14} />
-          </IconButton>
-        )}
-        {selectedSkillId === 'diagram' && (
-          <IconButton
-            onClick={handleGenerateDiagram}
-            disabled={!canGenerateDiagram}
-            aria-label={t('assistant.actions.generateDiagram')}
-            tooltip={t('assistant.actions.generateDiagram')}
-            tooltipSide="bottom"
-          >
-            <CanvasIcon size={14} />
-          </IconButton>
-        )}
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[13px] font-medium text-text-primary">
+            {t('assistant.panel.title')}
+          </div>
+          <div className="truncate text-[11px] text-text-muted">
+            {t(ASSISTANT_SKILL_LABELS[selectedSkillId].name)}
+          </div>
+        </div>
         <IconButton
           onClick={() => setClearConfirmOpen(true)}
           disabled={isLoading || !session || session.messages.length === 0 || isBusy}
@@ -270,22 +252,75 @@ export function AssistantPanel() {
             </div>
           )}
 
-          {nextHandoffSkillId && (
-            <div className="flex flex-none border-t border-border-subtle px-3 py-2.5">
-              <Button
-                variant="accent-subtle"
-                size="sm"
-                className="w-full"
-                onClick={handleGuidedHandoff}
-              >
-                {t('assistant.guidedHandoff.continue', {
-                  stage: t(SKILL_NAME_KEYS[nextHandoffSkillId]),
-                })}
-              </Button>
+          {openFile && (
+            <div className="flex flex-none items-center gap-2 border-t border-border-subtle px-3 py-2">
+              <FileTypeIcon type={openFile.type} size={14} className="flex-none text-text-muted" />
+              <span className="min-w-0 truncate text-[12px] text-text-secondary">
+                {openFile.name}
+              </span>
+            </div>
+          )}
+
+          {showStageActions && (
+            <div className="flex flex-none flex-col gap-2 border-t border-border-subtle px-3 py-2.5">
+              {(materialize.isPending || generateDiagram.isPending) && (
+                <div className="flex items-center gap-2 text-[12px] text-text-secondary">
+                  <SpinnerIcon size={13} className="flex-none text-accent" />
+                  <span>
+                    {materialize.isPending
+                      ? t('assistant.materialize.progress')
+                      : t('assistant.generateDiagram.progress')}
+                  </span>
+                </div>
+              )}
+              {showMaterializeAction && (
+                <Button
+                  variant="accent-subtle"
+                  size="sm"
+                  className="w-full gap-1.5"
+                  onClick={handleMaterialize}
+                  disabled={!canMaterialize}
+                  aria-busy={materialize.isPending}
+                >
+                  {materialize.isPending && <SpinnerIcon size={13} />}
+                  {materialize.isPending
+                    ? t('assistant.actions.writeToDocumentPending')
+                    : t('assistant.actions.writeToDocument')}
+                </Button>
+              )}
+              {showGenerateDiagramAction && (
+                <Button
+                  variant="accent-subtle"
+                  size="sm"
+                  className="w-full gap-1.5"
+                  onClick={handleGenerateDiagram}
+                  disabled={!canGenerateDiagram}
+                  aria-busy={generateDiagram.isPending}
+                >
+                  {generateDiagram.isPending && <SpinnerIcon size={13} />}
+                  {generateDiagram.isPending
+                    ? t('assistant.actions.generateDiagramPending')
+                    : t('assistant.actions.generateDiagram')}
+                </Button>
+              )}
+              {nextHandoffSkillId && !materialize.isPending && !generateDiagram.isPending && (
+                <Button
+                  variant="accent-subtle"
+                  size="sm"
+                  className="w-full"
+                  onClick={handleGuidedHandoff}
+                >
+                  {t('assistant.guidedHandoff.continue', {
+                    stage: t(ASSISTANT_SKILL_LABELS[nextHandoffSkillId].name),
+                  })}
+                </Button>
+              )}
             </div>
           )}
 
           <AssistantComposer
+            skillId={selectedSkillId}
+            onSkillChange={handleSkillChange}
             isStreaming={isBusy}
             onSend={({ content, mentionedFileIds }) => {
               setDiagramError(null);

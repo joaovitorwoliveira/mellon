@@ -148,4 +148,38 @@ describe('convertDiagramIrToElements', () => {
     if (validation.ok) return;
     expect(validation.errors[0]?.message).toContain('nope');
   });
+
+  it('wraps and resizes long component and connection labels so text is not clipped', () => {
+    const longLabelIr: SystemDesignDiagramIr = {
+      type: 'system-design',
+      components: [
+        { id: 'diario', component: 'service', label: 'Módulo Diário (Lado A)' },
+        { id: 'pacote', component: 'documentDb', label: 'Pacote de Orações Embutido' },
+      ],
+      connections: [{ from: 'diario', to: 'pacote', label: 'busca palavras-chave' }],
+      layout: [
+        { id: 'diario', column: 0, row: 0 },
+        { id: 'pacote', column: 1, row: 0 },
+      ],
+    };
+
+    const validation = validateDiagramIr(longLabelIr);
+    expect(validation.ok).toBe(true);
+    if (!validation.ok) return;
+
+    const elements = convertDiagramIrToElements(validation.ir, sequentialIds());
+    const componentLabel = elements.find(
+      (element) => element.type === 'text' && element.text?.includes('Módulo Diário'),
+    );
+    expect(componentLabel).toBeDefined();
+    expect(componentLabel?.text).toContain('\n');
+    expect(componentLabel?.width).toBeGreaterThan(150);
+    expect(componentLabel?.height).toBeGreaterThan(30);
+
+    const connectionLabel = elements.find(
+      (element) => element.type === 'text' && element.text?.includes('palavras-chave'),
+    );
+    expect(connectionLabel).toBeDefined();
+    expect(connectionLabel?.width).toBeGreaterThan(80);
+  });
 });

@@ -4,7 +4,9 @@ import { SKILL_IDS, type SkillId } from '@mellon/shared';
 
 import { ChevronDownIcon } from '@/common/components/icons';
 import { useClickOutside } from '@/common/hooks/use-click-outside';
-import { useTranslation, type TranslationKey } from '@/common/i18n';
+import { useTranslation } from '@/common/i18n';
+
+import { ASSISTANT_SKILL_LABELS } from '../utils/assistant-skill-labels';
 
 type AssistantSkillPickerProps = {
   value: SkillId;
@@ -12,32 +14,13 @@ type AssistantSkillPickerProps = {
   disabled?: boolean;
 };
 
-const SKILL_LABELS = {
-  brainstorm: {
-    name: 'assistant.skills.brainstorm.name',
-    description: 'assistant.skills.brainstorm.description',
-  },
-  grill: {
-    name: 'assistant.skills.grill.name',
-    description: 'assistant.skills.grill.description',
-  },
-  spec: {
-    name: 'assistant.skills.spec.name',
-    description: 'assistant.skills.spec.description',
-  },
-  diagram: {
-    name: 'assistant.skills.diagram.name',
-    description: 'assistant.skills.diagram.description',
-  },
-} as const satisfies Record<SkillId, { name: TranslationKey; description: TranslationKey }>;
-
 export function AssistantSkillPicker({ value, onChange, disabled }: AssistantSkillPickerProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   useClickOutside([containerRef], () => setOpen(false), open);
 
-  const selected = SKILL_LABELS[value];
+  const selected = ASSISTANT_SKILL_LABELS[value];
 
   return (
     <div ref={containerRef} className="relative min-w-0 flex-1">
@@ -57,10 +40,10 @@ export function AssistantSkillPicker({ value, onChange, disabled }: AssistantSki
       {open && (
         <div
           role="menu"
-          className="absolute left-0 top-[calc(100%+6px)] z-50 w-[280px] overflow-hidden rounded-[10px] border border-border-default bg-bg-overlay py-1 shadow-[var(--shadow-md)]"
+          className="absolute bottom-[calc(100%+6px)] left-0 z-50 w-[280px] overflow-hidden rounded-[10px] border border-border-default bg-bg-overlay py-1 shadow-[var(--shadow-md)]"
         >
           {SKILL_IDS.map((id) => {
-            const labels = SKILL_LABELS[id];
+            const labels = ASSISTANT_SKILL_LABELS[id];
             const isSelected = id === value;
             return (
               <button

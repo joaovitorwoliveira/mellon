@@ -24,6 +24,7 @@ import {
 } from '../../../../../common/helpers/plan-limit.helper';
 import type { LlmProvider, LlmRequest, LlmUsage } from '../../../../../llm/types';
 import type { AssistantRepositoryContract } from '../../../types';
+import { buildFileCreatedNotice } from '../../helpers/build-file-created-notice.helper';
 import { buildMaterializationSystemPrompt } from '../../helpers/build-materialization-system-prompt.helper';
 import { buildOutputLanguageInstruction } from '../../helpers/build-output-language-instruction.helper';
 import { getUtcMonthStart } from '../../helpers/usage-period.helper';
@@ -52,6 +53,7 @@ export type MaterializeStageDocumentDeps = {
     | 'releaseLock'
     | 'findUsageForPeriod'
     | 'incrementUsage'
+    | 'createMessage'
   >;
   llmProvider: LlmProvider;
   createFile: (input: CreateMaterializedFileInput) => Promise<FileWithContentDto>;
@@ -245,6 +247,13 @@ export async function materializeStageDocumentUseCase(
       type: 'MARKDOWN',
       folderId,
       content: { markdown },
+    });
+
+    await deps.repository.createMessage({
+      sessionId: session.id,
+      role: 'ASSISTANT',
+      content: buildFileCreatedNotice(input.locale, file.name, folderId),
+      status: 'COMPLETE',
     });
 
     const finalUsage = usage ?? estimateLocalUsage(systemPrompt, [userContent], synthesisText);

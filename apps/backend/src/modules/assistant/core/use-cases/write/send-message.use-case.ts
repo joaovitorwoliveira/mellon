@@ -158,8 +158,9 @@ export async function* sendMessageUseCase(
     }
 
     const newlyMentioned = input.mentionedFileIds ?? [];
-    const mentionedFileIds = mergeMentionedFileIds(session.mentionedFileIds, newlyMentioned);
-    if (mentionedFileIds.length !== session.mentionedFileIds.length) {
+    const priorMentioned = session.mentionedFileIds ?? [];
+    const mentionedFileIds = mergeMentionedFileIds(priorMentioned, newlyMentioned);
+    if (mentionedFileIds.length !== priorMentioned.length) {
       await deps.repository.updateSessionMentionedFileIds(session.id, mentionedFileIds);
     }
 

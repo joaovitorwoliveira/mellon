@@ -547,6 +547,7 @@ export const en = {
   },
   assistant: {
     panel: {
+      title: 'Assistant',
       resize: 'Resize assistant panel',
     },
     skillPicker: {
@@ -582,7 +583,9 @@ export const en = {
     actions: {
       clearConversation: 'Clear conversation',
       writeToDocument: 'Write to document',
+      writeToDocumentPending: 'Writing document…',
       generateDiagram: 'Generate diagram',
+      generateDiagramPending: 'Generating diagram…',
       close: 'Close assistant',
     },
     guidedHandoff: {
@@ -591,10 +594,12 @@ export const en = {
     materialize: {
       success: 'Document created: {name}',
       failed: 'Could not write the conversation to a document.',
+      progress: 'Synthesizing the conversation into a document…',
     },
     generateDiagram: {
       success: 'Canvas created: {name}',
       failed: 'Could not generate a diagram from this conversation.',
+      progress: 'Generating a canvas from this conversation…',
     },
     clearConfirm: {
       title: 'Clear conversation?',
@@ -604,7 +609,7 @@ export const en = {
     },
     empty: {
       description:
-        'Ask anything about the project you are planning. Pick a skill above to set the tone.',
+        'Ask anything about the project you are planning. Pick a skill below to set the tone.',
     },
     message: {
       thinking: 'Thinking…',

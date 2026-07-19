@@ -387,3 +387,9 @@ export const StopIcon = (p: IconProps) => (
     <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none" />
   </Icon>
 );
+
+export const SpinnerIcon = ({ className = '', ...p }: IconProps) => (
+  <Icon strokeWidth={1.7} className={`animate-spin ${className}`.trim()} {...p}>
+    <path d="M12 3a9 9 0 1 0 9 9" />
+  </Icon>
+);

@@ -13,6 +13,7 @@ import {
   nameCollides,
   type CanvasContent,
   type FileWithContentDto,
+  type Locale,
   type UserPlan,
 } from '@mellon/shared';
 
@@ -27,6 +28,7 @@ import {
   assemblePromptMessages,
   type PromptContextFile,
 } from '../../helpers/assemble-prompt-messages.helper';
+import { buildFileCreatedNotice } from '../../helpers/build-file-created-notice.helper';
 import {
   buildPromptContextFiles,
   type LoadedWorkspaceFile,
@@ -61,6 +63,7 @@ export type MaterializeDiagramCanvasDeps = {
     | 'releaseLock'
     | 'findUsageForPeriod'
     | 'incrementUsage'
+    | 'createMessage'
   >;
   llmProvider: LlmProvider;
   createFile: (input: CreateDiagramCanvasFileInput) => Promise<FileWithContentDto>;
@@ -75,6 +78,7 @@ export type MaterializeDiagramCanvasDeps = {
 export type MaterializeDiagramCanvasInput = {
   workspaceId: string;
   userId: string;
+  locale: Locale;
   folderId?: string | null;
   openFileId?: string | null;
   signal: AbortSignal;
@@ -154,7 +158,8 @@ export async function materializeDiagramCanvasUseCase(
   }
 
   try {
-    const idsToLoad = [...session.mentionedFileIds];
+    const priorMentioned = session.mentionedFileIds ?? [];
+    const idsToLoad = [...priorMentioned];
     if (input.openFileId && !idsToLoad.includes(input.openFileId)) {
       idsToLoad.push(input.openFileId);
     }
@@ -162,7 +167,7 @@ export async function materializeDiagramCanvasUseCase(
       idsToLoad.length > 0 ? await deps.findFilesByIds(input.workspaceId, idsToLoad) : [];
     const filesById = new Map(loadedFiles.map((file) => [file.id, file]));
     const openFile = input.openFileId ? (filesById.get(input.openFileId) ?? null) : null;
-    const mentionedFiles = session.mentionedFileIds
+    const mentionedFiles = priorMentioned
       .map((id) => filesById.get(id))
       .filter((file): file is LoadedWorkspaceFile => Boolean(file));
     const contextFiles: PromptContextFile[] = buildPromptContextFiles({
@@ -218,7 +223,7 @@ export async function materializeDiagramCanvasUseCase(
     const name = uniqueCanvasName(skill.name, siblingNames);
     const contentPayload = canvasContentFromDiagramElements(generation.elements);
 
-    return deps.createFile({
+    const file = await deps.createFile({
       workspaceId: input.workspaceId,
       createdById: input.userId,
       name,
@@ -226,6 +231,15 @@ export async function materializeDiagramCanvasUseCase(
       folderId,
       content: contentPayload,
     });
+
+    await deps.repository.createMessage({
+      sessionId: session.id,
+      role: 'ASSISTANT',
+      content: buildFileCreatedNotice(input.locale, file.name, folderId),
+      status: 'COMPLETE',
+    });
+
+    return file;
   } finally {
     await deps.repository.releaseLock(session.id);
   }

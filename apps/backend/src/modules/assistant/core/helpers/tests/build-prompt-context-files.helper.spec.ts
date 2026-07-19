@@ -22,6 +22,13 @@ describe('mergeMentionedFileIds', () => {
   it('returns existing ids unchanged when nothing new is mentioned', () => {
     expect(mergeMentionedFileIds(['a'], [])).toEqual(['a']);
   });
+
+  it('treats nullish existing or new lists as empty', () => {
+    expect(mergeMentionedFileIds(undefined, ['a'])).toEqual(['a']);
+    expect(mergeMentionedFileIds(null, ['a'])).toEqual(['a']);
+    expect(mergeMentionedFileIds(['a'], undefined)).toEqual(['a']);
+    expect(mergeMentionedFileIds(undefined, undefined)).toEqual([]);
+  });
 });
 
 describe('buildPromptContextFiles', () => {

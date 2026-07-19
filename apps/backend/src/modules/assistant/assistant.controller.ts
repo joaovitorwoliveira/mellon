@@ -156,6 +156,7 @@ export class AssistantController {
     @CurrentUser() user: AuthenticatedUser,
     @CurrentWorkspace() workspace: WorkspaceContext,
     @Body() dto: GenerateDiagramCanvasDto,
+    @RequestLocale() locale: Locale,
     @Req() req: Request,
   ): Promise<FileWithContentDto> {
     const abortController = new AbortController();
@@ -167,6 +168,7 @@ export class AssistantController {
       workspace.workspaceId,
       user.userId,
       dto,
+      locale,
       abortController.signal,
     );
   }

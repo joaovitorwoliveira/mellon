@@ -130,6 +130,13 @@ function makeDeps(
       incrementUsage: jest
         .fn()
         .mockResolvedValue(makeUsageRow({ inputTokens: 30, outputTokens: 17 })),
+      createMessage: jest.fn().mockResolvedValue(
+        makeMessage({
+          id: 'notice-1',
+          role: 'ASSISTANT',
+          content: 'Created Diagram.canvas in the workspace root.',
+        }),
+      ),
     },
     llmProvider: {
       stream: (request: LlmRequest) => {
@@ -154,6 +161,7 @@ function makeDeps(
 const baseInput: MaterializeDiagramCanvasInput = {
   workspaceId: 'workspace-1',
   userId: 'user-1',
+  locale: 'en',
   folderId: null,
   openFileId: null,
   signal: new AbortController().signal,
@@ -179,6 +187,12 @@ describe('materializeDiagramCanvasUseCase', () => {
     expect(Array.isArray(createArg.content.elements)).toBe(true);
     expect(createArg.content.elements.length).toBeGreaterThan(0);
     expect(requests.length).toBeGreaterThanOrEqual(1);
+    expect(deps.repository.createMessage).toHaveBeenCalledWith({
+      sessionId: 'session-1',
+      role: 'ASSISTANT',
+      content: 'Created Diagram.canvas in the workspace root.',
+      status: 'COMPLETE',
+    });
     expect(deps.repository.incrementUsage).toHaveBeenCalled();
     expect(deps.repository.releaseLock).toHaveBeenCalledWith('session-1');
   });
@@ -197,10 +211,10 @@ describe('materializeDiagramCanvasUseCase', () => {
   it('rejects an empty session before calling the LLM', async () => {
     const { deps, requests } = makeDeps([JSON.stringify(VALID_IR)], {
       repository: {
+        ...makeDeps([]).deps.repository,
         findOrCreateSession: jest.fn().mockResolvedValue(makeSession({ messages: [] })),
         tryAcquireLock: jest.fn(),
         releaseLock: jest.fn(),
-        findUsageForPeriod: jest.fn().mockResolvedValue(makeUsageRow()),
         incrementUsage: jest.fn(),
       },
     });
@@ -216,6 +230,7 @@ describe('materializeDiagramCanvasUseCase', () => {
   it('throws conflict when the generation lock is held', async () => {
     const { deps } = makeDeps([JSON.stringify(VALID_IR)], {
       repository: {
+        ...makeDeps([]).deps.repository,
         findOrCreateSession: jest.fn().mockResolvedValue(
           makeSession({
             messages: [makeMessage({ id: 'm1', role: 'USER', content: 'draw it' })],
@@ -223,7 +238,6 @@ describe('materializeDiagramCanvasUseCase', () => {
         ),
         tryAcquireLock: jest.fn().mockResolvedValue(false),
         releaseLock: jest.fn(),
-        findUsageForPeriod: jest.fn().mockResolvedValue(makeUsageRow()),
         incrementUsage: jest.fn(),
       },
     });
@@ -237,6 +251,7 @@ describe('materializeDiagramCanvasUseCase', () => {
   it('throws when the monthly token quota is exhausted', async () => {
     const { deps } = makeDeps([JSON.stringify(VALID_IR)], {
       repository: {
+        ...makeDeps([]).deps.repository,
         findOrCreateSession: jest.fn(),
         tryAcquireLock: jest.fn(),
         releaseLock: jest.fn(),

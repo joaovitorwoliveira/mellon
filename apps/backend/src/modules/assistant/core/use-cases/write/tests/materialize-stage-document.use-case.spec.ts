@@ -129,6 +129,13 @@ function makeDeps(
       releaseLock: jest.fn().mockResolvedValue(undefined),
       findUsageForPeriod: jest.fn().mockResolvedValue(null),
       incrementUsage: jest.fn().mockResolvedValue(makeUsageRow()),
+      createMessage: jest.fn().mockResolvedValue(
+        makeMessage({
+          id: 'notice-1',
+          role: 'ASSISTANT',
+          content: 'Created Brainstorm.md in the workspace root.',
+        }),
+      ),
     },
     llmProvider: {
       stream: jest.fn().mockImplementation(() => fakeStream(SYNTHESIZED_PROSE)),
@@ -171,6 +178,12 @@ describe('materializeStageDocumentUseCase', () => {
     const createArg = jest.mocked(deps.createFile).mock.calls[0][0];
     expect(createArg.content.markdown).not.toContain('I want a planning tool');
     expect(createArg.content.markdown).not.toContain('Who is this for');
+    expect(deps.repository.createMessage).toHaveBeenCalledWith({
+      sessionId: 'session-1',
+      role: 'ASSISTANT',
+      content: 'Created Brainstorm.md in the workspace root.',
+      status: 'COMPLETE',
+    });
     expect(deps.repository.incrementUsage).toHaveBeenCalled();
     expect(deps.repository.releaseLock).toHaveBeenCalledWith('session-1');
   });
@@ -184,6 +197,11 @@ describe('materializeStageDocumentUseCase', () => {
 
     expect(deps.listSiblingNames).toHaveBeenCalledWith('workspace-1', 'folder-1');
     expect(deps.createFile).toHaveBeenCalledWith(expect.objectContaining({ folderId: 'folder-1' }));
+    expect(deps.repository.createMessage).toHaveBeenCalledWith(
+      expect.objectContaining({
+        content: 'Created Brainstorm.md in the selected folder.',
+      }),
+    );
   });
 
   it('for the Spec stage, persists the synthesized six-section document from the LLM', async () => {

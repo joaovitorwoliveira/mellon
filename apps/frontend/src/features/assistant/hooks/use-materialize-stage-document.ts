@@ -9,7 +9,7 @@ import { insertFileNode } from '@/features/explorer/utils/tree-cache';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
 import * as assistantApi from '../api/assistant.api';
-import { assistantUsageQueryKey } from './use-assistant-session';
+import { assistantSessionQueryKey, assistantUsageQueryKey } from './use-assistant-session';
 
 export function useMaterializeStageDocument() {
   const qc = useQueryClient();
@@ -23,6 +23,7 @@ export function useMaterializeStageDocument() {
         insertFileNode(prev ?? [], file, locale),
       );
       qc.setQueryData(fileQueryKey(activeWorkspaceId, file.id), file);
+      void qc.invalidateQueries({ queryKey: assistantSessionQueryKey(activeWorkspaceId) });
       void qc.invalidateQueries({ queryKey: assistantUsageQueryKey(activeWorkspaceId) });
     },
   });

@@ -6,8 +6,8 @@ import { LIBRARY_ITEM_ELEMENTS, type LibraryElement } from '../canvas-library/li
 import type { LibraryComponentFamily } from '../canvas-library/library-palette.js';
 import type { DiagramIr } from './types.js';
 
-export const DIAGRAM_COLUMN_WIDTH = 280;
-export const DIAGRAM_ROW_HEIGHT = 220;
+export const DIAGRAM_COLUMN_WIDTH = 320;
+export const DIAGRAM_ROW_HEIGHT = 260;
 
 export const LIBRARY_DEFAULT_LABELS: Record<LibraryComponentFamily, string> = {
   database: 'Relational DB',
@@ -37,6 +37,14 @@ export const LIBRARY_DEFAULT_LABELS: Record<LibraryComponentFamily, string> = {
 };
 
 export type ConvertDiagramIrOptions = CloneLibraryElementsOptions;
+
+const LABEL_CHAR_WIDTH_RATIO = 0.6;
+const MAX_COMPONENT_LABEL_WIDTH = 240;
+const MAX_CONNECTION_LABEL_WIDTH = 200;
+const MIN_TEXT_WIDTH = 40;
+const DEFAULT_LABEL_FONT_SIZE = 22;
+const DEFAULT_CONNECTION_FONT_SIZE = 16;
+const DEFAULT_LINE_HEIGHT = 1.25;
 
 type ComponentPlacement = {
   irId: string;
@@ -80,6 +88,53 @@ function offsetElements(
   }));
 }
 
+function estimateLineWidth(line: string, fontSize: number): number {
+  return Math.ceil(Math.max(line.length, 1) * fontSize * LABEL_CHAR_WIDTH_RATIO);
+}
+
+function wrapText(text: string, fontSize: number, maxWidth: number): string {
+  const normalized = text.replace(/\s+/g, ' ').trim();
+  if (!normalized) return text;
+  if (estimateLineWidth(normalized, fontSize) <= maxWidth) return normalized;
+
+  const words = normalized.split(' ');
+  const lines: string[] = [];
+  let current = '';
+
+  for (const word of words) {
+    const candidate = current ? `${current} ${word}` : word;
+    if (estimateLineWidth(candidate, fontSize) <= maxWidth) {
+      current = candidate;
+      continue;
+    }
+    if (current) lines.push(current);
+    if (estimateLineWidth(word, fontSize) <= maxWidth) {
+      current = word;
+      continue;
+    }
+    let remaining = word;
+    const charsPerLine = Math.max(1, Math.floor(maxWidth / (fontSize * LABEL_CHAR_WIDTH_RATIO)));
+    while (estimateLineWidth(remaining, fontSize) > maxWidth) {
+      lines.push(remaining.slice(0, charsPerLine));
+      remaining = remaining.slice(charsPerLine);
+    }
+    current = remaining;
+  }
+  if (current) lines.push(current);
+  return lines.join('\n');
+}
+
+function sizeTextBox(
+  text: string,
+  fontSize: number,
+  lineHeight: number,
+): { width: number; height: number } {
+  const lines = text.split('\n');
+  const width = Math.max(MIN_TEXT_WIDTH, ...lines.map((line) => estimateLineWidth(line, fontSize)));
+  const height = Math.ceil(fontSize * lineHeight * lines.length);
+  return { width, height };
+}
+
 function applyLabel(
   elements: LibraryElement[],
   family: LibraryComponentFamily,
@@ -92,10 +147,18 @@ function applyLabel(
       return element;
     }
     replaced = true;
+    const fontSize = element.fontSize ?? DEFAULT_LABEL_FONT_SIZE;
+    const lineHeight = element.lineHeight ?? DEFAULT_LINE_HEIGHT;
+    const wrapped = wrapText(label, fontSize, MAX_COMPONENT_LABEL_WIDTH);
+    const { width, height } = sizeTextBox(wrapped, fontSize, lineHeight);
+    const centerX = element.x + element.width / 2;
     return {
       ...element,
-      text: label,
-      originalText: label,
+      text: wrapped,
+      originalText: wrapped,
+      width,
+      height,
+      x: centerX - width / 2,
     };
   });
 }
@@ -158,13 +221,18 @@ function createArrow(
     return [arrow];
   }
 
+  const wrapped = wrapText(label, DEFAULT_CONNECTION_FONT_SIZE, MAX_CONNECTION_LABEL_WIDTH);
+  const { width, height } = sizeTextBox(wrapped, DEFAULT_CONNECTION_FONT_SIZE, DEFAULT_LINE_HEIGHT);
+  const midX = fromX + dx / 2;
+  const midY = fromY + dy / 2;
+
   const text: LibraryElement = {
     type: 'text',
     id: createId(),
-    x: fromX + dx / 2 - 20,
-    y: fromY + dy / 2 - 12,
-    width: 80,
-    height: 24,
+    x: midX - width / 2,
+    y: midY - height / 2,
+    width,
+    height,
     strokeColor: '#495057',
     backgroundColor: 'transparent',
     fillStyle: 'solid',
@@ -185,13 +253,13 @@ function createArrow(
     link: null,
     locked: false,
     containerId: null,
-    fontSize: 16,
+    fontSize: DEFAULT_CONNECTION_FONT_SIZE,
     fontFamily: 1,
-    text: label,
+    text: wrapped,
     textAlign: 'center',
     verticalAlign: 'middle',
-    originalText: label,
-    lineHeight: 1.25,
+    originalText: wrapped,
+    lineHeight: DEFAULT_LINE_HEIGHT,
   };
 
   return [arrow, text];

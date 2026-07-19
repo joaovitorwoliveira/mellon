@@ -11,12 +11,14 @@ export type LoadedWorkspaceFile = {
 };
 
 export function mergeMentionedFileIds(
-  existingIds: string[],
-  newlyMentionedIds: string[],
+  existingIds: readonly string[] | null | undefined,
+  newlyMentionedIds: readonly string[] | null | undefined,
 ): string[] {
-  const merged = [...existingIds];
-  const seen = new Set(existingIds);
-  for (const id of newlyMentionedIds) {
+  const existing = existingIds ?? [];
+  const newlyMentioned = newlyMentionedIds ?? [];
+  const merged = [...existing];
+  const seen = new Set(existing);
+  for (const id of newlyMentioned) {
     if (seen.has(id)) continue;
     seen.add(id);
     merged.push(id);

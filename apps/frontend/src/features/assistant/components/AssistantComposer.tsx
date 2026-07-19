@@ -1,12 +1,19 @@
 import { useRef, useState } from 'react';
 
-import { MAX_ASSISTANT_MESSAGE_LENGTH, type AssistantUsageDto, type Locale } from '@mellon/shared';
+import {
+  MAX_ASSISTANT_MESSAGE_LENGTH,
+  type AssistantUsageDto,
+  type Locale,
+  type SkillId,
+} from '@mellon/shared';
 
 import { SendIcon, StopIcon } from '@/common/components/icons';
 import { Button, Tooltip } from '@/common/components/ui';
 import { formatNumber, useTranslation } from '@/common/i18n';
 
 import { useAssistantMentionPicker } from '../hooks/use-assistant-mention-picker';
+import { ASSISTANT_SKILL_LABELS } from '../utils/assistant-skill-labels';
+import { AssistantSkillPicker } from './AssistantSkillPicker';
 
 export type AssistantComposerSendPayload = {
   content: string;
@@ -14,13 +21,22 @@ export type AssistantComposerSendPayload = {
 };
 
 type AssistantComposerProps = {
+  skillId: SkillId;
+  onSkillChange: (skillId: SkillId) => void;
   isStreaming: boolean;
   onSend: (payload: AssistantComposerSendPayload) => void;
   onStop: () => void;
   usage?: AssistantUsageDto;
 };
 
-export function AssistantComposer({ isStreaming, onSend, onStop, usage }: AssistantComposerProps) {
+export function AssistantComposer({
+  skillId,
+  onSkillChange,
+  isStreaming,
+  onSend,
+  onStop,
+  usage,
+}: AssistantComposerProps) {
   const { t, locale } = useTranslation();
   const [value, setValue] = useState('');
   const [mentionedFileIds, setMentionedFileIds] = useState<string[]>([]);
@@ -56,6 +72,12 @@ export function AssistantComposer({ isStreaming, onSend, onStop, usage }: Assist
 
   return (
     <div ref={containerRef} className="relative flex-none border-t border-border-subtle p-3">
+      <div className="mb-2 flex flex-col gap-1">
+        <AssistantSkillPicker value={skillId} onChange={onSkillChange} disabled={isStreaming} />
+        <p className="truncate text-[11px] leading-snug text-text-muted">
+          {t(ASSISTANT_SKILL_LABELS[skillId].description)}
+        </p>
+      </div>
       <textarea
         ref={textareaRef}
         value={value}
