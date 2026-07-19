@@ -77,8 +77,13 @@ export function AssistantPanel() {
   const handleMaterialize = () => {
     if (!canMaterialize) return;
     const folderId = resolveCreateParentId(tree, selected);
+    const selectedNode = selected ? indexById(tree)[selected] : undefined;
+    const previousDocumentId =
+      selectedNode && (selectedNode.type === 'md' || selectedNode.type === 'note')
+        ? selectedNode.id
+        : undefined;
     materialize.mutate(
-      { skillId: selectedSkillId, folderId },
+      { skillId: selectedSkillId, folderId, previousDocumentId },
       {
         onSuccess: (file) => {
           toast.success(t('assistant.materialize.success', { name: file.name }));

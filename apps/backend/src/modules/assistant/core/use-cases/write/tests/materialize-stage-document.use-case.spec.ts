@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
 import type { AssistantMessage, AssistantSession, AssistantUsage } from '@prisma/client';
 
-import type { FileWithContentDto } from '@mellon/shared';
+import { MELLON_FILE_LINK_SCHEME, type FileWithContentDto } from '@mellon/shared';
 
 import type { AssistantSessionWithMessages } from '../../../../types';
 import {
@@ -12,6 +12,12 @@ import {
 
 const AUGUST_PERIOD_START = new Date('2026-08-01T00:00:00.000Z');
 const FREE_PLAN_LIMIT = 1_000_000;
+
+const PREVIOUS_DOCUMENT_ID = '8cd64413-32a7-43a4-a6f6-ef94a7e4de5d';
+const PREVIOUS_DOCUMENT_NAME = 'Brainstorm.md';
+const PREVIOUS_DOCUMENT_BODY =
+  'Unique prior-stage prose that must inform synthesis but must not be copied into the new document.';
+const PREVIOUS_WIKILINK = `[${PREVIOUS_DOCUMENT_NAME}](${MELLON_FILE_LINK_SCHEME}${PREVIOUS_DOCUMENT_ID})`;
 
 const SYNTHESIZED_PROSE = 'The idea is a planning workspace where conversations become documents.';
 
@@ -285,15 +291,39 @@ describe('materializeStageDocumentUseCase', () => {
     );
   });
 
-  it('accepts an optional previousDocument seam without changing skill or requiring it', async () => {
+  it('passes previous document content into synthesis and writes a wikilink, never a copy', async () => {
     const deps = makeDeps();
 
     await materializeStageDocumentUseCase(deps, {
       ...baseInput,
-      previousDocument: { id: 'prev-file', name: 'Brainstorm.md' },
+      skillId: 'grill',
+      previousDocument: {
+        id: PREVIOUS_DOCUMENT_ID,
+        name: PREVIOUS_DOCUMENT_NAME,
+        content: PREVIOUS_DOCUMENT_BODY,
+      },
     });
 
-    expect(deps.createFile).toHaveBeenCalledTimes(1);
+    const streamArg = jest.mocked(deps.llmProvider.stream).mock.calls[0][0];
+    expect(streamArg.messages[0]?.content).toContain(PREVIOUS_DOCUMENT_BODY);
+
+    const createArg = jest.mocked(deps.createFile).mock.calls[0][0];
+    expect(createArg.content.markdown).toContain(PREVIOUS_WIKILINK);
+    expect(createArg.content.markdown).toContain(SYNTHESIZED_PROSE);
+    expect(createArg.content.markdown).not.toContain(PREVIOUS_DOCUMENT_BODY);
     expect(deps.repository).not.toHaveProperty('updateSessionSkill');
+  });
+
+  it('materializes without a wikilink when no previous stage document is provided', async () => {
+    const deps = makeDeps();
+
+    await materializeStageDocumentUseCase(deps, baseInput);
+
+    const streamArg = jest.mocked(deps.llmProvider.stream).mock.calls[0][0];
+    expect(streamArg.messages[0]?.content).not.toContain('Previous stage document');
+
+    const createArg = jest.mocked(deps.createFile).mock.calls[0][0];
+    expect(createArg.content.markdown).toBe(SYNTHESIZED_PROSE);
+    expect(createArg.content.markdown).not.toContain(MELLON_FILE_LINK_SCHEME);
   });
 });

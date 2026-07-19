@@ -2,14 +2,15 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { File } from '@prisma/client';
 
-import type {
-  AssistantSessionDto,
-  AssistantStreamEvent,
-  AssistantUsageDto,
-  FileWithContentDto,
-  JsonValue,
-  Locale,
-  UserPlan,
+import {
+  computeSearchText,
+  type AssistantSessionDto,
+  type AssistantStreamEvent,
+  type AssistantUsageDto,
+  type FileWithContentDto,
+  type JsonValue,
+  type Locale,
+  type UserPlan,
 } from '@mellon/shared';
 
 import { LLM_PROVIDER } from '../../llm/llm.tokens';
@@ -22,7 +23,10 @@ import { resolveModelId } from './core/helpers/resolve-model-id.helper';
 import { getSessionUseCase } from './core/use-cases/read/get-session.use-case';
 import { getUsageUseCase } from './core/use-cases/read/get-usage.use-case';
 import { clearSessionUseCase } from './core/use-cases/write/clear-session.use-case';
-import { materializeStageDocumentUseCase } from './core/use-cases/write/materialize-stage-document.use-case';
+import {
+  materializeStageDocumentUseCase,
+  type PreviousStageDocument,
+} from './core/use-cases/write/materialize-stage-document.use-case';
 import { sendMessageUseCase } from './core/use-cases/write/send-message.use-case';
 import type { MaterializeStageDocumentDto } from './dtos/materialize-stage-document.dto';
 import type { SendAssistantMessageDto } from './dtos/send-assistant-message.dto';
@@ -68,6 +72,24 @@ export class AssistantService {
     }));
   };
 
+  private async resolvePreviousDocument(
+    workspaceId: string,
+    previousDocumentId: string | null | undefined,
+  ): Promise<PreviousStageDocument | null> {
+    if (!previousDocumentId) return null;
+
+    const file = await this.filesService.getFile(workspaceId, previousDocumentId);
+    if (file.type !== 'MARKDOWN' && file.type !== 'NOTE') {
+      return null;
+    }
+
+    return {
+      id: file.id,
+      name: file.name,
+      content: computeSearchText(file.type, file.content),
+    };
+  }
+
   getSession(workspaceId: string, userId: string): Promise<AssistantSessionDto> {
     return getSessionUseCase({ repository: this.repository }, { workspaceId, userId });
   }
@@ -102,13 +124,18 @@ export class AssistantService {
     );
   }
 
-  materializeStageDocument(
+  async materializeStageDocument(
     workspaceId: string,
     userId: string,
     dto: MaterializeStageDocumentDto,
     locale: Locale,
     signal: AbortSignal,
   ): Promise<FileWithContentDto> {
+    const previousDocument = await this.resolvePreviousDocument(
+      workspaceId,
+      dto.previousDocumentId,
+    );
+
     return materializeStageDocumentUseCase(
       {
         repository: this.repository,
@@ -133,7 +160,7 @@ export class AssistantService {
         skillId: dto.skillId,
         locale,
         folderId: dto.folderId,
-        previousDocument: dto.previousDocumentId ? { id: dto.previousDocumentId, name: '' } : null,
+        previousDocument,
         signal,
       },
     );
