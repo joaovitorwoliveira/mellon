@@ -10,7 +10,13 @@ import {
 } from '@mellon/shared';
 
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
-import { CloseIcon, FileMdIcon, SparklesIcon, TrashIcon } from '@/common/components/icons';
+import {
+  CanvasIcon,
+  CloseIcon,
+  FileMdIcon,
+  SparklesIcon,
+  TrashIcon,
+} from '@/common/components/icons';
 import {
   Button,
   EditorSkeleton,
@@ -32,6 +38,7 @@ import {
   useAssistantUsage,
   useClearAssistantSession,
 } from '../hooks/use-assistant-session';
+import { useGenerateDiagramCanvas } from '../hooks/use-generate-diagram-canvas';
 import { useMaterializeStageDocument } from '../hooks/use-materialize-stage-document';
 import { useSendAssistantMessage } from '../hooks/use-send-assistant-message';
 import { AssistantComposer } from './AssistantComposer';
@@ -74,19 +81,20 @@ export function AssistantPanel() {
   const clearSession = useClearAssistantSession();
   const assistant = useSendAssistantMessage();
   const materialize = useMaterializeStageDocument();
+  const generateDiagram = useGenerateDiagramCanvas();
 
   const [selectedSkillId, setSelectedSkillId] = useState<SkillId>(DEFAULT_SKILL_ID);
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
   const [pendingHandoff, setPendingHandoff] = useState<PendingGuidedHandoff | null>(null);
+  const [diagramError, setDiagramError] = useState<string | null>(null);
   const skillSyncedRef = useRef(false);
 
   const sessionSkill = session ? getSkill(session.skillId) : null;
+  const isBusy = assistant.isStreaming || materialize.isPending || generateDiagram.isPending;
   const canMaterialize =
-    isDocumentStageSkillId(selectedSkillId) &&
-    !!session &&
-    session.messages.length > 0 &&
-    !assistant.isStreaming &&
-    !materialize.isPending;
+    isDocumentStageSkillId(selectedSkillId) && !!session && session.messages.length > 0 && !isBusy;
+  const canGenerateDiagram =
+    selectedSkillId === 'diagram' && !!session && session.messages.length > 0 && !isBusy;
 
   const nextHandoffSkillId = pendingHandoff
     ? getNextKickoffSkillId(pendingHandoff.fromSkillId)
@@ -101,6 +109,7 @@ export function AssistantPanel() {
   const handleClear = () => {
     setClearConfirmOpen(false);
     setPendingHandoff(null);
+    setDiagramError(null);
     clearSession.mutate(undefined, {
       onError: (err) => toast.error(errorMessage(err) ?? t('assistant.clearConfirm.failed')),
     });
@@ -137,6 +146,28 @@ export function AssistantPanel() {
     );
   };
 
+  const handleGenerateDiagram = () => {
+    if (!canGenerateDiagram) return;
+    setDiagramError(null);
+    const folderId = resolveCreateParentId(tree, selectedId);
+    generateDiagram.mutate(
+      { folderId, openFileId },
+      {
+        onSuccess: (file) => {
+          toast.success(t('assistant.generateDiagram.success', { name: file.name }));
+          setPendingHandoff(null);
+          if (file.folderId) {
+            expandFolders(folderPathIds(tree, file.folderId));
+          }
+          select(file.id);
+        },
+        onError: (err) => {
+          setDiagramError(errorMessage(err) ?? t('assistant.generateDiagram.failed'));
+        },
+      },
+    );
+  };
+
   const handleGuidedHandoff = () => {
     if (!pendingHandoff || !nextHandoffSkillId) return;
     if (pendingHandoff.folderId) {
@@ -161,8 +192,9 @@ export function AssistantPanel() {
           onChange={(skillId) => {
             setSelectedSkillId(skillId);
             setPendingHandoff(null);
+            setDiagramError(null);
           }}
-          disabled={assistant.isStreaming || materialize.isPending}
+          disabled={isBusy}
         />
         {isDocumentStageSkillId(selectedSkillId) && (
           <IconButton
@@ -175,15 +207,20 @@ export function AssistantPanel() {
             <FileMdIcon size={14} />
           </IconButton>
         )}
+        {selectedSkillId === 'diagram' && (
+          <IconButton
+            onClick={handleGenerateDiagram}
+            disabled={!canGenerateDiagram}
+            aria-label={t('assistant.actions.generateDiagram')}
+            tooltip={t('assistant.actions.generateDiagram')}
+            tooltipSide="bottom"
+          >
+            <CanvasIcon size={14} />
+          </IconButton>
+        )}
         <IconButton
           onClick={() => setClearConfirmOpen(true)}
-          disabled={
-            isLoading ||
-            !session ||
-            session.messages.length === 0 ||
-            assistant.isStreaming ||
-            materialize.isPending
-          }
+          disabled={isLoading || !session || session.messages.length === 0 || isBusy}
           aria-label={t('assistant.actions.clearConversation')}
           tooltip={t('assistant.actions.clearConversation')}
           tooltipSide="bottom"
@@ -227,9 +264,9 @@ export function AssistantPanel() {
             </div>
           )}
 
-          {assistant.errorMessage && (
+          {(assistant.errorMessage || diagramError) && (
             <div className="flex-none border-t border-border-subtle px-3 py-2.5">
-              <FormError>{assistant.errorMessage}</FormError>
+              <FormError>{diagramError ?? assistant.errorMessage}</FormError>
             </div>
           )}
 
@@ -249,15 +286,16 @@ export function AssistantPanel() {
           )}
 
           <AssistantComposer
-            isStreaming={assistant.isStreaming || materialize.isPending}
-            onSend={({ content, mentionedFileIds }) =>
+            isStreaming={isBusy}
+            onSend={({ content, mentionedFileIds }) => {
+              setDiagramError(null);
               void assistant.send({
                 content,
                 skillId: selectedSkillId,
                 mentionedFileIds: mentionedFileIds.length > 0 ? mentionedFileIds : undefined,
                 openFileId,
-              })
-            }
+              });
+            }}
             onStop={assistant.stop}
             usage={usage}
           />

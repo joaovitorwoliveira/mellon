@@ -34,6 +34,11 @@ export type MaterializeStageDocumentRequest = {
   previousDocumentId?: Id | null;
 };
 
+export type GenerateDiagramCanvasRequest = {
+  folderId?: Id | null;
+  openFileId?: Id | null;
+};
+
 export type AssistantUsageDto = {
   inputTokens: number;
   outputTokens: number;

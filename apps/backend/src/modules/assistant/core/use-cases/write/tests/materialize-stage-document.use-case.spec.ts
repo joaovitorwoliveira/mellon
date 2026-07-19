@@ -53,6 +53,7 @@ function makeSession(
     workspaceId: 'workspace-1',
     userId: 'user-1',
     skillId: 'brainstorm',
+    mentionedFileIds: [],
     generationStartedAt: null,
     createdAt: AUGUST_PERIOD_START,
     updatedAt: AUGUST_PERIOD_START,

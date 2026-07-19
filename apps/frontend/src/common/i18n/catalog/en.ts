@@ -582,6 +582,7 @@ export const en = {
     actions: {
       clearConversation: 'Clear conversation',
       writeToDocument: 'Write to document',
+      generateDiagram: 'Generate diagram',
       close: 'Close assistant',
     },
     guidedHandoff: {
@@ -590,6 +591,10 @@ export const en = {
     materialize: {
       success: 'Document created: {name}',
       failed: 'Could not write the conversation to a document.',
+    },
+    generateDiagram: {
+      success: 'Canvas created: {name}',
+      failed: 'Could not generate a diagram from this conversation.',
     },
     clearConfirm: {
       title: 'Clear conversation?',

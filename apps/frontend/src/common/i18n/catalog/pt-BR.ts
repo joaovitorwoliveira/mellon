@@ -586,6 +586,7 @@ export const ptBR: CatalogShape<typeof en> = {
     actions: {
       clearConversation: 'Limpar conversa',
       writeToDocument: 'Escrever no documento',
+      generateDiagram: 'Gerar diagrama',
       close: 'Fechar assistente',
     },
     guidedHandoff: {
@@ -594,6 +595,10 @@ export const ptBR: CatalogShape<typeof en> = {
     materialize: {
       success: 'Documento criado: {name}',
       failed: 'Não foi possível escrever a conversa em um documento.',
+    },
+    generateDiagram: {
+      success: 'Canvas criado: {name}',
+      failed: 'Não foi possível gerar um diagrama a partir desta conversa.',
     },
     clearConfirm: {
       title: 'Limpar conversa?',

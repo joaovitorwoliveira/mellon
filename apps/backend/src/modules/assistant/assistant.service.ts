@@ -23,11 +23,13 @@ import { resolveModelId } from './core/helpers/resolve-model-id.helper';
 import { getSessionUseCase } from './core/use-cases/read/get-session.use-case';
 import { getUsageUseCase } from './core/use-cases/read/get-usage.use-case';
 import { clearSessionUseCase } from './core/use-cases/write/clear-session.use-case';
+import { materializeDiagramCanvasUseCase } from './core/use-cases/write/materialize-diagram-canvas.use-case';
 import {
   materializeStageDocumentUseCase,
   type PreviousStageDocument,
 } from './core/use-cases/write/materialize-stage-document.use-case';
 import { sendMessageUseCase } from './core/use-cases/write/send-message.use-case';
+import type { GenerateDiagramCanvasDto } from './dtos/generate-diagram-canvas.dto';
 import type { MaterializeStageDocumentDto } from './dtos/materialize-stage-document.dto';
 import type { SendAssistantMessageDto } from './dtos/send-assistant-message.dto';
 
@@ -161,6 +163,41 @@ export class AssistantService {
         locale,
         folderId: dto.folderId,
         previousDocument,
+        signal,
+      },
+    );
+  }
+
+  generateDiagramCanvas(
+    workspaceId: string,
+    userId: string,
+    dto: GenerateDiagramCanvasDto,
+    signal: AbortSignal,
+  ): Promise<FileWithContentDto> {
+    return materializeDiagramCanvasUseCase(
+      {
+        repository: this.repository,
+        llmProvider: this.llmProvider,
+        createFile: (input) =>
+          this.filesService.create(input.workspaceId, input.createdById, {
+            name: input.name,
+            type: input.type,
+            folderId: input.folderId,
+            content: input.content,
+          }),
+        listSiblingNames: (wsId, folderId) =>
+          this.filesService.listSiblingFileNames(wsId, folderId),
+        findOwnerPlan: this.findOwnerPlan,
+        findFilesByIds: this.findFilesByIds,
+        resolveModel: this.resolveModel,
+        now: () => new Date(),
+        logProviderError: this.logProviderError,
+      },
+      {
+        workspaceId,
+        userId,
+        folderId: dto.folderId,
+        openFileId: dto.openFileId,
         signal,
       },
     );

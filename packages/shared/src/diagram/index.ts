@@ -20,3 +20,7 @@ export {
 } from './convert-diagram-ir.js';
 export type { ConvertDiagramIrOptions } from './convert-diagram-ir.js';
 export { parseDiagramIrJson } from './parse-diagram-ir.js';
+export {
+  centerElementsInScene,
+  canvasContentFromDiagramElements,
+} from './center-elements-in-scene.js';

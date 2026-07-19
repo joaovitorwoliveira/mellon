@@ -154,6 +154,7 @@ export type {
   AssistantSessionDto,
   SendAssistantMessageRequest,
   MaterializeStageDocumentRequest,
+  GenerateDiagramCanvasRequest,
   AssistantUsageDto,
   AssistantTextDeltaEvent,
   AssistantCompletionEvent,
@@ -223,6 +224,8 @@ export {
   DIAGRAM_ROW_HEIGHT,
   LIBRARY_DEFAULT_LABELS,
   parseDiagramIrJson,
+  centerElementsInScene,
+  canvasContentFromDiagramElements,
 } from './diagram/index.js';
 
 export { EMAIL_PREVIEWS } from './mail/preview.js';
