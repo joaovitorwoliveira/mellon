@@ -1,0 +1,31 @@
+import { GENERATED_SKILLS } from './generated/skill-catalogue.js';
+
+export type SkillId = (typeof GENERATED_SKILLS)[number]['id'];
+export type SkillStage = (typeof GENERATED_SKILLS)[number]['stage'];
+
+export type Skill = {
+  id: SkillId;
+  name: string;
+  description: string;
+  stage: SkillStage;
+  systemPrompt: string;
+};
+
+export const SKILL_IDS: readonly SkillId[] = GENERATED_SKILLS.map((skill) => skill.id);
+
+export const SKILLS: Record<SkillId, Skill> = Object.fromEntries(
+  GENERATED_SKILLS.map((skill) => [skill.id, skill]),
+) as Record<SkillId, Skill>;
+
+export const DEFAULT_SKILL_ID: SkillId = 'brainstorm';
+
+function isSkillId(id: string): id is SkillId {
+  return (SKILL_IDS as readonly string[]).includes(id);
+}
+
+export function getSkill(id: string): Skill | null {
+  if (!isSkillId(id)) {
+    return null;
+  }
+  return SKILLS[id];
+}

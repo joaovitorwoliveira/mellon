@@ -342,6 +342,7 @@ export const ptBR: CatalogShape<typeof en> = {
       commandPalette: 'Paleta de comandos',
       openSettings: 'Configurações',
       toggleSidebar: 'Alternar barra lateral',
+      toggleAssistant: 'Alternar assistente',
       saveFile: 'Salvar arquivo',
       closeOverlay: 'Fechar paleta ou configurações',
       treeMove: 'Mover seleção',
@@ -372,6 +373,8 @@ export const ptBR: CatalogShape<typeof en> = {
       logOutMessage: 'Você precisará entrar novamente para acessar seu workspace.',
       toggleSidebar: 'Alternar barra lateral',
       toggleSidebarWithShortcut: 'Alternar barra lateral ({shortcut})',
+      toggleAssistant: 'Alternar assistente',
+      toggleAssistantWithShortcut: 'Alternar assistente ({shortcut})',
       paidPlan: 'Plano pago',
       freePlan: 'Plano gratuito',
       resizeSidebar: 'Redimensionar barra lateral',
@@ -545,6 +548,58 @@ export const ptBR: CatalogShape<typeof en> = {
       askOwnerHint: 'Peça a um proprietário de workspace para convidar seu e-mail.',
     },
     invitationReceived: 'Você foi convidado para "{name}".',
+  },
+  assistant: {
+    panel: {
+      resize: 'Redimensionar painel do assistente',
+    },
+    skillPicker: {
+      label: 'Skill do assistente',
+    },
+    usage: {
+      remaining: '{remaining} tokens restantes neste mês',
+      unlimited: 'Ilimitado neste mês',
+    },
+    actions: {
+      clearConversation: 'Limpar conversa',
+      close: 'Fechar assistente',
+    },
+    clearConfirm: {
+      title: 'Limpar conversa?',
+      message: 'Isso inicia uma conversa nova. A atual não poderá ser recuperada.',
+      confirm: 'Limpar conversa',
+      failed: 'Não foi possível limpar a conversa.',
+    },
+    empty: {
+      description:
+        'Pergunte qualquer coisa sobre o projeto que você está planejando. Escolha uma skill acima para definir o tom.',
+    },
+    message: {
+      thinking: 'Pensando…',
+      incomplete: 'Cortada',
+      failed: 'Falhou',
+    },
+    composer: {
+      placeholder: 'Envie uma mensagem para o assistente…',
+      charCount: '{chars} / {max}',
+      send: 'Enviar',
+      stop: 'Parar',
+    },
+    truncation: {
+      startFresh: 'Iniciar uma conversa nova',
+    },
+    session: {
+      loadFailed: 'Não foi possível carregar a conversa.',
+    },
+    errors: {
+      conflict:
+        'Outra aba ou janela está gerando uma resposta. Espere terminar antes de enviar outra mensagem.',
+      quotaExhausted: 'A cota de IA deste workspace acabou neste mês. Ela é renovada em {date}.',
+      providerUnavailable:
+        'O assistente está temporariamente indisponível. Tente novamente em instantes.',
+      connectionLost:
+        'A conexão caiu enquanto o assistente respondia. O que chegou até agora foi salvo.',
+    },
   },
   errors: {
     generic: 'Algo deu errado. Tente novamente.',

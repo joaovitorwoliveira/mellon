@@ -21,6 +21,11 @@ export const SHORTCUTS = {
     labelKey: 'shell.shortcuts.toggleSidebar',
     group: 'Workspace',
   },
+  toggleAssistant: {
+    binding: 'mod+j',
+    labelKey: 'shell.shortcuts.toggleAssistant',
+    group: 'Workspace',
+  },
   saveFile: { binding: 'mod+s', labelKey: 'shell.shortcuts.saveFile', group: 'Workspace' },
   closeOverlay: {
     binding: 'escape',

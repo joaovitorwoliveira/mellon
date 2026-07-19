@@ -368,3 +368,22 @@ export const PanelLeftIcon = (p: IconProps) => (
     <path d="M9 3v18" />
   </Icon>
 );
+
+export const SparklesIcon = (p: IconProps) => (
+  <Icon strokeWidth={0} {...p}>
+    <path d="M12 2 14 10 22 12 14 14 12 22 10 14 2 12 10 10Z" fill="currentColor" stroke="none" />
+  </Icon>
+);
+
+export const SendIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <path d="M22 2 11 13" />
+    <path d="M22 2 15 22 11 13 2 9Z" />
+  </Icon>
+);
+
+export const StopIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none" />
+  </Icon>
+);
