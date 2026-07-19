@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 
-import { DEFAULT_SKILL_ID, getSkill, type SkillId } from '@mellon/shared';
+import { DEFAULT_SKILL_ID, getSkill, isDocumentStageSkillId, type SkillId } from '@mellon/shared';
 
 import { ConfirmDialog } from '@/common/components/ConfirmDialog';
-import { CloseIcon, SparklesIcon, TrashIcon } from '@/common/components/icons';
+import { CloseIcon, FileMdIcon, SparklesIcon, TrashIcon } from '@/common/components/icons';
 import { EditorSkeleton, FormError, IconButton, QueryErrorPane } from '@/common/components/ui';
 import { useErrorMessage } from '@/common/hooks/use-error-message';
 import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
+import { useTree } from '@/features/explorer/hooks/use-tree';
+import { useNavigation } from '@/features/explorer/store/navigation.store';
+import { resolveCreateParentId } from '@/features/explorer/utils/tree';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 import { useAssistantPanelResize } from '../hooks/use-assistant-panel-resize';
@@ -16,6 +19,7 @@ import {
   useAssistantUsage,
   useClearAssistantSession,
 } from '../hooks/use-assistant-session';
+import { useMaterializeStageDocument } from '../hooks/use-materialize-stage-document';
 import { useSendAssistantMessage } from '../hooks/use-send-assistant-message';
 import { AssistantComposer } from './AssistantComposer';
 import { AssistantMessageList } from './AssistantMessageList';
@@ -32,12 +36,21 @@ export function AssistantPanel() {
   const { data: usage } = useAssistantUsage();
   const clearSession = useClearAssistantSession();
   const assistant = useSendAssistantMessage();
+  const materialize = useMaterializeStageDocument();
+  const { data: tree = [] } = useTree();
+  const selected = useNavigation((s) => s.selected);
 
   const [selectedSkillId, setSelectedSkillId] = useState<SkillId>(DEFAULT_SKILL_ID);
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
   const skillSyncedRef = useRef(false);
 
   const sessionSkill = session ? getSkill(session.skillId) : null;
+  const canMaterialize =
+    isDocumentStageSkillId(selectedSkillId) &&
+    !!session &&
+    session.messages.length > 0 &&
+    !assistant.isStreaming &&
+    !materialize.isPending;
 
   useEffect(() => {
     if (!sessionSkill || skillSyncedRef.current) return;
@@ -52,6 +65,22 @@ export function AssistantPanel() {
     });
   };
 
+  const handleMaterialize = () => {
+    if (!canMaterialize) return;
+    const folderId = resolveCreateParentId(tree, selected);
+    materialize.mutate(
+      { skillId: selectedSkillId, folderId },
+      {
+        onSuccess: (file) => {
+          toast.success(t('assistant.materialize.success', { name: file.name }));
+        },
+        onError: (err) => {
+          toast.error(errorMessage(err) ?? t('assistant.materialize.failed'));
+        },
+      },
+    );
+  };
+
   return (
     <aside
       className="relative flex flex-none flex-col border-l border-border-subtle bg-bg-surface"
@@ -64,11 +93,28 @@ export function AssistantPanel() {
         <AssistantSkillPicker
           value={selectedSkillId}
           onChange={setSelectedSkillId}
-          disabled={assistant.isStreaming}
+          disabled={assistant.isStreaming || materialize.isPending}
         />
+        {isDocumentStageSkillId(selectedSkillId) && (
+          <IconButton
+            onClick={handleMaterialize}
+            disabled={!canMaterialize}
+            aria-label={t('assistant.actions.writeToDocument')}
+            tooltip={t('assistant.actions.writeToDocument')}
+            tooltipSide="bottom"
+          >
+            <FileMdIcon size={14} />
+          </IconButton>
+        )}
         <IconButton
           onClick={() => setClearConfirmOpen(true)}
-          disabled={isLoading || !session || session.messages.length === 0 || assistant.isStreaming}
+          disabled={
+            isLoading ||
+            !session ||
+            session.messages.length === 0 ||
+            assistant.isStreaming ||
+            materialize.isPending
+          }
           aria-label={t('assistant.actions.clearConversation')}
           tooltip={t('assistant.actions.clearConversation')}
           tooltipSide="bottom"
@@ -119,7 +165,7 @@ export function AssistantPanel() {
           )}
 
           <AssistantComposer
-            isStreaming={assistant.isStreaming}
+            isStreaming={assistant.isStreaming || materialize.isPending}
             onSend={(content) => void assistant.send({ content, skillId: selectedSkillId })}
             onStop={assistant.stop}
             usage={usage}

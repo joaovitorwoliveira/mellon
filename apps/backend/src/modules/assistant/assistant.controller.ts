@@ -17,6 +17,7 @@ import type {
   AssistantSessionDto,
   AssistantStreamEvent,
   AssistantUsageDto,
+  FileWithContentDto,
   Locale,
 } from '@mellon/shared';
 
@@ -29,6 +30,7 @@ import { RequireWorkspaceWriteGuard } from '../workspaces/guards/require-workspa
 import { WorkspaceMemberGuard } from '../workspaces/guards/workspace-member.guard';
 import type { WorkspaceContext } from '../workspaces/types';
 import { AssistantService } from './assistant.service';
+import { MaterializeStageDocumentDto } from './dtos/materialize-stage-document.dto';
 import { SendAssistantMessageDto } from './dtos/send-assistant-message.dto';
 import { UserRateLimitGuard } from './guards/user-rate-limit.guard';
 
@@ -116,6 +118,32 @@ export class AssistantController {
         res.end();
       }
     }
+  }
+
+  @Post('materialize')
+  @UseGuards(RequireWorkspaceWriteGuard, UserRateLimitGuard)
+  @Throttle({
+    default: { limit: ASSISTANT_MESSAGE_RATE_LIMIT, ttl: ASSISTANT_MESSAGE_RATE_TTL_MS },
+  })
+  materializeStageDocument(
+    @CurrentUser() user: AuthenticatedUser,
+    @CurrentWorkspace() workspace: WorkspaceContext,
+    @Body() dto: MaterializeStageDocumentDto,
+    @RequestLocale() locale: Locale,
+    @Req() req: Request,
+  ): Promise<FileWithContentDto> {
+    const abortController = new AbortController();
+    const abort = () => {
+      if (!abortController.signal.aborted) abortController.abort();
+    };
+    req.once('close', abort);
+    return this.assistantService.materializeStageDocument(
+      workspace.workspaceId,
+      user.userId,
+      dto,
+      locale,
+      abortController.signal,
+    );
   }
 
   @Delete('session')

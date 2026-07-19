@@ -1,0 +1,299 @@
+import { BadRequestException, ConflictException, ForbiddenException } from '@nestjs/common';
+import type { AssistantMessage, AssistantSession, AssistantUsage } from '@prisma/client';
+
+import type { FileWithContentDto } from '@mellon/shared';
+
+import type { AssistantSessionWithMessages } from '../../../../types';
+import {
+  materializeStageDocumentUseCase,
+  type MaterializeStageDocumentDeps,
+  type MaterializeStageDocumentInput,
+} from '../materialize-stage-document.use-case';
+
+const AUGUST_PERIOD_START = new Date('2026-08-01T00:00:00.000Z');
+const FREE_PLAN_LIMIT = 1_000_000;
+
+const SYNTHESIZED_PROSE = 'The idea is a planning workspace where conversations become documents.';
+
+const SPEC_SYNTHESIS = `# Problem
+
+Users lose stage conclusions when the chat closes.
+
+# Solution
+
+Materialize each stage into a real markdown document.
+
+# User stories
+
+1. As a user, I want to write the conversation to a document, so that thinking is not lost.
+
+# Decisions
+
+Synthesis is one LLM pass; stage advance stays UI-gated.
+
+# Out of scope
+
+Guided handoff and doc chaining.
+
+# Open questions
+
+Where should the file land in the tree?`;
+
+function makeSession(
+  overrides: Partial<AssistantSessionWithMessages> = {},
+): AssistantSessionWithMessages {
+  const base: AssistantSession = {
+    id: 'session-1',
+    workspaceId: 'workspace-1',
+    userId: 'user-1',
+    skillId: 'brainstorm',
+    generationStartedAt: null,
+    createdAt: AUGUST_PERIOD_START,
+    updatedAt: AUGUST_PERIOD_START,
+  };
+  return { ...base, messages: [], ...overrides };
+}
+
+function makeMessage(
+  overrides: Partial<AssistantMessage> & Pick<AssistantMessage, 'role' | 'content'>,
+): AssistantMessage {
+  return {
+    id: 'message-1',
+    sessionId: 'session-1',
+    status: 'COMPLETE',
+    createdAt: AUGUST_PERIOD_START,
+    ...overrides,
+  };
+}
+
+function makeUsageRow(overrides: Partial<AssistantUsage> = {}): AssistantUsage {
+  return {
+    id: 'usage-1',
+    workspaceId: 'workspace-1',
+    periodStart: AUGUST_PERIOD_START,
+    inputTokens: 10,
+    outputTokens: 5,
+    createdAt: AUGUST_PERIOD_START,
+    updatedAt: AUGUST_PERIOD_START,
+    ...overrides,
+  };
+}
+
+const createdFile: FileWithContentDto = {
+  id: 'file-1',
+  name: 'Brainstorm.md',
+  type: 'MARKDOWN',
+  folderId: null,
+  sortOrder: 0,
+  contentVersion: 1,
+  createdAt: '2026-08-05T12:00:00.000Z',
+  updatedAt: '2026-08-05T12:00:00.000Z',
+  content: { markdown: SYNTHESIZED_PROSE },
+};
+
+async function* fakeStream(text: string) {
+  await Promise.resolve();
+  yield { type: 'delta' as const, text };
+  yield {
+    type: 'usage' as const,
+    usage: { inputTokens: 20, outputTokens: 12, source: 'reported' as const },
+  };
+}
+
+function makeDeps(
+  overrides: Partial<MaterializeStageDocumentDeps> = {},
+): MaterializeStageDocumentDeps {
+  const session = makeSession({
+    messages: [
+      makeMessage({ id: 'm1', role: 'USER', content: 'I want a planning tool' }),
+      makeMessage({
+        id: 'm2',
+        role: 'ASSISTANT',
+        content: 'Who is this for — your team, customers, or yourself?',
+      }),
+      makeMessage({ id: 'm3', role: 'USER', content: 'My own team' }),
+    ],
+  });
+
+  return {
+    repository: {
+      findOrCreateSession: jest.fn().mockResolvedValue(session),
+      tryAcquireLock: jest.fn().mockResolvedValue(true),
+      releaseLock: jest.fn().mockResolvedValue(undefined),
+      findUsageForPeriod: jest.fn().mockResolvedValue(null),
+      incrementUsage: jest.fn().mockResolvedValue(makeUsageRow()),
+    },
+    llmProvider: {
+      stream: jest.fn().mockImplementation(() => fakeStream(SYNTHESIZED_PROSE)),
+    },
+    createFile: jest.fn().mockResolvedValue(createdFile),
+    listSiblingNames: jest.fn().mockResolvedValue([]),
+    findOwnerPlan: jest.fn().mockResolvedValue('FREE'),
+    resolveModel: jest.fn().mockReturnValue('kimi-k2.6'),
+    now: () => new Date('2026-08-05T12:00:00.000Z'),
+    ...overrides,
+  };
+}
+
+const baseInput: MaterializeStageDocumentInput = {
+  workspaceId: 'workspace-1',
+  userId: 'user-1',
+  skillId: 'brainstorm',
+  locale: 'en',
+  folderId: null,
+  signal: new AbortController().signal,
+};
+
+describe('materializeStageDocumentUseCase', () => {
+  it('creates a markdown file with synthesized prose from the LLM, not a chat transcript', async () => {
+    const deps = makeDeps();
+
+    const result = await materializeStageDocumentUseCase(deps, baseInput);
+
+    expect(result).toEqual(createdFile);
+    expect(deps.createFile).toHaveBeenCalledTimes(1);
+    expect(deps.createFile).toHaveBeenCalledWith({
+      workspaceId: 'workspace-1',
+      createdById: 'user-1',
+      name: 'Brainstorm.md',
+      type: 'MARKDOWN',
+      folderId: null,
+      content: { markdown: SYNTHESIZED_PROSE },
+    });
+
+    const createArg = jest.mocked(deps.createFile).mock.calls[0][0];
+    expect(createArg.content.markdown).not.toContain('I want a planning tool');
+    expect(createArg.content.markdown).not.toContain('Who is this for');
+    expect(deps.repository.incrementUsage).toHaveBeenCalled();
+    expect(deps.repository.releaseLock).toHaveBeenCalledWith('session-1');
+  });
+
+  it('creates the file in the requested folder', async () => {
+    const deps = makeDeps({
+      createFile: jest.fn().mockResolvedValue({ ...createdFile, folderId: 'folder-1' }),
+    });
+
+    await materializeStageDocumentUseCase(deps, { ...baseInput, folderId: 'folder-1' });
+
+    expect(deps.listSiblingNames).toHaveBeenCalledWith('workspace-1', 'folder-1');
+    expect(deps.createFile).toHaveBeenCalledWith(expect.objectContaining({ folderId: 'folder-1' }));
+  });
+
+  it('for the Spec stage, persists the synthesized six-section document from the LLM', async () => {
+    const deps = makeDeps({
+      llmProvider: {
+        stream: jest.fn().mockImplementation(() => fakeStream(SPEC_SYNTHESIS)),
+      },
+      createFile: jest.fn().mockResolvedValue({
+        ...createdFile,
+        name: 'Spec.md',
+        content: { markdown: SPEC_SYNTHESIS },
+      }),
+    });
+
+    await materializeStageDocumentUseCase(deps, { ...baseInput, skillId: 'spec' });
+
+    expect(deps.createFile).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Spec.md',
+        content: { markdown: SPEC_SYNTHESIS },
+      }),
+    );
+    const createArg = jest.mocked(deps.createFile).mock.calls[0][0];
+    for (const heading of [
+      '# Problem',
+      '# Solution',
+      '# User stories',
+      '# Decisions',
+      '# Out of scope',
+      '# Open questions',
+    ]) {
+      expect(createArg.content.markdown).toContain(heading);
+    }
+  });
+
+  it('rejects an empty conversation before calling the LLM or creating a file', async () => {
+    const deps = makeDeps({
+      repository: {
+        ...makeDeps().repository,
+        findOrCreateSession: jest.fn().mockResolvedValue(makeSession({ messages: [] })),
+      },
+    });
+
+    await expect(materializeStageDocumentUseCase(deps, baseInput)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(deps.llmProvider.stream).not.toHaveBeenCalled();
+    expect(deps.createFile).not.toHaveBeenCalled();
+    expect(deps.repository.tryAcquireLock).not.toHaveBeenCalled();
+  });
+
+  it('rejects an unknown skill id before touching quota or the lock', async () => {
+    const deps = makeDeps();
+
+    await expect(
+      materializeStageDocumentUseCase(deps, { ...baseInput, skillId: 'not-a-real-skill' }),
+    ).rejects.toBeInstanceOf(BadRequestException);
+    expect(deps.findOwnerPlan).not.toHaveBeenCalled();
+    expect(deps.repository.tryAcquireLock).not.toHaveBeenCalled();
+  });
+
+  it('rejects when the workspace has exhausted its quota for the current period', async () => {
+    const deps = makeDeps({
+      repository: {
+        ...makeDeps().repository,
+        findUsageForPeriod: jest.fn().mockResolvedValue(
+          makeUsageRow({
+            periodStart: AUGUST_PERIOD_START,
+            inputTokens: FREE_PLAN_LIMIT,
+            outputTokens: 0,
+          }),
+        ),
+      },
+    });
+
+    await expect(materializeStageDocumentUseCase(deps, baseInput)).rejects.toBeInstanceOf(
+      ForbiddenException,
+    );
+    expect(deps.repository.tryAcquireLock).not.toHaveBeenCalled();
+  });
+
+  it('rejects when a generation lock is already held', async () => {
+    const deps = makeDeps({
+      repository: {
+        ...makeDeps().repository,
+        tryAcquireLock: jest.fn().mockResolvedValue(false),
+      },
+    });
+
+    await expect(materializeStageDocumentUseCase(deps, baseInput)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(deps.llmProvider.stream).not.toHaveBeenCalled();
+    expect(deps.createFile).not.toHaveBeenCalled();
+  });
+
+  it('picks a non-colliding file name when the default stem already exists', async () => {
+    const deps = makeDeps({
+      listSiblingNames: jest.fn().mockResolvedValue(['Brainstorm.md']),
+    });
+
+    await materializeStageDocumentUseCase(deps, baseInput);
+
+    expect(deps.createFile).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Brainstorm 2.md' }),
+    );
+  });
+
+  it('accepts an optional previousDocument seam without changing skill or requiring it', async () => {
+    const deps = makeDeps();
+
+    await materializeStageDocumentUseCase(deps, {
+      ...baseInput,
+      previousDocument: { id: 'prev-file', name: 'Brainstorm.md' },
+    });
+
+    expect(deps.createFile).toHaveBeenCalledTimes(1);
+    expect(deps.repository).not.toHaveProperty('updateSessionSkill');
+  });
+});

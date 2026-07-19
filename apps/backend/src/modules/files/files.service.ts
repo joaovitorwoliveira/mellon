@@ -92,6 +92,11 @@ export class FilesService {
     return listFilesUseCase({ repository: this.repository }, { workspaceId, folderId });
   }
 
+  async listSiblingFileNames(workspaceId: string, folderId: string | null): Promise<string[]> {
+    const files = await this.repository.findManyByWorkspace(workspaceId, folderId);
+    return files.map((file) => file.name);
+  }
+
   search(workspaceId: string, query: string): Promise<FileSearchResult[]> {
     return searchFilesUseCase(
       { repository: this.repository },

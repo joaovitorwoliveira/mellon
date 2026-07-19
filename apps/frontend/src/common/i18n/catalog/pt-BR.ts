@@ -580,7 +580,12 @@ export const ptBR: CatalogShape<typeof en> = {
     },
     actions: {
       clearConversation: 'Limpar conversa',
+      writeToDocument: 'Escrever no documento',
       close: 'Fechar assistente',
+    },
+    materialize: {
+      success: 'Documento criado: {name}',
+      failed: 'Não foi possível escrever a conversa em um documento.',
     },
     clearConfirm: {
       title: 'Limpar conversa?',

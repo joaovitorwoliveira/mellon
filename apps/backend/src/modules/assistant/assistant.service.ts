@@ -5,6 +5,7 @@ import type {
   AssistantSessionDto,
   AssistantStreamEvent,
   AssistantUsageDto,
+  FileWithContentDto,
   Locale,
   UserPlan,
 } from '@mellon/shared';
@@ -12,13 +13,16 @@ import type {
 import { LLM_PROVIDER } from '../../llm/llm.tokens';
 import type { LlmProvider } from '../../llm/types';
 import { AuthService } from '../auth/auth.service';
+import { FilesService } from '../files/files.service';
 import { WorkspacesService } from '../workspaces/workspaces.service';
 import { AssistantRepository } from './assistant.repository';
 import { resolveModelId } from './core/helpers/resolve-model-id.helper';
 import { getSessionUseCase } from './core/use-cases/read/get-session.use-case';
 import { getUsageUseCase } from './core/use-cases/read/get-usage.use-case';
 import { clearSessionUseCase } from './core/use-cases/write/clear-session.use-case';
+import { materializeStageDocumentUseCase } from './core/use-cases/write/materialize-stage-document.use-case';
 import { sendMessageUseCase } from './core/use-cases/write/send-message.use-case';
+import type { MaterializeStageDocumentDto } from './dtos/materialize-stage-document.dto';
 import type { SendAssistantMessageDto } from './dtos/send-assistant-message.dto';
 
 @Injectable()
@@ -31,6 +35,7 @@ export class AssistantService {
     @Inject(LLM_PROVIDER) private readonly llmProvider: LlmProvider,
     private readonly workspacesService: WorkspacesService,
     private readonly authService: AuthService,
+    private readonly filesService: FilesService,
     config: ConfigService,
   ) {
     this.modelIds = {
@@ -77,6 +82,43 @@ export class AssistantService {
         content: dto.content,
         skillId: dto.skillId,
         locale,
+        signal,
+      },
+    );
+  }
+
+  materializeStageDocument(
+    workspaceId: string,
+    userId: string,
+    dto: MaterializeStageDocumentDto,
+    locale: Locale,
+    signal: AbortSignal,
+  ): Promise<FileWithContentDto> {
+    return materializeStageDocumentUseCase(
+      {
+        repository: this.repository,
+        llmProvider: this.llmProvider,
+        createFile: (input) =>
+          this.filesService.create(input.workspaceId, input.createdById, {
+            name: input.name,
+            type: input.type,
+            folderId: input.folderId,
+            content: input.content,
+          }),
+        listSiblingNames: (wsId, folderId) =>
+          this.filesService.listSiblingFileNames(wsId, folderId),
+        findOwnerPlan: this.findOwnerPlan,
+        resolveModel: this.resolveModel,
+        now: () => new Date(),
+        logProviderError: this.logProviderError,
+      },
+      {
+        workspaceId,
+        userId,
+        skillId: dto.skillId,
+        locale,
+        folderId: dto.folderId,
+        previousDocument: dto.previousDocumentId ? { id: dto.previousDocumentId, name: '' } : null,
         signal,
       },
     );
