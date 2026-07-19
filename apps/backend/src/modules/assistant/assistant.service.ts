@@ -1,6 +1,5 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import type { File } from '@prisma/client';
 
 import {
   computeSearchText,
@@ -8,7 +7,6 @@ import {
   type AssistantStreamEvent,
   type AssistantUsageDto,
   type FileWithContentDto,
-  type JsonValue,
   type Locale,
   type UserPlan,
 } from '@mellon/shared';
@@ -66,11 +64,11 @@ export class AssistantService {
 
   private readonly findFilesByIds = async (workspaceId: string, ids: string[]) => {
     const files = await this.filesService.findManyByIds(workspaceId, ids);
-    return files.map((file: File) => ({
+    return files.map((file: FileWithContentDto) => ({
       id: file.id,
       name: file.name,
       type: file.type,
-      content: file.content as JsonValue,
+      content: file.content,
     }));
   };
 

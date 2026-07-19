@@ -1,9 +1,9 @@
-import type { LlmRequest } from '../../../../../../llm/types';
+import type { LlmRequest } from '../../../../../llm/types';
 import {
   DIAGRAM_GENERATION_FAILURE_MESSAGE,
   generateDiagramUseCase,
   type GenerateDiagramDeps,
-} from '../generate-diagram.use-case';
+} from '../generate-diagram.helper';
 
 const VALID_IR = {
   type: 'system-design',

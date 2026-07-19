@@ -7,7 +7,7 @@ import {
   type LibraryElement,
 } from '@mellon/shared';
 
-import type { LlmMessage, LlmProvider, LlmUsage } from '../../../../../llm/types';
+import type { LlmMessage, LlmProvider, LlmUsage } from '../../../../llm/types';
 
 export const DIAGRAM_GENERATION_FAILURE_MESSAGE =
   'Diagram generation failed after a retry: the model returned invalid diagram IR both times.';

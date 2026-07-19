@@ -31,11 +31,11 @@ import {
   buildPromptContextFiles,
   type LoadedWorkspaceFile,
 } from '../../helpers/build-prompt-context-files.helper';
-import { getUtcMonthStart } from '../../helpers/usage-period.helper';
 import {
   DIAGRAM_GENERATION_FAILURE_MESSAGE,
   generateDiagramUseCase,
-} from './generate-diagram.use-case';
+} from '../../helpers/generate-diagram.helper';
+import { getUtcMonthStart } from '../../helpers/usage-period.helper';
 import { GENERATION_LOCK_TIMEOUT_MS } from './send-message.use-case';
 
 const PROVIDER_UNAVAILABLE_MESSAGE =

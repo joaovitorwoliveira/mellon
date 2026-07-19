@@ -1,5 +1,4 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { File } from '@prisma/client';
 
 import type {
   ConfirmAssetUploadResponse,
@@ -18,6 +17,7 @@ import { AuthService } from '../auth/auth.service';
 import { FoldersService } from '../folders/folders.service';
 import { RealtimeService } from '../realtime/realtime.service';
 import { WorkspacesService } from '../workspaces/workspaces.service';
+import { toFileWithContentDto } from './core/helpers/to-file-dto.helper';
 import { getFileBacklinksUseCase } from './core/use-cases/read/get-file-backlinks.use-case';
 import { getFileUseCase } from './core/use-cases/read/get-file.use-case';
 import { listFilesUseCase } from './core/use-cases/read/list-files.use-case';
@@ -112,8 +112,9 @@ export class FilesService {
     );
   }
 
-  findManyByIds(workspaceId: string, ids: string[]): Promise<File[]> {
-    return this.repository.findManyByIds(workspaceId, ids);
+  async findManyByIds(workspaceId: string, ids: string[]): Promise<FileWithContentDto[]> {
+    const files = await this.repository.findManyByIds(workspaceId, ids);
+    return files.map((file) => toFileWithContentDto(file));
   }
 
   getBacklinks(workspaceId: string, id: string): Promise<FileBacklinkDto[]> {

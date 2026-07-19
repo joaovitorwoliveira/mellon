@@ -48,7 +48,7 @@ This ticket is backend/pipeline-only, verified through tests and fixtures; wirin
 - Skill: `packages/shared/src/skills/definitions/diagram.md` (+ codegen catalogue)
 - Library element source of truth: `packages/shared/src/canvas-library/` (frontend re-exports)
 - Validate / parse / convert: `packages/shared/src/diagram/`
-- Retry orchestration: `apps/backend/.../generate-diagram.use-case.ts`
+- Retry orchestration: `apps/backend/.../generate-diagram.helper.ts`
 
 ### Retry
 
