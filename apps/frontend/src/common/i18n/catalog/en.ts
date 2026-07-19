@@ -599,10 +599,17 @@ export const en = {
       failed: 'Failed',
     },
     composer: {
-      placeholder: 'Message the assistant…',
+      placeholder: 'Message the assistant… (@ to mention a file)',
       charCount: '{chars} / {max}',
       send: 'Send',
       stop: 'Stop',
+    },
+    mentionPicker: {
+      groupFileNames: 'File names',
+      groupInDocuments: 'In documents',
+      noMatches: 'No matching files',
+      searching: 'Searching…',
+      searchFailed: 'Search failed',
     },
     truncation: {
       startFresh: 'Start a fresh conversation',

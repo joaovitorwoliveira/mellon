@@ -29,6 +29,16 @@ export class AssistantRepository implements AssistantRepositoryContract {
     await this.prisma.assistantSession.update({ where: { id: sessionId }, data: { skillId } });
   }
 
+  async updateSessionMentionedFileIds(
+    sessionId: string,
+    mentionedFileIds: string[],
+  ): Promise<void> {
+    await this.prisma.assistantSession.update({
+      where: { id: sessionId },
+      data: { mentionedFileIds },
+    });
+  }
+
   async deleteSession(workspaceId: string, userId: string): Promise<void> {
     await this.prisma.assistantSession.deleteMany({ where: { workspaceId, userId } });
   }

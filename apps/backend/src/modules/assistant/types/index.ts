@@ -16,6 +16,7 @@ export type AssistantRepositoryContract = {
     defaultSkillId: string,
   ): Promise<AssistantSessionWithMessages>;
   updateSessionSkill(sessionId: string, skillId: string): Promise<void>;
+  updateSessionMentionedFileIds(sessionId: string, mentionedFileIds: string[]): Promise<void>;
   deleteSession(workspaceId: string, userId: string): Promise<void>;
   tryAcquireLock(sessionId: string, staleBefore: Date): Promise<boolean>;
   releaseLock(sessionId: string): Promise<void>;

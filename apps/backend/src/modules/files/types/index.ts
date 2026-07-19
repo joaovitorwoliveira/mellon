@@ -7,6 +7,7 @@ export type FileListRecord = Omit<File, 'content'>;
 
 export type FileRepositoryContract = {
   findById(workspaceId: string, id: string): Promise<File | null>;
+  findManyByIds(workspaceId: string, ids: string[]): Promise<File[]>;
   findManyByWorkspace(workspaceId: string, folderId?: string | null): Promise<FileListRecord[]>;
   findManyIdsInWorkspace(workspaceId: string, ids: string[]): Promise<string[]>;
   findBacklinkSources(workspaceId: string, targetFileId: string): Promise<FileListRecord[]>;

@@ -1,4 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
+import type { File } from '@prisma/client';
 
 import type {
   ConfirmAssetUploadResponse,
@@ -109,6 +110,10 @@ export class FilesService {
       { repository: this.repository, storage: this.storage },
       { workspaceId, id },
     );
+  }
+
+  findManyByIds(workspaceId: string, ids: string[]): Promise<File[]> {
+    return this.repository.findManyByIds(workspaceId, ids);
   }
 
   getBacklinks(workspaceId: string, id: string): Promise<FileBacklinkDto[]> {

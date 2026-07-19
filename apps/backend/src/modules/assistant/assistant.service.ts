@@ -1,11 +1,13 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { File } from '@prisma/client';
 
 import type {
   AssistantSessionDto,
   AssistantStreamEvent,
   AssistantUsageDto,
   FileWithContentDto,
+  JsonValue,
   Locale,
   UserPlan,
 } from '@mellon/shared';
@@ -56,6 +58,16 @@ export class AssistantService {
     this.logger.error(message, error instanceof Error ? error.stack : error);
   };
 
+  private readonly findFilesByIds = async (workspaceId: string, ids: string[]) => {
+    const files = await this.filesService.findManyByIds(workspaceId, ids);
+    return files.map((file: File) => ({
+      id: file.id,
+      name: file.name,
+      type: file.type,
+      content: file.content as JsonValue,
+    }));
+  };
+
   getSession(workspaceId: string, userId: string): Promise<AssistantSessionDto> {
     return getSessionUseCase({ repository: this.repository }, { workspaceId, userId });
   }
@@ -73,6 +85,7 @@ export class AssistantService {
         llmProvider: this.llmProvider,
         findOwnerPlan: this.findOwnerPlan,
         resolveModel: this.resolveModel,
+        findFilesByIds: this.findFilesByIds,
         now: () => new Date(),
         logProviderError: this.logProviderError,
       },
@@ -81,6 +94,8 @@ export class AssistantService {
         userId,
         content: dto.content,
         skillId: dto.skillId,
+        mentionedFileIds: dto.mentionedFileIds,
+        openFileId: dto.openFileId,
         locale,
         signal,
       },

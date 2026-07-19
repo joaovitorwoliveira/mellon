@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 import { MAX_ASSISTANT_MESSAGE_LENGTH, type AssistantUsageDto, type Locale } from '@mellon/shared';
 
@@ -6,9 +6,16 @@ import { SendIcon, StopIcon } from '@/common/components/icons';
 import { Button, Tooltip } from '@/common/components/ui';
 import { formatNumber, useTranslation } from '@/common/i18n';
 
+import { useAssistantMentionPicker } from '../hooks/use-assistant-mention-picker';
+
+export type AssistantComposerSendPayload = {
+  content: string;
+  mentionedFileIds: string[];
+};
+
 type AssistantComposerProps = {
   isStreaming: boolean;
-  onSend: (content: string) => void;
+  onSend: (payload: AssistantComposerSendPayload) => void;
   onStop: () => void;
   usage?: AssistantUsageDto;
 };
@@ -16,6 +23,20 @@ type AssistantComposerProps = {
 export function AssistantComposer({ isStreaming, onSend, onStop, usage }: AssistantComposerProps) {
   const { t, locale } = useTranslation();
   const [value, setValue] = useState('');
+  const [mentionedFileIds, setMentionedFileIds] = useState<string[]>([]);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const mentionPicker = useAssistantMentionPicker({
+    value,
+    onChange: setValue,
+    onMention: (candidate) => {
+      setMentionedFileIds((ids) => (ids.includes(candidate.id) ? ids : [...ids, candidate.id]));
+    },
+    disabled: isStreaming,
+    textareaRef,
+    containerRef,
+  });
 
   const trimmed = value.trim();
   const overLimit = trimmed.length > MAX_ASSISTANT_MESSAGE_LENGTH;
@@ -23,8 +44,9 @@ export function AssistantComposer({ isStreaming, onSend, onStop, usage }: Assist
 
   const handleSend = () => {
     if (!canSend) return;
-    onSend(trimmed);
+    onSend({ content: trimmed, mentionedFileIds });
     setValue('');
+    setMentionedFileIds([]);
   };
 
   const percentUsed =
@@ -33,11 +55,19 @@ export function AssistantComposer({ isStreaming, onSend, onStop, usage }: Assist
       : null;
 
   return (
-    <div className="flex-none border-t border-border-subtle p-3">
+    <div ref={containerRef} className="relative flex-none border-t border-border-subtle p-3">
       <textarea
+        ref={textareaRef}
         value={value}
-        onChange={(e) => setValue(e.target.value)}
+        onChange={(e) => {
+          setValue(e.target.value);
+          mentionPicker.syncCaret();
+        }}
+        onClick={mentionPicker.syncCaret}
+        onKeyUp={mentionPicker.syncCaret}
+        onSelect={mentionPicker.syncCaret}
         onKeyDown={(e) => {
+          if (mentionPicker.handleKeyDown(e)) return;
           if (e.key !== 'Enter' || e.shiftKey) return;
           e.preventDefault();
           handleSend();
@@ -47,6 +77,7 @@ export function AssistantComposer({ isStreaming, onSend, onStop, usage }: Assist
         placeholder={t('assistant.composer.placeholder')}
         className="w-full resize-none rounded-lg border border-border-default bg-bg-surface px-3 py-2.5 text-[13px] text-text-primary transition-colors placeholder:text-text-muted focus:border-accent-border disabled:cursor-not-allowed disabled:opacity-60"
       />
+      {mentionPicker.overlay}
       <div className="mt-2 flex items-center justify-between gap-2">
         <span className={`text-[11px] ${overLimit ? 'text-danger-fg' : 'text-text-muted'}`}>
           {t('assistant.composer.charCount', {
