@@ -10,6 +10,7 @@ import {
   getSkill,
   isDocumentStageSkillId,
   maxLlmTokensPerMonthMessage,
+  MELLON_FILE_LINK_SCHEME,
   nameCollides,
   type FileWithContentDto,
   type Locale,
@@ -61,13 +62,19 @@ export type MaterializeStageDocumentDeps = {
   logProviderError?: (message: string, error: unknown) => void;
 };
 
+export type PreviousStageDocument = {
+  id: string;
+  name: string;
+  content: string;
+};
+
 export type MaterializeStageDocumentInput = {
   workspaceId: string;
   userId: string;
   skillId: string;
   locale: Locale;
   folderId?: string | null;
-  previousDocument?: { id: string; name: string } | null;
+  previousDocument?: PreviousStageDocument | null;
   signal: AbortSignal;
 };
 
@@ -107,6 +114,37 @@ function uniqueMarkdownName(stem: string, siblingNames: string[]): string {
     attempt += 1;
   }
   return candidate;
+}
+
+function formatMarkdownFileLink(name: string, fileId: string): string {
+  return `[${name}](${MELLON_FILE_LINK_SCHEME}${fileId})`;
+}
+
+function buildSynthesisUserContent(
+  conversation: string,
+  previousDocument: PreviousStageDocument | null | undefined,
+): string {
+  const sections = ['Synthesize the following Stage conversation into a document.', ''];
+
+  if (previousDocument) {
+    sections.push(
+      'Previous stage document (use as background only — do not copy its text; a wikilink will be added separately):',
+      `Title: ${previousDocument.name}`,
+      previousDocument.content,
+      '',
+    );
+  }
+
+  sections.push(conversation);
+  return sections.join('\n');
+}
+
+function withPreviousDocumentLink(
+  markdown: string,
+  previousDocument: PreviousStageDocument | null | undefined,
+): string {
+  if (!previousDocument) return markdown;
+  return `${formatMarkdownFileLink(previousDocument.name, previousDocument.id)}\n\n${markdown}`;
 }
 
 async function collectCompletion(
@@ -171,11 +209,7 @@ export async function materializeStageDocumentUseCase(
       buildOutputLanguageInstruction(input.locale),
     ].join('\n\n');
     const conversation = formatConversationForSynthesis(session.messages);
-    const userContent = [
-      'Synthesize the following Stage conversation into a document.',
-      '',
-      conversation,
-    ].join('\n');
+    const userContent = buildSynthesisUserContent(conversation, input.previousDocument);
 
     const model = deps.resolveModel(plan);
     let synthesisText = '';
@@ -199,6 +233,7 @@ export async function materializeStageDocumentUseCase(
       throw new BadRequestException(EMPTY_SYNTHESIS_MESSAGE);
     }
 
+    const markdown = withPreviousDocumentLink(synthesisText, input.previousDocument);
     const folderId = input.folderId ?? null;
     const siblingNames = await deps.listSiblingNames(input.workspaceId, folderId);
     const name = uniqueMarkdownName(skill.name, siblingNames);
@@ -209,7 +244,7 @@ export async function materializeStageDocumentUseCase(
       name,
       type: 'MARKDOWN',
       folderId,
-      content: { markdown: synthesisText },
+      content: { markdown },
     });
 
     const finalUsage = usage ?? estimateLocalUsage(systemPrompt, [userContent], synthesisText);

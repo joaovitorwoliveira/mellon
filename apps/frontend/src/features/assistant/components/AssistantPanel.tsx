@@ -10,7 +10,7 @@ import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
 import { useTree } from '@/features/explorer/hooks/use-tree';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
-import { resolveCreateParentId } from '@/features/explorer/utils/tree';
+import { indexById, resolveCreateParentId } from '@/features/explorer/utils/tree';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 import { useAssistantPanelResize } from '../hooks/use-assistant-panel-resize';
@@ -68,8 +68,13 @@ export function AssistantPanel() {
   const handleMaterialize = () => {
     if (!canMaterialize) return;
     const folderId = resolveCreateParentId(tree, selected);
+    const selectedNode = selected ? indexById(tree)[selected] : undefined;
+    const previousDocumentId =
+      selectedNode && (selectedNode.type === 'md' || selectedNode.type === 'note')
+        ? selectedNode.id
+        : undefined;
     materialize.mutate(
-      { skillId: selectedSkillId, folderId },
+      { skillId: selectedSkillId, folderId, previousDocumentId },
       {
         onSuccess: (file) => {
           toast.success(t('assistant.materialize.success', { name: file.name }));
