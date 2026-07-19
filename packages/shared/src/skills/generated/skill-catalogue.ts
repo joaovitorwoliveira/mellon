@@ -111,20 +111,20 @@ Rules:
 
 ## Allowed library component ids — user-flow
 
-| id           | Meaning                         |
-| ------------ | ------------------------------- |
-| \`start\`      | Flow entry                      |
-| \`end\`        | Flow exit                       |
-| \`step\`       | Process / screen / action step  |
-| \`decision\`   | Branching decision              |
-| \`input\`      | User input / form               |
-| \`output\`     | System output / display         |
-| \`wait\`       | Wait / delay / pending          |
-| \`subprocess\` | Nested or reusable sub-flow     |
-| \`note\`       | Annotation                      |
-| \`success\`    | Successful terminal outcome     |
-| \`failure\`    | Error / failure terminal        |
-| \`merge\`      | Merge converging paths          |
+| id           | Meaning                        |
+| ------------ | ------------------------------ |
+| \`start\`      | Flow entry                     |
+| \`end\`        | Flow exit                      |
+| \`step\`       | Process / screen / action step |
+| \`decision\`   | Branching decision             |
+| \`input\`      | User input / form              |
+| \`output\`     | System output / display        |
+| \`wait\`       | Wait / delay / pending         |
+| \`subprocess\` | Nested or reusable sub-flow    |
+| \`note\`       | Annotation                     |
+| \`success\`    | Successful terminal outcome    |
+| \`failure\`    | Error / failure terminal       |
+| \`merge\`      | Merge converging paths         |
 
 ## How to behave
 
