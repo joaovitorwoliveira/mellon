@@ -49,6 +49,7 @@ const SKILL_NAME_KEYS = {
   brainstorm: 'assistant.skills.brainstorm.name',
   grill: 'assistant.skills.grill.name',
   spec: 'assistant.skills.spec.name',
+  diagram: 'assistant.skills.diagram.name',
 } as const satisfies Record<SkillId, TranslationKey>;
 
 export function AssistantPanel() {

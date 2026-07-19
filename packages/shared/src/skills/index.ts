@@ -31,6 +31,7 @@ export const KICKOFF_STAGE_SKILL_IDS = [
   'brainstorm',
   'grill',
   'spec',
+  'diagram',
 ] as const satisfies readonly SkillId[];
 
 export type KickoffStageSkillId = (typeof KICKOFF_STAGE_SKILL_IDS)[number];

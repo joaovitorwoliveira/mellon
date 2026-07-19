@@ -61,11 +61,12 @@ describe('skill catalogue', () => {
     expect(getSkill('does-not-exist')).toBeNull();
   });
 
-  it('orders kickoff stages brainstorm → grill → spec', () => {
-    expect([...KICKOFF_STAGE_SKILL_IDS]).toEqual(['brainstorm', 'grill', 'spec']);
+  it('orders kickoff stages brainstorm → grill → spec → diagram', () => {
+    expect([...KICKOFF_STAGE_SKILL_IDS]).toEqual(['brainstorm', 'grill', 'spec', 'diagram']);
     expect(getNextKickoffSkillId('brainstorm')).toBe('grill');
     expect(getNextKickoffSkillId('grill')).toBe('spec');
-    expect(getNextKickoffSkillId('spec')).toBeNull();
+    expect(getNextKickoffSkillId('spec')).toBe('diagram');
+    expect(getNextKickoffSkillId('diagram')).toBeNull();
     expect(getNextKickoffSkillId('unknown')).toBeNull();
   });
 });
