@@ -1,5 +1,6 @@
 export type {
   SystemDesignComponentId,
+  UserFlowComponentId,
   DiagramType,
   DiagramComponent,
   DiagramConnection,
@@ -10,7 +11,7 @@ export type {
   DiagramValidationError,
   DiagramValidationResult,
 } from './types.js';
-export { SYSTEM_DESIGN_COMPONENT_IDS } from './types.js';
+export { SYSTEM_DESIGN_COMPONENT_IDS, USER_FLOW_COMPONENT_IDS } from './types.js';
 export { validateDiagramIr } from './validate-diagram-ir.js';
 export {
   convertDiagramIrToElements,

@@ -4,7 +4,7 @@ import {
 } from '../canvas-library/clone-library-elements.js';
 import { LIBRARY_ITEM_ELEMENTS, type LibraryElement } from '../canvas-library/library-items.js';
 import type { LibraryComponentFamily } from '../canvas-library/library-palette.js';
-import type { SystemDesignDiagramIr } from './types.js';
+import type { DiagramIr } from './types.js';
 
 export const DIAGRAM_COLUMN_WIDTH = 280;
 export const DIAGRAM_ROW_HEIGHT = 220;
@@ -22,6 +22,18 @@ export const LIBRARY_DEFAULT_LABELS: Record<LibraryComponentFamily, string> = {
   external: 'cloud',
   service: 'Service',
   actor: 'User',
+  start: 'Start',
+  end: 'End',
+  step: 'Step',
+  decision: 'Decision',
+  input: 'Input',
+  output: 'Output',
+  wait: 'Wait',
+  subprocess: 'Subprocess',
+  note: 'Note',
+  success: 'Success',
+  failure: 'Failure',
+  merge: 'Merge',
 };
 
 export type ConvertDiagramIrOptions = CloneLibraryElementsOptions;
@@ -186,7 +198,7 @@ function createArrow(
 }
 
 export function convertDiagramIrToElements(
-  ir: SystemDesignDiagramIr,
+  ir: DiagramIr,
   options: ConvertDiagramIrOptions = {},
 ): LibraryElement[] {
   const layoutById = new Map(ir.layout.map((hint) => [hint.id, hint]));

@@ -3,8 +3,8 @@ import {
   getSkill,
   parseDiagramIrJson,
   validateDiagramIr,
+  type DiagramIr,
   type LibraryElement,
-  type SystemDesignDiagramIr,
 } from '@mellon/shared';
 
 import type { LlmMessage, LlmProvider, LlmUsage } from '../../../../../llm/types';
@@ -31,7 +31,7 @@ export type GenerateDiagramInput = {
 
 export type GenerateDiagramSuccess = {
   ok: true;
-  ir: SystemDesignDiagramIr;
+  ir: DiagramIr;
   elements: LibraryElement[];
   attempts: 1 | 2;
 };
@@ -97,7 +97,7 @@ async function requestIr(
 function attemptFromText(
   text: string,
 ):
-  | { ok: true; ir: SystemDesignDiagramIr; elements: LibraryElement[] }
+  | { ok: true; ir: DiagramIr; elements: LibraryElement[] }
   | { ok: false; validationErrors: string[] } {
   const parsed = parseDiagramIrJson(text);
   if (!parsed.ok) {

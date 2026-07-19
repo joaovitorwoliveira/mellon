@@ -1,10 +1,13 @@
 import {
   SYSTEM_DESIGN_COMPONENT_IDS,
+  USER_FLOW_COMPONENT_IDS,
   type DiagramIr,
+  type DiagramType,
   type DiagramValidationResult,
 } from './types.js';
 
 const SYSTEM_DESIGN_COMPONENT_ID_SET = new Set<string>(SYSTEM_DESIGN_COMPONENT_IDS);
+const USER_FLOW_COMPONENT_ID_SET = new Set<string>(USER_FLOW_COMPONENT_IDS);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -14,6 +17,16 @@ function pushError(errors: { message: string }[], message: string): void {
   errors.push({ message });
 }
 
+function allowedIdsForType(type: DiagramType): {
+  ids: readonly string[];
+  set: Set<string>;
+} {
+  if (type === 'user-flow') {
+    return { ids: USER_FLOW_COMPONENT_IDS, set: USER_FLOW_COMPONENT_ID_SET };
+  }
+  return { ids: SYSTEM_DESIGN_COMPONENT_IDS, set: SYSTEM_DESIGN_COMPONENT_ID_SET };
+}
+
 export function validateDiagramIr(value: unknown): DiagramValidationResult {
   const errors: { message: string }[] = [];
 
@@ -21,22 +34,10 @@ export function validateDiagramIr(value: unknown): DiagramValidationResult {
     return { ok: false, errors: [{ message: 'Diagram IR must be a JSON object.' }] };
   }
 
-  if (value.type === 'user-flow') {
-    return {
-      ok: false,
-      errors: [
-        {
-          message:
-            'Diagram type "user-flow" is not supported yet. Use type "system-design" for architecture diagrams.',
-        },
-      ],
-    };
-  }
-
-  if (value.type !== 'system-design') {
+  if (value.type !== 'system-design' && value.type !== 'user-flow') {
     pushError(
       errors,
-      `Unknown or missing diagram type "${String(value.type)}". Expected "system-design".`,
+      `Unknown or missing diagram type "${String(value.type)}". Expected "system-design" or "user-flow".`,
     );
   }
 
@@ -54,7 +55,9 @@ export function validateDiagramIr(value: unknown): DiagramValidationResult {
     return { ok: false, errors };
   }
 
-  const ir = value as DiagramIr & { type: 'system-design' };
+  const diagramType = value.type as DiagramType;
+  const { ids: allowedIds, set: allowedIdSet } = allowedIdsForType(diagramType);
+  const ir = value as DiagramIr;
   const componentIds = new Set<string>();
 
   for (const [index, component] of ir.components.entries()) {
@@ -73,10 +76,10 @@ export function validateDiagramIr(value: unknown): DiagramValidationResult {
 
     if (typeof component.component !== 'string') {
       pushError(errors, `components[${index}].component must be a string library id.`);
-    } else if (!SYSTEM_DESIGN_COMPONENT_ID_SET.has(component.component)) {
+    } else if (!allowedIdSet.has(component.component)) {
       pushError(
         errors,
-        `Unknown library component id "${component.component}" on component "${component.id}". Valid ids: ${SYSTEM_DESIGN_COMPONENT_IDS.join(', ')}.`,
+        `Unknown library component id "${component.component}" on component "${component.id}". Valid ids: ${allowedIds.join(', ')}.`,
       );
     }
 
@@ -156,5 +159,5 @@ export function validateDiagramIr(value: unknown): DiagramValidationResult {
     return { ok: false, errors };
   }
 
-  return { ok: true, ir: ir as Extract<DiagramIr, { type: 'system-design' }> };
+  return { ok: true, ir };
 }

@@ -571,7 +571,7 @@ export const en = {
       diagram: {
         name: 'Diagram',
         description:
-          "Turn a described architecture into a constrained system-design diagram IR for Mellon's canvas component library.",
+          "Turn a described architecture or user journey into a constrained diagram IR for Mellon's canvas component libraries.",
       },
     },
     usage: {

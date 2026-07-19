@@ -1,7 +1,5 @@
 import type { LibraryComponentFamily } from '../canvas-library/library-palette.js';
 
-export type SystemDesignComponentId = LibraryComponentFamily;
-
 export const SYSTEM_DESIGN_COMPONENT_IDS = [
   'database',
   'documentDb',
@@ -15,13 +13,32 @@ export const SYSTEM_DESIGN_COMPONENT_IDS = [
   'external',
   'service',
   'actor',
-] as const satisfies readonly SystemDesignComponentId[];
+] as const;
+
+export type SystemDesignComponentId = (typeof SYSTEM_DESIGN_COMPONENT_IDS)[number];
+
+export const USER_FLOW_COMPONENT_IDS = [
+  'start',
+  'end',
+  'step',
+  'decision',
+  'input',
+  'output',
+  'wait',
+  'subprocess',
+  'note',
+  'success',
+  'failure',
+  'merge',
+] as const;
+
+export type UserFlowComponentId = (typeof USER_FLOW_COMPONENT_IDS)[number];
 
 export type DiagramType = 'system-design' | 'user-flow';
 
 export type DiagramComponent = {
   id: string;
-  component: SystemDesignComponentId;
+  component: LibraryComponentFamily;
   label: string;
 };
 
@@ -39,16 +56,24 @@ export type DiagramLayoutHint = {
 
 export type SystemDesignDiagramIr = {
   type: 'system-design';
-  components: DiagramComponent[];
+  components: Array<{
+    id: string;
+    component: SystemDesignComponentId;
+    label: string;
+  }>;
   connections: DiagramConnection[];
   layout: DiagramLayoutHint[];
 };
 
 export type UserFlowDiagramIr = {
   type: 'user-flow';
-  components: unknown[];
-  connections: unknown[];
-  layout: unknown[];
+  components: Array<{
+    id: string;
+    component: UserFlowComponentId;
+    label: string;
+  }>;
+  connections: DiagramConnection[];
+  layout: DiagramLayoutHint[];
 };
 
 export type DiagramIr = SystemDesignDiagramIr | UserFlowDiagramIr;
@@ -58,4 +83,4 @@ export type DiagramValidationError = {
 };
 
 export type DiagramValidationResult =
-  { ok: true; ir: SystemDesignDiagramIr } | { ok: false; errors: DiagramValidationError[] };
+  { ok: true; ir: DiagramIr } | { ok: false; errors: DiagramValidationError[] };

@@ -205,6 +205,7 @@ export {
 
 export type {
   SystemDesignComponentId,
+  UserFlowComponentId,
   DiagramType,
   DiagramComponent,
   DiagramConnection,
@@ -218,6 +219,7 @@ export type {
 } from './diagram/index.js';
 export {
   SYSTEM_DESIGN_COMPONENT_IDS,
+  USER_FLOW_COMPONENT_IDS,
   validateDiagramIr,
   convertDiagramIrToElements,
   DIAGRAM_COLUMN_WIDTH,
@@ -227,7 +229,6 @@ export {
   centerElementsInScene,
   canvasContentFromDiagramElements,
 } from './diagram/index.js';
-
 export { EMAIL_PREVIEWS } from './mail/preview.js';
 export { welcomeWithVerification, welcome } from './mail/templates/welcome.js';
 export { passwordReset } from './mail/templates/password-reset.js';

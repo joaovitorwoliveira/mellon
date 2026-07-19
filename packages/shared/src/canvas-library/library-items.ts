@@ -229,9 +229,287 @@ function buildActorComponent(): LibraryElement[] {
   return [headElement, bodyElement, textElement];
 }
 
+function buildLabeledShape(options: {
+  family: LibraryComponentFamily;
+  shapeType: 'rectangle' | 'ellipse' | 'diamond';
+  width: number;
+  height: number;
+  label: string;
+  strokeStyle?: 'solid' | 'dashed' | 'dotted';
+  roundness?: { type: number } | null;
+  strokeWidth?: number;
+}): LibraryElement[] {
+  const shapeId = `lib-${options.family}-shape`;
+  const textId = `lib-${options.family}-text`;
+  const groupId = `lib-${options.family}-group`;
+  const palette = LIBRARY_PALETTE[options.family];
+
+  const shapeElement: LibraryElement = {
+    type: options.shapeType,
+    id: shapeId,
+    x: 0,
+    y: 0,
+    width: options.width,
+    height: options.height,
+    strokeColor: palette.strokeColor,
+    backgroundColor: palette.backgroundColor,
+    fillStyle: 'solid',
+    strokeWidth: options.strokeWidth ?? 2,
+    strokeStyle: options.strokeStyle ?? 'solid',
+    roughness: 1,
+    opacity: 100,
+    angle: 0,
+    seed: 1,
+    version: 1,
+    versionNonce: 1,
+    isDeleted: false,
+    groupIds: [groupId],
+    frameId: null,
+    roundness: options.roundness === undefined ? { type: 3 } : options.roundness,
+    boundElements: null,
+    updated: 1,
+    link: null,
+    locked: false,
+    containerId: null,
+  };
+
+  const textElement: LibraryElement = {
+    type: 'text',
+    id: textId,
+    x: 0,
+    y: options.height + 8,
+    width: options.width,
+    height: Math.round(LABEL_FONT_SIZE * 1.25),
+    strokeColor: '#000000',
+    backgroundColor: 'transparent',
+    fillStyle: 'solid',
+    strokeWidth: 1,
+    strokeStyle: 'solid',
+    roughness: 1,
+    opacity: 100,
+    angle: 0,
+    seed: 1,
+    version: 1,
+    versionNonce: 1,
+    isDeleted: false,
+    groupIds: [groupId],
+    frameId: null,
+    roundness: null,
+    boundElements: null,
+    updated: 1,
+    link: null,
+    locked: false,
+    containerId: null,
+    fontSize: LABEL_FONT_SIZE,
+    fontFamily: 1,
+    text: options.label,
+    textAlign: 'center',
+    verticalAlign: 'top',
+    originalText: options.label,
+    lineHeight: 1.25,
+  };
+
+  return [shapeElement, textElement];
+}
+
+function buildSubprocessComponent(): LibraryElement[] {
+  const outerId = 'lib-subprocess-outer';
+  const innerId = 'lib-subprocess-inner';
+  const textId = 'lib-subprocess-text';
+  const groupId = 'lib-subprocess-group';
+  const width = 150;
+  const height = 90;
+  const inset = 8;
+  const palette = LIBRARY_PALETTE.subprocess;
+
+  const outer: LibraryElement = {
+    type: 'rectangle',
+    id: outerId,
+    x: 0,
+    y: 0,
+    width,
+    height,
+    strokeColor: palette.strokeColor,
+    backgroundColor: palette.backgroundColor,
+    fillStyle: 'solid',
+    strokeWidth: 2,
+    strokeStyle: 'solid',
+    roughness: 1,
+    opacity: 100,
+    angle: 0,
+    seed: 1,
+    version: 1,
+    versionNonce: 1,
+    isDeleted: false,
+    groupIds: [groupId],
+    frameId: null,
+    roundness: { type: 3 },
+    boundElements: null,
+    updated: 1,
+    link: null,
+    locked: false,
+    containerId: null,
+  };
+
+  const inner: LibraryElement = {
+    type: 'rectangle',
+    id: innerId,
+    x: inset,
+    y: inset,
+    width: width - inset * 2,
+    height: height - inset * 2,
+    strokeColor: palette.strokeColor,
+    backgroundColor: 'transparent',
+    fillStyle: 'solid',
+    strokeWidth: 2,
+    strokeStyle: 'solid',
+    roughness: 1,
+    opacity: 100,
+    angle: 0,
+    seed: 1,
+    version: 1,
+    versionNonce: 1,
+    isDeleted: false,
+    groupIds: [groupId],
+    frameId: null,
+    roundness: { type: 3 },
+    boundElements: null,
+    updated: 1,
+    link: null,
+    locked: false,
+    containerId: null,
+  };
+
+  const textElement: LibraryElement = {
+    type: 'text',
+    id: textId,
+    x: 0,
+    y: height + 8,
+    width,
+    height: Math.round(LABEL_FONT_SIZE * 1.25),
+    strokeColor: '#000000',
+    backgroundColor: 'transparent',
+    fillStyle: 'solid',
+    strokeWidth: 1,
+    strokeStyle: 'solid',
+    roughness: 1,
+    opacity: 100,
+    angle: 0,
+    seed: 1,
+    version: 1,
+    versionNonce: 1,
+    isDeleted: false,
+    groupIds: [groupId],
+    frameId: null,
+    roundness: null,
+    boundElements: null,
+    updated: 1,
+    link: null,
+    locked: false,
+    containerId: null,
+    fontSize: LABEL_FONT_SIZE,
+    fontFamily: 1,
+    text: 'Subprocess',
+    textAlign: 'center',
+    verticalAlign: 'top',
+    originalText: 'Subprocess',
+    lineHeight: 1.25,
+  };
+
+  return [outer, inner, textElement];
+}
+
 export const LIBRARY_ITEM_ELEMENTS: Record<LibraryComponentFamily, LibraryElement[]> = {
   service: buildServiceComponent(),
   actor: buildActorComponent(),
+  start: buildLabeledShape({
+    family: 'start',
+    shapeType: 'ellipse',
+    width: 120,
+    height: 70,
+    label: 'Start',
+    roundness: null,
+  }),
+  end: buildLabeledShape({
+    family: 'end',
+    shapeType: 'ellipse',
+    width: 120,
+    height: 70,
+    label: 'End',
+    roundness: null,
+    strokeWidth: 3,
+  }),
+  step: buildLabeledShape({
+    family: 'step',
+    shapeType: 'rectangle',
+    width: 150,
+    height: 90,
+    label: 'Step',
+  }),
+  decision: buildLabeledShape({
+    family: 'decision',
+    shapeType: 'diamond',
+    width: 140,
+    height: 140,
+    label: 'Decision',
+    roundness: null,
+  }),
+  input: buildLabeledShape({
+    family: 'input',
+    shapeType: 'rectangle',
+    width: 150,
+    height: 80,
+    label: 'Input',
+    strokeStyle: 'dashed',
+  }),
+  output: buildLabeledShape({
+    family: 'output',
+    shapeType: 'rectangle',
+    width: 150,
+    height: 80,
+    label: 'Output',
+  }),
+  wait: buildLabeledShape({
+    family: 'wait',
+    shapeType: 'ellipse',
+    width: 130,
+    height: 80,
+    label: 'Wait',
+    strokeStyle: 'dashed',
+    roundness: null,
+  }),
+  subprocess: buildSubprocessComponent(),
+  note: buildLabeledShape({
+    family: 'note',
+    shapeType: 'rectangle',
+    width: 140,
+    height: 90,
+    label: 'Note',
+  }),
+  success: buildLabeledShape({
+    family: 'success',
+    shapeType: 'ellipse',
+    width: 120,
+    height: 70,
+    label: 'Success',
+    roundness: null,
+  }),
+  failure: buildLabeledShape({
+    family: 'failure',
+    shapeType: 'ellipse',
+    width: 120,
+    height: 70,
+    label: 'Failure',
+    roundness: null,
+  }),
+  merge: buildLabeledShape({
+    family: 'merge',
+    shapeType: 'diamond',
+    width: 90,
+    height: 90,
+    label: 'Merge',
+    roundness: null,
+  }),
   database: [
     {
       type: 'line',

@@ -575,7 +575,7 @@ export const ptBR: CatalogShape<typeof en> = {
       diagram: {
         name: 'Diagram',
         description:
-          'Transforme uma arquitetura descrita em um IR de diagrama de system design para a biblioteca de componentes do canvas do Mellon.',
+          'Transforme uma arquitetura ou jornada do usuário descrita em um IR de diagrama para as bibliotecas de componentes do canvas do Mellon.',
       },
     },
     usage: {

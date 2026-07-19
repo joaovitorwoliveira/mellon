@@ -6,7 +6,7 @@ import {
   DIAGRAM_COLUMN_WIDTH,
   LIBRARY_DEFAULT_LABELS,
 } from './convert-diagram-ir.js';
-import type { SystemDesignDiagramIr } from './types.js';
+import type { SystemDesignDiagramIr, UserFlowDiagramIr } from './types.js';
 import { validateDiagramIr } from './validate-diagram-ir.js';
 
 function sequentialIds() {
@@ -32,6 +32,31 @@ const validSystemDesignIr: SystemDesignDiagramIr = {
     { id: 'client', column: 0, row: 0 },
     { id: 'api', column: 1, row: 0 },
     { id: 'db', column: 2, row: 0 },
+  ],
+};
+
+const validUserFlowIr: UserFlowDiagramIr = {
+  type: 'user-flow',
+  components: [
+    { id: 's', component: 'start', label: 'Land' },
+    { id: 'ask', component: 'decision', label: 'Logged in?' },
+    { id: 'login', component: 'input', label: 'Sign in' },
+    { id: 'home', component: 'step', label: 'Dashboard' },
+    { id: 'done', component: 'end', label: 'Finish' },
+  ],
+  connections: [
+    { from: 's', to: 'ask' },
+    { from: 'ask', to: 'login', label: 'no' },
+    { from: 'ask', to: 'home', label: 'yes' },
+    { from: 'login', to: 'home' },
+    { from: 'home', to: 'done' },
+  ],
+  layout: [
+    { id: 's', column: 0, row: 0 },
+    { id: 'ask', column: 1, row: 0 },
+    { id: 'login', column: 1, row: 1 },
+    { id: 'home', column: 2, row: 0 },
+    { id: 'done', column: 3, row: 0 },
   ],
 };
 
@@ -68,6 +93,49 @@ describe('convertDiagramIrToElements', () => {
     );
     expect(apiLabel?.x).toBeGreaterThanOrEqual(DIAGRAM_COLUMN_WIDTH);
     expect(apiLabel?.x).toBeLessThan(DIAGRAM_COLUMN_WIDTH * 2);
+  });
+
+  it('turns a valid user-flow IR into flow-library Excalidraw elements', () => {
+    const validation = validateDiagramIr(validUserFlowIr);
+    expect(validation.ok).toBe(true);
+    if (!validation.ok) return;
+
+    const elements = convertDiagramIrToElements(validation.ir, sequentialIds());
+
+    const texts = elements
+      .filter((element) => element.type === 'text')
+      .map((element) => element.text);
+    expect(texts).toContain('Land');
+    expect(texts).toContain('Logged in?');
+    expect(texts).toContain('Sign in');
+    expect(texts).toContain('Dashboard');
+    expect(texts).toContain('Finish');
+    expect(texts).toContain('yes');
+    expect(texts).toContain('no');
+    expect(texts).not.toContain(LIBRARY_DEFAULT_LABELS.start);
+    expect(texts).not.toContain(LIBRARY_DEFAULT_LABELS.decision);
+
+    const arrows = elements.filter((element) => element.type === 'arrow');
+    expect(arrows).toHaveLength(5);
+
+    const diamonds = elements.filter((element) => element.type === 'diamond');
+    expect(diamonds.length).toBeGreaterThanOrEqual(1);
+
+    const expectedMinCount =
+      LIBRARY_ITEM_ELEMENTS.start.length +
+      LIBRARY_ITEM_ELEMENTS.decision.length +
+      LIBRARY_ITEM_ELEMENTS.input.length +
+      LIBRARY_ITEM_ELEMENTS.step.length +
+      LIBRARY_ITEM_ELEMENTS.end.length +
+      5 +
+      2;
+    expect(elements.length).toBe(expectedMinCount);
+
+    const homeLabel = elements.find(
+      (element) => element.type === 'text' && element.text === 'Dashboard',
+    );
+    expect(homeLabel?.x).toBeGreaterThanOrEqual(DIAGRAM_COLUMN_WIDTH * 2);
+    expect(homeLabel?.x).toBeLessThan(DIAGRAM_COLUMN_WIDTH * 3);
   });
 
   it('rejects conversion when validation fails for a bad component reference', () => {

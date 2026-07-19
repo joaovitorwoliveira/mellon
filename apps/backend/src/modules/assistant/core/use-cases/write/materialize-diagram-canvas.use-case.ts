@@ -42,7 +42,7 @@ const PROVIDER_UNAVAILABLE_MESSAGE =
   'The assistant is temporarily unavailable. Please try again in a moment.';
 const EMPTY_SESSION_MESSAGE = 'There is nothing to generate a diagram from yet.';
 const GENERATE_DIAGRAM_USER_CONTENT =
-  'Generate the system-design diagram IR for the architecture discussed above. Reply with IR JSON only.';
+  'Generate the diagram IR for what was discussed above. Choose type "system-design" or "user-flow" as appropriate. Reply with IR JSON only.';
 
 export type CreateDiagramCanvasFileInput = {
   workspaceId: string;
