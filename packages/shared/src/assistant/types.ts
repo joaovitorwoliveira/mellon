@@ -24,6 +24,12 @@ export type SendAssistantMessageRequest = {
   skillId: string;
 };
 
+export type MaterializeStageDocumentRequest = {
+  skillId: string;
+  folderId?: Id | null;
+  previousDocumentId?: Id | null;
+};
+
 export type AssistantUsageDto = {
   inputTokens: number;
   outputTokens: number;

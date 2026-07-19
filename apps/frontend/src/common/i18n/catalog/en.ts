@@ -576,7 +576,12 @@ export const en = {
     },
     actions: {
       clearConversation: 'Clear conversation',
+      writeToDocument: 'Write to document',
       close: 'Close assistant',
+    },
+    materialize: {
+      success: 'Document created: {name}',
+      failed: 'Could not write the conversation to a document.',
     },
     clearConfirm: {
       title: 'Clear conversation?',

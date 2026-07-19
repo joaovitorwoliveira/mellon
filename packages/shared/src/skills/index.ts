@@ -19,6 +19,14 @@ export const SKILLS: Record<SkillId, Skill> = Object.fromEntries(
 
 export const DEFAULT_SKILL_ID: SkillId = 'brainstorm';
 
+export const DOCUMENT_STAGE_SKILL_IDS = [
+  'brainstorm',
+  'grill',
+  'spec',
+] as const satisfies readonly SkillId[];
+
+export type DocumentStageSkillId = (typeof DOCUMENT_STAGE_SKILL_IDS)[number];
+
 function isSkillId(id: string): id is SkillId {
   return (SKILL_IDS as readonly string[]).includes(id);
 }
@@ -28,4 +36,8 @@ export function getSkill(id: string): Skill | null {
     return null;
   }
   return SKILLS[id];
+}
+
+export function isDocumentStageSkillId(id: string): id is DocumentStageSkillId {
+  return (DOCUMENT_STAGE_SKILL_IDS as readonly string[]).includes(id);
 }

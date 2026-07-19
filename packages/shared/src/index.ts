@@ -153,6 +153,7 @@ export type {
   AssistantMessageDto,
   AssistantSessionDto,
   SendAssistantMessageRequest,
+  MaterializeStageDocumentRequest,
   AssistantUsageDto,
   AssistantTextDeltaEvent,
   AssistantCompletionEvent,
@@ -169,8 +170,15 @@ export {
   ASSISTANT_STREAM_EVENT_TRUNCATION_NOTICE,
 } from './assistant/types.js';
 
-export type { SkillId, SkillStage, Skill } from './skills/index.js';
-export { SKILLS, SKILL_IDS, DEFAULT_SKILL_ID, getSkill } from './skills/index.js';
+export type { SkillId, SkillStage, Skill, DocumentStageSkillId } from './skills/index.js';
+export {
+  SKILLS,
+  SKILL_IDS,
+  DEFAULT_SKILL_ID,
+  DOCUMENT_STAGE_SKILL_IDS,
+  getSkill,
+  isDocumentStageSkillId,
+} from './skills/index.js';
 
 export { EMAIL_PREVIEWS } from './mail/preview.js';
 export { welcomeWithVerification, welcome } from './mail/templates/welcome.js';

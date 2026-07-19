@@ -1,6 +1,8 @@
 import type {
   AssistantSessionDto,
   AssistantUsageDto,
+  FileWithContentDto,
+  MaterializeStageDocumentRequest,
   SendAssistantMessageRequest,
 } from '@mellon/shared';
 
@@ -16,6 +18,12 @@ export function getAssistantUsage(): Promise<AssistantUsageDto> {
 
 export function clearAssistantSession(): Promise<void> {
   return apiClient.delete('/assistant/session');
+}
+
+export function materializeStageDocument(
+  input: MaterializeStageDocumentRequest,
+): Promise<FileWithContentDto> {
+  return apiClient.post('/assistant/materialize', input);
 }
 
 export async function* streamAssistantMessage(
