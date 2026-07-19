@@ -572,6 +572,11 @@ export const ptBR: CatalogShape<typeof en> = {
         description:
           'Transforme uma ideia discutida em uma especificação escrita estruturada, sintetizada em vez de entrevistada.',
       },
+      diagram: {
+        name: 'Diagram',
+        description:
+          'Transforme uma arquitetura descrita em um IR de diagrama de system design para a biblioteca de componentes do canvas do Mellon.',
+      },
     },
     usage: {
       percentUsed: '{percent}% usado',

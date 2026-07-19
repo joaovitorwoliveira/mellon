@@ -172,6 +172,42 @@ export {
 export type { SkillId, SkillStage, Skill } from './skills/index.js';
 export { SKILLS, SKILL_IDS, DEFAULT_SKILL_ID, getSkill } from './skills/index.js';
 
+export type {
+  LibraryComponentFamily,
+  LibraryElement,
+  LibraryManifestItem,
+  CloneLibraryElementsOptions,
+} from './canvas-library/index.js';
+export {
+  LIBRARY_PALETTE,
+  LIBRARY_ITEM_ELEMENTS,
+  LIBRARY_MANIFEST,
+  cloneLibraryElements,
+} from './canvas-library/index.js';
+
+export type {
+  SystemDesignComponentId,
+  DiagramType,
+  DiagramComponent,
+  DiagramConnection,
+  DiagramLayoutHint,
+  SystemDesignDiagramIr,
+  UserFlowDiagramIr,
+  DiagramIr,
+  DiagramValidationError,
+  DiagramValidationResult,
+  ConvertDiagramIrOptions,
+} from './diagram/index.js';
+export {
+  SYSTEM_DESIGN_COMPONENT_IDS,
+  validateDiagramIr,
+  convertDiagramIrToElements,
+  DIAGRAM_COLUMN_WIDTH,
+  DIAGRAM_ROW_HEIGHT,
+  LIBRARY_DEFAULT_LABELS,
+  parseDiagramIrJson,
+} from './diagram/index.js';
+
 export { EMAIL_PREVIEWS } from './mail/preview.js';
 export { welcomeWithVerification, welcome } from './mail/templates/welcome.js';
 export { passwordReset } from './mail/templates/password-reset.js';

@@ -13,6 +13,9 @@ Only the underlying behavioural pattern (ask one question at a time and take
 a position; attack the weakest assumption and refuse to be agreeable;
 synthesize a structured spec instead of interviewing) is carried over.
 
+The `diagram` skill is original to Mellon (constrained IR for the canvas
+component library) and is not adapted from that upstream source.
+
 ## Source licence
 
 `mattpocock/skills` is MIT licensed:
