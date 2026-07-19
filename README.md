@@ -18,6 +18,7 @@ Run from the repository root.
 pnpm install
 
 # 2. Create the backend env file, then edit DATABASE_URL / JWT_SECRET
+#    (optional: MOONSHOT_API_KEY to enable the in-product assistant)
 cp apps/backend/.env.example apps/backend/.env
 
 # 3. Start Postgres + MinIO (Docker containers on ports 5432 / 9000)

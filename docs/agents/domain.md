@@ -4,23 +4,34 @@ How the engineering skills should consume this repo's domain documentation when 
 
 ## Before exploring, read these
 
-- **`CONTEXT.md`** at the repo root, or
-- **`CONTEXT-MAP.md`** at the repo root if it exists — it points at one `CONTEXT.md` per context. Read each one relevant to the topic.
-- **`docs/adr/`** — read ADRs that touch the area you're about to work in. In multi-context repos, also check `src/<context>/docs/adr/` for context-scoped decisions.
+- **Feature docs under `docs/`** when the work touches that surface — e.g.
+  [ASSISTANT.md](../ASSISTANT.md) for kickoff Stages / Skills / Diagram IR,
+  [CANVAS.md](../CANVAS.md) for Excalidraw live session and libraries.
+- **`CONTEXT.md`** at the repo root **if it exists** — project-wide glossary
+  only (cross-cutting terms like workspace, file, membership). Mellon does not
+  keep one today; do not invent a root `CONTEXT.md` just to hold feature-local
+  vocabulary.
+- **`CONTEXT-MAP.md`** at the repo root if it exists — points at one
+  `CONTEXT.md` per bounded context.
+- **`docs/adr/`** — read ADRs that touch the area you're about to work in.
 
-If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
+If a listed file doesn't exist, **proceed silently**. Don't flag its absence;
+don't suggest creating it upfront. The `/domain-modeling` skill creates a root
+`CONTEXT.md` lazily when a _project-wide_ term is resolved — feature glossaries
+belong next to their feature doc (like `ASSISTANT.md`), not at the root.
 
 ## File structure
 
-Single-context repo (most repos):
+Single-context repo (most repos), when a project-wide glossary exists:
 
 ```
 /
-├── CONTEXT.md
-├── docs/adr/
-│   ├── 0001-event-sourced-orders.md
-│   └── 0002-postgres-for-write-model.md
-└── src/
+├── CONTEXT.md                 ← cross-cutting domain only (optional / lazy)
+├── docs/
+│   ├── ASSISTANT.md           ← feature vocabulary (this repo)
+│   ├── CANVAS.md
+│   └── adr/
+└── apps/
 ```
 
 Multi-context repo (presence of `CONTEXT-MAP.md` at the root):
@@ -40,12 +51,17 @@ Multi-context repo (presence of `CONTEXT-MAP.md` at the root):
 
 ## Use the glossary's vocabulary
 
-When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `CONTEXT.md`. Don't drift to synonyms the glossary explicitly avoids.
+When your output names a domain concept (in an issue title, a refactor proposal,
+a hypothesis, a test name), use the term as defined in the relevant glossary —
+`docs/ASSISTANT.md` for assistant work, root `CONTEXT.md` for project-wide
+terms if present. Don't drift to synonyms the glossary explicitly avoids.
 
-If the concept you need isn't in the glossary yet, that's a signal — either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
+If the concept you need isn't in any glossary yet, that's a signal — either
+you're inventing language the project doesn't use (reconsider) or there's a
+real gap (note it for `/domain-modeling`).
 
 ## Flag ADR conflicts
 
 If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
 
-> _Contradicts ADR-0007 (event-sourced orders) — but worth reopening because…_
+> _Contradicts ADR-0001 (explicit-context-only assistant) — but worth reopening because…_

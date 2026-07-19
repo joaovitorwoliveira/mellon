@@ -39,6 +39,7 @@ src/
       markdown/
       note/
       canvas/
+    assistant/                  # kickoff Stages panel (SSE chat, skill picker, @mention, materialize)
     feedback/                   # product feedback form (Settings › Roadmap)
     prefs/                      # persisted user preferences (theme, editor)
     shell/                      # layout compositor (sidebar, palette, settings)
@@ -148,6 +149,9 @@ to `/workspace`.
 - Built on `common/api/client.ts` (base URL, auth header, error normalization).
   Presigned object uploads (avatars, canvas assets, note assets) use `fetch` directly against
   the signed URL returned by the API — bytes never go through `apiClient`.
+  Assistant chat streaming (`POST /assistant/messages`) is also a direct `fetch`
+  against the SSE endpoint — the transport yields `AssistantStreamEvent`s; it
+  does not return a single JSON body via `apiClient`.
 - Request/response types come from `@mellon/shared` — never redeclare a contract
   the backend already owns.
 
@@ -277,6 +281,7 @@ literal Portuguese translation exists:
 | upgrade                     | plan CTAs                                        | —                            |
 | editor                      | settings section                                 | —                            |
 | ADR / RFC / postmortem      | template labels (acronyms)                       | —                            |
+| skill / stage names         | Brainstorm, Grill, Spec, Diagram (picker labels) | translating Stage names      |
 
 When adding a new key, ask: is this a **product noun** the audience already
 says in English? If yes, keep English in `pt-BR.ts`. Surrounding grammar stays

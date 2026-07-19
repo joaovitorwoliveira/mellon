@@ -70,6 +70,10 @@ session path rather than competing client `PATCH`es.
 - HTTP only: route, parse/validate input (DTOs), shape the response.
 - No business logic, no Prisma. Calls the service and returns its result.
 - Auth/guards are applied here via decorators.
+- **Streaming exception:** `AssistantController` `POST /assistant/messages`
+  writes an SSE `text/event-stream` body via `@Res()` instead of returning a
+  DTO. The use-case still owns the logic; the controller only forwards events
+  and handles abort on client disconnect.
 
 ### Service
 
@@ -279,6 +283,8 @@ workspaces module.
 - **Locale-sensitive writes** — e.g. `createWorkspace` applies a localized starter
   kit (`getWorkspaceStarterKit(locale)` in the workspaces starter-kit module).
   Pattern: thread `locale` from controller → service → use-case → repository.
+  Assistant file-created notices and materialize / diagram naming also take
+  `@RequestLocale()` so generated copy matches the user's UI locale.
 
 Loanword rules for **frontend** UI copy are documented in
 [../frontend/CONVENTIONS.md](../frontend/CONVENTIONS.md) (pt-BR catalog). Email
