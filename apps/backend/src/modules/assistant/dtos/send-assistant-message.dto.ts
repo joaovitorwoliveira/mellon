@@ -1,6 +1,17 @@
-import { IsIn, IsNotEmpty, IsString, MaxLength } from 'class-validator';
+import {
+  ArrayMaxSize,
+  ArrayUnique,
+  IsArray,
+  IsIn,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsUUID,
+  MaxLength,
+} from 'class-validator';
 
 import {
+  MAX_ASSISTANT_MENTIONED_FILES,
   MAX_ASSISTANT_MESSAGE_LENGTH,
   SKILL_IDS,
   type SendAssistantMessageRequest,
@@ -16,4 +27,15 @@ export class SendAssistantMessageDto implements SendAssistantMessageRequest {
   @IsString()
   @IsIn(SKILL_IDS)
   skillId!: SkillId;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayUnique()
+  @ArrayMaxSize(MAX_ASSISTANT_MENTIONED_FILES)
+  @IsUUID('4', { each: true })
+  mentionedFileIds?: string[];
+
+  @IsOptional()
+  @IsUUID()
+  openFileId?: string | null;
 }

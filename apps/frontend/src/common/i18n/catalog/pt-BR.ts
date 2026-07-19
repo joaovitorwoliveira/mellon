@@ -598,10 +598,17 @@ export const ptBR: CatalogShape<typeof en> = {
       failed: 'Falhou',
     },
     composer: {
-      placeholder: 'Envie uma mensagem para o assistente…',
+      placeholder: 'Envie uma mensagem para o assistente… (@ para mencionar um arquivo)',
       charCount: '{chars} / {max}',
       send: 'Enviar',
       stop: 'Parar',
+    },
+    mentionPicker: {
+      groupFileNames: 'Nomes de arquivos',
+      groupInDocuments: 'Nos documentos',
+      noMatches: 'Nenhum arquivo correspondente',
+      searching: 'Buscando…',
+      searchFailed: 'Falha na busca',
     },
     truncation: {
       startFresh: 'Iniciar uma conversa nova',

@@ -20,6 +20,7 @@ function makeSession(
     workspaceId: 'workspace-1',
     userId: 'user-1',
     skillId: 'brainstorm',
+    mentionedFileIds: [],
     generationStartedAt: null,
     createdAt: JULY_PERIOD_START,
     updatedAt: JULY_PERIOD_START,
@@ -65,6 +66,7 @@ function makeDeps(overrides: Partial<SendMessageDeps> = {}): SendMessageDeps {
     repository: {
       findOrCreateSession: jest.fn().mockResolvedValue(makeSession()),
       updateSessionSkill: jest.fn().mockResolvedValue(undefined),
+      updateSessionMentionedFileIds: jest.fn().mockResolvedValue(undefined),
       tryAcquireLock: jest.fn().mockResolvedValue(true),
       releaseLock: jest.fn().mockResolvedValue(undefined),
       createMessage: jest
@@ -78,6 +80,7 @@ function makeDeps(overrides: Partial<SendMessageDeps> = {}): SendMessageDeps {
     llmProvider: { stream: jest.fn().mockImplementation(() => fakeStream()) },
     findOwnerPlan: jest.fn().mockResolvedValue('FREE'),
     resolveModel: jest.fn().mockReturnValue('kimi-k2.6'),
+    findFilesByIds: jest.fn().mockResolvedValue([]),
     now: () => new Date('2026-08-05T12:00:00.000Z'),
     ...overrides,
   };
@@ -188,5 +191,87 @@ describe('sendMessageUseCase', () => {
     expect(deps.repository.createMessage).toHaveBeenCalledWith(
       expect.objectContaining({ role: 'USER' }),
     );
+  });
+
+  it('persists newly mentioned file ids on the session and loads only those plus the open file', async () => {
+    const findFilesByIds = jest.fn().mockResolvedValue([
+      {
+        id: 'file-prior',
+        name: 'prior.md',
+        type: 'MARKDOWN',
+        content: { markdown: 'prior body' },
+      },
+      {
+        id: 'file-new',
+        name: 'new.md',
+        type: 'MARKDOWN',
+        content: { markdown: 'new body' },
+      },
+      {
+        id: 'file-open',
+        name: 'open.md',
+        type: 'MARKDOWN',
+        content: { markdown: 'open body' },
+      },
+    ]);
+    const updateSessionMentionedFileIds = jest.fn().mockResolvedValue(undefined);
+    const stream = jest.fn().mockImplementation(() => fakeStream());
+    const deps = makeDeps({
+      repository: {
+        ...makeDeps().repository,
+        findOrCreateSession: jest
+          .fn()
+          .mockResolvedValue(makeSession({ mentionedFileIds: ['file-prior'] })),
+        updateSessionMentionedFileIds,
+      },
+      findFilesByIds,
+      llmProvider: { stream },
+    });
+
+    await collect(
+      sendMessageUseCase(deps, {
+        ...baseInput,
+        mentionedFileIds: ['file-new'],
+        openFileId: 'file-open',
+      }),
+    );
+
+    expect(updateSessionMentionedFileIds).toHaveBeenCalledWith('session-1', [
+      'file-prior',
+      'file-new',
+    ]);
+    expect(findFilesByIds).toHaveBeenCalledWith('workspace-1', [
+      'file-prior',
+      'file-new',
+      'file-open',
+    ]);
+    expect(stream).toHaveBeenCalled();
+  });
+
+  it('reloads previously mentioned files on later turns without requiring them again', async () => {
+    const findFilesByIds = jest.fn().mockResolvedValue([
+      {
+        id: 'file-prior',
+        name: 'prior.md',
+        type: 'MARKDOWN',
+        content: { markdown: 'prior body' },
+      },
+    ]);
+    const updateSessionMentionedFileIds = jest.fn().mockResolvedValue(undefined);
+    const deps = makeDeps({
+      repository: {
+        ...makeDeps().repository,
+        findOrCreateSession: jest
+          .fn()
+          .mockResolvedValue(makeSession({ mentionedFileIds: ['file-prior'] })),
+        updateSessionMentionedFileIds,
+      },
+      findFilesByIds,
+    });
+
+    await collect(sendMessageUseCase(deps, baseInput));
+
+    expect(updateSessionMentionedFileIds).not.toHaveBeenCalled();
+    expect(findFilesByIds).toHaveBeenCalledWith('workspace-1', ['file-prior']);
   });
 });

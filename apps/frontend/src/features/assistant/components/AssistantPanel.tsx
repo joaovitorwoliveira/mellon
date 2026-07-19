@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { DEFAULT_SKILL_ID, getSkill, type SkillId } from '@mellon/shared';
 
@@ -8,6 +8,9 @@ import { EditorSkeleton, FormError, IconButton, QueryErrorPane } from '@/common/
 import { useErrorMessage } from '@/common/hooks/use-error-message';
 import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
+import { useTree } from '@/features/explorer/hooks/use-tree';
+import { useNavigation } from '@/features/explorer/store/navigation.store';
+import { indexById } from '@/features/explorer/utils/tree';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
 import { useAssistantPanelResize } from '../hooks/use-assistant-panel-resize';
@@ -27,6 +30,15 @@ export function AssistantPanel() {
   const errorMessage = useErrorMessage();
   const setAssistantPanelOpen = useAppPrefs((s) => s.setAssistantPanelOpen);
   const { panelWidth } = useAssistantPanelResize();
+  const selectedId = useNavigation((s) => s.selected);
+  const { data: tree = [] } = useTree();
+
+  const openFileId = useMemo(() => {
+    if (!selectedId) return null;
+    const node = indexById(tree)[selectedId];
+    if (!node || node.type === 'folder') return null;
+    return node.id;
+  }, [selectedId, tree]);
 
   const { data: session, isLoading, isError, refetch } = useAssistantSession();
   const { data: usage } = useAssistantUsage();
@@ -120,7 +132,14 @@ export function AssistantPanel() {
 
           <AssistantComposer
             isStreaming={assistant.isStreaming}
-            onSend={(content) => void assistant.send({ content, skillId: selectedSkillId })}
+            onSend={({ content, mentionedFileIds }) =>
+              void assistant.send({
+                content,
+                skillId: selectedSkillId,
+                mentionedFileIds: mentionedFileIds.length > 0 ? mentionedFileIds : undefined,
+                openFileId,
+              })
+            }
             onStop={assistant.stop}
             usage={usage}
           />

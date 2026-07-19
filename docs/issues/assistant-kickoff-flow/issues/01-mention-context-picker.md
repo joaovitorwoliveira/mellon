@@ -1,4 +1,4 @@
-Status: ready-for-agent
+Status: resolved
 
 # 01 — `@mention` context picker
 
@@ -16,7 +16,16 @@ In the assistant composer, typing `@` opens a file picker (analogous to the exis
 
 ## Acceptance criteria
 
-- [ ] Typing `@` in the assistant composer triggers a file picker scoped to the current workspace.
-- [ ] Selecting a file from the picker attaches its content as context for the next message sent in that stage's conversation.
-- [ ] Multiple files can be `@mention`ed across a conversation; all mentioned files' content remains available as context for later messages in the same session.
-- [ ] No backend change autonomously fetches or searches other files beyond what's explicitly mentioned, the open file, or chat history.
+- [x] Typing `@` in the assistant composer triggers a file picker scoped to the current workspace.
+- [x] Selecting a file from the picker attaches its content as context for the next message sent in that stage's conversation.
+- [x] Multiple files can be `@mention`ed across a conversation; all mentioned files' content remains available as context for later messages in the same session.
+- [x] No backend change autonomously fetches or searches other files beyond what's explicitly mentioned, the open file, or chat history.
+
+## Answer
+
+Shipped `@mention` plumbing end-to-end:
+
+- Composer: typing `@` opens the workspace file picker (reuses wiki-link candidate groups); selecting a file inserts `@name` and tracks its id for the send payload.
+- Request: `SendAssistantMessageRequest` now accepts `mentionedFileIds` and `openFileId`.
+- Persistence: mentioned ids accumulate on `AssistantSession.mentionedFileIds` for the session lifetime (cleared with the session).
+- Prompt: backend loads only those ids plus the open file by id (no search), and injects their text into prompt assembly via `computeSearchText`.
