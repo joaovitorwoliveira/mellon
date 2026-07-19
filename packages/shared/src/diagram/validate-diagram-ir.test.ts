@@ -4,6 +4,7 @@ import { validateDiagramIr } from './validate-diagram-ir.js';
 
 const validSystemDesignIr = {
   type: 'system-design',
+  title: 'API and Postgres',
   components: [
     { id: 'api', component: 'service', label: 'API' },
     { id: 'db', component: 'database', label: 'Postgres' },
@@ -17,6 +18,7 @@ const validSystemDesignIr = {
 
 const validUserFlowIr = {
   type: 'user-flow',
+  title: 'Checkout journey',
   components: [
     { id: 's', component: 'start', label: 'Start' },
     { id: 'choose', component: 'decision', label: 'Paid?' },
@@ -115,5 +117,13 @@ describe('validateDiagramIr', () => {
     if (result.ok) return;
     expect(result.errors[0]?.message).toContain('system-design');
     expect(result.errors[0]?.message).toContain('user-flow');
+  });
+
+  it('rejects a missing title', () => {
+    const { title: _title, ...withoutTitle } = validSystemDesignIr;
+    const result = validateDiagramIr(withoutTitle);
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.errors[0]?.message).toContain('title');
   });
 });

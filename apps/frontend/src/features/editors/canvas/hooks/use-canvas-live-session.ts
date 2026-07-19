@@ -91,6 +91,8 @@ export function useCanvasLiveSession({
   contentVersionRef.current = contentVersion;
   const getResolvedFileRefsRef = useRef(getResolvedFileRefs);
   getResolvedFileRefsRef.current = getResolvedFileRefs;
+  const acceptingEditsRef = useRef(false);
+  const sessionHasElementsRef = useRef(scene.elements.some((element) => !element.isDeleted));
   const localDirtyKeyRef = useRef(
     canvasDirtyKey(scene.elements as unknown as readonly OrderedExcalidrawElement[], scene.files),
   );
@@ -117,6 +119,7 @@ export function useCanvasLiveSession({
     if (!socket) return;
 
     setSessionReady(false);
+    acceptingEditsRef.current = false;
     joinCanvasSession(fileId);
 
     const onState = (payload: CanvasStatePayload) => {
@@ -131,9 +134,13 @@ export function useCanvasLiveSession({
         payload.elements as unknown as readonly OrderedExcalidrawElement[],
         files,
       );
+      sessionHasElementsRef.current = payload.elements.some((element) => !element.isDeleted);
       contentVersionRef.current = payload.contentVersion;
       setSessionReady(true);
       setSyncing(false);
+      window.setTimeout(() => {
+        acceptingEditsRef.current = true;
+      }, 0);
     };
 
     const onUpdate = (payload: CanvasUpdatePayload) => {
@@ -148,6 +155,7 @@ export function useCanvasLiveSession({
         payload.elements as unknown as readonly OrderedExcalidrawElement[],
         files,
       );
+      sessionHasElementsRef.current = payload.elements.some((element) => !element.isDeleted);
       pendingDirtyKeyRef.current = null;
       setSyncing(false);
       pendingCommitRef.current = false;
@@ -202,6 +210,7 @@ export function useCanvasLiveSession({
       socket.off('canvas:awareness', onAwareness);
       socket.off('canvas:error', onError);
       leaveCanvasSession(fileId);
+      acceptingEditsRef.current = false;
       setSessionReady(false);
       setPeers(new Map());
     };
@@ -236,7 +245,13 @@ export function useCanvasLiveSession({
   const onChange = useCallback(
     (elements: readonly OrderedExcalidrawElement[], appState: AppState, files: BinaryFiles) => {
       latestLocalRef.current = { elements, appState, files };
-      if (!canEdit || !sessionReady) return;
+      if (!canEdit || !sessionReady || !acceptingEditsRef.current) return;
+      if (
+        elements.filter((element) => !element.isDeleted).length === 0 &&
+        sessionHasElementsRef.current
+      ) {
+        return;
+      }
       const fileRefs = getResolvedFileRefsRef.current();
       const dirtyKey = canvasDirtyKey(elements, fileRefs);
       if (dirtyKey !== localDirtyKeyRef.current) {

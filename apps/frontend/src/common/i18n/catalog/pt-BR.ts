@@ -555,7 +555,12 @@ export const ptBR: CatalogShape<typeof en> = {
       resize: 'Redimensionar painel do assistente',
     },
     skillPicker: {
-      label: 'Skill do assistente',
+      label: 'Escolher agente do assistente',
+      agentPrefix: 'Agente: ',
+      hint: 'Define como o assistente ajuda nesta conversa. Você pode trocar a qualquer momento.',
+      tooltip: 'Escolha um agente para esta conversa — Brainstorm, Grill, Spec ou Diagram.',
+      menuLabel: 'Agentes',
+      menuHint: 'Cada agente tem um estilo diferente. A escolha vale só para este chat.',
     },
     skills: {
       brainstorm: {
@@ -604,6 +609,21 @@ export const ptBR: CatalogShape<typeof en> = {
       success: 'Canvas criado: {name}',
       failed: 'Não foi possível gerar um diagrama a partir desta conversa.',
       progress: 'Gerando um canvas a partir desta conversa…',
+    },
+    activity: {
+      thinking: 'Pensando…',
+      reading: 'Lendo o contexto…',
+      drafting: 'Escrevendo a resposta…',
+      materialize: {
+        reading: 'Lendo a conversa…',
+        synthesizing: 'Sintetizando o documento…',
+        writing: 'Criando o arquivo…',
+      },
+      generateDiagram: {
+        reading: 'Lendo a conversa…',
+        building: 'Montando o diagrama…',
+        writing: 'Criando o canvas…',
+      },
     },
     clearConfirm: {
       title: 'Limpar conversa?',

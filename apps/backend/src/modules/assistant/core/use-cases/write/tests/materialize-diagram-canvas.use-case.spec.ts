@@ -16,6 +16,7 @@ const FREE_PLAN_LIMIT = 1_000_000;
 
 const VALID_IR: SystemDesignDiagramIr = {
   type: 'system-design',
+  title: 'API and Postgres',
   components: [
     { id: 'api', component: 'service', label: 'API' },
     { id: 'db', component: 'database', label: 'Postgres' },
@@ -29,6 +30,7 @@ const VALID_IR: SystemDesignDiagramIr = {
 
 const INVALID_IR = {
   type: 'system-design',
+  title: 'Broken diagram',
   components: [{ id: 'api', component: 'service', label: 'API' }],
   connections: [{ from: 'api', to: 'missing' }],
   layout: [{ id: 'api', column: 0, row: 0 }],
@@ -77,7 +79,7 @@ function makeUsageRow(overrides: Partial<AssistantUsage> = {}): AssistantUsage {
 
 const createdFile: FileWithContentDto = {
   id: 'file-1',
-  name: 'Diagram.canvas',
+  name: 'API and Postgres.canvas',
   type: 'CANVAS',
   folderId: null,
   sortOrder: 0,
@@ -134,7 +136,7 @@ function makeDeps(
         makeMessage({
           id: 'notice-1',
           role: 'ASSISTANT',
-          content: 'Created Diagram.canvas in the workspace root.',
+          content: 'Created API and Postgres.canvas in the workspace root.',
         }),
       ),
     },
@@ -177,7 +179,7 @@ describe('materializeDiagramCanvasUseCase', () => {
     expect(deps.createFile).toHaveBeenCalledTimes(1);
     const createArg = jest.mocked(deps.createFile).mock.calls[0][0];
     expect(createArg.type).toBe('CANVAS');
-    expect(createArg.name).toBe('Diagram.canvas');
+    expect(createArg.name).toBe('API and Postgres.canvas');
     const appState = createArg.content.appState as {
       selectedElementIds?: Record<string, true>;
     };
@@ -190,7 +192,7 @@ describe('materializeDiagramCanvasUseCase', () => {
     expect(deps.repository.createMessage).toHaveBeenCalledWith({
       sessionId: 'session-1',
       role: 'ASSISTANT',
-      content: 'Created Diagram.canvas in the workspace root.',
+      content: 'Created API and Postgres.canvas in the workspace root.',
       status: 'COMPLETE',
     });
     expect(deps.repository.incrementUsage).toHaveBeenCalled();

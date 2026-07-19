@@ -31,17 +31,30 @@ export function AssistantSkillPicker({ value, onChange, disabled }: AssistantSki
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t('assistant.skillPicker.label')}
-        className="flex h-8 w-full min-w-0 items-center gap-1.5 rounded-[7px] border border-border-default bg-bg-surface px-2.5 text-left text-[12.5px] text-text-primary transition-colors hover:bg-bg-elevated disabled:cursor-not-allowed disabled:opacity-60"
+        title={t('assistant.skillPicker.tooltip')}
+        className="flex h-9 w-full min-w-0 items-center gap-2 rounded-[7px] border border-border-default bg-bg-surface px-2.5 text-left transition-colors hover:bg-bg-elevated disabled:cursor-not-allowed disabled:opacity-60"
       >
-        <span className="min-w-0 flex-1 truncate font-medium">{t(selected.name)}</span>
+        <span className="min-w-0 flex-1 truncate text-[12.5px]">
+          <span className="text-text-muted">{t('assistant.skillPicker.agentPrefix')}</span>
+          <span className="font-medium text-text-primary">{t(selected.name)}</span>
+        </span>
         <ChevronDownIcon size={13} className="flex-none text-text-muted" />
       </button>
 
       {open && (
         <div
           role="menu"
-          className="absolute bottom-[calc(100%+6px)] left-0 z-50 w-[280px] overflow-hidden rounded-[10px] border border-border-default bg-bg-overlay py-1 shadow-[var(--shadow-md)]"
+          aria-label={t('assistant.skillPicker.menuLabel')}
+          className="absolute bottom-[calc(100%+6px)] left-0 z-50 w-[min(320px,calc(100vw-24px))] overflow-hidden rounded-[10px] border border-border-default bg-bg-overlay py-1 shadow-[var(--shadow-md)]"
         >
+          <div className="border-b border-border-subtle px-3 py-2">
+            <p className="text-[11px] font-medium uppercase tracking-[0.04em] text-text-muted">
+              {t('assistant.skillPicker.menuLabel')}
+            </p>
+            <p className="mt-0.5 text-[11px] leading-snug text-text-secondary">
+              {t('assistant.skillPicker.menuHint')}
+            </p>
+          </div>
           {SKILL_IDS.map((id) => {
             const labels = ASSISTANT_SKILL_LABELS[id];
             const isSelected = id === value;
@@ -54,13 +67,14 @@ export function AssistantSkillPicker({ value, onChange, disabled }: AssistantSki
                   onChange(id);
                   setOpen(false);
                 }}
-                className={`flex w-full flex-col gap-0.5 border-none px-3 py-2 text-left transition-colors hover:bg-bg-elevated ${
+                className={`flex w-full flex-col gap-0.5 border-none px-3 py-2.5 text-left transition-colors hover:bg-bg-elevated ${
                   isSelected ? 'bg-accent-subtle' : 'bg-transparent'
                 }`}
               >
                 <span
                   className={`text-[12.5px] font-medium ${isSelected ? 'text-accent' : 'text-text-primary'}`}
                 >
+                  {t('assistant.skillPicker.agentPrefix')}
                   {t(labels.name)}
                 </span>
                 <span className="text-[11px] leading-snug text-text-muted">

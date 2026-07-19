@@ -551,7 +551,12 @@ export const en = {
       resize: 'Resize assistant panel',
     },
     skillPicker: {
-      label: 'Assistant skill',
+      label: 'Choose assistant agent',
+      agentPrefix: 'Agent: ',
+      hint: 'This sets how the assistant helps in this chat. Switch anytime.',
+      tooltip: 'Pick an agent for this conversation — Brainstorm, Grill, Spec, or Diagram.',
+      menuLabel: 'Agents',
+      menuHint: 'Each agent has a different style. Your choice only changes this chat.',
     },
     skills: {
       brainstorm: {
@@ -600,6 +605,21 @@ export const en = {
       success: 'Canvas created: {name}',
       failed: 'Could not generate a diagram from this conversation.',
       progress: 'Generating a canvas from this conversation…',
+    },
+    activity: {
+      thinking: 'Thinking…',
+      reading: 'Reading context…',
+      drafting: 'Drafting a reply…',
+      materialize: {
+        reading: 'Reading the conversation…',
+        synthesizing: 'Synthesizing the document…',
+        writing: 'Creating the file…',
+      },
+      generateDiagram: {
+        reading: 'Reading the conversation…',
+        building: 'Building the diagram…',
+        writing: 'Creating the canvas…',
+      },
     },
     clearConfirm: {
       title: 'Clear conversation?',

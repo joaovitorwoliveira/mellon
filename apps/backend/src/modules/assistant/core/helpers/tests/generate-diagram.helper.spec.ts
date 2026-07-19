@@ -7,6 +7,7 @@ import {
 
 const VALID_IR = {
   type: 'system-design',
+  title: 'API and Postgres',
   components: [
     { id: 'api', component: 'service', label: 'API' },
     { id: 'db', component: 'database', label: 'Postgres' },
@@ -20,6 +21,7 @@ const VALID_IR = {
 
 const INVALID_IR = {
   type: 'system-design',
+  title: 'Broken diagram',
   components: [{ id: 'api', component: 'service', label: 'API' }],
   connections: [{ from: 'api', to: 'missing' }],
   layout: [{ id: 'api', column: 0, row: 0 }],

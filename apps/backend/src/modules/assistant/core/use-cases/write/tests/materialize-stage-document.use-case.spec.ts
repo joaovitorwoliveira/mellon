@@ -21,27 +21,29 @@ const PREVIOUS_WIKILINK = `[${PREVIOUS_DOCUMENT_NAME}](${MELLON_FILE_LINK_SCHEME
 
 const SYNTHESIZED_PROSE = 'The idea is a planning workspace where conversations become documents.';
 
-const SPEC_SYNTHESIS = `# Problem
+const SPEC_SYNTHESIS = `# Planning workspace kickoff
+
+## Problem
 
 Users lose stage conclusions when the chat closes.
 
-# Solution
+## Solution
 
 Materialize each stage into a real markdown document.
 
-# User stories
+## User stories
 
 1. As a user, I want to write the conversation to a document, so that thinking is not lost.
 
-# Decisions
+## Decisions
 
 Synthesis is one LLM pass; stage advance stays UI-gated.
 
-# Out of scope
+## Out of scope
 
 Guided handoff and doc chaining.
 
-# Open questions
+## Open questions
 
 Where should the file land in the tree?`;
 
@@ -211,7 +213,7 @@ describe('materializeStageDocumentUseCase', () => {
       },
       createFile: jest.fn().mockResolvedValue({
         ...createdFile,
-        name: 'Spec.md',
+        name: 'Planning workspace kickoff.md',
         content: { markdown: SPEC_SYNTHESIS },
       }),
     });
@@ -220,18 +222,19 @@ describe('materializeStageDocumentUseCase', () => {
 
     expect(deps.createFile).toHaveBeenCalledWith(
       expect.objectContaining({
-        name: 'Spec.md',
+        name: 'Planning workspace kickoff.md',
         content: { markdown: SPEC_SYNTHESIS },
       }),
     );
     const createArg = jest.mocked(deps.createFile).mock.calls[0][0];
     for (const heading of [
-      '# Problem',
-      '# Solution',
-      '# User stories',
-      '# Decisions',
-      '# Out of scope',
-      '# Open questions',
+      '# Planning workspace kickoff',
+      '## Problem',
+      '## Solution',
+      '## User stories',
+      '## Decisions',
+      '## Out of scope',
+      '## Open questions',
     ]) {
       expect(createArg.content.markdown).toContain(heading);
     }
@@ -296,6 +299,26 @@ describe('materializeStageDocumentUseCase', () => {
     );
     expect(deps.llmProvider.stream).not.toHaveBeenCalled();
     expect(deps.createFile).not.toHaveBeenCalled();
+  });
+
+  it('names the file from the leading H1 when the synthesis includes one', async () => {
+    const titled = '# Prayer journal idea\n\nAudience is solo users.';
+    const deps = makeDeps({
+      llmProvider: {
+        stream: jest.fn().mockImplementation(() => fakeStream(titled)),
+      },
+      createFile: jest.fn().mockResolvedValue({
+        ...createdFile,
+        name: 'Prayer journal idea.md',
+        content: { markdown: titled },
+      }),
+    });
+
+    await materializeStageDocumentUseCase(deps, baseInput);
+
+    expect(deps.createFile).toHaveBeenCalledWith(
+      expect.objectContaining({ name: 'Prayer journal idea.md' }),
+    );
   });
 
   it('picks a non-colliding file name when the default stem already exists', async () => {

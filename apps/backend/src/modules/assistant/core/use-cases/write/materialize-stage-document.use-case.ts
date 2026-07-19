@@ -11,7 +11,6 @@ import {
   isDocumentStageSkillId,
   maxLlmTokensPerMonthMessage,
   MELLON_FILE_LINK_SCHEME,
-  nameCollides,
   type FileWithContentDto,
   type Locale,
   type UserPlan,
@@ -25,6 +24,10 @@ import {
 import type { LlmProvider, LlmRequest, LlmUsage } from '../../../../../llm/types';
 import type { AssistantRepositoryContract } from '../../../types';
 import { buildFileCreatedNotice } from '../../helpers/build-file-created-notice.helper';
+import {
+  extractLeadingMarkdownTitle,
+  uniqueGeneratedFileName,
+} from '../../helpers/build-generated-file-name.helper';
 import { buildMaterializationSystemPrompt } from '../../helpers/build-materialization-system-prompt.helper';
 import { buildOutputLanguageInstruction } from '../../helpers/build-output-language-instruction.helper';
 import { getUtcMonthStart } from '../../helpers/usage-period.helper';
@@ -106,16 +109,6 @@ function stripCodeFences(text: string): string {
   const trimmed = text.trim();
   const fenced = trimmed.match(/^```(?:markdown|md)?\s*\n?([\s\S]*?)\n?```$/i);
   return fenced ? fenced[1].trim() : trimmed;
-}
-
-function uniqueMarkdownName(stem: string, siblingNames: string[]): string {
-  let candidate = `${stem}.md`;
-  let attempt = 2;
-  while (nameCollides({ name: candidate, siblingNames })) {
-    candidate = `${stem} ${attempt}.md`;
-    attempt += 1;
-  }
-  return candidate;
 }
 
 function formatMarkdownFileLink(name: string, fileId: string): string {
@@ -238,7 +231,8 @@ export async function materializeStageDocumentUseCase(
     const markdown = withPreviousDocumentLink(synthesisText, input.previousDocument);
     const folderId = input.folderId ?? null;
     const siblingNames = await deps.listSiblingNames(input.workspaceId, folderId);
-    const name = uniqueMarkdownName(skill.name, siblingNames);
+    const titleStem = extractLeadingMarkdownTitle(synthesisText) ?? skill.name;
+    const name = uniqueGeneratedFileName(titleStem, '.md', siblingNames, skill.name);
 
     const file = await deps.createFile({
       workspaceId: input.workspaceId,

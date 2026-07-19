@@ -11,6 +11,7 @@ export const DIAGRAM_IR_GENERATION_SYSTEM_PROMPT = `You generate constrained dia
 \`\`\`json
 {
   "type": "system-design",
+  "title": "Notes app architecture",
   "components": [{ "id": "api", "component": "service", "label": "API" }],
   "connections": [{ "from": "api", "to": "db", "label": "reads" }],
   "layout": [
@@ -25,6 +26,7 @@ For a user-flow diagram, the same fields apply with \`"type": "user-flow"\` and 
 Rules:
 
 - \`type\` must be \`"system-design"\` or \`"user-flow"\`.
+- \`title\` is required: a short canvas file name (about 3–7 words) specific to this diagram — e.g. "Diário — user journey" or "Prayer app architecture". Never use a generic title like "Diagram", "System design", or "User flow" alone.
 - Every \`components[].id\` is a unique string you invent for this diagram.
 - Every \`components[].component\` must be one of the library ids for that \`type\` (tables below). Do not mix libraries across types.
 - Every \`components[].label\` is a short display name (prefer under ~4 words).

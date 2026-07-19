@@ -19,6 +19,7 @@ function sequentialIds() {
 
 const validSystemDesignIr: SystemDesignDiagramIr = {
   type: 'system-design',
+  title: 'Client API Postgres',
   components: [
     { id: 'client', component: 'actor', label: 'User' },
     { id: 'api', component: 'service', label: 'API Gateway' },
@@ -37,6 +38,7 @@ const validSystemDesignIr: SystemDesignDiagramIr = {
 
 const validUserFlowIr: UserFlowDiagramIr = {
   type: 'user-flow',
+  title: 'Login journey',
   components: [
     { id: 's', component: 'start', label: 'Land' },
     { id: 'ask', component: 'decision', label: 'Logged in?' },
@@ -152,6 +154,7 @@ describe('convertDiagramIrToElements', () => {
   it('wraps and resizes long component and connection labels so text is not clipped', () => {
     const longLabelIr: SystemDesignDiagramIr = {
       type: 'system-design',
+      title: 'Diário modules',
       components: [
         { id: 'diario', component: 'service', label: 'Módulo Diário (Lado A)' },
         { id: 'pacote', component: 'documentDb', label: 'Pacote de Orações Embutido' },

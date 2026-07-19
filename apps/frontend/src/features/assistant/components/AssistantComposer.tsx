@@ -12,7 +12,6 @@ import { Button, Tooltip } from '@/common/components/ui';
 import { formatNumber, useTranslation } from '@/common/i18n';
 
 import { useAssistantMentionPicker } from '../hooks/use-assistant-mention-picker';
-import { ASSISTANT_SKILL_LABELS } from '../utils/assistant-skill-labels';
 import { AssistantSkillPicker } from './AssistantSkillPicker';
 
 export type AssistantComposerSendPayload = {
@@ -74,8 +73,8 @@ export function AssistantComposer({
     <div ref={containerRef} className="relative flex-none border-t border-border-subtle p-3">
       <div className="mb-2 flex flex-col gap-1">
         <AssistantSkillPicker value={skillId} onChange={onSkillChange} disabled={isStreaming} />
-        <p className="truncate text-[11px] leading-snug text-text-muted">
-          {t(ASSISTANT_SKILL_LABELS[skillId].description)}
+        <p className="text-[11px] leading-snug text-text-muted">
+          {t('assistant.skillPicker.hint')}
         </p>
       </div>
       <textarea

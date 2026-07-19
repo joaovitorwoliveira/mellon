@@ -41,6 +41,17 @@ export function validateDiagramIr(value: unknown): DiagramValidationResult {
     );
   }
 
+  if (
+    typeof value.title !== 'string' ||
+    value.title.trim().length === 0 ||
+    value.title.trim().length > 80
+  ) {
+    pushError(
+      errors,
+      'Field "title" must be a non-empty string of at most 80 characters (a short canvas file name specific to this diagram).',
+    );
+  }
+
   if (!Array.isArray(value.components)) {
     pushError(errors, 'Field "components" must be an array.');
   }

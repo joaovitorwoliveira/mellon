@@ -147,7 +147,7 @@ export function CanvasEditorPane({
         <div className="flex flex-1 items-center justify-center text-[13px] text-red-400">
           {hydrateError}
         </div>
-      ) : hydratedFiles === null || !live.sessionReady ? (
+      ) : hydratedFiles === null ? (
         <CanvasSkeleton />
       ) : (
         <Suspense fallback={<CanvasSkeleton />}>
@@ -156,7 +156,7 @@ export function CanvasEditorPane({
             fileId={fileId}
             content={sessionContent}
             hydratedFiles={hydratedFiles}
-            liveElements={live.scene.elements}
+            liveElements={live.sessionReady ? live.scene.elements : null}
             peers={live.peers}
             onChange={handleChange}
             onPointerUp={() => live.onPointerUp()}

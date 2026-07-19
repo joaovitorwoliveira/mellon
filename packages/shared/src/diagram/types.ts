@@ -56,6 +56,7 @@ export type DiagramLayoutHint = {
 
 export type SystemDesignDiagramIr = {
   type: 'system-design';
+  title: string;
   components: Array<{
     id: string;
     component: SystemDesignComponentId;
@@ -67,6 +68,7 @@ export type SystemDesignDiagramIr = {
 
 export type UserFlowDiagramIr = {
   type: 'user-flow';
+  title: string;
   components: Array<{
     id: string;
     component: UserFlowComponentId;

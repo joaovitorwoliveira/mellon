@@ -11,7 +11,6 @@ import {
   entitlementsForPlan,
   getSkill,
   maxLlmTokensPerMonthMessage,
-  nameCollides,
   type CanvasContent,
   type FileWithContentDto,
   type Locale,
@@ -30,10 +29,12 @@ import {
   type PromptContextFile,
 } from '../../helpers/assemble-prompt-messages.helper';
 import { buildFileCreatedNotice } from '../../helpers/build-file-created-notice.helper';
+import { uniqueGeneratedFileName } from '../../helpers/build-generated-file-name.helper';
 import {
   buildPromptContextFiles,
   type LoadedWorkspaceFile,
 } from '../../helpers/build-prompt-context-files.helper';
+import { diagramTypeFallbackName } from '../../helpers/diagram-type-fallback-name.helper';
 import {
   DIAGRAM_GENERATION_FAILURE_MESSAGE,
   generateDiagramUseCase,
@@ -96,16 +97,6 @@ function estimateLocalUsage(
     outputTokens: estimateTokenCount(outputText),
     source: 'estimated',
   };
-}
-
-function uniqueCanvasName(stem: string, siblingNames: string[]): string {
-  let candidate = `${stem}.canvas`;
-  let attempt = 2;
-  while (nameCollides({ name: candidate, siblingNames })) {
-    candidate = `${stem} ${attempt}.canvas`;
-    attempt += 1;
-  }
-  return candidate;
 }
 
 function splitAssembledMessages(messages: LlmMessage[]): {
@@ -221,7 +212,13 @@ export async function materializeDiagramCanvasUseCase(
 
     const folderId = input.folderId ?? null;
     const siblingNames = await deps.listSiblingNames(input.workspaceId, folderId);
-    const name = uniqueCanvasName(skill.name, siblingNames);
+    const fallbackStem = diagramTypeFallbackName(generation.ir.type, input.locale);
+    const name = uniqueGeneratedFileName(
+      generation.ir.title,
+      '.canvas',
+      siblingNames,
+      fallbackStem,
+    );
     const contentPayload = canvasContentFromDiagramElements(generation.elements);
 
     const file = await deps.createFile({

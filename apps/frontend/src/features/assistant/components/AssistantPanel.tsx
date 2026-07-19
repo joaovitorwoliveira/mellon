@@ -37,6 +37,7 @@ import { useGenerateDiagramCanvas } from '../hooks/use-generate-diagram-canvas';
 import { useMaterializeStageDocument } from '../hooks/use-materialize-stage-document';
 import { useSendAssistantMessage } from '../hooks/use-send-assistant-message';
 import { ASSISTANT_SKILL_LABELS } from '../utils/assistant-skill-labels';
+import { AssistantActivityIndicator } from './AssistantActivityIndicator';
 import { AssistantComposer } from './AssistantComposer';
 import { AssistantMessageList } from './AssistantMessageList';
 import { AssistantPanelResizeHandle } from './AssistantPanelResizeHandle';
@@ -263,15 +264,25 @@ export function AssistantPanel() {
 
           {showStageActions && (
             <div className="flex flex-none flex-col gap-2 border-t border-border-subtle px-3 py-2.5">
-              {(materialize.isPending || generateDiagram.isPending) && (
-                <div className="flex items-center gap-2 text-[12px] text-text-secondary">
-                  <SpinnerIcon size={13} className="flex-none text-accent" />
-                  <span>
-                    {materialize.isPending
-                      ? t('assistant.materialize.progress')
-                      : t('assistant.generateDiagram.progress')}
-                  </span>
-                </div>
+              {materialize.isPending && (
+                <AssistantActivityIndicator
+                  active
+                  labels={[
+                    t('assistant.activity.materialize.reading'),
+                    t('assistant.activity.materialize.synthesizing'),
+                    t('assistant.activity.materialize.writing'),
+                  ]}
+                />
+              )}
+              {generateDiagram.isPending && (
+                <AssistantActivityIndicator
+                  active
+                  labels={[
+                    t('assistant.activity.generateDiagram.reading'),
+                    t('assistant.activity.generateDiagram.building'),
+                    t('assistant.activity.generateDiagram.writing'),
+                  ]}
+                />
               )}
               {showMaterializeAction && (
                 <Button
