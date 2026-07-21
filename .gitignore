@@ -42,3 +42,6 @@ apps/backend/prisma.config.js.map
 # Claude local state
 .claude/scheduled_tasks.lock
 .claude/settings.local.json
+
+# Maestri canvas state (role scratch dirs, generated per recruit)
+.maestri/
