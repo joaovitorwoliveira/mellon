@@ -1,83 +1,99 @@
 # Mellon — Roadmap
 
-Incremental slices, each independently shippable. Foundation → working v1.
+Incremental slices, each independently shippable.
 
 **Status legend:** `[x]` done · `[~]` in progress · `[ ]` not started. See
 [../apps/backend/CONVENTIONS.md](../apps/backend/CONVENTIONS.md) (backend modules)
 and [../apps/frontend/CONVENTIONS.md](../apps/frontend/CONVENTIONS.md) (frontend
 features) for the patterns all slices follow.
 
-## Slice 38 — Assistant final refinement `[ ]` not started
+## Direction change (2026-07-21)
 
-Closes out the assistant: a neutral agent plus clarity passes over flow and
-skills. Topics to shape when the slice starts — intentionally not fully specced.
+Mellon stops being built as a commercial product and ships as a **public
+portfolio project**: free-only, open, running, no paid tier and no further
+feature work.
 
-- [ ] **Neutral Chat agent:** a fifth agent with no predefined kickoff actions —
-      knows Mellon's structure and the open-file / `@mention` context (already
-      wired in Slice 37) and just answers questions and drafts text on request.
-- [ ] **Flow clarity:** the journey is still confusing — starting a new
-      conversation, switching agents, asking about context, and "draft content
-      for me" vs "write a file" are not obviously distinct. Define how the whole
-      flow works end to end and make the UI say it.
-- [ ] **Skills refinement:** revise skill content and naming — Brainstorm /
-      Grill / Spec / Diagram are roughly right, but names should make plainer
-      to the user what each one does and when to reach for it.
-- _Later (unscheduled):_ write actions on existing files (feature docs, expand
-  section, canvas from an existing doc), user-authored skills (paste text /
-  connect external repos), multi-user sessions, BYOK.
+The reason, recorded plainly because it is the most interesting part of the
+project: the author — the exact target user — does not use it. Planning happens
+in the IDE and the terminal, next to the code, because the code is the source of
+truth and the agent is already there. Every feature Mellon offered asked the
+user to leave that place and pay a toll on the way in; none of them returned
+enough value to justify the toll. A destination product loses to the tools that
+already hold the center of gravity.
 
-## Slice 39 — UI refinement pass `[ ]` not started
+Remaining work is scoped to what publishing requires. Nothing else.
+**Target: weekend of 2026-07-25.**
 
-A polish pass over surfaces that accumulated small inconsistencies during the
-assistant slices — no new features, only refinement.
+### Dropped
 
-- [ ] **Text editors (md / note):** review and refine detailing — type sizes,
-      colors, spacing, and visual inconsistencies across source / split /
-      preview and the BlockNote editor.
-- [ ] **Assistant chat:** interaction, response, and user-feedback refinements —
-      loading and streaming states, action affordances, error and empty states.
-- _Exit:_ md / note editing and the assistant panel feel consistent in sizing,
-  color, and feedback, with the known rough edges resolved.
+- **Slice 38 — Assistant final refinement.** Neutral chat agent, flow clarity,
+  skill renaming. Only the minimum needed for a coherent demo survives, as
+  Slice 40 below.
+- **Slice 39 — UI refinement pass.** Folded into Slice 40 as a light pass.
+- **Slice 40 — Content confidentiality.** Envelope encryption at rest, with
+  E2EE explored as levels 2 and 3. Dropped outright: it was investment against
+  an enterprise objection from customers that do not exist, and its own analysis
+  showed level 2 would break search, backlinks, the canvas live session and
+  every server-side LLM feature.
+- **GitHub docs sync** (already dormant since Slice 34). Reconsidered once more
+  and rejected on practice, not theory: writing docs through Mellon means
+  picking a target branch, opening an MR, approving it and pulling locally,
+  when copy-paste into the working tree takes seconds. The friction exceeds the
+  value.
 
-## Slice 40 — Content confidentiality `[ ]` not started
+## Slice 38 — Free-only demo mode `[ ]` not started
 
-Users store sensitive material in their workspaces; today the server reads all
-file content in the clear. Goal: reduce (and eventually remove) our access to
-document content. Explored as three levels — the choice is which level, not
-whether to encrypt.
+No paid path anywhere, and usage capped low enough that a stranger can try the
+product without draining the LLM budget. Current spend reference: under $0.30
+consumed across all development testing, on a $10 Moonshot balance.
 
-- [ ] **Level 1 — encryption at rest (this slice):** envelope encryption of
-      `File` content with a per-workspace key held in a KMS; the app still
-      decrypts in memory, so it protects against a database dump, a leaked
-      backup, or direct Postgres access — not against us. Design the key model
-      (key per workspace, crypto isolated behind one interface) so Level 2 is
-      reachable without a rewrite. Search moves to a separate index or
-      post-decrypt filtering.
-- _Level 2 — full E2EE (unscheduled, months of work):_ master key derived from
-  the password in the browser (Argon2id), per-workspace CEK enveloped to
-  each member's public key (X25519); the server stores only ciphertext.
-  Breaks, and would each need replacing: server-side `GET /files/search`;
-  the `FileLink`/backlinks index (must be built client-side, ids stay
-  cleartext metadata); the server-authoritative canvas live session (server
-  becomes a dumb relay, reconciliation moves to a client-side CRDT);
-  optimistic-locking conflict resolution for md/`.note`; content previews in
-  email; and any server-side LLM feature — Slices 36–38 are incompatible
-  with it unless the client sends plaintext to the proxy. Invitations become
-  two-phase (invitee generates a keypair, an existing member envelopes the
-  CEK). Password reset destroys the data unless a recovery key exists — the
-  main reason products abandon E2EE.
-- _Level 3 — per-scope hybrid (unscheduled):_ workspaces or folders flagged
-  confidential get E2EE and lose search plus the canvas live session; the
-  rest keeps full features. Avoids sacrificing the whole product for one use
-  case, at the cost of two permanent code paths for persistence, sync, and
-  conflict.
-- **Metadata always leaks,** at every level: membership, file count, sizes,
-  timestamps, the folder tree, the link graph. Filenames are themselves
-  sensitive — encrypting them costs server-side alphabetical ordering. Whatever
-  we ship, say this plainly to users; "we have no access to anything" would be
-  false.
-- _Exit (Level 1):_ content at rest is unreadable from a raw database dump, key
-  material lives only in the KMS, and search still works.
+- [ ] **Entitlements:** collapse to a single free tier in
+      `packages/shared/src/plans/entitlements.ts`. Lower `maxLlmTokensPerMonth`
+      to a demo-sized budget; keep `PAID` in the type so the gating code stays
+      dormant rather than being ripped out.
+- [ ] **Remove upgrade paths:** `PaidPlanInterestDialog`,
+      `use-paid-plan-interest-dialog`, and every entry point that offers to
+      upgrade.
+- [ ] **Cheaper model:** point `MOONSHOT_MODEL_FREE` at the cheapest usable
+      model and verify `resolveModelId` still resolves for every caller.
+- _Exit:_ a new account can run the full assistant flow, no upgrade affordance
+  exists anywhere, and worst-case monthly spend is bounded and known.
+
+## Slice 39 — Portfolio copy & surface cleanup `[ ]` not started
+
+Strip the surfaces that promise a commercial product still under active
+development.
+
+- [ ] **Roadmap section:** remove `RoadmapSection` and `RoadmapFeedbackForm`
+      from Settings, plus their routes and i18n keys; delete
+      `docs/PUBLIC_ROADMAP.md`.
+- [ ] **Product copy:** revise Settings and onboarding copy across both i18n
+      catalogs (`en`, `pt-BR`) so the product presents itself as what it is.
+- _Exit:_ nothing in the UI implies a paid plan, a support commitment, or
+  upcoming features.
+
+## Slice 40 — Assistant flow shakedown `[ ]` not started
+
+Run the kickoff flow end to end several times as a first-time user would, and
+fix only what reads as broken or confusing. Not the refinement slice that was
+dropped — the bar is "a stranger gets through it", not "it is good".
+
+- [ ] Run Brainstorm → Grill → Spec → Diagram repeatedly on the cheap model;
+      fix dead ends, unclear affordances, and error/empty states.
+- [ ] Light visual pass over the assistant panel and the md / note editors —
+      only inconsistencies noticed during those runs.
+- _Exit:_ a first-time visitor reaches a materialized document and a diagram
+  canvas without help.
+
+## Slice 41 — Portfolio story `[ ]` not started
+
+The artifact recruiters and peers actually read.
+
+- [ ] **README:** what it is, what it does, the stack, and why it is not a
+      commercial product — the decision, not a feature list.
+- [ ] Keep the repo public and the deployment running.
+- _Exit:_ someone landing on the repo understands the product and the reasoning
+  behind stopping within two minutes.
 
 ---
 
