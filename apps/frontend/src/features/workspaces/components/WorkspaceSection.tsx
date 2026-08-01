@@ -6,7 +6,6 @@ import { useErrorMessage } from '@/common/hooks/use-error-message';
 import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
-import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 
 import { useEntitlements } from '../hooks/use-entitlements';
 import {
@@ -27,7 +26,6 @@ export function WorkspaceSection() {
   const deleteWorkspace = useDeleteWorkspace();
   const createWorkspace = useCreateWorkspace();
   const { personal } = useEntitlements();
-  const paidPlanDialog = usePaidPlanInterestDialog();
   const goHome = useNavigation((s) => s.goHome);
   const setPendingStarterReveal = useNavigation((s) => s.setPendingStarterReveal);
   const [leaveOpen, setLeaveOpen] = useState(false);
@@ -163,13 +161,6 @@ export function WorkspaceSection() {
           ) : atCap ? (
             <div className="text-[12px] text-text-muted">
               <p>{t('workspaces.ownedLimitReached', { count: maxOwned })}</p>
-              <button
-                type="button"
-                onClick={() => paidPlanDialog.show('owned workspaces')}
-                className="mt-1 text-accent hover:underline"
-              >
-                {t('explorer.tree.needMore')}
-              </button>
             </div>
           ) : (
             <Button size="sm" variant="secondary" onClick={() => setCreating(true)}>
@@ -245,7 +236,6 @@ export function WorkspaceSection() {
           onCancel={() => setDeleteOpen(false)}
         />
       )}
-      {paidPlanDialog.dialog}
     </>
   );
 }

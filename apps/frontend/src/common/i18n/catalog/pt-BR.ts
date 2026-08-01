@@ -142,7 +142,6 @@ export const ptBR: CatalogShape<typeof en> = {
       someoneViewing: 'Alguém está visualizando este arquivo',
       filesSectionLabel: 'Arquivos',
       filesUsed: '{count} de {max} arquivos usados.',
-      needMore: 'Precisa de mais?',
       loadFailed: 'Não foi possível carregar os arquivos.',
       noFilesYet: 'Nenhum arquivo ainda.',
       createFailed: 'Não foi possível criar o item.',
@@ -373,8 +372,6 @@ export const ptBR: CatalogShape<typeof en> = {
       logOutMessage: 'Você precisará entrar novamente para acessar seu workspace.',
       toggleSidebar: 'Alternar barra lateral',
       toggleSidebarWithShortcut: 'Alternar barra lateral ({shortcut})',
-      paidPlan: 'Plano pago',
-      freePlan: 'Plano gratuito',
       resizeSidebar: 'Redimensionar barra lateral',
     },
     designSystem: {
@@ -409,9 +406,6 @@ export const ptBR: CatalogShape<typeof en> = {
       connectedAccounts: 'Contas conectadas',
       githubConnected: 'Conectado',
       githubNotConnected: 'Não conectado — entre com o GitHub para vincular',
-      fullAccess: 'Acesso completo',
-      basicAccess: 'Acesso básico',
-      upgrade: 'Fazer upgrade',
       profileUpdated: 'Perfil atualizado',
       verificationLinkSent: 'Link de verificação enviado',
       emailChangeFailed: 'Não foi possível solicitar a alteração de e-mail',
@@ -455,16 +449,6 @@ export const ptBR: CatalogShape<typeof en> = {
     send: 'Enviar feedback',
     sendSuccess: 'Obrigado — seu feedback foi enviado.',
     sendFailed: 'Não foi possível enviar o feedback.',
-    paidPlan: {
-      title: 'Planos pagos estão chegando',
-      description:
-        'O Mellon ainda não oferece planos pagos. Conte-nos o que você precisa e avisaremos quando os upgrades estiverem disponíveis.',
-      messageLabel: 'Mensagem (opcional)',
-      messagePlaceholder: 'Para que você usaria um plano pago?',
-      sendInterest: 'Enviar interesse',
-      thanks: 'Obrigado — entraremos em contato.',
-      sendFailed: 'Não foi possível enviar sua mensagem.',
-    },
   },
   workspaces: {
     role: {
@@ -672,8 +656,7 @@ export const ptBR: CatalogShape<typeof en> = {
   errors: {
     generic: 'Algo deu errado. Tente novamente.',
     codes: {
-      planLimitReached:
-        'Você atingiu o limite do seu plano para esta ação. Faça upgrade para aumentar o limite.',
+      planLimitReached: 'Você atingiu o limite do seu plano para esta ação.',
       uploadTooLarge: 'O arquivo é muito grande. Tente uma imagem menor.',
     },
   },

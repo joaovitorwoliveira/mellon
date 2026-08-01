@@ -21,7 +21,6 @@ type MenuId = 'file' | 'template' | null;
 type TreeCreateActionsProps = {
   atFileCap: boolean;
   maxFiles: number;
-  onNeedMore: () => void;
   buttonClassName?: string;
   iconSize?: number;
   tooltipSide?: 'top' | 'bottom' | 'left' | 'right';
@@ -47,7 +46,6 @@ const menuPlacementClass: Record<NonNullable<TreeCreateActionsProps['menuPlaceme
 export function TreeCreateActions({
   atFileCap,
   maxFiles,
-  onNeedMore,
   buttonClassName = 'h-[22px] w-[22px]',
   iconSize = 14,
   tooltipSide = 'bottom',
@@ -68,19 +66,13 @@ export function TreeCreateActions({
 
   const createFile = (kind: FileKind) => {
     setOpenMenu(null);
-    if (atFileCap) {
-      onNeedMore();
-      return;
-    }
+    if (atFileCap) return;
     void createTreeNode(kind);
   };
 
   const createTemplate = (templateId: (typeof DEV_DOC_TEMPLATES)[number]['id']) => {
     setOpenMenu(null);
-    if (atFileCap) {
-      onNeedMore();
-      return;
-    }
+    if (atFileCap) return;
     void createFromTemplate(templateId);
   };
 
@@ -137,10 +129,7 @@ export function TreeCreateActions({
       <div ref={templateMenuRef} className="relative">
         <IconButton
           onClick={() => {
-            if (atFileCap) {
-              onNeedMore();
-              return;
-            }
+            if (atFileCap) return;
             toggleMenu('template');
           }}
           className={buttonClassName}
@@ -162,6 +151,7 @@ export function TreeCreateActions({
                 key={template.id}
                 role="menuitem"
                 onClick={() => createTemplate(template.id)}
+                disabled={atFileCap}
                 className="gap-2"
               >
                 <FileMdIcon size={14} className="text-text-muted" />

@@ -12,7 +12,7 @@ export const PLAN_ENTITLEMENTS: Record<UserPlan, PlanEntitlements> = {
     maxOwnedWorkspaces: 3,
     maxMembersPerWorkspace: 5,
     maxFilesPerWorkspace: 500,
-    maxLlmTokensPerMonth: 1_000_000,
+    maxLlmTokensPerMonth: 300_000,
   },
   PAID: {
     maxOwnedWorkspaces: 10,

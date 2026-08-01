@@ -337,7 +337,7 @@ describe('Assistant (e2e)', () => {
     await resetUsage();
     const periodStart = getUtcMonthStart(new Date());
     await prisma.assistantUsage.create({
-      data: { workspaceId, periodStart, inputTokens: 1_000_000, outputTokens: 0 },
+      data: { workspaceId, periodStart, inputTokens: 300_000, outputTokens: 0 },
     });
 
     const res = await request(app.getHttpServer())
@@ -531,8 +531,8 @@ describe('Assistant (e2e)', () => {
     expect(body.inputTokens).toBe(200);
     expect(body.outputTokens).toBe(80);
     expect(body.totalTokens).toBe(280);
-    expect(body.limit).toBe(1_000_000);
-    expect(body.remaining).toBe(1_000_000 - 280);
+    expect(body.limit).toBe(300_000);
+    expect(body.remaining).toBe(300_000 - 280);
     expect(body.unlimited).toBe(false);
   });
 });

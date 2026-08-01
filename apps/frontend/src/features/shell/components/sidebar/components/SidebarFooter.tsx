@@ -53,7 +53,6 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
 
   const email = user?.email ?? '';
   const displayName = userDisplayName(user, t('common.fallbackName'));
-  const plan = user?.plan === 'PAID' ? t('shell.sidebar.paidPlan') : t('shell.sidebar.freePlan');
   const pendingCount = myInvitations?.length ?? 0;
 
   const openAccountMenu = () => {
@@ -179,9 +178,7 @@ export function SidebarFooter({ collapsed = false }: SidebarFooterProps) {
           <div className="truncate text-[12px] font-medium leading-tight text-text-primary">
             {displayName}
           </div>
-          <div className="truncate text-[10.5px] leading-tight text-text-muted">
-            {user?.name ? email : plan}
-          </div>
+          <div className="truncate text-[10.5px] leading-tight text-text-muted">{email}</div>
         </div>
         <div ref={bellRef} className="relative flex-none">
           <IconButton

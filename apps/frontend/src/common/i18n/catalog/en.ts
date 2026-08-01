@@ -139,7 +139,6 @@ export const en = {
       someoneViewing: 'Someone is viewing this file',
       filesSectionLabel: 'Files',
       filesUsed: '{count} of {max} files used.',
-      needMore: 'Need more?',
       loadFailed: 'Could not load files.',
       noFilesYet: 'No files yet.',
       createFailed: 'Could not create item.',
@@ -370,8 +369,6 @@ export const en = {
       logOutMessage: "You'll need to sign in again to access your workspace.",
       toggleSidebar: 'Toggle sidebar',
       toggleSidebarWithShortcut: 'Toggle sidebar ({shortcut})',
-      paidPlan: 'Paid plan',
-      freePlan: 'Free plan',
       resizeSidebar: 'Resize sidebar',
     },
     designSystem: {
@@ -405,9 +402,6 @@ export const en = {
       connectedAccounts: 'Connected accounts',
       githubConnected: 'Connected',
       githubNotConnected: 'Not connected — sign in with GitHub to link',
-      fullAccess: 'Full access',
-      basicAccess: 'Basic access',
-      upgrade: 'Upgrade',
       profileUpdated: 'Profile updated',
       verificationLinkSent: 'Verification link sent',
       emailChangeFailed: 'Could not request email change',
@@ -451,16 +445,6 @@ export const en = {
     send: 'Send feedback',
     sendSuccess: 'Thanks — your feedback was sent.',
     sendFailed: 'Could not send feedback.',
-    paidPlan: {
-      title: 'Paid plans are coming',
-      description:
-        'Mellon does not offer paid plans yet. Tell us what you need and we will let you know when upgrades are available.',
-      messageLabel: 'Message (optional)',
-      messagePlaceholder: 'What would you use a paid plan for?',
-      sendInterest: 'Send interest',
-      thanks: 'Thanks — we will be in touch.',
-      sendFailed: 'Could not send your message.',
-    },
   },
   workspaces: {
     role: {
@@ -667,7 +651,7 @@ export const en = {
   errors: {
     generic: 'Something went wrong. Please try again.',
     codes: {
-      planLimitReached: "You've reached your plan's limit for this action. Upgrade to increase it.",
+      planLimitReached: "You've reached your plan's limit for this action.",
       uploadTooLarge: 'Upload is too large. Try a smaller image.',
     },
   },

@@ -7,7 +7,6 @@ import { useErrorMessage } from '@/common/hooks/use-error-message';
 import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
 import { useNavigation } from '@/features/explorer/store/navigation.store';
-import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 import { useEntitlements } from '@/features/workspaces/hooks/use-entitlements';
 import { useCreateWorkspace, useWorkspaces } from '@/features/workspaces/hooks/use-workspaces';
@@ -24,7 +23,6 @@ export function WorkspaceSwitcher() {
   const { data: workspaces } = useWorkspaces();
   const createWorkspace = useCreateWorkspace();
   const { personal } = useEntitlements();
-  const paidPlanDialog = usePaidPlanInterestDialog();
   const containerRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   const [createName, setCreateName] = useState('');
@@ -139,20 +137,12 @@ export function WorkspaceSwitcher() {
               ) : (
                 <div className="px-3 py-2 text-[12px] text-text-muted">
                   <p>{t('workspaces.ownedLimitReached', { count: maxOwned })}</p>
-                  <button
-                    type="button"
-                    onClick={() => paidPlanDialog.show('owned workspaces')}
-                    className="mt-1 text-accent hover:underline"
-                  >
-                    {t('explorer.tree.needMore')}
-                  </button>
                 </div>
               )}
             </div>
           </div>
         )}
       </div>
-      {paidPlanDialog.dialog}
     </>
   );
 }

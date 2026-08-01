@@ -33,7 +33,6 @@ import {
 import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { downloadUrlData } from '@/features/explorer/utils/export-files';
 import { collectImportableFilesFromDrop } from '@/features/explorer/utils/import-files';
-import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 import { usePresenceStore } from '@/features/realtime/store/presence.store';
 import { useEntitlements } from '@/features/workspaces/hooks/use-entitlements';
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
@@ -282,7 +281,6 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
   const importFiles = useImportFiles();
   const canEdit = useWorkspaceCanEdit();
   const { workspace } = useEntitlements();
-  const paidPlanDialog = usePaidPlanInterestDialog();
 
   const fileCount = countFilesInTree(tree);
   const maxFiles = workspace.maxFilesPerWorkspace;
@@ -496,7 +494,6 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
             <TreeCreateActions
               atFileCap={atFileCap}
               maxFiles={maxFiles}
-              onNeedMore={() => paidPlanDialog.show('workspace files')}
               menuPlacement="right-start"
             />
           )}
@@ -505,14 +502,7 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
         <div className="min-h-0 flex-1 overflow-y-auto px-2 pb-3">
           {atFileCap && canEdit && (
             <p className="px-3 pb-2 text-[11px] text-text-muted">
-              {t('explorer.tree.filesUsed', { count: fileCount, max: maxFiles })}{' '}
-              <button
-                type="button"
-                onClick={() => paidPlanDialog.show('workspace files')}
-                className="text-accent hover:underline"
-              >
-                {t('explorer.tree.needMore')}
-              </button>
+              {t('explorer.tree.filesUsed', { count: fileCount, max: maxFiles })}
             </p>
           )}
 
@@ -603,7 +593,6 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
           tree={tree}
           fileCount={fileCount}
           maxFiles={maxFiles}
-          onNeedMore={() => paidPlanDialog.show('workspace files')}
         />
       )}
 
@@ -623,7 +612,6 @@ export function FileTree({ paletteOpen }: FileTreeProps) {
           onCancel={() => setDeleteTarget(null)}
         />
       )}
-      {paidPlanDialog.dialog}
     </>
   );
 }

@@ -4,7 +4,6 @@ import { useTranslation } from '@/common/i18n';
 import { TreeCreateActions } from '@/features/explorer/components/TreeCreateActions';
 import { useTree } from '@/features/explorer/hooks/use-tree';
 import { countFilesInTree } from '@/features/explorer/utils/file-count';
-import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 import { useOverlays } from '@/features/shell/store/overlays.store';
 import { useEntitlements } from '@/features/workspaces/hooks/use-entitlements';
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
@@ -17,7 +16,6 @@ export function SidebarRail() {
   const canEdit = useWorkspaceCanEdit();
   const { data: tree = [] } = useTree();
   const { workspace } = useEntitlements();
-  const paidPlanDialog = usePaidPlanInterestDialog();
 
   const fileCount = countFilesInTree(tree);
   const maxFiles = workspace.maxFilesPerWorkspace;
@@ -39,7 +37,6 @@ export function SidebarRail() {
         <TreeCreateActions
           atFileCap={atFileCap}
           maxFiles={maxFiles}
-          onNeedMore={() => paidPlanDialog.show('workspace files')}
           buttonClassName="h-[36px] w-[36px]"
           iconSize={15}
           tooltipSide="right"
@@ -50,7 +47,6 @@ export function SidebarRail() {
 
       <div className="flex-1" />
       <SidebarFooter collapsed />
-      {paidPlanDialog.dialog}
     </div>
   );
 }

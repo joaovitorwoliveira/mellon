@@ -6,7 +6,6 @@ import { Button, Input, MembersSkeleton } from '@/common/components/ui';
 import { useErrorMessage } from '@/common/hooks/use-error-message';
 import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
-import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 import { useEntitlements } from '@/features/workspaces/hooks/use-entitlements';
 import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 import { workspaceRoleLabelKey } from '@/features/workspaces/utils/workspace-role-label';
@@ -27,7 +26,6 @@ export function MembersSection() {
   const activeWorkspace = useActiveWorkspace((s) => s.activeWorkspace);
   const canEdit = useWorkspaceCanEdit();
   const { workspace } = useEntitlements();
-  const paidPlanDialog = usePaidPlanInterestDialog();
   const [inviteEmail, setInviteEmail] = useState('');
   const [inviteRole, setInviteRole] = useState<WorkspaceRole>('MEMBER');
 
@@ -151,13 +149,6 @@ export function MembersSection() {
             {atMemberCap && (
               <div className="text-[12px] text-text-muted">
                 <p>{t('workspaces.members.limitReached')}</p>
-                <button
-                  type="button"
-                  onClick={() => paidPlanDialog.show('workspace members')}
-                  className="mt-1 text-accent hover:underline"
-                >
-                  {t('explorer.tree.needMore')}
-                </button>
               </div>
             )}
           </form>
@@ -258,7 +249,6 @@ export function MembersSection() {
           </div>
         </div>
       )}
-      {paidPlanDialog.dialog}
     </>
   );
 }

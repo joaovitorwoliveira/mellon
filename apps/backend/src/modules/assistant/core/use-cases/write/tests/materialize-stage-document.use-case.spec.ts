@@ -11,7 +11,7 @@ import {
 } from '../materialize-stage-document.use-case';
 
 const AUGUST_PERIOD_START = new Date('2026-08-01T00:00:00.000Z');
-const FREE_PLAN_LIMIT = 1_000_000;
+const FREE_PLAN_LIMIT = 300_000;
 
 const PREVIOUS_DOCUMENT_ID = '8cd64413-32a7-43a4-a6f6-ef94a7e4de5d';
 const PREVIOUS_DOCUMENT_NAME = 'Brainstorm.md';

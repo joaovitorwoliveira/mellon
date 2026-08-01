@@ -15,7 +15,6 @@ import {
 } from '@/features/auth/hooks/use-auth';
 import { useAuth } from '@/features/auth/store/auth.store';
 import { AvatarValidationError, createAvatarPreviewUrl } from '@/features/auth/utils/avatar';
-import { usePaidPlanInterestDialog } from '@/features/feedback/hooks/use-paid-plan-interest-dialog';
 
 import { SectionTitle } from './SectionTitle';
 import { SettingsSaveBar } from './SettingsSaveBar';
@@ -28,7 +27,6 @@ export function AccountSection() {
   const updateProfile = useUpdateProfile();
   const requestEmailChange = useRequestEmailChange();
   const setPassword = useSetPassword();
-  const paidPlanDialog = usePaidPlanInterestDialog();
   const fileRef = useRef<HTMLInputElement>(null);
   const previewUrlRef = useRef<string | null>(null);
   const [draftName, setDraftName] = useState(user?.name ?? '');
@@ -172,7 +170,6 @@ export function AccountSection() {
   };
 
   const email = user?.email ?? '';
-  const plan = user?.plan === 'PAID' ? t('shell.sidebar.paidPlan') : t('shell.sidebar.freePlan');
   const previewUser = user
     ? { ...user, name: draftName || user.name, avatarUrl: draftAvatarPreview }
     : null;
@@ -320,21 +317,6 @@ export function AccountSection() {
               : t('settings.account.githubNotConnected')}
           </ReadOnlyField>
         </div>
-        <div className="flex items-center justify-between rounded-[10px] border border-border-subtle bg-bg-surface p-4">
-          <div>
-            <div className="text-[13px] font-medium">{plan}</div>
-            <div className="mt-[2px] text-[11.5px] text-text-muted">
-              {user?.plan === 'PAID'
-                ? t('settings.account.fullAccess')
-                : t('settings.account.basicAccess')}
-            </div>
-          </div>
-          {user?.plan === 'FREE' && (
-            <Button size="sm" onClick={() => paidPlanDialog.show('account upgrade')}>
-              {t('settings.account.upgrade')}
-            </Button>
-          )}
-        </div>
       </div>
       <SettingsSaveBar
         dirty={dirty}
@@ -343,7 +325,6 @@ export function AccountSection() {
         onSave={() => void save()}
         onReset={reset}
       />
-      {paidPlanDialog.dialog}
     </>
   );
 }

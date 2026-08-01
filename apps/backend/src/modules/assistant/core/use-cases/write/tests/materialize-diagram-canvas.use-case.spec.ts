@@ -12,7 +12,7 @@ import {
 } from '../materialize-diagram-canvas.use-case';
 
 const AUGUST_PERIOD_START = new Date('2026-08-01T00:00:00.000Z');
-const FREE_PLAN_LIMIT = 1_000_000;
+const FREE_PLAN_LIMIT = 300_000;
 
 const VALID_IR: SystemDesignDiagramIr = {
   type: 'system-design',

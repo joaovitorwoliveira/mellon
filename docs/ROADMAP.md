@@ -41,23 +41,24 @@ Remaining work is scoped to what publishing requires. Nothing else.
   when copy-paste into the working tree takes seconds. The friction exceeds the
   value.
 
-## Slice 38 — Free-only demo mode `[ ]` not started
+## Slice 38 — Free-only demo mode `[~]` in progress
 
 No paid path anywhere, and usage capped low enough that a stranger can try the
-product without draining the LLM budget. Current spend reference: under $0.30
-consumed across all development testing, on a $10 Moonshot balance.
+product without draining the LLM budget.
 
-- [ ] **Entitlements:** collapse to a single free tier in
+- [x] **Entitlements:** collapse to a single free tier in
       `packages/shared/src/plans/entitlements.ts`. Lower `maxLlmTokensPerMonth`
       to a demo-sized budget; keep `PAID` in the type so the gating code stays
       dormant rather than being ripped out.
-- [ ] **Remove upgrade paths:** `PaidPlanInterestDialog`,
+- [x] **Remove upgrade paths:** `PaidPlanInterestDialog`,
       `use-paid-plan-interest-dialog`, and every entry point that offers to
       upgrade.
-- [ ] **Cheaper model:** point `MOONSHOT_MODEL_FREE` at the cheapest usable
-      model and verify `resolveModelId` still resolves for every caller.
-- _Exit:_ a new account can run the full assistant flow, no upgrade affordance
-  exists anywhere, and worst-case monthly spend is bounded and known.
+- [x] **Cheaper model:** official provider listing exposed no provably cheaper
+      id; author kept `kimi-k2.6`; `resolveModelId` callers verified.
+- _Exit:_ a new account can run the full assistant flow; no upgrade affordance
+  exists anywhere; the prepaid provider balance (with no auto-recharge) is the
+  absolute spend ceiling; the per-workspace monthly token entitlement prevents a
+  single workspace from draining that balance in one sitting.
 
 ## Slice 39 — Portfolio copy & surface cleanup `[ ]` not started
 
