@@ -58,8 +58,9 @@ product without draining the LLM budget.
 - _Exit:_ no upgrade affordance exists anywhere; the prepaid provider balance
   (with no auto-recharge) is the absolute spend ceiling; the per-workspace
   monthly token entitlement prevents a single workspace from draining that
-  balance in one sitting. The 300,000-token allowance remains conservative and
-  provisional — a complete kickoff flow has not been measured.
+  balance in one sitting. Allowance size lives in code
+  (`packages/shared/src/plans/entitlements.ts`) — provisional until a complete
+  kickoff flow is measured.
 
 ## Slice 39 — Portfolio copy & surface cleanup `[~]` in progress
 
@@ -86,7 +87,8 @@ dropped — the bar is "a stranger gets through it", not "it is good".
       Side Lab (5,467 input + 2,926 output = 8,393 tokens, two canvases / one
       retry) was insufficient to set the allowance with confidence; author
       declined a full Brainstorm → Grill → Spec → Diagram pass this session and
-      kept 300,000 tokens as the provisional value.
+      kept the provisional value in
+      `packages/shared/src/plans/entitlements.ts`.
 - [x] **Model:** no swap — author kept `kimi-k2.6`; valid Diagram IR on the
       observed Diagram stage only; Brainstorm, Grill, and Spec were not re-run.
 - [ ] Run Brainstorm → Grill → Spec → Diagram repeatedly on the cheap model;
@@ -96,15 +98,18 @@ dropped — the bar is "a stranger gets through it", not "it is good".
 - _Exit:_ a first-time visitor reaches a materialized document and a diagram
   canvas without help. _Not yet verified end to end._
 
-## Slice 41 — Portfolio story `[ ]` not started
+## Slice 41 — Portfolio story `[~]` in progress
 
 The artifact recruiters and peers actually read.
 
-- [ ] **README:** what it is, what it does, the stack, and why it is not a
+- [x] **README:** what it is, what it does, the stack, and why it is not a
       commercial product — the decision, not a feature list.
+- [x] **Live URL:** production deployment linked near the top of the README.
+- [ ] **Screenshots:** tree + editor, canvas, and assistant panel — assets
+      pending at `docs/assets/portfolio-*.png`.
 - [ ] Keep the repo public and the deployment running.
 - _Exit:_ someone landing on the repo understands the product and the reasoning
-  behind stopping within two minutes.
+  behind stopping within two minutes. _Screenshots pending._
 
 ---
 
