@@ -44,5 +44,9 @@
     ],
     "packages/shared/**/*.ts": "prettier --config .prettierrc.json --write",
     "*.{json,md,yml,yaml}": "prettier --config .prettierrc.json --write"
-  }
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
 }
