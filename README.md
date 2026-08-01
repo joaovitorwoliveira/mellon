@@ -44,8 +44,17 @@ see the roadmap for why development stopped.
 
 ## Screenshots
 
-Coming soon: the file tree with an editor open, the Excalidraw canvas with the
-Mellon component library, and the assistant panel during the kickoff flow.
+![File tree with markdown editor](docs/assets/portfolio-tree-editor.png)
+
+File tree with a markdown editor open.
+
+![Excalidraw canvas with assistant panel](docs/assets/portfolio-canvas.png)
+
+Excalidraw canvas with the assistant panel visible on the right.
+
+![Markdown source and preview](docs/assets/portfolio-markdown-preview.png)
+
+Markdown source and preview while editing project docs in the product.
 
 ## Running locally
 

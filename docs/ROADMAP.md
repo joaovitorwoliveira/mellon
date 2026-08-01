@@ -105,11 +105,13 @@ The artifact recruiters and peers actually read.
 - [x] **README:** what it is, what it does, the stack, and why it is not a
       commercial product — the decision, not a feature list.
 - [x] **Live URL:** production deployment linked near the top of the README.
-- [ ] **Screenshots:** tree + editor, canvas, and assistant panel — assets
-      pending at `docs/assets/portfolio-*.png`.
+- [x] **Screenshots:** `docs/assets/portfolio-tree-editor.png` (tree + markdown
+      editor), `docs/assets/portfolio-canvas.png` (canvas with assistant
+      visible), `docs/assets/portfolio-markdown-preview.png` (markdown source
+      and preview).
 - [ ] Keep the repo public and the deployment running.
 - _Exit:_ someone landing on the repo understands the product and the reasoning
-  behind stopping within two minutes. _Screenshots pending._
+  behind stopping within two minutes. _Deployment upkeep pending._
 
 ---
 
