@@ -133,6 +133,10 @@ function CanvasEditorInner({
       captureUpdate: CaptureUpdateAction.NEVER,
     });
     scheduleCanvasBackground(api);
+    requestAnimationFrame(() => {
+      if (apiRef.current !== api) return;
+      fitSceneToContent(api);
+    });
   }, [liveElements]);
 
   useEffect(() => {
@@ -145,6 +149,10 @@ function CanvasEditorInner({
       captureUpdate: CaptureUpdateAction.NEVER,
     });
     scheduleCanvasBackground(api);
+    requestAnimationFrame(() => {
+      if (apiRef.current !== api) return;
+      fitSceneToContent(api);
+    });
   }, [content, liveElements]);
 
   useEffect(() => {

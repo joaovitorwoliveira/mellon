@@ -5,12 +5,14 @@ import { forceSaveRegistry } from '@/common/utils/force-save';
 import { isSettingsPath, settingsPath, WORKSPACE_PATH } from '@/common/utils/settings-path';
 import { SHORTCUTS } from '@/common/utils/shortcuts';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
+import { useWorkspaceCanEdit } from '@/features/workspaces/hooks/use-workspace-can-edit';
 
 import { useOverlays } from '../store/overlays.store';
 
 export function useGlobalShortcuts() {
   const navigate = useNavigate();
   const location = useLocation();
+  const canUseAssistant = useWorkspaceCanEdit();
 
   useShortcut(SHORTCUTS.saveFile.binding, () => forceSaveRegistry.trigger(), {
     capture: true,
@@ -33,6 +35,12 @@ export function useGlobalShortcuts() {
     capture: true,
     ignoreInputs: true,
   });
+
+  useShortcut(
+    SHORTCUTS.toggleAssistant.binding,
+    () => useAppPrefs.getState().toggleAssistantPanel(),
+    { capture: true, ignoreInputs: true, enabled: canUseAssistant },
+  );
 
   useShortcut(
     SHORTCUTS.closeOverlay.binding,

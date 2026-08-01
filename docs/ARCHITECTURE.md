@@ -19,7 +19,8 @@
 | Auth                 | Passport + JWT; GitHub OAuth; Brevo mail   | Self-hosted credentials + OAuth; transactional email for verification flows |
 | Object storage       | MinIO (dev) / S3-compatible (prod)         | Avatars + canvas/note assets via presigned PUT/GET                          |
 | Realtime             | `socket.io` / `socket.io-client`           | Workspace mutation broadcast + presence, JWT-authed handshake               |
-| Shared types         | `packages/shared`                          | One source of truth for API contracts                                       |
+| Assistant LLM        | Moonshot / Kimi (server-side key)          | Proxied chat + materialize; SSE stream to the client; model tier by plan    |
+| Shared types         | `packages/shared`                          | One source of truth for API contracts, skills catalogue, diagram IR         |
 
 ## Key decisions & trade-offs
 
@@ -80,6 +81,15 @@ schemaVersion }` for NOTE), validated app-side via `@mellon/shared` types.
   _Trade-off:_ only correct for a single backend instance; swapping to Redis
   pub/sub if the backend ever scales horizontally is a change scoped to that
   one service.
+- **Explicit-context assistant, no agent loop.** Chat is a normal multi-turn
+  SSE conversation governed by one Skill's system prompt. Context is only
+  chat history, the open file, and explicit `@mention`s — the model does not
+  search or fetch project files on its own
+  ([ADR-0001](adr/0001-explicit-context-only-assistant.md)). Stage advance is
+  UI-gated (materialize / guided handoff). Diagram Stage emits constrained
+  Diagram IR; `@mellon/shared` validates and converts it to Excalidraw using
+  the canvas component libraries — the model never emits raw Excalidraw JSON.
+  Vocabulary: [`ASSISTANT.md`](ASSISTANT.md).
 
 ## Data flow
 
@@ -115,6 +125,11 @@ schemaVersion }` for NOTE), validated app-side via `@mellon/shared` types.
 
   Assets: browser ──presigned PUT──► MinIO/S3
           backend signs URLs, stores object keys in Postgres
+
+  Assistant: panel ──POST /assistant/messages (SSE)──► AssistantModule
+             ──► Moonshot/Kimi ──► text deltas streamed to client
+             materialize / generate-diagram ──► FilesService.create
+             (markdown doc or canvas from Diagram IR) + realtime file.created
 ```
 
 ## Backend module boundaries
@@ -129,6 +144,12 @@ schemaVersion }` for NOTE), validated app-side via `@mellon/shared` types.
 - `FoldersModule` — folder CRUD, move (cycle check), tree read (recursive CTE), workspace-scoped.
 - `FilesModule` — file CRUD, move, per-type content read/update, canvas/note asset upload, full-text search (`GET /files/search`), workspace-scoped.
 - `FeedbackModule` — `POST /feedback`; relays product feedback to a configured inbox via `MailModule`.
+- `AssistantModule` — workspace-scoped chat session + messages, SSE
+  `POST /assistant/messages`, materialize doc / generate-diagram canvas,
+  monthly token quota (`AssistantUsage`) and per-user rate limit. Owns
+  `AssistantSession` / message rows; creates files through `FilesService`.
+  LLM provider adapter is module-local (Moonshot). Skills and Diagram IR live
+  in `@mellon/shared`.
 - `RealtimeModule` — `socket.io` gateway (JWT-authenticated handshake,
   workspace rooms, in-memory file presence, and in-memory live canvas sessions
   in `canvas:<fileId>` rooms); exports `RealtimeService.emitToWorkspace`/
@@ -150,7 +171,8 @@ apps/frontend/src/
     shell/           # app layout compositor
     explorer/        # folder/file tree
     editors/           # text / markdown / note / canvas editors
-    feedback/        # in-app product feedback (Settings › Roadmap)
+    assistant/       # kickoff Stages panel (SSE chat, @mention, materialize)
+    feedback/        # in-app product feedback (Settings › About)
     prefs/           # theme, accent, editor preferences
     workspaces/      # workspace switch, membership, invitations
     realtime/        # socket.io connection, workspace event bridge, presence

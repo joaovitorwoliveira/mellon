@@ -6,7 +6,6 @@ export type SettingsSection =
   | 'about'
   | 'workspace'
   | 'members'
-  | 'roadmap'
   | 'design-system';
 
 export const WORKSPACE_PATH = '/workspace';

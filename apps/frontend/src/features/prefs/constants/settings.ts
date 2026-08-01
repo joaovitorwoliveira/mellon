@@ -7,7 +7,6 @@ import {
   LayoutGridIcon,
   PaletteIcon,
   PenLineIcon,
-  RouteIcon,
   UserIcon,
   UsersIcon,
 } from '@/common/components/icons';
@@ -65,11 +64,6 @@ export function getSettingsNavGroups(options: {
       titleKey: 'shell.settingsNav.groupApp',
       items: [
         { key: 'about' as const, labelKey: 'shell.settingsNav.about' as const, icon: InfoIcon },
-        {
-          key: 'roadmap' as const,
-          labelKey: 'shell.settingsNav.roadmap' as const,
-          icon: RouteIcon,
-        },
         ...(options.isAdmin
           ? [
               {
@@ -105,5 +99,5 @@ export function getShortcutGroups(): { nameKey: TranslationKey; items: ShortcutE
 export const about = {
   name: 'Mellon',
   version: 'v0.1.0 · June 2026',
-  authorLinkedInUrl: 'https://www.linkedin.com/in/joaovitorwoliveira/',
+  repositoryUrl: 'https://github.com/joaovitorwoliveira/mellon',
 };

@@ -142,7 +142,6 @@ export const ptBR: CatalogShape<typeof en> = {
       someoneViewing: 'Alguém está visualizando este arquivo',
       filesSectionLabel: 'Arquivos',
       filesUsed: '{count} de {max} arquivos usados.',
-      needMore: 'Precisa de mais?',
       loadFailed: 'Não foi possível carregar os arquivos.',
       noFilesYet: 'Nenhum arquivo ainda.',
       createFailed: 'Não foi possível criar o item.',
@@ -321,8 +320,10 @@ export const ptBR: CatalogShape<typeof en> = {
     },
     about: {
       description:
-        'Um espaço de trabalho pessoal e tranquilo para desenvolvedores. Organize conhecimento em pastas e trabalhe com texto, markdown, notas e canvas.',
-      madeBy: 'Feito por {name}',
+        'Um workspace de planejamento para projetos de software — docs e canvases visuais em uma árvore de pastas aninháveis, com um assistente que ajuda a fazer brainstorm, spec e diagram.',
+      publicProject:
+        'O Mellon é um projeto público de portfólio. Não há plano pago nem compromisso de suporte — use como usaria qualquer ferramenta self-hosted.',
+      sourceRepository: 'Ver código-fonte no GitHub',
     },
     settingsNav: {
       groupAccount: 'Conta',
@@ -335,13 +336,13 @@ export const ptBR: CatalogShape<typeof en> = {
       members: 'Membros',
       groupApp: 'Aplicativo',
       about: 'Sobre',
-      roadmap: 'Roadmap',
       designSystem: 'Design system',
     },
     shortcuts: {
       commandPalette: 'Paleta de comandos',
       openSettings: 'Configurações',
       toggleSidebar: 'Alternar barra lateral',
+      toggleAssistant: 'Alternar assistente',
       saveFile: 'Salvar arquivo',
       closeOverlay: 'Fechar paleta ou configurações',
       treeMove: 'Mover seleção',
@@ -372,8 +373,6 @@ export const ptBR: CatalogShape<typeof en> = {
       logOutMessage: 'Você precisará entrar novamente para acessar seu workspace.',
       toggleSidebar: 'Alternar barra lateral',
       toggleSidebarWithShortcut: 'Alternar barra lateral ({shortcut})',
-      paidPlan: 'Plano pago',
-      freePlan: 'Plano gratuito',
       resizeSidebar: 'Redimensionar barra lateral',
     },
     designSystem: {
@@ -408,9 +407,6 @@ export const ptBR: CatalogShape<typeof en> = {
       connectedAccounts: 'Contas conectadas',
       githubConnected: 'Conectado',
       githubNotConnected: 'Não conectado — entre com o GitHub para vincular',
-      fullAccess: 'Acesso completo',
-      basicAccess: 'Acesso básico',
-      upgrade: 'Fazer upgrade',
       profileUpdated: 'Perfil atualizado',
       verificationLinkSent: 'Link de verificação enviado',
       emailChangeFailed: 'Não foi possível solicitar a alteração de e-mail',
@@ -446,7 +442,7 @@ export const ptBR: CatalogShape<typeof en> = {
     typeBug: 'Bug',
     shareFeedback: 'Enviar feedback',
     shareFeedbackHint:
-      'Sugira uma feature, um improvement ou um bug. O e-mail da sua conta é incluído para que possamos retornar o contato se necessário.',
+      'Reporte um bug, sugira um improvement ou deixe uma nota. O e-mail da sua conta é incluído na mensagem.',
     type: 'Tipo',
     message: 'Mensagem',
     messagePlaceholder: 'O que você está pensando?',
@@ -454,16 +450,6 @@ export const ptBR: CatalogShape<typeof en> = {
     send: 'Enviar feedback',
     sendSuccess: 'Obrigado — seu feedback foi enviado.',
     sendFailed: 'Não foi possível enviar o feedback.',
-    paidPlan: {
-      title: 'Planos pagos estão chegando',
-      description:
-        'O Mellon ainda não oferece planos pagos. Conte-nos o que você precisa e avisaremos quando os upgrades estiverem disponíveis.',
-      messageLabel: 'Mensagem (opcional)',
-      messagePlaceholder: 'Para que você usaria um plano pago?',
-      sendInterest: 'Enviar interesse',
-      thanks: 'Obrigado — entraremos em contato.',
-      sendFailed: 'Não foi possível enviar sua mensagem.',
-    },
   },
   workspaces: {
     role: {
@@ -546,11 +532,134 @@ export const ptBR: CatalogShape<typeof en> = {
     },
     invitationReceived: 'Você foi convidado para "{name}".',
   },
+  assistant: {
+    panel: {
+      title: 'Assistente',
+      resize: 'Redimensionar painel do assistente',
+    },
+    launcher: {
+      tooltip: 'Abrir o chat do assistente ({shortcut})',
+    },
+    skillPicker: {
+      label: 'Escolher agente do assistente',
+      agentPrefix: 'Agente: ',
+      tooltip: 'Escolha um agente para esta conversa — Brainstorm, Grill, Spec ou Diagram.',
+      menuLabel: 'Agentes',
+      menuHint: 'Cada agente tem um estilo diferente. A escolha vale só para este chat.',
+    },
+    skills: {
+      brainstorm: {
+        name: 'Brainstorm',
+        description:
+          'Dê forma a uma ideia vaga de projeto de software, uma pergunta concreta por vez.',
+      },
+      grill: {
+        name: 'Grill',
+        description:
+          'Coloque um plano à prova atacando a premissa mais fraca até ela resistir ou quebrar.',
+      },
+      spec: {
+        name: 'Spec',
+        description:
+          'Transforme uma ideia discutida em uma especificação escrita estruturada, sintetizada em vez de entrevistada.',
+      },
+      diagram: {
+        name: 'Diagram',
+        description:
+          'Planeje um diagrama de arquitetura ou jornada do usuário e crie no canvas com Gerar diagrama.',
+      },
+    },
+    usage: {
+      percentUsed: '{percent}% usado',
+      remainingDetail: '{remaining} de {limit} tokens restantes neste mês',
+      unlimited: 'Ilimitado neste mês',
+    },
+    actions: {
+      newConversation: 'Nova conversa',
+      writeToDocument: 'Escrever no documento',
+      writeToDocumentPending: 'Escrevendo documento…',
+      generateDiagram: 'Gerar diagrama',
+      generateDiagramPending: 'Gerando diagrama…',
+      close: 'Fechar assistente',
+    },
+    guidedHandoff: {
+      continue: 'Continuar para {stage}',
+    },
+    materialize: {
+      success: 'Documento criado: {name}',
+      failed: 'Não foi possível escrever a conversa em um documento.',
+      progress: 'Sintetizando a conversa em um documento…',
+    },
+    generateDiagram: {
+      success: 'Canvas criado: {name}',
+      failed: 'Não foi possível gerar um diagrama a partir desta conversa.',
+      progress: 'Gerando um canvas a partir desta conversa…',
+    },
+    activity: {
+      thinking: 'Pensando…',
+      reading: 'Lendo o contexto…',
+      drafting: 'Escrevendo a resposta…',
+      materialize: {
+        reading: 'Lendo a conversa…',
+        synthesizing: 'Sintetizando o documento…',
+        writing: 'Criando o arquivo…',
+      },
+      generateDiagram: {
+        reading: 'Lendo a conversa…',
+        building: 'Montando o diagrama…',
+        writing: 'Criando o canvas…',
+      },
+    },
+    newConversationConfirm: {
+      title: 'Começar uma nova conversa?',
+      message: 'Isso inicia uma conversa nova. A atual não poderá ser recuperada.',
+      confirm: 'Nova conversa',
+      failed: 'Não foi possível iniciar uma nova conversa.',
+    },
+    empty: {
+      description:
+        'Pergunte qualquer coisa sobre o projeto que você está planejando. Escolha uma skill abaixo para definir o tom.',
+    },
+    message: {
+      thinking: 'Pensando…',
+      incomplete: 'Cortada',
+      failed: 'Falhou',
+    },
+    composer: {
+      placeholder: 'Envie uma mensagem para o assistente… (@ para mencionar um arquivo)',
+      charCount: '{chars} / {max}',
+      send: 'Enviar',
+      stop: 'Parar',
+    },
+    mentionPicker: {
+      groupFileNames: 'Nomes de arquivos',
+      groupInDocuments: 'Nos documentos',
+      noMatches: 'Nenhum arquivo correspondente',
+      searching: 'Buscando…',
+      searchFailed: 'Falha na busca',
+    },
+    truncation: {
+      startFresh: 'Iniciar uma conversa nova',
+    },
+    session: {
+      loadFailed: 'Não foi possível carregar a conversa.',
+    },
+    errors: {
+      conflict:
+        'Outra aba ou janela está gerando uma resposta. Espere terminar antes de enviar outra mensagem.',
+      quotaExhausted: 'A cota de IA deste workspace acabou neste mês. Ela é renovada em {date}.',
+      providerUnavailable:
+        'O assistente está temporariamente indisponível. Tente novamente em instantes.',
+      diagramGenerationInvalid:
+        'O assistente não conseguiu transformar esta conversa em um diagrama. Você pode tentar gerar novamente.',
+      connectionLost:
+        'A conexão caiu enquanto o assistente respondia. O que chegou até agora foi salvo.',
+    },
+  },
   errors: {
     generic: 'Algo deu errado. Tente novamente.',
     codes: {
-      planLimitReached:
-        'Você atingiu o limite do seu plano para esta ação. Faça upgrade para aumentar o limite.',
+      planLimitReached: 'Você atingiu o limite para esta ação.',
       uploadTooLarge: 'O arquivo é muito grande. Tente uma imagem menor.',
     },
   },

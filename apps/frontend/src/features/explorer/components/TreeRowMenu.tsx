@@ -30,7 +30,6 @@ type TreeRowMenuProps = {
   tree: TreeNode[];
   fileCount: number;
   maxFiles: number;
-  onNeedMore: () => void;
 };
 
 export function TreeRowMenu({
@@ -42,7 +41,6 @@ export function TreeRowMenu({
   tree,
   fileCount,
   maxFiles,
-  onNeedMore,
 }: TreeRowMenuProps) {
   const { t } = useTranslation();
   const errorMessage = useErrorMessage();
@@ -93,7 +91,6 @@ export function TreeRowMenu({
   const duplicate = async () => {
     if (duplicateBlocked) {
       onClose();
-      onNeedMore();
       return;
     }
     onClose();
@@ -117,7 +114,6 @@ export function TreeRowMenu({
   const createTemplate = async (templateId: DevDocTemplateId) => {
     if (atFileCap) {
       onClose();
-      onNeedMore();
       return;
     }
     const folderId = row.isFolder ? row.id : findParentFolderId(tree, row.id);
@@ -153,11 +149,11 @@ export function TreeRowMenu({
                   onClick={() => {
                     if (atFileCap) {
                       onClose();
-                      onNeedMore();
                       return;
                     }
                     setTemplateMenu(true);
                   }}
+                  disabled={atFileCap}
                 >
                   {t('explorer.tree.newFromTemplateEllipsis')}
                 </MenuItem>

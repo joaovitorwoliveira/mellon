@@ -15,8 +15,9 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "pnpm generate:skills && tsc -p tsconfig.json",
     "dev": "tsc -p tsconfig.json --watch",
+    "generate:skills": "node scripts/generate-skills.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },

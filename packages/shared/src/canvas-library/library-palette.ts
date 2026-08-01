@@ -1,0 +1,28 @@
+export const LIBRARY_PALETTE = {
+  database: { strokeColor: '#1971c2', backgroundColor: '#d0ebff' },
+  documentDb: { strokeColor: '#7048e8', backgroundColor: '#e5dbff' },
+  cache: { strokeColor: '#e8590c', backgroundColor: '#ffe8cc' },
+  queue: { strokeColor: '#9c36b5', backgroundColor: '#f3d9fa' },
+  loadBalancer: { strokeColor: '#0c8599', backgroundColor: '#99e9f2' },
+  objectStorage: { strokeColor: '#f08c00', backgroundColor: '#fff3bf' },
+  dns: { strokeColor: '#c2255c', backgroundColor: '#ffdeeb' },
+  cdn: { strokeColor: '#099268', backgroundColor: '#c3fae8' },
+  authIam: { strokeColor: '#e03131', backgroundColor: '#ffe3e3' },
+  external: { strokeColor: '#495057', backgroundColor: '#e9ecef' },
+  service: { strokeColor: '#4263eb', backgroundColor: '#dbe4ff' },
+  actor: { strokeColor: '#2f9e44', backgroundColor: '#d3f9d8' },
+  start: { strokeColor: '#2f9e44', backgroundColor: '#d3f9d8' },
+  end: { strokeColor: '#343a40', backgroundColor: '#dee2e6' },
+  step: { strokeColor: '#4263eb', backgroundColor: '#dbe4ff' },
+  decision: { strokeColor: '#e8590c', backgroundColor: '#ffe8cc' },
+  input: { strokeColor: '#0c8599', backgroundColor: '#c5f6fa' },
+  output: { strokeColor: '#7048e8', backgroundColor: '#e5dbff' },
+  wait: { strokeColor: '#9c36b5', backgroundColor: '#f3d9fa' },
+  subprocess: { strokeColor: '#1971c2', backgroundColor: '#d0ebff' },
+  note: { strokeColor: '#f08c00', backgroundColor: '#fff3bf' },
+  success: { strokeColor: '#099268', backgroundColor: '#c3fae8' },
+  failure: { strokeColor: '#e03131', backgroundColor: '#ffe3e3' },
+  merge: { strokeColor: '#495057', backgroundColor: '#e9ecef' },
+} as const;
+
+export type LibraryComponentFamily = keyof typeof LIBRARY_PALETTE;

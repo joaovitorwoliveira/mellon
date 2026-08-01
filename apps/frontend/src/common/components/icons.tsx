@@ -368,3 +368,33 @@ export const PanelLeftIcon = (p: IconProps) => (
     <path d="M9 3v18" />
   </Icon>
 );
+
+export const BotIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <path d="M12 5V2" />
+    <rect x="4" y="5" width="16" height="14" rx="3" />
+    <path d="M2 12h2" />
+    <path d="M20 12h2" />
+    <path d="M9 11v2" />
+    <path d="M15 11v2" />
+  </Icon>
+);
+
+export const SendIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <path d="M22 2 11 13" />
+    <path d="M22 2 15 22 11 13 2 9Z" />
+  </Icon>
+);
+
+export const StopIcon = (p: IconProps) => (
+  <Icon strokeWidth={1.7} {...p}>
+    <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none" />
+  </Icon>
+);
+
+export const SpinnerIcon = ({ className = '', ...p }: IconProps) => (
+  <Icon strokeWidth={1.7} className={`animate-spin ${className}`.trim()} {...p}>
+    <path d="M12 3a9 9 0 1 0 9 9" />
+  </Icon>
+);

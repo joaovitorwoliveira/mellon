@@ -14,6 +14,11 @@ const SIDEBAR_MAX_WIDTH = 264;
 const SIDEBAR_MIN_WIDTH = 200;
 const SIDEBAR_COLLAPSE_THRESHOLD = 170;
 const SIDEBAR_RAIL_WIDTH = 52;
+const ASSISTANT_PANEL_DEFAULT_WIDTH = 380;
+const ASSISTANT_PANEL_MIN_WIDTH = 320;
+const ASSISTANT_PANEL_MAX_WIDTH = 560;
+const ASSISTANT_PANEL_COLLAPSE_THRESHOLD = 260;
+const ASSISTANT_SIDEBAR_COLLAPSE_BREAKPOINT = 1180;
 const PORTUGUESE_LANGUAGE_PREFIX = 'pt';
 const PORTUGUESE_BRAZIL_LOCALE: Locale = 'pt-BR';
 
@@ -24,6 +29,11 @@ function resolveDefaultLocale(): Locale {
     : DEFAULT_LOCALE;
 }
 
+function shouldCollapseSidebarForAssistant(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.innerWidth < ASSISTANT_SIDEBAR_COLLAPSE_BREAKPOINT;
+}
+
 type AppPrefsState = {
   theme: Theme;
   accent: AccentKey;
@@ -32,6 +42,8 @@ type AppPrefsState = {
   mdViewMode: MarkdownViewMode;
   sidebarWidth: number;
   sidebarCollapsed: boolean;
+  assistantPanelWidth: number;
+  assistantPanelOpen: boolean;
   locale: Locale;
   toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
@@ -43,6 +55,9 @@ type AppPrefsState = {
   setSidebarWidth: (width: number) => void;
   toggleSidebar: () => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
+  setAssistantPanelWidth: (width: number) => void;
+  setAssistantPanelOpen: (open: boolean) => void;
+  toggleAssistantPanel: () => void;
   setLocale: (locale: Locale) => void;
 };
 
@@ -56,6 +71,8 @@ export const useAppPrefs = create<AppPrefsState>()(
       mdViewMode: 'source' as MarkdownViewMode,
       sidebarWidth: SIDEBAR_DEFAULT_WIDTH,
       sidebarCollapsed: false,
+      assistantPanelWidth: ASSISTANT_PANEL_DEFAULT_WIDTH,
+      assistantPanelOpen: false,
       locale: resolveDefaultLocale(),
 
       toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
@@ -73,6 +90,27 @@ export const useAppPrefs = create<AppPrefsState>()(
         }),
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
       setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
+      setAssistantPanelWidth: (width) =>
+        set({
+          assistantPanelWidth: Math.min(
+            ASSISTANT_PANEL_MAX_WIDTH,
+            Math.max(ASSISTANT_PANEL_MIN_WIDTH, width),
+          ),
+        }),
+      setAssistantPanelOpen: (open) =>
+        set((s) => ({
+          assistantPanelOpen: open,
+          sidebarCollapsed: open && shouldCollapseSidebarForAssistant() ? true : s.sidebarCollapsed,
+        })),
+      toggleAssistantPanel: () =>
+        set((s) => {
+          const open = !s.assistantPanelOpen;
+          return {
+            assistantPanelOpen: open,
+            sidebarCollapsed:
+              open && shouldCollapseSidebarForAssistant() ? true : s.sidebarCollapsed,
+          };
+        }),
       setLocale: (locale) => set({ locale }),
     }),
     {
@@ -85,6 +123,8 @@ export const useAppPrefs = create<AppPrefsState>()(
         mdViewMode: s.mdViewMode,
         sidebarWidth: s.sidebarWidth,
         sidebarCollapsed: s.sidebarCollapsed,
+        assistantPanelWidth: s.assistantPanelWidth,
+        assistantPanelOpen: s.assistantPanelOpen,
         locale: s.locale,
       }),
     },
@@ -101,4 +141,8 @@ export {
   SIDEBAR_MIN_WIDTH,
   SIDEBAR_COLLAPSE_THRESHOLD,
   SIDEBAR_RAIL_WIDTH,
+  ASSISTANT_PANEL_DEFAULT_WIDTH,
+  ASSISTANT_PANEL_MIN_WIDTH,
+  ASSISTANT_PANEL_MAX_WIDTH,
+  ASSISTANT_PANEL_COLLAPSE_THRESHOLD,
 };

@@ -27,7 +27,6 @@ import {
   DesignSystemSection,
   EditorSection,
   KeyboardSection,
-  RoadmapSection,
 } from './components';
 
 export function Settings() {
@@ -185,7 +184,7 @@ export function Settings() {
 
           <div className="min-w-0 flex-1 overflow-y-auto">
             <div
-              className={`mx-auto px-10 pb-20 pt-10 ${section === 'roadmap' || section === 'design-system' ? 'max-w-[920px]' : 'max-w-[620px]'}`}
+              className={`mx-auto px-10 pb-20 pt-10 ${section === 'design-system' ? 'max-w-[920px]' : 'max-w-[620px]'}`}
             >
               {section === 'account' && <AccountSection />}
               {section === 'appearance' && <AppearanceSection />}
@@ -194,7 +193,6 @@ export function Settings() {
               {section === 'about' && <AboutSection />}
               {section === 'workspace' && <WorkspaceSection />}
               {section === 'members' && <MembersSection />}
-              {section === 'roadmap' && <RoadmapSection />}
               {section === 'design-system' && <DesignSystemSection />}
             </div>
           </div>

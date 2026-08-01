@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import { PLAN_LIMIT_ERROR_CODE } from '@mellon/shared';
+import { DIAGRAM_GENERATION_INVALID_ERROR_CODE, PLAN_LIMIT_ERROR_CODE } from '@mellon/shared';
 
 import { ApiError, UPLOAD_TOO_LARGE_ERROR_CODE } from '@/common/api/client';
 import { useTranslation } from '@/common/i18n';
@@ -9,6 +9,7 @@ import type { TranslationKey } from '@/common/i18n';
 const CODE_MESSAGE_KEYS: Record<string, TranslationKey> = {
   [PLAN_LIMIT_ERROR_CODE]: 'errors.codes.planLimitReached',
   [UPLOAD_TOO_LARGE_ERROR_CODE]: 'errors.codes.uploadTooLarge',
+  [DIAGRAM_GENERATION_INVALID_ERROR_CODE]: 'assistant.errors.diagramGenerationInvalid',
 };
 
 export function useErrorMessage(): (error: unknown) => string | null {

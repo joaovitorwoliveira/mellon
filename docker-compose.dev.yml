@@ -26,7 +26,6 @@ services:
     volumes:
       - ./apps/frontend:/repo/apps/frontend
       - ./packages/shared:/repo/packages/shared
-      - ./docs:/repo/docs
       - /repo/apps/frontend/node_modules
       - /repo/packages/shared/node_modules
     ports: !override

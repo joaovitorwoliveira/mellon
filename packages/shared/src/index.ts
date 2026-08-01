@@ -132,6 +132,7 @@ export {
   maxOwnedWorkspacesMessage,
   maxMembersPerWorkspaceMessage,
   maxFilesPerWorkspaceMessage,
+  maxLlmTokensPerMonthMessage,
 } from './plans/entitlements.js';
 
 export type { FeedbackType, SubmitFeedbackRequest } from './feedback/types.js';
@@ -146,6 +147,90 @@ export {
 export { DUPLICATE_NAME_HINT } from './files/constants.js';
 export { buildCopyName, nameCollides } from './files/duplicate-name.js';
 
+export type {
+  AssistantMessageRole,
+  AssistantMessageStatus,
+  AssistantMessageDto,
+  AssistantSessionDto,
+  SendAssistantMessageRequest,
+  MaterializeStageDocumentRequest,
+  GenerateDiagramCanvasRequest,
+  AssistantUsageDto,
+  AssistantTextDeltaEvent,
+  AssistantCompletionEvent,
+  AssistantErrorEvent,
+  AssistantTruncationNoticeEvent,
+  AssistantStreamEvent,
+} from './assistant/types.js';
+export {
+  MAX_ASSISTANT_MESSAGE_LENGTH,
+  MAX_ASSISTANT_MENTIONED_FILES,
+  ASSISTANT_USAGE_UNLIMITED_SENTINEL,
+  DIAGRAM_GENERATION_INVALID_ERROR_CODE,
+  ASSISTANT_STREAM_EVENT_TEXT_DELTA,
+  ASSISTANT_STREAM_EVENT_COMPLETION,
+  ASSISTANT_STREAM_EVENT_ERROR,
+  ASSISTANT_STREAM_EVENT_TRUNCATION_NOTICE,
+} from './assistant/types.js';
+
+export type {
+  SkillId,
+  SkillStage,
+  Skill,
+  DocumentStageSkillId,
+  KickoffStageSkillId,
+} from './skills/index.js';
+export {
+  SKILLS,
+  SKILL_IDS,
+  DEFAULT_SKILL_ID,
+  DOCUMENT_STAGE_SKILL_IDS,
+  KICKOFF_STAGE_SKILL_IDS,
+  getSkill,
+  isDocumentStageSkillId,
+  getNextKickoffSkillId,
+} from './skills/index.js';
+
+export type {
+  LibraryComponentFamily,
+  LibraryElement,
+  LibraryManifestItem,
+  CloneLibraryElementsOptions,
+} from './canvas-library/index.js';
+export {
+  LIBRARY_PALETTE,
+  LIBRARY_ITEM_ELEMENTS,
+  LIBRARY_MANIFEST,
+  cloneLibraryElements,
+} from './canvas-library/index.js';
+
+export type {
+  SystemDesignComponentId,
+  UserFlowComponentId,
+  DiagramType,
+  DiagramComponent,
+  DiagramConnection,
+  DiagramLayoutHint,
+  SystemDesignDiagramIr,
+  UserFlowDiagramIr,
+  DiagramIr,
+  DiagramValidationError,
+  DiagramValidationResult,
+  ConvertDiagramIrOptions,
+} from './diagram/index.js';
+export {
+  SYSTEM_DESIGN_COMPONENT_IDS,
+  USER_FLOW_COMPONENT_IDS,
+  validateDiagramIr,
+  convertDiagramIrToElements,
+  DIAGRAM_COLUMN_WIDTH,
+  DIAGRAM_ROW_HEIGHT,
+  LIBRARY_DEFAULT_LABELS,
+  parseDiagramIrJson,
+  centerElementsInScene,
+  canvasContentFromDiagramElements,
+  DIAGRAM_IR_GENERATION_SYSTEM_PROMPT,
+} from './diagram/index.js';
 export { EMAIL_PREVIEWS } from './mail/preview.js';
 export { welcomeWithVerification, welcome } from './mail/templates/welcome.js';
 export { passwordReset } from './mail/templates/password-reset.js';

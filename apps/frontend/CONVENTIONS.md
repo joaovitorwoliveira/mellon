@@ -39,7 +39,8 @@ src/
       markdown/
       note/
       canvas/
-    feedback/                   # product feedback form (Settings › Roadmap)
+    assistant/                  # kickoff Stages panel (SSE chat, skill picker, @mention, materialize)
+    feedback/                   # product feedback API + submit hook (Settings › About form)
     prefs/                      # persisted user preferences (theme, editor)
     shell/                      # layout compositor (sidebar, palette, settings)
     realtime/                   # socket.io connection, workspace event bridge, presence, canvas live session
@@ -115,8 +116,7 @@ Routes are declared in `app/App.tsx`. Auth gates wrap protected segments;
 | `/workspace/settings/editor`                                                   | Editor preferences                          |
 | `/workspace/settings/workspace`                                                | Workspace name and details                  |
 | `/workspace/settings/members`                                                  | Members and invitations                     |
-| `/workspace/settings/about`                                                    | About Mellon                                |
-| `/workspace/settings/roadmap`                                                  | Public roadmap + feedback form              |
+| `/workspace/settings/about`                                                    | About Mellon + feedback                     |
 | `/workspace/settings/design-system`                                            | Design system catalog (**admin only**)      |
 
 Settings is **URL-driven**, not Zustand overlay state: the active section
@@ -148,6 +148,9 @@ to `/workspace`.
 - Built on `common/api/client.ts` (base URL, auth header, error normalization).
   Presigned object uploads (avatars, canvas assets, note assets) use `fetch` directly against
   the signed URL returned by the API — bytes never go through `apiClient`.
+  Assistant chat streaming (`POST /assistant/messages`) is also a direct `fetch`
+  against the SSE endpoint — the transport yields `AssistantStreamEvent`s; it
+  does not return a single JSON body via `apiClient`.
 - Request/response types come from `@mellon/shared` — never redeclare a contract
   the backend already owns.
 
@@ -265,7 +268,6 @@ literal Portuguese translation exists:
 | --------------------------- | ------------------------------------------------ | ---------------------------- |
 | workspace                   | "Criar workspace"                                | "espaço de trabalho"         |
 | design system               | Settings nav: "Design system"                    | "sistema de design"          |
-| roadmap                     | Settings nav: "Roadmap"                          | "roteiro"                    |
 | template                    | "Novo a partir de template", section "Templates" | "modelo"                     |
 | canvas                      | file kind, "Novo canvas"                         | "quadro"                     |
 | markdown                    | file kind, editor labels                         | —                            |
@@ -274,9 +276,9 @@ literal Portuguese translation exists:
 | feature / improvement / bug | feedback type labels                             | "funcionalidade", "melhoria" |
 | feedback                    | "Enviar feedback"                                | —                            |
 | login                       | "Voltar ao login"                                | —                            |
-| upgrade                     | plan CTAs                                        | —                            |
 | editor                      | settings section                                 | —                            |
 | ADR / RFC / postmortem      | template labels (acronyms)                       | —                            |
+| skill / stage names         | Brainstorm, Grill, Spec, Diagram (picker labels) | translating Stage names      |
 
 When adding a new key, ask: is this a **product noun** the audience already
 says in English? If yes, keep English in `pt-BR.ts`. Surrounding grammar stays

@@ -132,8 +132,34 @@ image, theme toggle, clear canvas; `aiEnabled={false}`.
 Theme follows `useAppPrefs((s) => s.theme)`; Excalidraw's own theme toggle is
 off. Fonts load from the bundle (`EXCALIDRAW_ASSET_PATH = '/'`), not CDN.
 
+## Mellon component library
+
+Excalidraw's built-in Library UI stays hidden. Mellon ships its own insert
+panel (`features/editors/canvas/library/`) backed by
+`@mellon/shared` `canvas-library`:
+
+- **System design** — 12 components (service, database, cache, queue, …)
+  from Slice 31.
+- **User flow** — 12 flow components (start, step, decision, …) from
+  Slice 37.
+
+Insert clones library elements at viewport center. The same component sets
+are the target of Diagram IR conversion (below).
+
+## Assistant → Diagram IR → canvas
+
+The Diagram Stage (`POST /assistant/generate-diagram`) asks the model for
+constrained **Diagram IR** (`system-design` | `user-flow`), not Excalidraw
+JSON. `@mellon/shared` `diagram/` validates the IR, maps components onto the
+library above, lays them out from hints, and builds `CanvasContent`. The
+backend creates the `.canvas` file through `FilesService` like any other
+create. Vocabulary and the no-agent-loop decision live in
+[ASSISTANT.md](ASSISTANT.md) and
+[ADR-0001](adr/0001-explicit-context-only-assistant.md).
+
 ## Not in v1 (future polish)
 
 - Export PNG/SVG from Mellon
 - Custom color palette in the picker (only default stroke/bg from tokens today)
-- Shape libraries sidebar (deliberately hidden)
+- Excalidraw's native shape-libraries sidebar (deliberately hidden; Mellon
+  panel above is the supported insert path)

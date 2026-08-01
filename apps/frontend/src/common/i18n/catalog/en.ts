@@ -139,7 +139,6 @@ export const en = {
       someoneViewing: 'Someone is viewing this file',
       filesSectionLabel: 'Files',
       filesUsed: '{count} of {max} files used.',
-      needMore: 'Need more?',
       loadFailed: 'Could not load files.',
       noFilesYet: 'No files yet.',
       createFailed: 'Could not create item.',
@@ -318,8 +317,10 @@ export const en = {
     },
     about: {
       description:
-        'A quiet personal workspace for developers. Organize knowledge in folders, iterate on text, markdown, notes, and a visual canvas.',
-      madeBy: 'Made by {name}',
+        'A planning workspace for software projects — docs and visual canvases in a nestable folder tree, with an assistant that helps you brainstorm, spec, and diagram.',
+      publicProject:
+        'Mellon is a public portfolio project. There is no paid tier and no support commitment — use it as you would any self-hosted tool.',
+      sourceRepository: 'View source on GitHub',
     },
     settingsNav: {
       groupAccount: 'Account',
@@ -332,13 +333,13 @@ export const en = {
       members: 'Members',
       groupApp: 'App',
       about: 'About',
-      roadmap: 'Roadmap',
       designSystem: 'Design system',
     },
     shortcuts: {
       commandPalette: 'Command palette',
       openSettings: 'Settings',
       toggleSidebar: 'Toggle sidebar',
+      toggleAssistant: 'Toggle assistant',
       saveFile: 'Save file',
       closeOverlay: 'Close palette or settings',
       treeMove: 'Move selection',
@@ -369,8 +370,6 @@ export const en = {
       logOutMessage: "You'll need to sign in again to access your workspace.",
       toggleSidebar: 'Toggle sidebar',
       toggleSidebarWithShortcut: 'Toggle sidebar ({shortcut})',
-      paidPlan: 'Paid plan',
-      freePlan: 'Free plan',
       resizeSidebar: 'Resize sidebar',
     },
     designSystem: {
@@ -404,9 +403,6 @@ export const en = {
       connectedAccounts: 'Connected accounts',
       githubConnected: 'Connected',
       githubNotConnected: 'Not connected — sign in with GitHub to link',
-      fullAccess: 'Full access',
-      basicAccess: 'Basic access',
-      upgrade: 'Upgrade',
       profileUpdated: 'Profile updated',
       verificationLinkSent: 'Verification link sent',
       emailChangeFailed: 'Could not request email change',
@@ -442,7 +438,7 @@ export const en = {
     typeBug: 'Bug',
     shareFeedback: 'Share feedback',
     shareFeedbackHint:
-      'Suggest a feature, an improvement, or report a bug. Your account email is included so we can follow up if needed.',
+      'Report a bug, suggest an improvement, or leave a note. Your account email is included with your message.',
     type: 'Type',
     message: 'Message',
     messagePlaceholder: "What's on your mind?",
@@ -450,16 +446,6 @@ export const en = {
     send: 'Send feedback',
     sendSuccess: 'Thanks — your feedback was sent.',
     sendFailed: 'Could not send feedback.',
-    paidPlan: {
-      title: 'Paid plans are coming',
-      description:
-        'Mellon does not offer paid plans yet. Tell us what you need and we will let you know when upgrades are available.',
-      messageLabel: 'Message (optional)',
-      messagePlaceholder: 'What would you use a paid plan for?',
-      sendInterest: 'Send interest',
-      thanks: 'Thanks — we will be in touch.',
-      sendFailed: 'Could not send your message.',
-    },
   },
   workspaces: {
     role: {
@@ -542,10 +528,133 @@ export const en = {
     },
     invitationReceived: 'You\'ve been invited to "{name}".',
   },
+  assistant: {
+    panel: {
+      title: 'Assistant',
+      resize: 'Resize assistant panel',
+    },
+    launcher: {
+      tooltip: 'Open assistant chat ({shortcut})',
+    },
+    skillPicker: {
+      label: 'Choose assistant agent',
+      agentPrefix: 'Agent: ',
+      tooltip: 'Pick an agent for this conversation — Brainstorm, Grill, Spec, or Diagram.',
+      menuLabel: 'Agents',
+      menuHint: 'Each agent has a different style. Your choice only changes this chat.',
+    },
+    skills: {
+      brainstorm: {
+        name: 'Brainstorm',
+        description:
+          'Turn a vague software project idea into shape, one concrete question at a time.',
+      },
+      grill: {
+        name: 'Grill',
+        description:
+          'Relentlessly stress-test a plan by attacking its weakest assumption until it survives or breaks.',
+      },
+      spec: {
+        name: 'Spec',
+        description:
+          'Turn a discussed idea into a structured written specification, synthesized rather than interviewed.',
+      },
+      diagram: {
+        name: 'Diagram',
+        description:
+          'Plan a system-design or user-flow diagram, then create it on canvas with Generate diagram.',
+      },
+    },
+    usage: {
+      percentUsed: '{percent}% used',
+      remainingDetail: '{remaining} of {limit} tokens left this month',
+      unlimited: 'Unlimited this month',
+    },
+    actions: {
+      newConversation: 'New conversation',
+      writeToDocument: 'Write to document',
+      writeToDocumentPending: 'Writing document…',
+      generateDiagram: 'Generate diagram',
+      generateDiagramPending: 'Generating diagram…',
+      close: 'Close assistant',
+    },
+    guidedHandoff: {
+      continue: 'Continue to {stage}',
+    },
+    materialize: {
+      success: 'Document created: {name}',
+      failed: 'Could not write the conversation to a document.',
+      progress: 'Synthesizing the conversation into a document…',
+    },
+    generateDiagram: {
+      success: 'Canvas created: {name}',
+      failed: 'Could not generate a diagram from this conversation.',
+      progress: 'Generating a canvas from this conversation…',
+    },
+    activity: {
+      thinking: 'Thinking…',
+      reading: 'Reading context…',
+      drafting: 'Drafting a reply…',
+      materialize: {
+        reading: 'Reading the conversation…',
+        synthesizing: 'Synthesizing the document…',
+        writing: 'Creating the file…',
+      },
+      generateDiagram: {
+        reading: 'Reading the conversation…',
+        building: 'Building the diagram…',
+        writing: 'Creating the canvas…',
+      },
+    },
+    newConversationConfirm: {
+      title: 'Start a new conversation?',
+      message: 'This starts a fresh conversation. The current one cannot be recovered.',
+      confirm: 'New conversation',
+      failed: 'Could not start a new conversation.',
+    },
+    empty: {
+      description:
+        'Ask anything about the project you are planning. Pick a skill below to set the tone.',
+    },
+    message: {
+      thinking: 'Thinking…',
+      incomplete: 'Cut off',
+      failed: 'Failed',
+    },
+    composer: {
+      placeholder: 'Message the assistant… (@ to mention a file)',
+      charCount: '{chars} / {max}',
+      send: 'Send',
+      stop: 'Stop',
+    },
+    mentionPicker: {
+      groupFileNames: 'File names',
+      groupInDocuments: 'In documents',
+      noMatches: 'No matching files',
+      searching: 'Searching…',
+      searchFailed: 'Search failed',
+    },
+    truncation: {
+      startFresh: 'Start a fresh conversation',
+    },
+    session: {
+      loadFailed: 'Could not load the conversation.',
+    },
+    errors: {
+      conflict:
+        'Another tab or window is generating a response. Wait for it to finish before sending another message.',
+      quotaExhausted: "You've used this workspace's AI quota for this month. It resets on {date}.",
+      providerUnavailable: 'The assistant is temporarily unavailable. Try again in a moment.',
+      diagramGenerationInvalid:
+        "The assistant couldn't turn this conversation into a diagram. You can try generating it again.",
+      connectionLost:
+        'The connection dropped while the assistant was replying. What arrived so far was saved.',
+    },
+  },
   errors: {
     generic: 'Something went wrong. Please try again.',
     codes: {
-      planLimitReached: "You've reached your plan's limit for this action. Upgrade to increase it.",
+      planLimitReached: "You've reached the limit for this action.",
       uploadTooLarge: 'Upload is too large. Try a smaller image.',
     },
   },

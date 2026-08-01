@@ -1,4 +1,9 @@
-import { DEFAULT_LOCALE, PLAN_LIMIT_ERROR_CODE, type Locale } from '@mellon/shared';
+import {
+  DEFAULT_LOCALE,
+  PLAN_LIMIT_ERROR_CODE,
+  type Locale,
+  type PlanEntitlements,
+} from '@mellon/shared';
 
 import { getActiveWorkspaceId } from '@/common/utils/active-workspace-persistence';
 import { getAuthToken } from '@/common/utils/auth-token';
@@ -39,9 +44,8 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+export function buildAuthHeaders(): Record<string, string> {
   const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
     'Accept-Language': localeProvider(),
   };
   const token = getAuthToken();
@@ -50,6 +54,24 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   if (workspaceId) headers['X-Workspace-Id'] = workspaceId;
   const socketId = socketIdProvider();
   if (socketId) headers['X-Socket-Id'] = socketId;
+  return headers;
+}
+
+export async function throwApiError(response: Response): Promise<never> {
+  const body = await parseErrorBody(response);
+  throw new ApiError(
+    response.status,
+    formatErrorMessage(response.status, body),
+    body,
+    extractErrorCode(response.status, body),
+  );
+}
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...buildAuthHeaders(),
+  };
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method,
@@ -57,15 +79,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     body: body === undefined ? undefined : JSON.stringify(body),
   });
 
-  if (!response.ok) {
-    const body = await parseErrorBody(response);
-    throw new ApiError(
-      response.status,
-      formatErrorMessage(response.status, body),
-      body,
-      extractErrorCode(response.status, body),
-    );
-  }
+  if (!response.ok) return throwApiError(response);
   if (response.status === NO_CONTENT) return undefined as T;
   return (await response.json()) as T;
 }
@@ -97,8 +111,19 @@ function extractErrorCode(status: number, data: unknown): string | undefined {
   return typeof record.code === 'string' ? record.code : undefined;
 }
 
-export function isPlanLimitError(error: unknown): error is ApiError {
-  return error instanceof ApiError && error.code === PLAN_LIMIT_ERROR_CODE;
+function extractEntitlement(body: unknown): string | undefined {
+  if (!body || typeof body !== 'object') return undefined;
+  const record = body as { entitlement?: unknown };
+  return typeof record.entitlement === 'string' ? record.entitlement : undefined;
+}
+
+export function isPlanLimitError(
+  error: unknown,
+  entitlement?: keyof PlanEntitlements,
+): error is ApiError {
+  if (!(error instanceof ApiError) || error.code !== PLAN_LIMIT_ERROR_CODE) return false;
+  if (!entitlement) return true;
+  return extractEntitlement(error.body) === entitlement;
 }
 
 export const apiClient = {
