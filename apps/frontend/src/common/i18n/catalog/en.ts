@@ -317,8 +317,10 @@ export const en = {
     },
     about: {
       description:
-        'A quiet personal workspace for developers. Organize knowledge in folders, iterate on text, markdown, notes, and a visual canvas.',
-      madeBy: 'Made by {name}',
+        'A planning workspace for software projects — docs and visual canvases in a nestable folder tree, with an assistant that helps you brainstorm, spec, and diagram.',
+      publicProject:
+        'Mellon is a public portfolio project. There is no paid tier and no support commitment — use it as you would any self-hosted tool.',
+      sourceRepository: 'View source on GitHub',
     },
     settingsNav: {
       groupAccount: 'Account',
@@ -331,7 +333,6 @@ export const en = {
       members: 'Members',
       groupApp: 'App',
       about: 'About',
-      roadmap: 'Roadmap',
       designSystem: 'Design system',
     },
     shortcuts: {
@@ -437,7 +438,7 @@ export const en = {
     typeBug: 'Bug',
     shareFeedback: 'Share feedback',
     shareFeedbackHint:
-      'Suggest a feature, an improvement, or report a bug. Your account email is included so we can follow up if needed.',
+      'Report a bug, suggest an improvement, or leave a note. Your account email is included with your message.',
     type: 'Type',
     message: 'Message',
     messagePlaceholder: "What's on your mind?",
@@ -651,7 +652,7 @@ export const en = {
   errors: {
     generic: 'Something went wrong. Please try again.',
     codes: {
-      planLimitReached: "You've reached your plan's limit for this action.",
+      planLimitReached: "You've reached the limit for this action.",
       uploadTooLarge: 'Upload is too large. Try a smaller image.',
     },
   },

@@ -12,7 +12,6 @@ export function countLines(text: string): number {
 const LINE_HEIGHT_RATIO = 1.85;
 
 export const MD_PREVIEW_FONT_OFFSET = 1;
-export const ROADMAP_PREVIEW_FONT_SIZE = 15;
 
 export function editorLineHeight(fontSize: number): number {
   return fontSize * LINE_HEIGHT_RATIO;

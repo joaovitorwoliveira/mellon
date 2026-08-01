@@ -10,10 +10,10 @@ import { useSubmitFeedback } from '@/features/feedback/hooks/use-submit-feedback
 
 const MIN_MESSAGE_LENGTH = 5;
 
-export function RoadmapFeedbackForm() {
+export function SettingsFeedbackForm() {
   const { t } = useTranslation();
   const errorMessage = useErrorMessage();
-  const [type, setType] = useState<FeedbackType>('feature');
+  const [type, setType] = useState<FeedbackType>('bug');
   const [message, setMessage] = useState('');
   const submitFeedback = useSubmitFeedback();
 
@@ -39,8 +39,8 @@ export function RoadmapFeedbackForm() {
   };
 
   return (
-    <section className="mt-10 border-t border-border-subtle pt-8">
-      <div className="mb-1 text-[18px] font-bold tracking-[-0.01em]">
+    <section className="mt-10 w-full border-t border-border-subtle pt-8">
+      <div className="mb-1 text-[14px] font-medium tracking-[-0.01em] text-text-primary">
         {t('feedback.shareFeedback')}
       </div>
       <p className="mb-5 text-[13px] text-text-secondary">{t('feedback.shareFeedbackHint')}</p>
@@ -58,12 +58,12 @@ export function RoadmapFeedbackForm() {
       <div className="mb-4">
         <label
           className="mb-2 block text-[12px] font-medium text-text-muted"
-          htmlFor="feedback-message"
+          htmlFor="settings-feedback-message"
         >
           {t('feedback.message')}
         </label>
         <textarea
-          id="feedback-message"
+          id="settings-feedback-message"
           value={message}
           onChange={(event) => setMessage(event.target.value)}
           rows={4}
@@ -76,7 +76,7 @@ export function RoadmapFeedbackForm() {
         <FormError className="mb-3">{errorMessage(submitFeedback.error)}</FormError>
       ) : null}
 
-      <Button size="sm" onClick={handleSubmit} disabled={!canSubmit}>
+      <Button size="sm" variant="secondary" onClick={handleSubmit} disabled={!canSubmit}>
         {submitFeedback.isPending ? t('feedback.sending') : t('feedback.send')}
       </Button>
     </section>

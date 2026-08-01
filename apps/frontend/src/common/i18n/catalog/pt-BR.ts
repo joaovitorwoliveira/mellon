@@ -320,8 +320,10 @@ export const ptBR: CatalogShape<typeof en> = {
     },
     about: {
       description:
-        'Um espaço de trabalho pessoal e tranquilo para desenvolvedores. Organize conhecimento em pastas e trabalhe com texto, markdown, notas e canvas.',
-      madeBy: 'Feito por {name}',
+        'Um workspace de planejamento para projetos de software — docs e canvases visuais em uma árvore de pastas aninháveis, com um assistente que ajuda a fazer brainstorm, spec e diagram.',
+      publicProject:
+        'O Mellon é um projeto público de portfólio. Não há plano pago nem compromisso de suporte — use como usaria qualquer ferramenta self-hosted.',
+      sourceRepository: 'Ver código-fonte no GitHub',
     },
     settingsNav: {
       groupAccount: 'Conta',
@@ -334,7 +336,6 @@ export const ptBR: CatalogShape<typeof en> = {
       members: 'Membros',
       groupApp: 'Aplicativo',
       about: 'Sobre',
-      roadmap: 'Roadmap',
       designSystem: 'Design system',
     },
     shortcuts: {
@@ -441,7 +442,7 @@ export const ptBR: CatalogShape<typeof en> = {
     typeBug: 'Bug',
     shareFeedback: 'Enviar feedback',
     shareFeedbackHint:
-      'Sugira uma feature, um improvement ou um bug. O e-mail da sua conta é incluído para que possamos retornar o contato se necessário.',
+      'Reporte um bug, sugira um improvement ou deixe uma nota. O e-mail da sua conta é incluído na mensagem.',
     type: 'Tipo',
     message: 'Mensagem',
     messagePlaceholder: 'O que você está pensando?',
@@ -656,7 +657,7 @@ export const ptBR: CatalogShape<typeof en> = {
   errors: {
     generic: 'Algo deu errado. Tente novamente.',
     codes: {
-      planLimitReached: 'Você atingiu o limite do seu plano para esta ação.',
+      planLimitReached: 'Você atingiu o limite para esta ação.',
       uploadTooLarge: 'O arquivo é muito grande. Tente uma imagem menor.',
     },
   },

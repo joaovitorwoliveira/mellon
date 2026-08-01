@@ -4,6 +4,5 @@ export { AppearanceSection } from './AppearanceSection';
 export { DesignSystemSection } from './DesignSystemSection';
 export { EditorSection } from './EditorSection';
 export { KeyboardSection } from './KeyboardSection';
-export { RoadmapSection } from './RoadmapSection';
 export { SectionTitle } from './SectionTitle';
 export { SettingsSaveBar } from './SettingsSaveBar';

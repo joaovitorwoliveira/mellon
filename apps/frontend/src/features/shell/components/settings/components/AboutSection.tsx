@@ -3,6 +3,8 @@ import { useTranslation } from '@/common/i18n';
 import { about } from '@/features/prefs/constants/settings';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
+import { SettingsFeedbackForm } from './SettingsFeedbackForm';
+
 export function AboutSection() {
   const { t } = useTranslation();
   const theme = useAppPrefs((s) => s.theme);
@@ -16,17 +18,19 @@ export function AboutSection() {
       <div className="my-[6px] mb-[18px] font-mono text-[12px] text-text-muted">
         {about.version}
       </div>
-      <div className="max-w-[380px] text-[13.5px] leading-relaxed text-text-secondary">
-        {t('shell.about.description')}
+      <div className="max-w-[480px] space-y-3 text-[13.5px] leading-relaxed text-text-secondary">
+        <p>{t('shell.about.description')}</p>
+        <p>{t('shell.about.publicProject')}</p>
       </div>
       <a
-        href={about.authorLinkedInUrl}
+        href={about.repositoryUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="mt-4 text-[12px] text-text-muted hover:text-text-secondary"
+        className="mt-4 text-[13px] text-accent hover:underline"
       >
-        {t('shell.about.madeBy', { name: 'João Vitor Oliveira' })}
+        {t('shell.about.sourceRepository')}
       </a>
+      <SettingsFeedbackForm />
     </div>
   );
 }

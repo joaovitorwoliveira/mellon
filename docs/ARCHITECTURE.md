@@ -172,7 +172,7 @@ apps/frontend/src/
     explorer/        # folder/file tree
     editors/           # text / markdown / note / canvas editors
     assistant/       # kickoff Stages panel (SSE chat, @mention, materialize)
-    feedback/        # in-app product feedback (Settings › Roadmap)
+    feedback/        # in-app product feedback (Settings › About)
     prefs/           # theme, accent, editor preferences
     workspaces/      # workspace switch, membership, invitations
     realtime/        # socket.io connection, workspace event bridge, presence

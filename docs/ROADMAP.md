@@ -60,15 +60,15 @@ product without draining the LLM budget.
   absolute spend ceiling; the per-workspace monthly token entitlement prevents a
   single workspace from draining that balance in one sitting.
 
-## Slice 39 — Portfolio copy & surface cleanup `[ ]` not started
+## Slice 39 — Portfolio copy & surface cleanup `[~]` in progress
 
 Strip the surfaces that promise a commercial product still under active
 development.
 
-- [ ] **Roadmap section:** remove `RoadmapSection` and `RoadmapFeedbackForm`
+- [x] **Roadmap section:** remove `RoadmapSection` and `RoadmapFeedbackForm`
       from Settings, plus their routes and i18n keys; delete
       `docs/PUBLIC_ROADMAP.md`.
-- [ ] **Product copy:** revise Settings and onboarding copy across both i18n
+- [x] **Product copy:** revise Settings and onboarding copy across both i18n
       catalogs (`en`, `pt-BR`) so the product presents itself as what it is.
 - _Exit:_ nothing in the UI implies a paid plan, a support commitment, or
   upcoming features.
