@@ -7,21 +7,16 @@ import {
   type SendAssistantMessageRequest,
 } from '@mellon/shared';
 
-import { ApiError, isPlanLimitError } from '@/common/api/client';
-import { useErrorMessage } from '@/common/hooks/use-error-message';
-import { formatDate, useTranslation } from '@/common/i18n';
+import { ApiError } from '@/common/api/client';
+import { useTranslation } from '@/common/i18n';
 import { useActiveWorkspace } from '@/features/workspaces/store/active-workspace.store';
 
 import { streamAssistantMessage } from '../api/assistant.api';
 import { accumulateAssistantText, parseAssistantStreamEvents } from '../utils/sse-stream';
-import {
-  assistantSessionQueryKey,
-  assistantUsageQueryKey,
-  useAssistantUsage,
-} from './use-assistant-session';
+import { useAssistantErrorMessage } from './use-assistant-error-message';
+import { assistantSessionQueryKey, assistantUsageQueryKey } from './use-assistant-session';
 
 const CONFLICT_STATUS = 409;
-const QUOTA_RESET_DATE_FORMAT: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' };
 
 type AssistantSendState = {
   isStreaming: boolean;
@@ -42,11 +37,10 @@ function isAbortError(err: unknown): boolean {
 }
 
 export function useSendAssistantMessage() {
-  const { t, locale } = useTranslation();
-  const errorMessage = useErrorMessage();
+  const { t } = useTranslation();
+  const assistantErrorMessage = useAssistantErrorMessage();
   const qc = useQueryClient();
   const { activeWorkspaceId } = useActiveWorkspace();
-  const { data: usage } = useAssistantUsage();
 
   const [state, setState] = useState<AssistantSendState>(IDLE_STATE);
   const controllerRef = useRef<AbortController | null>(null);
@@ -59,17 +53,12 @@ export function useSendAssistantMessage() {
       if (err instanceof ApiError && err.status === CONFLICT_STATUS) {
         return t('assistant.errors.conflict');
       }
-      if (isPlanLimitError(err) && usage) {
-        return t('assistant.errors.quotaExhausted', {
-          date: formatDate(usage.periodEnd, locale, QUOTA_RESET_DATE_FORMAT),
-        });
-      }
       if (err instanceof ApiError) {
-        return errorMessage(err) ?? t('errors.generic');
+        return assistantErrorMessage(err) ?? t('errors.generic');
       }
       return t('assistant.errors.providerUnavailable');
     },
-    [errorMessage, locale, t, usage],
+    [assistantErrorMessage, t],
   );
 
   const send = useCallback(

@@ -55,10 +55,11 @@ product without draining the LLM budget.
       upgrade.
 - [x] **Cheaper model:** official provider listing exposed no provably cheaper
       id; author kept `kimi-k2.6`; `resolveModelId` callers verified.
-- _Exit:_ a new account can run the full assistant flow; no upgrade affordance
-  exists anywhere; the prepaid provider balance (with no auto-recharge) is the
-  absolute spend ceiling; the per-workspace monthly token entitlement prevents a
-  single workspace from draining that balance in one sitting.
+- _Exit:_ no upgrade affordance exists anywhere; the prepaid provider balance
+  (with no auto-recharge) is the absolute spend ceiling; the per-workspace
+  monthly token entitlement prevents a single workspace from draining that
+  balance in one sitting. The 300,000-token allowance remains conservative and
+  provisional — a complete kickoff flow has not been measured.
 
 ## Slice 39 — Portfolio copy & surface cleanup `[~]` in progress
 
@@ -73,18 +74,27 @@ development.
 - _Exit:_ nothing in the UI implies a paid plan, a support commitment, or
   upcoming features.
 
-## Slice 40 — Assistant flow shakedown `[ ]` not started
+## Slice 40 — Assistant flow shakedown `[~]` in progress
 
 Run the kickoff flow end to end several times as a first-time user would, and
 fix only what reads as broken or confusing. Not the refinement slice that was
 dropped — the bar is "a stranger gets through it", not "it is good".
 
+- [x] **Invalid Diagram IR:** readable failure message on generate-diagram;
+      retry without restarting the conversation.
+- [ ] **Quota calibration:** partial read-only Diagram measurement on workspace
+      Side Lab (5,467 input + 2,926 output = 8,393 tokens, two canvases / one
+      retry) was insufficient to set the allowance with confidence; author
+      declined a full Brainstorm → Grill → Spec → Diagram pass this session and
+      kept 300,000 tokens as the provisional value.
+- [x] **Model:** no swap — author kept `kimi-k2.6`; valid Diagram IR on the
+      observed Diagram stage only; Brainstorm, Grill, and Spec were not re-run.
 - [ ] Run Brainstorm → Grill → Spec → Diagram repeatedly on the cheap model;
       fix dead ends, unclear affordances, and error/empty states.
 - [ ] Light visual pass over the assistant panel and the md / note editors —
       only inconsistencies noticed during those runs.
 - _Exit:_ a first-time visitor reaches a materialized document and a diagram
-  canvas without help.
+  canvas without help. _Not yet verified end to end._
 
 ## Slice 41 — Portfolio story `[ ]` not started
 

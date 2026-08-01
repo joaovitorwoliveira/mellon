@@ -24,6 +24,8 @@ export function useMaterializeStageDocument() {
       );
       qc.setQueryData(fileQueryKey(activeWorkspaceId, file.id), file);
       void qc.invalidateQueries({ queryKey: assistantSessionQueryKey(activeWorkspaceId) });
+    },
+    onSettled: () => {
       void qc.invalidateQueries({ queryKey: assistantUsageQueryKey(activeWorkspaceId) });
     },
   });

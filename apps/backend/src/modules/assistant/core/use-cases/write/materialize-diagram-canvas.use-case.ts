@@ -7,7 +7,7 @@ import {
 import {
   canvasContentFromDiagramElements,
   DEFAULT_SKILL_ID,
-  DIAGRAM_IR_GENERATION_SYSTEM_PROMPT,
+  DIAGRAM_GENERATION_INVALID_ERROR_CODE,
   entitlementsForPlan,
   getSkill,
   maxLlmTokensPerMonthMessage,
@@ -17,12 +17,11 @@ import {
   type UserPlan,
 } from '@mellon/shared';
 
-import { estimateTokenCount } from '../../../../../common/helpers/estimate-tokens.helper';
 import {
   resolvePlan,
   throwPlanLimitReached,
 } from '../../../../../common/helpers/plan-limit.helper';
-import type { LlmMessage, LlmProvider, LlmUsage } from '../../../../../llm/types';
+import type { LlmMessage, LlmProvider } from '../../../../../llm/types';
 import type { AssistantRepositoryContract } from '../../../types';
 import {
   assemblePromptMessages,
@@ -35,16 +34,16 @@ import {
   type LoadedWorkspaceFile,
 } from '../../helpers/build-prompt-context-files.helper';
 import { diagramTypeFallbackName } from '../../helpers/diagram-type-fallback-name.helper';
-import {
-  DIAGRAM_GENERATION_FAILURE_MESSAGE,
-  generateDiagramUseCase,
-} from '../../helpers/generate-diagram.helper';
+import { generateDiagramUseCase } from '../../helpers/generate-diagram.helper';
 import { getUtcMonthStart } from '../../helpers/usage-period.helper';
 import { GENERATION_LOCK_TIMEOUT_MS } from './send-message.use-case';
 
 const PROVIDER_UNAVAILABLE_MESSAGE =
   'The assistant is temporarily unavailable. Please try again in a moment.';
 const EMPTY_SESSION_MESSAGE = 'There is nothing to generate a diagram from yet.';
+const DIAGRAM_GENERATION_INVALID_MESSAGE =
+  'Mellon could not turn this conversation into a diagram this time. You can try generating it again.';
+const DIAGRAM_GENERATION_LOG_DETAIL_LIMIT = 500;
 const GENERATE_DIAGRAM_USER_CONTENT =
   'Generate the diagram IR for what was discussed above. Choose type "system-design" or "user-flow" as appropriate. Reply with IR JSON only.';
 
@@ -86,17 +85,8 @@ export type MaterializeDiagramCanvasInput = {
   signal: AbortSignal;
 };
 
-function estimateLocalUsage(
-  systemPrompt: string,
-  promptTexts: string[],
-  outputText: string,
-): LlmUsage {
-  const inputText = [systemPrompt, ...promptTexts].join('\n');
-  return {
-    inputTokens: estimateTokenCount(inputText),
-    outputTokens: estimateTokenCount(outputText),
-    source: 'estimated',
-  };
+function truncateForLog(text: string, limit: number): string {
+  return text.length > limit ? `${text.slice(0, limit)}…` : text;
 }
 
 function splitAssembledMessages(messages: LlmMessage[]): {
@@ -193,21 +183,22 @@ export async function materializeDiagramCanvasUseCase(
       throw new ServiceUnavailableException(PROVIDER_UNAVAILABLE_MESSAGE);
     }
 
-    const promptTexts = assembled.messages.map((message) => message.content);
-    const usage = estimateLocalUsage(
-      DIAGRAM_IR_GENERATION_SYSTEM_PROMPT,
-      promptTexts,
-      generation.ok ? JSON.stringify(generation.ir) : generation.error,
-    );
     await deps.repository.incrementUsage(
       input.workspaceId,
       periodStart,
-      usage.inputTokens,
-      usage.outputTokens,
+      generation.usage.inputTokens,
+      generation.usage.outputTokens,
     );
 
     if (!generation.ok) {
-      throw new BadRequestException(generation.error || DIAGRAM_GENERATION_FAILURE_MESSAGE);
+      deps.logProviderError?.(
+        'Diagram generation returned invalid diagram IR',
+        truncateForLog(generation.error, DIAGRAM_GENERATION_LOG_DETAIL_LIMIT),
+      );
+      throw new BadRequestException({
+        message: DIAGRAM_GENERATION_INVALID_MESSAGE,
+        code: DIAGRAM_GENERATION_INVALID_ERROR_CODE,
+      });
     }
 
     const folderId = input.folderId ?? null;

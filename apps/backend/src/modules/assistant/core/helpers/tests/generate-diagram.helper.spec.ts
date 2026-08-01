@@ -72,6 +72,7 @@ describe('generateDiagramUseCase', () => {
       result.elements.some((element) => element.type === 'text' && element.text === 'API'),
     ).toBe(true);
     expect(requests).toHaveLength(1);
+    expect(result.usage).toEqual({ inputTokens: 1, outputTokens: 1, source: 'reported' });
   });
 
   it('retries once when the first IR is invalid and succeeds with a fixed second response', async () => {
@@ -83,6 +84,7 @@ describe('generateDiagramUseCase', () => {
     expect(result.attempts).toBe(2);
     expect(result.elements.length).toBeGreaterThan(0);
     expect(requests).toHaveLength(2);
+    expect(result.usage).toEqual({ inputTokens: 2, outputTokens: 2, source: 'reported' });
 
     const retryUser = requests[1]?.messages[requests[1].messages.length - 1];
     expect(retryUser?.role).toBe('user');
@@ -100,5 +102,6 @@ describe('generateDiagramUseCase', () => {
     expect(result.error).toContain(DIAGRAM_GENERATION_FAILURE_MESSAGE);
     expect(result.validationErrors.some((message) => message.includes('missing'))).toBe(true);
     expect(requests).toHaveLength(2);
+    expect(result.usage).toEqual({ inputTokens: 2, outputTokens: 2, source: 'reported' });
   });
 });

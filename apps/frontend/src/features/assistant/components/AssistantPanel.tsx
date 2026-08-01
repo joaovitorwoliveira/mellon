@@ -18,7 +18,6 @@ import {
   IconButton,
   QueryErrorPane,
 } from '@/common/components/ui';
-import { useErrorMessage } from '@/common/hooks/use-error-message';
 import { useTranslation } from '@/common/i18n';
 import { toast } from '@/common/store/toast.store';
 import { FileTypeIcon } from '@/features/explorer/components/FileTypeIcon';
@@ -27,6 +26,7 @@ import { useNavigation } from '@/features/explorer/store/navigation.store';
 import { folderPathIds, indexById, resolveCreateParentId } from '@/features/explorer/utils/tree';
 import { useAppPrefs } from '@/features/prefs/store/app-prefs.store';
 
+import { useAssistantErrorMessage } from '../hooks/use-assistant-error-message';
 import { useAssistantPanelResize } from '../hooks/use-assistant-panel-resize';
 import {
   useAssistantSession,
@@ -50,7 +50,7 @@ type PendingGuidedHandoff = {
 
 export function AssistantPanel() {
   const { t } = useTranslation();
-  const errorMessage = useErrorMessage();
+  const errorMessage = useAssistantErrorMessage();
   const setAssistantPanelOpen = useAppPrefs((s) => s.setAssistantPanelOpen);
   const { panelWidth } = useAssistantPanelResize();
   const selectedId = useNavigation((s) => s.selected);

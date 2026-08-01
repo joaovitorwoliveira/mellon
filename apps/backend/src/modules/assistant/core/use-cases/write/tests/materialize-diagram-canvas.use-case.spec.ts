@@ -195,7 +195,12 @@ describe('materializeDiagramCanvasUseCase', () => {
       content: 'Created API and Postgres.canvas in the workspace root.',
       status: 'COMPLETE',
     });
-    expect(deps.repository.incrementUsage).toHaveBeenCalled();
+    expect(deps.repository.incrementUsage).toHaveBeenCalledWith(
+      'workspace-1',
+      AUGUST_PERIOD_START,
+      20,
+      12,
+    );
     expect(deps.repository.releaseLock).toHaveBeenCalledWith('session-1');
   });
 
@@ -206,7 +211,12 @@ describe('materializeDiagramCanvasUseCase', () => {
       BadRequestException,
     );
     expect(deps.createFile).not.toHaveBeenCalled();
-    expect(deps.repository.incrementUsage).toHaveBeenCalled();
+    expect(deps.repository.incrementUsage).toHaveBeenCalledWith(
+      'workspace-1',
+      AUGUST_PERIOD_START,
+      40,
+      24,
+    );
     expect(deps.repository.releaseLock).toHaveBeenCalledWith('session-1');
   });
 

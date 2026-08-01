@@ -2,7 +2,7 @@ import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { ValidationPipe, type INestApplication } from '@nestjs/common';
 import { Test, type TestingModule } from '@nestjs/testing';
-import { ThrottlerStorageService } from '@nestjs/throttler';
+import { ThrottlerStorage, type ThrottlerStorageService } from '@nestjs/throttler';
 import request from 'supertest';
 import type { App } from 'supertest/types';
 
@@ -268,7 +268,7 @@ describe('Assistant (e2e)', () => {
   beforeEach(async () => {
     fakeProvider.reset();
     await resetUsage();
-    app.get(ThrottlerStorageService).storage.clear();
+    app.get<ThrottlerStorageService>(ThrottlerStorage).storage.clear();
   });
 
   it('rejects unauthenticated access', async () => {
@@ -355,6 +355,56 @@ describe('Assistant (e2e)', () => {
       where: { session: { workspaceId, userId: ownerUserId } },
     });
     expect(messageCount).toBe(0);
+  });
+
+  it('surfaces a readable message for invalid diagram IR and allows retrying without a new conversation', async () => {
+    await resetSession(ownerUserId);
+    await resetUsage();
+    fakeProvider.configure({ chunks: ['Let us sketch an API talking to a database.'] });
+    await request(app.getHttpServer())
+      .post('/assistant/messages')
+      .set(ownerAuth())
+      .send({ content: 'Design a simple API and database', skillId: 'diagram' })
+      .expect(200);
+
+    fakeProvider.configure({ chunks: ['this is not diagram IR, just prose'] });
+    const failure = await request(app.getHttpServer())
+      .post('/assistant/generate-diagram')
+      .set(ownerAuth())
+      .send({})
+      .expect(400);
+    const failureBody = failure.body as { message?: string; code?: string };
+    expect(failureBody).toMatchObject({
+      message:
+        'Mellon could not turn this conversation into a diagram this time. You can try generating it again.',
+      code: 'DIAGRAM_GENERATION_INVALID',
+    });
+    expect(failureBody.message).not.toMatch(
+      /diagram ir|json object|components\[|connections\[|layout\[|library component/i,
+    );
+
+    fakeProvider.configure({
+      chunks: [
+        JSON.stringify({
+          type: 'system-design',
+          title: 'API and database',
+          components: [
+            { id: 'api', component: 'service', label: 'API' },
+            { id: 'db', component: 'database', label: 'Database' },
+          ],
+          connections: [{ from: 'api', to: 'db' }],
+          layout: [
+            { id: 'api', column: 0, row: 0 },
+            { id: 'db', column: 1, row: 0 },
+          ],
+        }),
+      ],
+    });
+    await request(app.getHttpServer())
+      .post('/assistant/generate-diagram')
+      .set(ownerAuth())
+      .send({})
+      .expect(201);
   });
 
   it('refuses a read-only guest', async () => {

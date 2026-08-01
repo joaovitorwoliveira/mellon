@@ -7,6 +7,7 @@ import {
   type LibraryElement,
 } from '@mellon/shared';
 
+import { estimateTokenCount } from '../../../../common/helpers/estimate-tokens.helper';
 import type { LlmMessage, LlmProvider, LlmUsage } from '../../../../llm/types';
 
 export const DIAGRAM_GENERATION_FAILURE_MESSAGE =
@@ -34,6 +35,7 @@ export type GenerateDiagramSuccess = {
   ir: DiagramIr;
   elements: LibraryElement[];
   attempts: 1 | 2;
+  usage: LlmUsage;
 };
 
 export type GenerateDiagramFailure = {
@@ -41,6 +43,7 @@ export type GenerateDiagramFailure = {
   error: string;
   attempts: 1 | 2;
   validationErrors: string[];
+  usage: LlmUsage;
 };
 
 export type GenerateDiagramResult = GenerateDiagramSuccess | GenerateDiagramFailure;
@@ -64,6 +67,26 @@ function formatValidationErrors(messages: string[]): string {
   return messages.join(' ');
 }
 
+function estimateAttemptUsage(messages: LlmMessage[], outputText: string): LlmUsage {
+  const inputText = [
+    DIAGRAM_IR_GENERATION_SYSTEM_PROMPT,
+    ...messages.map((message) => message.content),
+  ].join('\n');
+  return {
+    inputTokens: estimateTokenCount(inputText),
+    outputTokens: estimateTokenCount(outputText),
+    source: 'estimated',
+  };
+}
+
+function sumUsage(a: LlmUsage, b: LlmUsage): LlmUsage {
+  return {
+    inputTokens: a.inputTokens + b.inputTokens,
+    outputTokens: a.outputTokens + b.outputTokens,
+    source: a.source === 'reported' && b.source === 'reported' ? 'reported' : 'estimated',
+  };
+}
+
 function buildRetryUserMessage(previousOutput: string, validationErrors: string[]): string {
   return [
     'Your previous diagram IR failed validation. Fix every error and reply with corrected IR JSON only — never Excalidraw JSON.',
@@ -81,9 +104,9 @@ async function requestIr(
   systemPrompt: string,
   messages: LlmMessage[],
   signal?: AbortSignal,
-): Promise<{ text: string }> {
+): Promise<{ text: string; usage: LlmUsage | null }> {
   const collectText = deps.collectText ?? defaultCollectText;
-  const collected = await collectText(
+  return collectText(
     deps.llmProvider.stream({
       model: deps.resolveModel(),
       systemPrompt,
@@ -91,7 +114,6 @@ async function requestIr(
       signal,
     }),
   );
-  return { text: collected.text };
 }
 
 function attemptFromText(
@@ -134,6 +156,7 @@ export async function generateDiagramUseCase(
     baseMessages,
     input.signal,
   );
+  const firstUsage = first.usage ?? estimateAttemptUsage(baseMessages, first.text);
   const firstAttempt = attemptFromText(first.text);
   if (firstAttempt.ok) {
     return {
@@ -141,6 +164,7 @@ export async function generateDiagramUseCase(
       ir: firstAttempt.ir,
       elements: firstAttempt.elements,
       attempts: 1,
+      usage: firstUsage,
     };
   }
 
@@ -159,6 +183,8 @@ export async function generateDiagramUseCase(
     retryMessages,
     input.signal,
   );
+  const secondUsage = second.usage ?? estimateAttemptUsage(retryMessages, second.text);
+  const totalUsage = sumUsage(firstUsage, secondUsage);
   const secondAttempt = attemptFromText(second.text);
   if (secondAttempt.ok) {
     return {
@@ -166,6 +192,7 @@ export async function generateDiagramUseCase(
       ir: secondAttempt.ir,
       elements: secondAttempt.elements,
       attempts: 2,
+      usage: totalUsage,
     };
   }
 
@@ -174,5 +201,6 @@ export async function generateDiagramUseCase(
     error: `${DIAGRAM_GENERATION_FAILURE_MESSAGE} ${formatValidationErrors(secondAttempt.validationErrors)}`,
     attempts: 2,
     validationErrors: secondAttempt.validationErrors,
+    usage: totalUsage,
   };
 }

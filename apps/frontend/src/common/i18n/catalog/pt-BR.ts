@@ -650,6 +650,8 @@ export const ptBR: CatalogShape<typeof en> = {
       quotaExhausted: 'A cota de IA deste workspace acabou neste mês. Ela é renovada em {date}.',
       providerUnavailable:
         'O assistente está temporariamente indisponível. Tente novamente em instantes.',
+      diagramGenerationInvalid:
+        'O assistente não conseguiu transformar esta conversa em um diagrama. Você pode tentar gerar novamente.',
       connectionLost:
         'A conexão caiu enquanto o assistente respondia. O que chegou até agora foi salvo.',
     },

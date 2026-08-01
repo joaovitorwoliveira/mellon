@@ -54,6 +54,8 @@ export const ASSISTANT_USAGE_UNLIMITED_SENTINEL = Number.MAX_SAFE_INTEGER;
 
 export const MAX_ASSISTANT_MESSAGE_LENGTH = 8_000;
 
+export const DIAGRAM_GENERATION_INVALID_ERROR_CODE = 'DIAGRAM_GENERATION_INVALID' as const;
+
 export const ASSISTANT_STREAM_EVENT_TEXT_DELTA = 'text_delta' as const;
 export const ASSISTANT_STREAM_EVENT_COMPLETION = 'completion' as const;
 export const ASSISTANT_STREAM_EVENT_ERROR = 'error' as const;

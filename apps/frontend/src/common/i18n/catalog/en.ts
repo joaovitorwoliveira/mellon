@@ -645,6 +645,8 @@ export const en = {
         'Another tab or window is generating a response. Wait for it to finish before sending another message.',
       quotaExhausted: "You've used this workspace's AI quota for this month. It resets on {date}.",
       providerUnavailable: 'The assistant is temporarily unavailable. Try again in a moment.',
+      diagramGenerationInvalid:
+        "The assistant couldn't turn this conversation into a diagram. You can try generating it again.",
       connectionLost:
         'The connection dropped while the assistant was replying. What arrived so far was saved.',
     },
